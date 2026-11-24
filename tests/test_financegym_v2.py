@@ -10,6 +10,9 @@ from dataclasses import replace
 from decimal import Decimal
 from pathlib import Path
 from unittest.mock import patch
+from urllib.error import URLError
+from urllib.response import addinfourl
+from zipfile import ZipFile
 
 from evaluations.financegym_v2 import evidence, gateway, pilot
 from evaluations.financegym_v2 import workflow as w
@@ -1158,6 +1161,174 @@ class FullScheduleTests(unittest.TestCase):
 
 
 class GatewayFailureTests(unittest.TestCase):
+    def test_archive_outage_still_tries_publishers_and_keeps_checked_base_results(self):
+        task, library = demo.case()
+        query = core.Search(query="announced payment", titles=[], filing_terms="")
+        edition = {
+            "kind": "wikimedia_revision",
+            "title": "Recorded revision",
+            "url": "https://en.wikipedia.org/w/index.php?oldid=12345",
+            "available": "2020-01-01",
+            "blocks": ["This passage was received before the research cutoff."],
+            "proof": {
+                "original_sha256": "a" * 64,
+                "revision": 12345,
+                "timestamp": "2020-01-01T12:00:00Z",
+            },
+        }
+        base = {
+            "sources": [edition],
+            "request": {"max_date": task.cutoff},
+            "service_failures": {},
+        }
+        with tempfile.TemporaryDirectory() as tmp:
+            g = gateway.PublicGateway(task, Path(tmp), Path(tmp))
+            g.library = library
+            with (
+                patch.object(
+                    g.archive, "search", side_effect=URLError("connection refused")
+                ),
+                patch.object(
+                    g.archive.underlying,
+                    "search",
+                    side_effect=[base, URLError("unavailable")],
+                ),
+                patch.object(gateway, "candidates", return_value=[]) as discover,
+            ):
+                result = g([query], task.cutoff)
+                self.assertIn(edition["url"], {p.url for p in result})
+                self.assertEqual(g.health[-1]["failures"]["archive_reopen"], "URLError")
+                self.assertEqual(g([query], task.cutoff), library)
+                self.assertEqual(g.health[-1]["failures"]["archive_search"], "URLError")
+                self.assertEqual(discover.call_count, 1)
+            with (
+                patch.object(
+                    g.archive,
+                    "search",
+                    side_effect=gateway.CaseError("changed edition"),
+                ),
+                self.assertRaises(gateway.CaseError),
+            ):
+                g([query], task.cutoff)
+
+    def test_publisher_transport_rejects_partial_redirected_or_oversized_bytes(self):
+        url = "https://www.berkshirehathaway.com/news/mar2122.pdf"
+        for response_url, status, body in (
+            (url, 206, b"abc"),
+            (url.replace("mar2122", "aug0324"), 200, b"abc"),
+            (url, 200, b"abcd"),
+        ):
+            with (
+                self.subTest(url=response_url, status=status, size=len(body)),
+                patch(
+                    "urllib.request.OpenerDirector.open",
+                    return_value=addinfourl(io.BytesIO(body), {}, response_url, status),
+                ),
+                self.assertRaises(ValueError),
+            ):
+                evidence.publisher_bytes(url, max_bytes=3)
+
+    def test_newer_pdf_served_at_older_url_cannot_reach_agent(self):
+        task = w.Task("What did Berkshire announce?", "2018-08-05")
+        job = core.Search(query="Berkshire release", titles=[], filing_terms="")
+        old = "https://www.berkshirehathaway.com/news/aug0418.pdf"
+        with ZipFile(
+            evidence.ROOT.parent / "paired/development-sources.zip"
+        ) as archive:
+            later = archive.read(
+                "objects/ffce878009a08c3914a517d10707574dcf5230e730692498fb09ffccf46bd392.pdf"
+            )
+        search = {
+            "request": {"max_date": task.cutoff},
+            "sources": [],
+            "service_failures": {},
+        }
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp)
+            g = gateway.PublicGateway(task, folder, folder)
+            g.library = []
+            with (
+                patch.object(g.archive, "search", return_value=search),
+                patch.object(gateway, "candidates", return_value=[old]),
+                patch(
+                    "urllib.request.OpenerDirector.open",
+                    return_value=addinfourl(io.BytesIO(later), {}, old, 200),
+                ),
+            ):
+                self.assertEqual(g([job], task.cutoff), [])
+            self.assertEqual(
+                g.health[0]["failures"].get("www.berkshirehathaway.com"), "ValueError"
+            )
+            self.assertEqual(list(folder.glob("*.pdf")), [])
+        self.assertIsNone(
+            gateway.direct_edition(
+                "https://www.nintendo.co.jp/ir/pdf/2026/241105e.pdf", "2024-11-06"
+            )
+        )
+
+    def test_default_transport_admits_original_and_preserves_original_failed_receipt(
+        self,
+    ):
+        task = w.Task("What terms did the merger parties announce?", "2022-03-22")
+        query = core.Search(
+            query="Berkshire Alleghany merger terms", titles=[], filing_terms=""
+        )
+        url = "https://www.berkshirehathaway.com/news/mar2122.pdf"
+        sha = "ffce878009a08c3914a517d10707574dcf5230e730692498fb09ffccf46bd392"
+        with ZipFile(
+            evidence.ROOT.parent / "paired/development-sources.zip"
+        ) as archive:
+            raw = archive.read(f"objects/{sha}.pdf")
+        self.assertEqual(evidence.digest(raw), sha)
+        urls = [
+            "https://www.berkshirehathaway.com/news/aug0324.pdf",
+            "https://example.test/old.pdf",
+            url,
+        ]
+        search = {
+            "request": {"max_date": task.cutoff},
+            "sources": [],
+            "service_failures": {},
+        }
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp)
+            legacy = folder / (
+                "publishers-"
+                + evidence.digest(w.json_bytes([task.cutoff, query.query]))
+                + ".json"
+            )
+            prior = w.json_bytes(
+                {"entries": [], "failures": {"www.berkshirehathaway.com": "CaseError"}}
+            )
+            legacy.write_bytes(prior)
+            g = gateway.PublicGateway(task, folder, folder)
+            g.library = []
+
+            def respond(opener, request, **kwargs):
+                self.assertEqual(request.full_url, url)
+                self.assertTrue(
+                    any(isinstance(h, evidence.NoRedirect) for h in opener.handlers)
+                )
+                return addinfourl(io.BytesIO(raw), {}, url, 200)
+
+            with (
+                patch.object(g.archive, "search", return_value=search),
+                patch.object(gateway, "candidates", return_value=urls) as discover,
+                patch(
+                    "urllib.request.OpenerDirector.open",
+                    autospec=True,
+                    side_effect=respond,
+                ) as transport,
+            ):
+                result = g([query], task.cutoff)
+                self.assertEqual({p.edition for p in result}, {url})
+                self.assertTrue(any("Alleghany" in p.text for p in result))
+                self.assertEqual(g.health[0]["direct_editions"], 1)
+                self.assertEqual((folder / (sha + ".pdf")).read_bytes(), raw)
+                self.assertEqual(legacy.read_bytes(), prior)
+                self.assertEqual(result, g([query], task.cutoff))
+                self.assertEqual((transport.call_count, discover.call_count), (1, 1))
+
     def test_bad_publisher_response_keeps_existing_dated_evidence(self):
         task, lib = demo.case()
         html = b"<html>Publisher temporarily unavailable</html>"

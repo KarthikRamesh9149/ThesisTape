@@ -12,13 +12,14 @@ from datetime import date
 from hashlib import sha256
 from pathlib import Path
 from urllib.parse import urlsplit
-from urllib.request import Request, urlopen
+from urllib.request import Request, build_opener
 from zoneinfo import ZoneInfo
 
 from pypdf import PdfReader
 
 from scripts.focused_archive import check_source, terms
 from scripts.run_checkpoint import publish
+from scripts.temporal_web import NoRedirect
 
 ROOT = Path(__file__).resolve().parent
 CACHE = ROOT.parents[1] / "runs/financegym-v2/editions"
@@ -67,25 +68,35 @@ def editions():
     return rows
 
 
+def publisher_bytes(url, *, max_bytes=18_000_000):
+    """Read a caller-approved PDF URL without following redirects or reading past the byte cap."""
+    request = Request(
+        url,
+        headers={
+            "User-Agent": "ThesisTape public research / source verification",
+            "Accept": "application/pdf",
+            "Accept-Encoding": "identity",
+        },
+    )
+    with build_opener(NoRedirect()).open(request, timeout=35) as reply:
+        if reply.status != 200 or reply.geturl() != url:
+            raise ValueError("Publisher did not return the requested edition")
+        data = reply.read(max_bytes + 1)
+    if len(data) > max_bytes:
+        raise ValueError("Publisher edition exceeds the byte limit")
+    return data
+
+
 def fetch(cache=CACHE, *, rows=None):
-    """Explicit, free publisher download. The normal research path only reads saved bytes."""
+    """Download the exact file named in each frozen publisher registration."""
     for row in editions() if rows is None else rows:
         target = cache / (row["sha256"] + ".pdf")
         if target.exists():
             if digest(target.read_bytes()) != row["sha256"]:
                 raise ValueError(f"Changed cached edition: {row['id']}")
             continue
-        request = Request(
-            row["url"],
-            headers={"User-Agent": "ThesisTape public research / source verification"},
-        )
-        with urlopen(request, timeout=35) as reply:
-            if reply.url != row["url"]:
-                raise ValueError(
-                    "Publisher redirected this edition; review before changing its registration"
-                )
-            data = reply.read(18_000_001)
-        if len(data) > 18_000_000 or digest(data) != row["sha256"]:
+        data = publisher_bytes(row["url"])
+        if digest(data) != row["sha256"]:
             raise ValueError(
                 f"Publisher bytes differ from frozen registration: {row['id']}"
             )

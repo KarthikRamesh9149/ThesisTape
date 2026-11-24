@@ -3,8 +3,9 @@
 import json
 import re
 from datetime import datetime
+from http.client import HTTPException
 from pathlib import Path
-from urllib.error import HTTPError, URLError
+from urllib.error import URLError
 from urllib.parse import urlsplit
 
 from pypdf.errors import PyPdfError
@@ -15,7 +16,16 @@ from scripts.run_checkpoint import publish
 from scripts.sol_baseline import json_bytes
 from scripts.temporal_web import PublicHttp, candidates
 
-from .evidence import archived_passages, day, digest, local_passages, pdf_passages
+from .evidence import (
+    archived_passages,
+    day,
+    digest,
+    local_passages,
+    pdf_passages,
+    publisher_bytes,
+)
+
+NETWORK_ERRORS = (URLError, ConnectionError, TimeoutError, HTTPException)
 
 # Only publisher-specific, date-bearing paths. Discovery snippets and search engine dates are never evidence.
 PUBLISHERS = (
@@ -71,6 +81,10 @@ def direct_edition(url, cutoff):
             return None
         if published > day(cutoff):
             return None
+        if host == "www.nintendo.co.jp" and parts.path.split("/")[3] != str(
+            published.year
+        ):
+            return None
         if host == "www150.statcan.gc.ca":
             url = url.removesuffix(".htm") + ".pdf" if url.endswith(".htm") else url
         if host == "www.federalreserve.gov":
@@ -91,11 +105,43 @@ class PublicGateway:
     def __init__(self, task, directory, edition_cache, *, http=None):
         self.task, self.directory, self.cache = task, Path(directory), edition_cache
         self.http = http or PublicHttp()
+        self.publisher_http = http or publisher_bytes
         self.archive = FocusedArchive(
             task.cutoff, self.directory, question=task.question, http=self.http
         )
         self.library = None
         self.health = []
+
+    def _archive_search(self, job, cutoff):
+        options = {
+            "max_date": cutoff,
+            "titles": job.titles,
+            "filing_terms": job.filing_terms,
+            "limit": 9,
+        }
+        try:
+            return self.archive.search(job.query, **options)
+        except NETWORK_ERRORS as error:
+            failure = getattr(error, "code", type(error).__name__)
+        # A dated discovery receipt can remain usable when reopening its full text fails.
+        # The caller checks every passage against the cutoff again before exposing it.
+        try:
+            result = self.archive.underlying.search(job.query, **options)
+        except NETWORK_ERRORS as error:
+            result = {
+                "request": {"max_date": cutoff},
+                "sources": [],
+                "service_failures": {
+                    "archive_search": getattr(error, "code", type(error).__name__)
+                },
+            }
+        return {
+            **result,
+            "service_failures": {
+                **result["service_failures"],
+                "archive_reopen": failure,
+            },
+        }
 
     def __call__(self, jobs, cutoff):
         if self.task.cutoff != cutoff:
@@ -104,42 +150,48 @@ class PublicGateway:
             self.library = local_passages(cutoff, self.cache)
         passages = list(self.library)
         for job in jobs:
-            found = self.archive.search(
-                job.query,
-                max_date=cutoff,
-                titles=job.titles,
-                filing_terms=job.filing_terms,
-                limit=9,
-            )
+            found = self._archive_search(job, cutoff)
             passages.extend(archived_passages(found, cutoff))
-            failures = dict(found["service_failures"])
+            failures = {}
             cache_id = digest(json_bytes([cutoff, job.query]))
-            manifest = self.directory / f"publishers-{cache_id}.json"
+            previous = self.directory / f"publishers-{cache_id}.json"
+            manifest = self.directory / f"publishers-v2-{cache_id}.json"
+            entries = []
+            if not manifest.exists() and previous.exists():
+                old = json.loads(previous.read_bytes())
+                # Old default transport rejected publisher hosts before opening a connection.
+                # Reuse successful evidence and keep the original receipt intact.
+                if any(
+                    old["failures"].get(host) == "CaseError" for host, *_ in PUBLISHERS
+                ):
+                    entries = list(old["entries"])
+                else:
+                    manifest = previous
             if not manifest.exists():
-                entries = []
                 try:
                     urls = candidates(self.http, job.query, cutoff)
-                except (HTTPError, URLError, OSError, ValueError, CaseError) as error:
+                except (OSError, HTTPException, ValueError, CaseError) as error:
                     urls = []
                     failures["publisher_discovery"] = getattr(
                         error, "code", type(error).__name__
                     )
-                requested = set()
+                requested = {r["url"] for r in entries}
                 for url in urls:
+                    if len(requested) >= 4:
+                        break
                     row = direct_edition(url, cutoff)
                     if not row or row["url"] in requested:
                         continue
                     requested.add(row["url"])
                     try:
-                        raw = self.http(row["url"], max_bytes=18_000_000)
+                        raw = self.publisher_http(row["url"], max_bytes=18_000_000)
                         row["sha256"] = digest(raw)
                         pdf_passages(row, raw)
                         publish(self.directory / (row["sha256"] + ".pdf"), raw)
                         entries.append(row)
                     except (
-                        HTTPError,
-                        URLError,
                         OSError,
+                        HTTPException,
                         ValueError,
                         CaseError,
                         RuntimeError,
@@ -148,8 +200,6 @@ class PublicGateway:
                         failures[urlsplit(row["url"]).hostname] = getattr(
                             error, "code", type(error).__name__
                         )
-                    if len(requested) >= 4:
-                        break
                 publish(
                     manifest, json_bytes({"entries": entries, "failures": failures})
                 )
@@ -174,7 +224,7 @@ class PublicGateway:
                     "query": job.query,
                     "archive_sources": len(found["sources"]),
                     "direct_editions": len(record["entries"]),
-                    "failures": record["failures"],
+                    "failures": {**record["failures"], **found["service_failures"]},
                 }
             )
         return passages

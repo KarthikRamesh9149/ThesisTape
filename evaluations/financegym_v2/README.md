@@ -2,6 +2,8 @@
 
 **Decision on 24 November 2026.** The candidate is ready for a small paired experiment once it has confirmed funding. Its report quality and cost on new model generations still need measurement. The organizers graded the submitted system at **15.9 overall (±0.6 SE), 23.0 pre-cutoff, and 4.7 post-cutoff**. The leading overall result on the current board is **46.0**, with **65.1 pre-cutoff and 16.3 post-cutoff**. Only the organizers have the full expert rubric. [Official benchmark and grading rules](https://financegym.github.io/#leaderboard) · [Organizer’s published leaderboard data](https://github.com/financegym/financegym.github.io/blob/main/assets/leaderboard.js)
 
+In a separate test on 24 company filings, the question-only retrieval path found every annotated evidence page for 11 companies and missed all of them for 12. The four planned pilot questions supply a source library. Both open-web retrieval and the quality of newly written forecasts still need independent evaluation before committing to 400 questions. [Benchmark readiness audit](research/benchmark-readiness.md)
+
 The original submission stays reproducible from its original registration. This directory holds the second workflow, its independent test materials and a machine-readable [offline verification](offline-verification.json). The [design](research/v2-build-plan.md), [comparison of leaderboard systems and papers](research/leaderboard-review.md), [row-by-row leaderboard snapshot](research/leaderboard-entries.csv) and [audit of all 400 original reports](research/audit.md) record the evidence behind the design.
 
 ## Why the system changed
@@ -60,7 +62,7 @@ The agent and evaluator source bundles can also be restored offline. The role, f
 .venv/bin/python -B -m evaluations.financegym_v2.evaluator.freeze restore evaluator runs/financegym-v2/evaluator-editions.zip
 ```
 
-With outbound network and project-key access blocked, **284 tests passed**, including 50 candidate tests. A fresh export with an empty source cache and the two restored bundles reproduced the verification file and the eight pilot assignments byte for byte. The verification JSON has SHA-256 `d94b1b4cc1a2ec330695428b2994e5811fe96e1c6ef6ac6c5b6e7902aa16ffe4`. [Machine-readable verification](offline-verification.json)
+With outbound network and project-key access blocked, **288 tests passed**, including 54 candidate tests. A fresh export with an empty source cache and the two restored bundles reproduced the verification file and the eight pilot assignments byte for byte. The verification JSON has SHA-256 `424f155bb4e0a1bd2d9a9e49082cfa3881afe67e9b0c8356b58adbf7286db3bc`. [Machine-readable verification](offline-verification.json)
 
 The 14 agent-side editions include two vintage Nintendo releases with timestamps on or before November 5, 2024. The copies of Nintendo's main results PDFs served today were revised in July 2025 and were excluded from the November 2024 case. The Statistics Canada jobs PDF was first released June 6 and the registered version is available from June 10. The four later outcome releases and a Canadian retail negative control are registered separately. A live free-source probe returned four archival sources for Intel and an SEC index 403. The verified issuer copy supplied the expected cash figure. Broker news coverage and globally reliable historical news discovery remain constraints. [Agent editions](editions.json) · [Evaluator editions](evaluator/editions.json) · [Live source probe](public-source-probe.json)
 
