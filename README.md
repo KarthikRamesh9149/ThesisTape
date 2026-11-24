@@ -8,7 +8,7 @@ Give ThesisTape a financial question, an information cutoff and a spending limit
 
 ## FinanceGym submission
 
-ThesisTape submitted reports for all **400 questions** on **20 November 2026**. FinanceGym’s maintainers assign the official score and rank. [FinanceGym leaderboard](https://financegym.github.io/#leaderboard)
+ThesisTape submitted reports for all **400 questions** on **20 November 2026**. The maintainers reported **15.9 overall (±0.6 SE), 23.0 pre-cutoff and 4.7 post-cutoff**. The next candidate has a separate [offline evaluation and paired pilot](evaluations/financegym_v2/README.md). [FinanceGym leaderboard](https://financegym.github.io/#leaderboard)
 
 | Recorded result | Value |
 | --- | ---: |

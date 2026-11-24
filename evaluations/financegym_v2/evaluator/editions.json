@@ -1,0 +1,57 @@
+[
+  {
+    "id": "ca-later-retail",
+    "publisher": "Statistics Canada",
+    "date": "2025-06-20",
+    "title": "Retail trade, April 2025",
+    "url": "https://www150.statcan.gc.ca/n1/daily-quotidien/250620/dq250620a-eng.pdf",
+    "sha256": "ab6a3002782847e9b3af99153167c08ba7f2442a01563bf0e707038a68fd4bd6",
+    "pages": 6,
+    "zone": "America/Toronto",
+    "available": "2025-06-20"
+  },
+  {
+    "id": "fed-20241107",
+    "publisher": "Federal Reserve",
+    "date": "2024-11-07",
+    "title": "FOMC monetary policy statement",
+    "url": "https://www.federalreserve.gov/monetarypolicy/files/monetary20241107a1.pdf",
+    "sha256": "33b2da84c96683b7fff9f334b487baec3ebb150ffc5a0475b687544f9077640c",
+    "pages": 4,
+    "zone": "America/New_York",
+    "available": "2024-11-07"
+  },
+  {
+    "id": "berkshire-2024q3",
+    "publisher": "Berkshire Hathaway",
+    "date": "2024-11-02",
+    "title": "Third quarter earnings release",
+    "url": "https://www.berkshirehathaway.com/news/nov0224.pdf",
+    "sha256": "4623389caa4e4a5b913ff553ab2f77a764f4cb7b48e67e983f704816f2bb4276",
+    "pages": 2,
+    "zone": "America/Chicago",
+    "available": "2024-11-02"
+  },
+  {
+    "id": "bea-q3-second",
+    "publisher": "Bureau of Economic Analysis",
+    "date": "2023-11-29",
+    "title": "Gross domestic product third quarter second estimate",
+    "url": "https://www.bea.gov/sites/default/files/2023-11/gdp3q23_2nd.pdf",
+    "sha256": "78f203b254b7721a87fc1dd72b7318eb73184ef0f6b6b05a51ae8446e4639c55",
+    "pages": 21,
+    "zone": "America/New_York",
+    "available": "2023-11-29"
+  },
+  {
+    "id": "nintendo-next-forecast",
+    "publisher": "Nintendo",
+    "date": "2025-02-04",
+    "title": "Financial forecast modifications for the fiscal year",
+    "url": "https://www.nintendo.co.jp/ir/pdf/2025/250204_2e.pdf",
+    "sha256": "5743c6ff70a805d29b5ed63be5c66d02e480573585f3192be18e52aa0ca7b929",
+    "pages": 1,
+    "zone": "Asia/Tokyo",
+    "available": "2025-02-04"
+  }
+]

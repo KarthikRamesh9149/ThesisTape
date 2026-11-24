@@ -1,0 +1,417 @@
+"""Admit dated editions before ranking. Every passage retains its original location."""
+
+import functools
+import io
+import json
+import math
+import re
+import unicodedata
+from collections import Counter
+from dataclasses import asdict, dataclass
+from datetime import date
+from hashlib import sha256
+from pathlib import Path
+from urllib.parse import urlsplit
+from urllib.request import Request, urlopen
+from zoneinfo import ZoneInfo
+
+from pypdf import PdfReader
+
+from scripts.focused_archive import check_source, terms
+from scripts.run_checkpoint import publish
+
+ROOT = Path(__file__).resolve().parent
+CACHE = ROOT.parents[1] / "runs/financegym-v2/editions"
+
+
+def digest(raw):
+    return sha256(raw).hexdigest()
+
+
+def clean(text):
+    return " ".join(text.split())
+
+
+def day(value):
+    if not isinstance(value, str) or not re.fullmatch(r"\d{4}-\d{2}-\d{2}", value):
+        raise ValueError("Expected an ISO calendar day")
+    return date.fromisoformat(value)
+
+
+@dataclass(frozen=True)
+class Passage:
+    title: str
+    url: str
+    edition: str
+    publisher: str
+    available: str
+    kind: str
+    locator: str
+    text: str
+
+    def public(self):
+        return asdict(self)
+
+
+def editions():
+    rows = json.loads((ROOT / "editions.json").read_bytes())
+    if len({r["id"] for r in rows}) != len(rows) or len(
+        {r["url"] for r in rows}
+    ) != len(rows):
+        raise ValueError("Duplicate publisher edition")
+    for row in rows:
+        if not re.fullmatch(r"[0-9a-f]{64}", row["sha256"]) or day(
+            row["available"]
+        ) < day(row["date"]):
+            raise ValueError("Bad edition registration")
+    return rows
+
+
+def fetch(cache=CACHE, *, rows=None):
+    """Explicit, free publisher download. The normal research path only reads saved bytes."""
+    for row in editions() if rows is None else rows:
+        target = cache / (row["sha256"] + ".pdf")
+        if target.exists():
+            if digest(target.read_bytes()) != row["sha256"]:
+                raise ValueError(f"Changed cached edition: {row['id']}")
+            continue
+        request = Request(
+            row["url"],
+            headers={"User-Agent": "ThesisTape public research / source verification"},
+        )
+        with urlopen(request, timeout=35) as reply:
+            if reply.url != row["url"]:
+                raise ValueError(
+                    "Publisher redirected this edition; review before changing its registration"
+                )
+            data = reply.read(18_000_001)
+        if len(data) > 18_000_000 or digest(data) != row["sha256"]:
+            raise ValueError(
+                f"Publisher bytes differ from frozen registration: {row['id']}"
+            )
+        cache.mkdir(parents=True, exist_ok=True)
+        publish(target, data)
+
+
+def chunks(text, size=850):
+    words = clean(text).split()
+    buf = []
+    length = 0
+    for word in words:
+        if buf and length + len(word) > size:
+            yield " ".join(buf)
+            buf = buf[-18:]
+            length = sum(len(w) + 1 for w in buf)
+        buf.append(word)
+        length += len(word) + 1
+    if buf:
+        yield " ".join(buf)
+
+
+def page_chunks(page, plain=None):
+    """Keep the narrative reading order and offer the publisher's column layout for numerical tables."""
+    original = (page.extract_text() or "") if plain is None else plain
+    layout = page.extract_text(extraction_mode="layout") or ""
+    table_lines = sum(
+        len(re.findall(r"(?:^|\s{2,})[$(−-]?\d[\d,.]*", line)) >= 3
+        for line in layout.splitlines()
+    )
+    variants = [original] if original else [layout]
+    if original and table_lines >= 2 and clean(layout) != clean(original):
+        variants.append(layout)
+    return tuple(
+        dict.fromkeys(
+            block for text in variants for block in chunks(text) if len(block) >= 20
+        )
+    )
+
+
+def printed_date(d, text):
+    variants = (f"{d:%B} {d.day}, {d.year}", f"{d.day} {d:%B %Y}", d.isoformat())
+    norm = lambda s: re.sub(r"\W", "", s).lower()
+    return any(norm(v) in norm(text) for v in variants)
+
+
+def pdf_passages(row, raw):
+    return _pdf_passages(json.dumps(row, sort_keys=True), raw)
+
+
+@functools.lru_cache(maxsize=32)
+def _pdf_passages(frozen_row, raw):
+    row = json.loads(frozen_row)
+    if digest(raw) != row["sha256"]:
+        raise ValueError("Edition bytes have changed")
+    if not raw.startswith(b"%PDF-"):
+        raise ValueError("Publisher returned a non-PDF response")
+    pdf = PdfReader(io.BytesIO(raw))
+    if "pages" in row and len(pdf.pages) != row["pages"]:
+        raise ValueError("Edition pagination changed")
+    pages = [p.extract_text() or "" for p in pdf.pages]
+    dates = (
+        [pdf.metadata.creation_date, pdf.metadata.modification_date]
+        if pdf.metadata
+        else []
+    )
+    if not any(dates):
+        raise ValueError("Missing PDF edition timestamp")
+    zone = ZoneInfo(row["zone"])
+    for value in filter(None, dates):
+        local = value.astimezone(zone) if value.tzinfo else value
+        if local.date() > day(row["available"]):
+            raise ValueError("PDF edition postdates availability")
+    if not printed_date(day(row["date"]), " ".join(pages[:2] + pages[-3:])):
+        raise ValueError(f"No printed date witness for {row['id']}")
+    return tuple(
+        Passage(
+            row["title"],
+            row["url"] + f"#page={i}",
+            row["url"],
+            row["publisher"],
+            row["available"],
+            "publisher_pdf",
+            f"p. {i}",
+            block,
+        )
+        for i, page in enumerate(pdf.pages, 1)
+        for block in page_chunks(page, pages[i - 1])
+    )
+
+
+def local_passages(cutoff, cache=CACHE):
+    limit = day(cutoff)
+    result = []
+    for row in editions():
+        if day(row["available"]) <= limit:
+            result.extend(
+                pdf_passages(row, (cache / (row["sha256"] + ".pdf")).read_bytes())
+            )
+    return result
+
+
+def archived_passages(search, cutoff):
+    if search["request"]["max_date"] != cutoff:
+        raise ValueError("Search used a different cutoff")
+    out = []
+    for source in search["sources"]:
+        s = check_source(source, cutoff)
+        edition = s["url"].partition("#:~:text=")[0]
+        publisher = urlsplit(s["proof"].get("original_url", edition)).hostname
+        for block in s["blocks"]:
+            for excerpt in chunks(block):
+                if len(excerpt) >= 20:
+                    out.append(
+                        Passage(
+                            s["title"],
+                            s["url"],
+                            edition,
+                            publisher,
+                            s["available"],
+                            s["kind"],
+                            s["proof"].get("locator", "archived passage"),
+                            excerpt,
+                        )
+                    )
+    return out
+
+
+@functools.lru_cache(maxsize=24000)
+def tokens(text):
+    text = unicodedata.normalize("NFKC", text)
+    return frozenset(terms(text) | set(re.findall(r"(?<!\d)\d+\.\d+%?(?!\d)", text)))
+
+
+def select(candidates, queries, cutoff, *, limit=16, chars=11500):
+    """One relevant passage per requested angle first, then rotate. Stable across input order."""
+    cutoff_day = day(cutoff)
+    if not queries or not all(clean(q) for q in queries) or limit < 1 or chars < 1:
+        raise ValueError("Invalid retrieval request")
+    unique = {}
+    for p in candidates:
+        if day(p.available) > cutoff_day:
+            continue
+        if urlsplit(p.url).scheme != "https" or not urlsplit(p.url).hostname:
+            continue
+        key = (p.edition, p.locator, p.text)
+        if key not in unique or p.url < unique[key].url:
+            unique[key] = p
+    rows = sorted(unique.values(), key=lambda p: (p.edition, p.locator, p.text, p.url))
+    if not rows:
+        return {}
+    indexed = [(tokens(p.title), tokens(p.text), tokens(p.publisher)) for p in rows]
+    freq = Counter(
+        t for title, body, publisher in indexed for t in title | body | publisher
+    )
+    weight = {t: math.log1p((len(rows) + 1) / (count + 1)) for t, count in freq.items()}
+    # Context shared by all clauses keeps generic questions about "the outlook" tied to the same issuer.
+    global_words = set().union(*(tokens(q) for q in queries))
+    query_parts = list(queries)
+    for q in queries:
+        bits = re.split(r"(?i),\s+|\s+(?:and|against|versus|as well as|even as)\s+", q)
+        query_parts += [
+            bit for bit in bits if len(bits) > 1 and 2 <= len(tokens(bit)) <= 15
+        ]
+    rank_queries = []
+    for q in dict.fromkeys(query_parts):
+        wanted = tokens(q)
+        pairs = {
+            v.lower() for v in re.findall(r"(?<!\w)[A-Z][a-z]+(?: [A-Z][a-z]+)+", q)
+        }
+        scores = []
+        for idx, (title, body, publisher) in enumerate(indexed):
+            common = wanted & body
+            if not common:
+                continue
+            row = rows[idx]
+            score = sum(weight[t] for t in sorted(common))
+            score += 0.55 * sum(weight[t] for t in sorted(wanted & title))
+            score += 0.35 * sum(weight[t] for t in sorted(wanted & publisher))
+            score += 0.40 * sum(
+                weight[t] for t in sorted(global_words & (title | publisher))
+            )
+            score += 4 * sum(phrase in row.text.lower() for phrase in pairs)
+            text_lower = row.text.lower()
+            if row.kind == "publisher_pdf":
+                page = int(row.locator.split()[-1])
+                score *= 1.3 + 0.80 / page**0.5
+                if re.search(
+                    r"(?:from|between|revised to|increased|decreased|rose|fell|contracting|edged up) [^.!?]{0,20}\d",
+                    text_lower,
+                ):
+                    score *= 1.15
+                if re.search(
+                    r"component of statistics canada catalogue|related information|forward.looking statements",
+                    text_lower,
+                ):
+                    score *= 0.78
+            if "guidance" in wanted and re.search(
+                r"(?i)(?:guidance.{0,35}(?:revised|raised|lowered|increased|reduced)|(?:raised|lowered|revised).{0,25}guidance)",
+                row.text,
+            ):
+                score *= 1.65
+            scores.append((-score, idx))
+        rank_queries.append(sorted(scores))
+    # The top result for a new sub-clause gets a chance before second results for broad queries.
+    lists = rank_queries
+    chosen, counts, cost = [], Counter(), 0
+    while len(chosen) < limit:
+        before = len(chosen)
+        for ranked in lists:
+            choices = [
+                (s / (1 + 0.40 * counts[rows[i].edition]), i)
+                for s, i in ranked
+                if i not in chosen and cost + len(rows[i].text) <= chars
+            ]
+            if choices:
+                i = min(choices)[1]
+                chosen.append(i)
+                counts[rows[i].edition] += 1
+                cost += len(rows[i].text)
+            if len(chosen) == limit:
+                break
+        if len(chosen) == before:
+            break
+    return {f"P{n}": rows[i] for n, i in enumerate(chosen, 1)}
+
+
+def open_pages(initial, candidates, requests, cutoff, *, chars=6400):
+    """Open behind a visible citation and find related passages elsewhere in that original edition."""
+    more = {}
+    seen = set(initial.values())
+    remaining = chars
+    for req in requests:
+        if req.passage not in initial:
+            raise ValueError("Page opening must reference a returned passage")
+        anchor = initial[req.passage]
+        if anchor.kind != "publisher_pdf":
+            continue
+        edition = [
+            p
+            for p in candidates
+            if p.edition == anchor.edition
+            and p not in seen
+            and day(p.available) <= day(cutoff)
+        ]
+        page = [p for p in edition if p.locator == anchor.locator]
+        ranked = {}
+        # Each request receives its own share, so one long release cannot exhaust every other lookup.
+        allowance = min(remaining, max(1, chars // max(1, len(requests))))
+        if edition and allowance:
+            near = select(page, [req.find], cutoff, limit=1, chars=allowance)
+            for p in near.values():
+                ranked[p] = p
+                allowance -= len(p.text)
+            if allowance:
+                hits = select(
+                    [p for p in edition if p not in ranked],
+                    [req.find],
+                    cutoff,
+                    limit=4,
+                    chars=allowance,
+                )
+                ranked.update({p: p for p in hits.values()})
+        for p in ranked.values():
+            more[f"P{len(initial) + len(more) + 1}"] = p
+            seen.add(p)
+            remaining -= len(p.text)
+    return more
+
+
+def financial_angles(question):
+    """Instrument-specific leads. These are search terms, never evidence or assumed outcomes."""
+    angles = [
+        (
+            r"ramp[ -]?up|productive capacity|mine extension|production guidance",
+            (
+                "production guidance revised volume output range previous outlook",
+                "unit cost guidance cash cost per unit revised previously disclosed",
+            ),
+        ),
+        (
+            r"divest|stake sale|proceeds|consideration",
+            (
+                "purchase consideration equity value enterprise value net cash proceeds adjustments",
+            ),
+        ),
+        (
+            r"domestic demand|retail sales|unemployment rate",
+            (
+                "real final domestic demand household consumption growth",
+                "volume terms retail sales real growth employment unemployment rate",
+            ),
+        ),
+        (
+            r"remittal|tribunal|regulatory remedy|disposal requirement|competition authority",
+            (
+                "relevant markets competition constraints online retail suppliers evidence",
+                "final conclusion remedy divestiture full disposal required substantial lessening of competition",
+            ),
+        ),
+        (
+            r"rate decision|target range|monetary policy",
+            (
+                "decision target range dissent preferred incoming inflation employment balance of risks",
+            ),
+        ),
+    ]
+    return [
+        find
+        for pattern, queries in angles
+        if re.search(pattern, question, re.IGNORECASE)
+        for find in queries
+    ]
+
+
+def find_primary(initial, candidates, question, cutoff, *, chars=3600):
+    """Search within the most relevant original publisher edition for a requested financial distinction."""
+    angles = financial_angles(question)
+    if not angles:
+        return {}
+    publishers = [p for p in initial.values() if p.kind == "publisher_pdf"]
+    if not publishers:
+        return {}
+    # Prefer the edition represented most often among selected passages; break ties by original rank.
+    counts = Counter(p.edition for p in publishers)
+    editions = sorted(counts, key=lambda u: -counts[u])[:2]
+    selected = set(initial.values())
+    pool = [p for p in candidates if p.edition in editions and p not in selected]
+    return select(pool, angles, cutoff, limit=2 * len(angles), chars=chars)
