@@ -424,6 +424,38 @@ class WorkflowTests(unittest.TestCase):
 
 
 class PilotTests(unittest.TestCase):
+    def test_open_web_registration_funding_and_weak_grade(self):
+        fixed, web = pilot.prepare(), pilot.prepare("public-web")
+        self.assertEqual(web["maximum_first_pilot_usd"], "2.00")
+        self.assertNotEqual(
+            fixed["assignments"][0]["registration"],
+            web["assignments"][0]["registration"],
+        )
+        self.assertEqual(
+            [r["first_request_sha256"] for r in fixed["assignments"]],
+            [r["first_request_sha256"] for r in web["assignments"]],
+        )
+        with (
+            tempfile.TemporaryDirectory() as td,
+            self.assertRaisesRegex(ValueError, "funding"),
+        ):
+            pilot.launch(
+                Decimal(140),
+                Decimal(4),
+                Decimal(2),
+                web["assignments"][0]["registration"],
+                lambda: self.fail("provider opened"),
+                directory=Path(td),
+                source_mode="public-web",
+                accounting=lambda: {
+                    "settled_estimate_usd": "138.9301349",
+                    "outstanding_usd": "0.008229375",
+                },
+            )
+        from evaluations.financegym_v2.evaluator.benchmark_audit import gate_example
+
+        self.assertFalse(gate_example()["enough_for_broader_trial"])
+
     def test_paired_tickets_and_inputs(self):
         tasks = pilot.schedule()
         self.assertEqual(tasks, pilot.schedule())
@@ -569,6 +601,51 @@ class MeteredPilotTests(unittest.TestCase):
             self.assertEqual(
                 (second_provider.counted, second_provider.generated), (0, 0)
             )
+
+    def test_web_mode_binds_replays_and_detects_changed_search_before_dispatch(self):
+        from evaluations.financegym_v2.web_session import WebSession
+
+        ticket = {**self.ticket, "source_mode": "public-web"}
+        folder = self.dest.parent / "web-team"
+        session = WebSession(self.task, folder)
+        with (
+            patch.object(pilot, "schedule", return_value=[ticket]),
+            patch("evaluations.financegym_v2.web_session.PublicGateway") as transport,
+        ):
+            search = transport.return_value
+            search.health = []
+            search.return_value = self.library
+            first_provider = self.provider()
+            first = pilot.run_assignment(ticket, self.dest, first_provider, session)
+            self.assertEqual(first[0]["state"], "complete")
+            self.assertEqual(first_provider.generated, 5)
+            self.assertEqual(search.call_count, 1)
+            args = search.call_args.args
+            self.assertTrue(args[0][0].query)
+            self.assertEqual(args[1], self.task.cutoff)
+            self.assertEqual(search.library, [])
+            transport.side_effect = AssertionError("Replay opened public web")
+            second_provider = self.provider()
+            self.assertEqual(
+                pilot.run_assignment(
+                    ticket, self.dest, second_provider, WebSession(self.task, folder)
+                ),
+                first,
+            )
+            self.assertEqual(second_provider.generated, 0)
+            record = json.loads((self.dest / "run.json").read_bytes())
+            (key,) = record["web_receipts"]
+            receipt = folder / (key + ".json")
+            body = json.loads(receipt.read_bytes())
+            self.assertEqual(body["request"]["max_date"], self.task.cutoff)
+            self.assertTrue(body["passages"])
+            body["passages"][0]["text"] = "edited after release"
+            receipt.write_text(json.dumps(body))
+            with self.assertRaisesRegex(ValueError, "receipt changed"):
+                pilot.run_assignment(
+                    ticket, self.dest, second_provider, WebSession(self.task, folder)
+                )
+            self.assertEqual(second_provider.generated, 0)
 
     def test_interrupted_dispatch_preserves_reservation_on_resume(self):
         with patch.object(pilot, "schedule", return_value=[self.ticket]):
@@ -1038,6 +1115,12 @@ class QualifiedTests(unittest.TestCase):
 
 class FullScheduleTests(unittest.TestCase):
     def test_whole_funded_schedule_exhaustion_grading_and_resume_offline(self):
+        self.exercise_funded_schedule("registered")
+
+    def test_public_web_schedule_exhaustion_grading_and_resume_offline(self):
+        self.exercise_funded_schedule("public-web")
+
+    def exercise_funded_schedule(self, source_mode):
         from evaluations.financegym_v2.evaluator import grade, scoring
 
         class OverLimit:
@@ -1097,17 +1180,34 @@ class FullScheduleTests(unittest.TestCase):
         provider = OverLimit()
         with (
             tempfile.TemporaryDirectory() as td,
-            patch.object(pilot, "local_passages", return_value=[]),
+            patch.object(pilot, "local_passages", return_value=[]) as library,
+            patch(
+                "evaluations.financegym_v2.web_session.PublicGateway"
+            ) as gateway_factory,
         ):
+            gateway_factory.return_value.health = []
+            gateway_factory.return_value.return_value = []
             opts = {
                 "directory": Path(td),
+                "source_mode": source_mode,
                 "accounting": lambda: {
                     "settled_estimate_usd": "0",
                     "outstanding_usd": "0",
                 },
             }
-            funded = (Decimal(10), Decimal(4), Decimal(2), pilot.registration())
+            funded = (
+                Decimal(10),
+                Decimal(4),
+                Decimal(2),
+                pilot.schedule(source_mode)[0]["registration"],
+            )
             answers = pilot.launch(*funded, lambda: provider, **opts)
+            if source_mode == "public-web":
+                library.assert_not_called()
+                self.assertGreater(gateway_factory.return_value.call_count, 0)
+            gateway_factory.side_effect = AssertionError(
+                "Replay opened a network gateway"
+            )
             self.assertEqual(len(answers), 8)
             self.assertEqual(
                 {r["state"] for r in answers.values()}, {"failed", "withheld"}
@@ -1116,7 +1216,7 @@ class FullScheduleTests(unittest.TestCase):
                 *funded, lambda: self.fail("Replayed trial opened provider"), **opts
             )
             self.assertEqual(replay, answers)
-            records, costs = grade.assemble(Path(td))
+            records, costs = grade.assemble(Path(td), source_mode)
             masked, key = checks.blind_packets(records, b"private offline fixture key")
             sheets = scoring.score_sheets(masked, key)
             for sheet in sheets.values():
@@ -1131,7 +1231,7 @@ class FullScheduleTests(unittest.TestCase):
             # Exercise the operator's normal command entries over the same eight durable runs.
             export = Path(td) / "grading"
             with patch.object(grade, "RUNS", Path(td)), redirect_stdout(io.StringIO()):
-                grade.main(["prepare", str(export)])
+                grade.main(["prepare", str(export), "--source-mode", source_mode])
                 reader = export / "reader"
                 self.assertEqual(
                     {p.name for p in reader.iterdir()},
@@ -1152,7 +1252,16 @@ class FullScheduleTests(unittest.TestCase):
                     sheet["predicted_direction"] = "undetermined"
                 graded = reader / "graded.json"
                 graded.write_bytes(w.json_bytes(sheets))
-                grade.main(["score", str(export), "--graded-sheet", str(graded)])
+                grade.main(
+                    [
+                        "score",
+                        str(export),
+                        "--graded-sheet",
+                        str(graded),
+                        "--source-mode",
+                        source_mode,
+                    ]
+                )
                 report = json.loads((export / "operator/comparison.json").read_bytes())
                 self.assertEqual(
                     (len(report["rows"]), report["file_sha256"]),

@@ -4,10 +4,12 @@ import json
 import re
 from datetime import datetime
 from http.client import HTTPException
+from io import BytesIO
 from pathlib import Path
 from urllib.error import URLError
 from urllib.parse import urlsplit
 
+from pypdf import PdfReader
 from pypdf.errors import PyPdfError
 
 from scripts.disney_hulu_case import CaseError
@@ -16,6 +18,7 @@ from scripts.run_checkpoint import publish
 from scripts.sol_baseline import json_bytes
 from scripts.temporal_web import PublicHttp, candidates
 
+from . import publisher_search
 from .evidence import (
     archived_passages,
     day,
@@ -60,7 +63,23 @@ PUBLISHERS = (
 )
 
 
-def direct_edition(url, cutoff):
+def bea_lead(url, cutoff):
+    parsed = urlsplit(url)
+    if (
+        parsed.scheme != "https"
+        or parsed.netloc != "www.bea.gov"
+        or parsed.query
+        or parsed.fragment
+    ):
+        return None
+    match = re.fullmatch(
+        r"/sites/default/files/(20\d\d-(?:0[1-9]|1[0-2]))/gdp[1-4]q\d{2}[-_](?:adv|2nd|3rd)\.pdf",
+        parsed.path,
+    )
+    return match[1] if match and match[1] <= cutoff[:7] else None
+
+
+def direct_edition(url, cutoff, raw=None):
     parts = urlsplit(url)
     if (
         parts.scheme != "https"
@@ -69,6 +88,33 @@ def direct_edition(url, cutoff):
         or parts.netloc != parts.hostname
     ):
         return None
+    month = bea_lead(url, cutoff)
+    if month and raw and raw.startswith(b"%PDF-"):
+        # A GDP release URL dates only the month. The publisher's embargo dateline
+        # supplies the exact public day. A future release mentioned later on p.1 is ineligible.
+        pages = PdfReader(BytesIO(raw)).pages
+        if not pages:
+            return None
+        header = " ".join((pages[0].extract_text() or "").split())[:800]
+        witness = re.search(
+            r"\bEMBARGOED UNTIL RELEASE AT\b.{0,70}?\b([A-Z][a-z]+ \d{1,2}, 20\d\d)\b",
+            header,
+            re.IGNORECASE,
+        )
+        if not witness or "gross domestic product" not in header.casefold():
+            return None
+        published = datetime.strptime(witness[1], "%B %d, %Y").date()
+        if published.strftime("%Y-%m") != month or published > day(cutoff):
+            return None
+        return {
+            "id": parts.path.rsplit("/", 1)[-1],
+            "date": published.isoformat(),
+            "available": published.isoformat(),
+            "title": f"Bureau of Economic Analysis GDP release of {published}",
+            "publisher": "Bureau of Economic Analysis",
+            "zone": "America/New_York",
+            "url": url,
+        }
     for host, publisher, zone, pattern, fmt in PUBLISHERS:
         if parts.hostname != host:
             continue
@@ -111,6 +157,8 @@ class PublicGateway:
         )
         self.library = None
         self.health = []
+        self.publisher_attempts = {}
+        self.blocked_publishers = {}
 
     def _archive_search(self, job, cutoff):
         options = {
@@ -143,6 +191,173 @@ class PublicGateway:
             },
         }
 
+    def _publisher_record(self, job, found, cutoff):
+        key = digest(json_bytes([cutoff, job.query]))
+        manifest = self.directory / f"publishers-v3-{key}.json"
+        if manifest.exists():
+            return json.loads(manifest.read_bytes())
+        entries, failures, counts = {}, {}, {}
+        for prefix in ("publishers-v2-", "publishers-"):
+            old = self.directory / (prefix + key + ".json")
+            if old.exists():
+                for row in json.loads(old.read_bytes())["entries"]:
+                    self._saved_pdf(row, cutoff)
+                    entries[row["url"]] = row
+                break
+        attempted = set()
+        blocked = self.blocked_publishers
+        substantive_hosts = set()
+        end = day(cutoff)
+        query = job.query
+        context = query + " " + self.task.question
+
+        def eligible(row, passages):
+            host = urlsplit(row["url"]).hostname
+            if (end - day(row["date"])).days <= 14 and publisher_search.substantive(
+                host, context, passages
+            ):
+                substantive_hosts.add(host)
+
+        for row in entries.values():
+            eligible(row, self._saved_pdf(row, cutoff))
+
+        def try_url(url, stage):
+            row = direct_edition(url, cutoff)
+            if not row and not bea_lead(url, cutoff):
+                return False
+            url = row["url"] if row else url
+            if url in attempted or len(entries) >= 4:
+                return False
+            host = urlsplit(url).hostname
+            if host in blocked or url in entries:
+                return False
+            attempted.add(url)
+            counts[stage] = counts.get(stage, 0) + 1
+            is_pdf = False
+            try:
+                cached = self.publisher_attempts.get(url)
+                if cached is False:
+                    return False
+                if cached:
+                    row = cached
+                    passages = self._saved_pdf(row, cutoff)
+                    is_pdf = True
+                else:
+                    raw = self.publisher_http(url, max_bytes=18_000_000)
+                    is_pdf = raw.startswith(b"%PDF-")
+                    if row is None:
+                        row = direct_edition(url, cutoff, raw)
+                        if row is None:
+                            raise ValueError("No eligible publisher release dateline")
+                    row["sha256"] = digest(raw)
+                    passages = pdf_passages(row, raw)
+                    if not passages:
+                        raise ValueError("No usable dated PDF passages")
+                    publish(self.directory / (row["sha256"] + ".pdf"), raw)
+                    self.publisher_attempts[url] = row
+                entries[url] = row
+                eligible(row, passages)
+            except (
+                OSError,
+                HTTPException,
+                ValueError,
+                RuntimeError,
+                PyPdfError,
+            ) as exc:
+                reason = getattr(exc, "code", type(exc).__name__)
+                if reason in (404, 410):
+                    self.publisher_attempts[url] = False
+                else:
+                    failures[host] = reason
+                if reason in (403, 429) or isinstance(
+                    exc, (TimeoutError, ConnectionError)
+                ):
+                    blocked[host] = reason
+            return is_pdf
+
+        def search(query, tag):
+            try:
+                return candidates(self.http, query, cutoff)
+            except (OSError, HTTPException, ValueError) as exc:
+                failures[tag] = getattr(exc, "code", type(exc).__name__)
+                return []
+
+        for url in [
+            *search(query, "publisher_discovery"),
+            *(s.get("proof", {}).get("original_url", "") for s in found["sources"]),
+        ]:
+            if len(attempted) >= 4:
+                break
+            try_url(url, "public_search")
+        for host, path in publisher_search.routes(context):
+            if host in substantive_hosts or host in blocked or len(entries) >= 4:
+                continue
+            scoped = search(
+                f"site:{host}{path} {query} filetype:pdf", "publisher_site_search"
+            )
+            for url in scoped[:6]:
+                if urlsplit(url).hostname == host:
+                    try_url(url, "publisher_site_search")
+            if host in substantive_hosts or host in blocked or len(entries) >= 4:
+                continue
+            # Bounded, date-addressed earnings series first. No unverified response becomes evidence.
+            for url in publisher_search.calendar_urls(host, context, end):
+                exists = try_url(url, "release_calendar")
+                if (
+                    host == "www.nintendo.co.jp"
+                    and exists
+                    and host not in substantive_hosts
+                ):
+                    for suffix in ("_2e.pdf", "_3e.pdf", "_4e.pdf", "_5e.pdf"):
+                        try_url(
+                            url.removesuffix("e.pdf") + suffix, "release_supplement"
+                        )
+                        if host in substantive_hosts or host in blocked:
+                            break
+                if host in substantive_hosts or host in blocked or len(entries) >= 4:
+                    break
+            if host in substantive_hosts or host in blocked or len(entries) >= 4:
+                continue
+            try:
+                leads = publisher_search.archived_links(self.http, host, path, end)
+                for url in sorted(
+                    (u for u in leads if bea_lead(u, cutoff)), reverse=True
+                )[:4]:
+                    try_url(url, "archive_index")
+                rows = [r for u in leads if (r := direct_edition(u, cutoff))]
+                for row in sorted(rows, key=lambda r: r["date"], reverse=True)[:4]:
+                    try_url(row["url"], "archive_index")
+            except (OSError, HTTPException, ValueError) as exc:
+                failures["publisher_archive_index"] = getattr(
+                    exc, "code", type(exc).__name__
+                )
+        record = {
+            "entries": list(entries.values()),
+            "failures": {
+                **{
+                    h: blocked[h]
+                    for h, _ in publisher_search.routes(context)
+                    if h in blocked
+                },
+                **failures,
+            },
+            "lookups": counts,
+        }
+        publish(manifest, json_bytes(record))
+        return record
+
+    def _saved_pdf(self, row, cutoff):
+        if not re.fullmatch(r"[0-9a-f]{64}", row["sha256"]):
+            raise CaseError("Invalid publisher object hash")
+        raw = (self.directory / (row["sha256"] + ".pdf")).read_bytes()
+        if {k: v for k, v in row.items() if k != "sha256"} != direct_edition(
+            row["url"], cutoff, raw
+        ):
+            raise ValueError(
+                "Unapproved publisher edition or changed publisher provenance"
+            )
+        return pdf_passages(row, raw)
+
     def __call__(self, jobs, cutoff):
         if self.task.cutoff != cutoff:
             raise ValueError("Gateway cutoff changed")
@@ -152,78 +367,15 @@ class PublicGateway:
         for job in jobs:
             found = self._archive_search(job, cutoff)
             passages.extend(archived_passages(found, cutoff))
-            failures = {}
-            cache_id = digest(json_bytes([cutoff, job.query]))
-            previous = self.directory / f"publishers-{cache_id}.json"
-            manifest = self.directory / f"publishers-v2-{cache_id}.json"
-            entries = []
-            if not manifest.exists() and previous.exists():
-                old = json.loads(previous.read_bytes())
-                # Old default transport rejected publisher hosts before opening a connection.
-                # Reuse successful evidence and keep the original receipt intact.
-                if any(
-                    old["failures"].get(host) == "CaseError" for host, *_ in PUBLISHERS
-                ):
-                    entries = list(old["entries"])
-                else:
-                    manifest = previous
-            if not manifest.exists():
-                try:
-                    urls = candidates(self.http, job.query, cutoff)
-                except (OSError, HTTPException, ValueError, CaseError) as error:
-                    urls = []
-                    failures["publisher_discovery"] = getattr(
-                        error, "code", type(error).__name__
-                    )
-                requested = {r["url"] for r in entries}
-                for url in urls:
-                    if len(requested) >= 4:
-                        break
-                    row = direct_edition(url, cutoff)
-                    if not row or row["url"] in requested:
-                        continue
-                    requested.add(row["url"])
-                    try:
-                        raw = self.publisher_http(row["url"], max_bytes=18_000_000)
-                        row["sha256"] = digest(raw)
-                        pdf_passages(row, raw)
-                        publish(self.directory / (row["sha256"] + ".pdf"), raw)
-                        entries.append(row)
-                    except (
-                        OSError,
-                        HTTPException,
-                        ValueError,
-                        CaseError,
-                        RuntimeError,
-                        PyPdfError,
-                    ) as error:
-                        failures[urlsplit(row["url"]).hostname] = getattr(
-                            error, "code", type(error).__name__
-                        )
-                publish(
-                    manifest, json_bytes({"entries": entries, "failures": failures})
-                )
-            record = json.loads(manifest.read_bytes())
+            record = self._publisher_record(job, found, cutoff)
             for row in record["entries"]:
-                if not direct_edition(row["url"], cutoff) or day(
-                    row["available"]
-                ) > day(cutoff):
-                    raise ValueError("Unapproved publisher edition in cache")
-                if not re.fullmatch(r"[0-9a-f]{64}", row["sha256"]):
-                    raise ValueError("Invalid publisher object hash")
-                expected = direct_edition(row["url"], cutoff)
-                if {k: v for k, v in row.items() if k != "sha256"} != expected:
-                    raise ValueError("Changed publisher provenance")
-                passages.extend(
-                    pdf_passages(
-                        row, (self.directory / (row["sha256"] + ".pdf")).read_bytes()
-                    )
-                )
+                passages.extend(self._saved_pdf(row, cutoff))
             self.health.append(
                 {
                     "query": job.query,
                     "archive_sources": len(found["sources"]),
                     "direct_editions": len(record["entries"]),
+                    "publisher_lookups": record["lookups"],
                     "failures": {**record["failures"], **found["service_failures"]},
                 }
             )

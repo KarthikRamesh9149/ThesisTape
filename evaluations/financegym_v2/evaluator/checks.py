@@ -344,6 +344,11 @@ def acceptance(result):
         or len(result["locked_transfer"]) != 24
     ):
         raise ValueError("Incomplete pilot or transfer populations")
+    pilot_hits = result["pilot_question_only_retrieval"]
+    if any(
+        pilot_hits[k] != 12 for k in ("selected_pre_witnesses", "with_fixed_page_opens")
+    ):
+        raise ValueError("A registered pilot passage no longer reaches the writer")
     # Keep the original transfer denominators and the previously recorded evidence reach.
     for split, total, prior_hits in (("transfer", 36, 34), ("locked_transfer", 72, 69)):
         rows = result[split]

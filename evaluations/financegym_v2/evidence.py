@@ -21,6 +21,14 @@ from scripts.focused_archive import check_source, terms
 from scripts.run_checkpoint import publish
 from scripts.temporal_web import NoRedirect
 
+from .filing_pages import (
+    INTENTS,
+    disclosure_rows,
+    missing_formula_rows,
+    row_chunks,
+    statement_rows,
+)
+
 ROOT = Path(__file__).resolve().parent
 CACHE = ROOT.parents[1] / "runs/financegym-v2/editions"
 
@@ -123,18 +131,18 @@ def page_chunks(page, plain=None):
     """Keep the narrative reading order and offer the publisher's column layout for numerical tables."""
     original = (page.extract_text() or "") if plain is None else plain
     layout = page.extract_text(extraction_mode="layout") or ""
+    # PDF layout padding can contain thousands of spaces. Split columns once per line.
     table_lines = sum(
-        len(re.findall(r"(?:^|\s{2,})[$(−-]?\d[\d,.]*", line)) >= 3
+        sum(bool(re.match(r"[$(−-]?\d", col)) for col in re.split(r"\s{2,}", line)) >= 3
         for line in layout.splitlines()
     )
     variants = [original] if original else [layout]
     if original and table_lines >= 2 and clean(layout) != clean(original):
         variants.append(layout)
-    return tuple(
-        dict.fromkeys(
-            block for text in variants for block in chunks(text) if len(block) >= 20
-        )
-    )
+    blocks = [block for text in variants for block in chunks(text) if len(block) >= 20]
+    if table_lines >= 2:
+        blocks.extend(row for row in row_chunks(layout) if len(row) >= 20)
+    return tuple(dict.fromkeys(blocks))
 
 
 def printed_date(d, text):
@@ -304,6 +312,12 @@ def select(candidates, queries, cutoff, *, limit=16, chars=11500):
     # The top result for a new sub-clause gets a chance before second results for broad queries.
     lists = rank_queries
     chosen, counts, cost = [], Counter(), 0
+    if limit >= 4:
+        for i in statement_rows(rows, queries, min(5, limit // 3)):
+            if cost + len(rows[i].text) <= chars:
+                chosen.append(i)
+                counts[rows[i].edition] += 1
+                cost += len(rows[i].text)
     while len(chosen) < limit:
         before = len(chosen)
         for ranked in lists:
@@ -415,8 +429,6 @@ def financial_angles(question):
 def find_primary(initial, candidates, question, cutoff, *, chars=3600):
     """Search within the most relevant original publisher edition for a requested financial distinction."""
     angles = financial_angles(question)
-    if not angles:
-        return {}
     publishers = [p for p in initial.values() if p.kind == "publisher_pdf"]
     if not publishers:
         return {}
@@ -424,5 +436,42 @@ def find_primary(initial, candidates, question, cutoff, *, chars=3600):
     counts = Counter(p.edition for p in publishers)
     editions = sorted(counts, key=lambda u: -counts[u])[:2]
     selected = set(initial.values())
-    pool = [p for p in candidates if p.edition in editions and p not in selected]
-    return select(pool, angles, cutoff, limit=2 * len(angles), chars=chars)
+    end = day(cutoff)
+    pool = [
+        p
+        for p in candidates
+        if p.edition in editions
+        and p not in selected
+        and p.kind == "publisher_pdf"
+        and day(p.available) <= end
+        and urlsplit(p.url).scheme == "https"
+        and urlsplit(p.url).hostname
+    ]
+    long_filing = len({(p.edition, p.locator) for p in pool}) >= 18
+    direct = (
+        missing_formula_rows(publishers, pool, question, min(800, chars))
+        if long_filing
+        else []
+    )
+    chars -= sum(len(p.text) for p in direct)
+    disclosures = disclosure_rows(pool, question, chars if not angles else chars // 3)
+    direct.extend(disclosures)
+    chars -= sum(len(p.text) for p in disclosures)
+    pool = [p for p in pool if p not in direct]
+    if long_filing:
+        for family, intent in INTENTS.items():
+            if intent.search(question):
+                angles.append(
+                    {
+                        "income": "consolidated statements of income earnings revenue net sales operating income cost of sales",
+                        "balance": "consolidated balance sheets current assets liabilities equity inventories receivables",
+                        "cash": "consolidated statements of cash flows operating investing financing activities additions property equipment",
+                    }[family]
+                    + " "
+                    + question
+                )
+    if angles and chars > 0:
+        direct.extend(
+            select(pool, angles, cutoff, limit=2 * len(angles), chars=chars).values()
+        )
+    return {f"P{i}": p for i, p in enumerate(direct, 1)}

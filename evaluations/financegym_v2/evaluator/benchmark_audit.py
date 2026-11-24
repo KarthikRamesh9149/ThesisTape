@@ -3,14 +3,17 @@
 import argparse
 import json
 import os
+import re
 import sys
 from collections import Counter, defaultdict
 from concurrent.futures import ProcessPoolExecutor
+from contextlib import nullcontext
 from datetime import UTC, datetime
 from io import BytesIO
 from pathlib import Path
 from statistics import median
 from tempfile import TemporaryDirectory
+from unittest.mock import patch
 from zipfile import ZipFile
 
 from pypdf import PdfReader
@@ -267,11 +270,14 @@ def gate_example():
     return paired_gate(rows, expected_ids=ids)
 
 
-def check_pdf(row):
+def check_pdf(row, *, url=None, cutoff=None):
     """Evaluator control for whether the publisher's current bytes satisfy the historical edition rules."""
-    item = {"url": row["url"]}
+    item = {"url": row["url"] if row else url}
     try:
-        data = publisher_bytes(row["url"])
+        data = publisher_bytes(item["url"])
+        row = row or direct_edition(url, cutoff, data)
+        if row is None:
+            raise ValueError("No eligible publisher dateline")
         item["sha256"] = digest(data)
         item["eligible_passages"] = len(
             pdf_passages({**row, "sha256": item["sha256"]}, data)
@@ -281,7 +287,39 @@ def check_pdf(row):
     return item
 
 
-def discovery_probe(cutoff, question, query, title, expected):
+# Held on the evaluator side. Spaces are removed for matching because PDFs can fuse words and digits.
+DISCOVERY_WITNESSES = {
+    ("2022-09-22", "Federal Open Market Committee"): [
+        r"raisethetargetrange",
+        r"3to3-1/4percent",
+    ],
+    ("2024-07-20", "Retail sales"): [r"involumeterms,?retailsalesdecreased0\.7%inmay"],
+    ("2024-02-25", "Berkshire Hathaway"): [r"operatingearnings", r"8,481", r"37,350"],
+    ("2024-02-07", "Nintendo"): [
+        r"operatingprofit",
+        r"464(?:\.4|,41\d)",
+        r"410(?:\.5|,5\d\d)",
+    ],
+    ("2023-11-08", "Federal Open Market Committee"): [
+        r"maintainthetargetrange",
+        r"5-1/4to5-1/2percent",
+    ],
+    ("2023-08-28", "Retail sales"): [r"involumeterms,?retailsalesedgeddown0\.2%injune"],
+    ("2023-11-08", "Berkshire Hathaway"): [r"operatingearnings", r"10,761", r"7,651"],
+    ("2024-05-10", "Nintendo"): [
+        r"operatingprofit",
+        r"528(?:\.9|,941)",
+        r"504(?:\.3|,375)",
+    ],
+    ("2024-07-26", "Gross domestic product"): [
+        r"annualrateof2\.8percent",
+        r"consumerspending",
+        r"privateinventoryinvestment",
+    ],
+}
+
+
+def discovery_probe(cutoff, question, query, title, expected, *, empty_index=False):
     from scripts.research_desk_agent import Search
 
     if set(expected) & {r["url"] for r in editions()}:
@@ -291,8 +329,41 @@ def discovery_probe(cutoff, question, query, title, expected):
         folder = Path(tmp)
         gateway = PublicGateway(Task(question, cutoff), folder, CACHE)
         gateway.library = []
-        returned = gateway([job], cutoff)
-        (manifest,) = folder.glob("publishers-v2-*.json")
+        if empty_index:
+            # Exercise the real publisher transport with no search engine or archive leads.
+            # The task, cutoff, source admission and reader are identical to the live probe.
+            gateway._archive_search = lambda job, end: {
+                "request": {"max_date": end},
+                "sources": [],
+                "service_failures": {},
+            }
+            gateway.http = lambda *args, **kwargs: b"[]"
+        with (
+            patch("evaluations.financegym_v2.gateway.candidates", return_value=[])
+            if empty_index
+            else nullcontext()
+        ):
+            returned = gateway([job], cutoff)
+        queries = facets(question) or [question]
+        initial = select(returned, queries, cutoff)
+        selected = [
+            *initial.values(),
+            *open_pages(
+                initial, returned, fixed_page_requests(initial, queries), cutoff
+            ).values(),
+            *find_primary(initial, returned, question, cutoff).values(),
+        ]
+        pages = defaultdict(list)
+        for passage in dict.fromkeys(selected):
+            if passage.edition in expected and passage.kind == "publisher_pdf":
+                pages[passage.url].append(passage.text)
+        tests = DISCOVERY_WITNESSES[(cutoff, title)]
+        witnesses = []
+        for url, items in sorted(pages.items()):
+            text = " ".join(items).casefold()
+            if all(re.search(pattern, text.replace(" ", "")) for pattern in tests):
+                witnesses.append(url)
+        (manifest,) = folder.glob("publishers-v3-*.json")
         entries = json.loads(manifest.read_bytes())["entries"]
         return {
             **gateway.health[0],
@@ -300,6 +371,9 @@ def discovery_probe(cutoff, question, query, title, expected):
             "question": question,
             "expected_pdfs": expected,
             "found_expected_direct_pdf": any(r["url"] in expected for r in entries),
+            "expected_in_writer_context": bool(pages),
+            "complete_writer_witness_pages": witnesses,
+            "required_witnesses": tests,
             "archive_publishers": sorted(
                 {
                     p.publisher
@@ -312,7 +386,8 @@ def discovery_probe(cutoff, question, query, title, expected):
             ],
             # These direct checks run after discovery and cannot supply evidence to it.
             "expected_edition_checks": [
-                check_pdf(direct_edition(url, cutoff)) for url in expected
+                check_pdf(direct_edition(url, cutoff), url=url, cutoff=cutoff)
+                for url in expected
             ],
         }
 
@@ -376,10 +451,66 @@ def live_publishers():
             ],
         ),
     ]
+    additional = [
+        (
+            "2024-07-26",
+            "According to the advance estimate, how fast did US real GDP grow in the second quarter of 2024 and what did consumer spending and inventories contribute?",
+            "US real GDP second quarter 2024 advance estimate consumer spending inventories",
+            "Gross domestic product",
+            ["https://www.bea.gov/sites/default/files/2024-07/gdp2q24-adv.pdf"],
+        ),
+        (
+            "2023-11-08",
+            "What was the Federal Reserve's November decision on the policy rate?",
+            "Federal Reserve November 2023 FOMC rate decision",
+            "Federal Open Market Committee",
+            [
+                "https://www.federalreserve.gov/monetarypolicy/files/monetary20231101a1.pdf"
+            ],
+        ),
+        (
+            "2023-08-28",
+            "How did Canadian retail sales develop in June 2023?",
+            "Statistics Canada June 2023 retail trade volume June sales",
+            "Retail sales",
+            [
+                "https://www150.statcan.gc.ca/n1/daily-quotidien/230823/dq230823a-eng.pdf"
+            ],
+        ),
+        (
+            "2023-11-08",
+            "How did Berkshire Hathaway's third-quarter operating earnings change in 2023?",
+            "Berkshire Hathaway third quarter 2023 operating earnings insurance",
+            "Berkshire Hathaway",
+            ["https://www.berkshirehathaway.com/news/nov0423.pdf"],
+        ),
+        (
+            "2024-05-10",
+            "How did Nintendo's operating profit change in the fiscal year ending March 2024?",
+            "Nintendo fiscal year ending March 2024 operating profit results",
+            "Nintendo",
+            [
+                "https://www.nintendo.co.jp/ir/pdf/2024/240507e.pdf",
+                "https://www.nintendo.co.jp/ir/pdf/2024/240507_4e.pdf",
+            ],
+        ),
+    ]
     return {
         "checked_utc": datetime.now(UTC).date().isoformat(),
+        "registration": registration(),
         "known_url_transport": checks,
-        "unseeded_discovery": [discovery_probe(*probe) for probe in probes],
+        "unseeded_discovery": [
+            {"set": label, **discovery_probe(*probe)}
+            for label, items in [
+                ("previous_audit", probes),
+                ("additional_events", additional),
+            ]
+            for probe in items
+        ],
+        "fed_without_search_or_archive_results": discovery_probe(
+            *next(p for p in additional if p[3] == "Federal Open Market Committee"),
+            empty_index=True,
+        ),
         "model_api_calls": 0,
     }
 

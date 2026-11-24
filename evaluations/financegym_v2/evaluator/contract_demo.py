@@ -105,7 +105,15 @@ def response(stage, prompt, limit):
             ),
         }
         if stage == "forecast.analyze":
-            result = {"hypotheses": [outlook["alternative"]]}
+            result = {
+                "hypotheses": [
+                    {
+                        "need": "R2",
+                        "call": outlook["base_case"],
+                        "countercase": outlook["alternative"],
+                    }
+                ]
+            }
         else:
             result = {
                 "answers": [

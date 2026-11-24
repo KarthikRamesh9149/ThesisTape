@@ -275,10 +275,10 @@
     "cases": 4,
     "method": "question clauses and original-page search, followed by the fixed page-opening policy from the earlier regression replay",
     "pre_witnesses": 12,
-    "selected_pre_witnesses": 10,
-    "with_fixed_page_opens": 10
+    "selected_pre_witnesses": 12,
+    "with_fixed_page_opens": 12
   },
-  "registration": "25e808f329ba2e0c5de01d8e147acf7627f8d9669cf25ec4f177da713a19ea76",
+  "registration": "5096f94c6ef875c306ca8d0abee9e457afb703d9d6b26c6a681d03b25820a9f3",
   "transfer": [
     {
       "case": "alleghany-merger-2022",

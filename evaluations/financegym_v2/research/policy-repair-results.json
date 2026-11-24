@@ -1,0 +1,752 @@
+{
+  "abstained": 0,
+  "actual": {
+    "higher": 11,
+    "lower": 6,
+    "within": 22
+  },
+  "evaluator_series": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=DFEDTARU&cosd=2021-01-01&coed=2025-12-20",
+  "forecasts": 39,
+  "meetings": 40,
+  "model_api_calls": 0,
+  "outcomes_sha256": "d7fc25489dbdc21c72d1461be083071f7b315f24af6ce19b7e9ba768a0c10043",
+  "rows": [
+    {
+      "actual": "within",
+      "basis": "express forward guidance",
+      "date": "2021-01-27",
+      "decision_witness": {
+        "passage": "P1",
+        "quote": "Committee decided to keep the target range"
+      },
+      "guidance_witness": {
+        "passage": "P1",
+        "quote": "expects it will be appropriate to maintain this target range until"
+      },
+      "no_change": "within",
+      "outcome_date": "2021-03-17",
+      "previous_action": "within",
+      "reference": "within",
+      "source_sha256": "df8c78e2b9ff0392706638142d81ab38920c0ff1ad273b34b9eb76ee88c1cb31",
+      "source_url": "https://www.federalreserve.gov/monetarypolicy/files/monetary20210127a1.pdf"
+    },
+    {
+      "actual": "within",
+      "basis": "express forward guidance",
+      "date": "2021-03-17",
+      "decision_witness": {
+        "passage": "P1",
+        "quote": "Committee decided to keep the target range"
+      },
+      "guidance_witness": {
+        "passage": "P1",
+        "quote": "expects it will be appropriate to maintain this target range until"
+      },
+      "no_change": "within",
+      "outcome_date": "2021-04-28",
+      "previous_action": "within",
+      "reference": "within",
+      "source_sha256": "51bdbed7bb1f39fbbb8ec5f508d2bcccae931d6cf656f2c3bf6a237f912653c3",
+      "source_url": "https://www.federalreserve.gov/monetarypolicy/files/monetary20210317a1.pdf"
+    },
+    {
+      "actual": "within",
+      "basis": "express forward guidance",
+      "date": "2021-04-28",
+      "decision_witness": {
+        "passage": "P1",
+        "quote": "Committee decided to keep the target range"
+      },
+      "guidance_witness": {
+        "passage": "P1",
+        "quote": "expects it will be appropriate to maintain this target range until"
+      },
+      "no_change": "within",
+      "outcome_date": "2021-06-16",
+      "previous_action": "within",
+      "reference": "within",
+      "source_sha256": "03db640168d1773bdd708d145ecf0958214779879c270aa2f9fb1f80f187ccc2",
+      "source_url": "https://www.federalreserve.gov/monetarypolicy/files/monetary20210428a1.pdf"
+    },
+    {
+      "actual": "within",
+      "basis": "express forward guidance",
+      "date": "2021-06-16",
+      "decision_witness": {
+        "passage": "P2",
+        "quote": "Committee decided to keep the target range"
+      },
+      "guidance_witness": {
+        "passage": "P1",
+        "quote": "expects it will be appropriate to maintain this target range until"
+      },
+      "no_change": "within",
+      "outcome_date": "2021-07-28",
+      "previous_action": "within",
+      "reference": "within",
+      "source_sha256": "39f39887577c39d3bd293f199e4e53ebe8e3934159d65e62b497b3d348057ffd",
+      "source_url": "https://www.federalreserve.gov/monetarypolicy/files/monetary20210616a1.pdf"
+    },
+    {
+      "actual": "within",
+      "basis": "express forward guidance",
+      "date": "2021-07-28",
+      "decision_witness": {
+        "passage": "P1",
+        "quote": "Committee decided to keep the target range"
+      },
+      "guidance_witness": {
+        "passage": "P1",
+        "quote": "expects it will be appropriate to maintain this target range until"
+      },
+      "no_change": "within",
+      "outcome_date": "2021-09-22",
+      "previous_action": "within",
+      "reference": "within",
+      "source_sha256": "a42e16b2c5fa616dc7b8b71f24169b9325135cc9ba2ce3c2492e8081521a8dea",
+      "source_url": "https://www.federalreserve.gov/monetarypolicy/files/monetary20210728a1.pdf"
+    },
+    {
+      "actual": "within",
+      "basis": "express forward guidance",
+      "date": "2021-09-22",
+      "decision_witness": {
+        "passage": "P2",
+        "quote": "Committee decided to keep the target range"
+      },
+      "guidance_witness": {
+        "passage": "P1",
+        "quote": "expects it will be appropriate to maintain this target range until"
+      },
+      "no_change": "within",
+      "outcome_date": "2021-11-03",
+      "previous_action": "within",
+      "reference": "within",
+      "source_sha256": "5f04a0bd564cb22503367079653c65c5a92dd91c3386d923037cea353129a404",
+      "source_url": "https://www.federalreserve.gov/monetarypolicy/files/monetary20210922a1.pdf"
+    },
+    {
+      "actual": "within",
+      "basis": "express forward guidance",
+      "date": "2021-11-03",
+      "decision_witness": {
+        "passage": "P1",
+        "quote": "Committee decided to keep the target range"
+      },
+      "guidance_witness": {
+        "passage": "P3",
+        "quote": "expects it will be appropriate to maintain this target range until"
+      },
+      "no_change": "within",
+      "outcome_date": "2021-12-15",
+      "previous_action": "within",
+      "reference": "within",
+      "source_sha256": "05830ff0f00a861442a81c9fc737596a25529d5f029a38b660aae71ee2ff2d07",
+      "source_url": "https://www.federalreserve.gov/monetarypolicy/files/monetary20211103a1.pdf"
+    },
+    {
+      "actual": "within",
+      "basis": "express forward guidance",
+      "date": "2021-12-15",
+      "decision_witness": {
+        "passage": "P1",
+        "quote": "Committee decided to keep the target range"
+      },
+      "guidance_witness": {
+        "passage": "P3",
+        "quote": "expects it will be appropriate to maintain this target range until"
+      },
+      "no_change": "within",
+      "outcome_date": "2022-01-26",
+      "previous_action": "within",
+      "reference": "within",
+      "source_sha256": "f26cd5c0ab7af30bbceaf0fdab6d8a35bbe77f805b6121a104e04da28209a45d",
+      "source_url": "https://www.federalreserve.gov/monetarypolicy/files/monetary20211215a1.pdf"
+    },
+    {
+      "actual": "higher",
+      "basis": "express forward guidance",
+      "date": "2022-01-26",
+      "decision_witness": {
+        "passage": "P1",
+        "quote": "Committee decided to keep the target range"
+      },
+      "guidance_witness": {
+        "passage": "P1",
+        "quote": "expects it will soon be appropriate to raise"
+      },
+      "no_change": "within",
+      "outcome_date": "2022-03-16",
+      "previous_action": "within",
+      "reference": "higher",
+      "source_sha256": "81b6336f6325fb41d651aa93a8844a8890c40c65350da5ac82df1f5bdd6f492a",
+      "source_url": "https://www.federalreserve.gov/monetarypolicy/files/monetary20220126a1.pdf"
+    },
+    {
+      "actual": "higher",
+      "basis": "express forward guidance",
+      "date": "2022-03-16",
+      "decision_witness": {
+        "passage": "P1",
+        "quote": "Committee decided to raise the target range"
+      },
+      "guidance_witness": {
+        "passage": "P1",
+        "quote": "anticipates that ongoing increases"
+      },
+      "no_change": "within",
+      "outcome_date": "2022-05-04",
+      "previous_action": "higher",
+      "reference": "higher",
+      "source_sha256": "f856240971b770727711519a87082a3e623f14102edd26cdc3a0fe2ea143556d",
+      "source_url": "https://www.federalreserve.gov/monetarypolicy/files/monetary20220316a1.pdf"
+    },
+    {
+      "actual": "higher",
+      "basis": "express forward guidance",
+      "date": "2022-05-04",
+      "decision_witness": {
+        "passage": "P1",
+        "quote": "Committee decided to raise the target range"
+      },
+      "guidance_witness": {
+        "passage": "P1",
+        "quote": "anticipates that ongoing increases"
+      },
+      "no_change": "within",
+      "outcome_date": "2022-06-15",
+      "previous_action": "higher",
+      "reference": "higher",
+      "source_sha256": "a4ade0244cf268ccacdc46614d055620089ec9a411b24f47cea073d15e9f4b3d",
+      "source_url": "https://www.federalreserve.gov/monetarypolicy/files/monetary20220504a1.pdf"
+    },
+    {
+      "actual": "higher",
+      "basis": "express forward guidance",
+      "date": "2022-06-15",
+      "decision_witness": {
+        "passage": "P2",
+        "quote": "Committee decided to raise the target range"
+      },
+      "guidance_witness": {
+        "passage": "P2",
+        "quote": "anticipates that ongoing increases"
+      },
+      "no_change": "within",
+      "outcome_date": "2022-07-27",
+      "previous_action": "higher",
+      "reference": "higher",
+      "source_sha256": "a883f6d7a6761822c48e9416fb6ee65815405e4ca6002e2a192edcb31691da65",
+      "source_url": "https://www.federalreserve.gov/monetarypolicy/files/monetary20220615a1.pdf"
+    },
+    {
+      "actual": "higher",
+      "basis": "express forward guidance",
+      "date": "2022-07-27",
+      "decision_witness": {
+        "passage": "P1",
+        "quote": "Committee decided to raise the target range"
+      },
+      "guidance_witness": {
+        "passage": "P2",
+        "quote": "anticipates that ongoing increases"
+      },
+      "no_change": "within",
+      "outcome_date": "2022-09-21",
+      "previous_action": "higher",
+      "reference": "higher",
+      "source_sha256": "cfac7f7a513c34d6b61a1f6af3352c48b18ddff898af7f6690cd981ce5f801e1",
+      "source_url": "https://www.federalreserve.gov/monetarypolicy/files/monetary20220727a1.pdf"
+    },
+    {
+      "actual": "higher",
+      "basis": "express forward guidance",
+      "date": "2022-09-21",
+      "decision_witness": {
+        "passage": "P1",
+        "quote": "Committee decided to raise the target range"
+      },
+      "guidance_witness": {
+        "passage": "P2",
+        "quote": "anticipates that ongoing increases"
+      },
+      "no_change": "within",
+      "outcome_date": "2022-11-02",
+      "previous_action": "higher",
+      "reference": "higher",
+      "source_sha256": "a5c0bafa34c4b8aff188cbebbba144be512fb975e7a6a844015acf442c02c6c9",
+      "source_url": "https://www.federalreserve.gov/monetarypolicy/files/monetary20220921a1.pdf"
+    },
+    {
+      "actual": "higher",
+      "basis": "express forward guidance",
+      "date": "2022-11-02",
+      "decision_witness": {
+        "passage": "P1",
+        "quote": "Committee decided to raise the target range"
+      },
+      "guidance_witness": {
+        "passage": "P2",
+        "quote": "anticipates that ongoing increases"
+      },
+      "no_change": "within",
+      "outcome_date": "2022-12-14",
+      "previous_action": "higher",
+      "reference": "higher",
+      "source_sha256": "3c0745c9cb654d951d22a9e73ce69bdc93b525a0ac5a749efcfbaf3331133715",
+      "source_url": "https://www.federalreserve.gov/monetarypolicy/files/monetary20221102a1.pdf"
+    },
+    {
+      "actual": "higher",
+      "basis": "express forward guidance",
+      "date": "2022-12-14",
+      "decision_witness": {
+        "passage": "P1",
+        "quote": "Committee decided to raise the target range"
+      },
+      "guidance_witness": {
+        "passage": "P2",
+        "quote": "anticipates that ongoing increases"
+      },
+      "no_change": "within",
+      "outcome_date": "2023-02-01",
+      "previous_action": "higher",
+      "reference": "higher",
+      "source_sha256": "3b5199df5abcca17c3bb8cf0e420b31e3f9e9a51cf577fd4da46ee050622b631",
+      "source_url": "https://www.federalreserve.gov/monetarypolicy/files/monetary20221214a1.pdf"
+    },
+    {
+      "actual": "higher",
+      "basis": "express forward guidance",
+      "date": "2023-02-01",
+      "decision_witness": {
+        "passage": "P1",
+        "quote": "Committee decided to raise the target range"
+      },
+      "guidance_witness": {
+        "passage": "P1",
+        "quote": "anticipates that ongoing increases"
+      },
+      "no_change": "within",
+      "outcome_date": "2023-03-22",
+      "previous_action": "higher",
+      "reference": "higher",
+      "source_sha256": "f6332f3880121bcbd2a235fbc83e8548a6298131264f558ccd56fd10af8b9956",
+      "source_url": "https://www.federalreserve.gov/monetarypolicy/files/monetary20230201a1.pdf"
+    },
+    {
+      "actual": "higher",
+      "basis": "continuation conditional on incoming data",
+      "date": "2023-03-22",
+      "decision_witness": {
+        "passage": "P1",
+        "quote": "Committee decided to raise the target range"
+      },
+      "guidance_witness": {
+        "passage": "P2",
+        "quote": "some additional policy firming may be appropriate"
+      },
+      "no_change": "within",
+      "outcome_date": "2023-05-03",
+      "previous_action": "higher",
+      "reference": "higher",
+      "source_sha256": "276b1450190013984e6ff5affdb803426f04a71bfbe20568afff412d903ece3b",
+      "source_url": "https://www.federalreserve.gov/monetarypolicy/files/monetary20230322a1.pdf"
+    },
+    {
+      "actual": "within",
+      "basis": "no-change comparator",
+      "date": "2023-05-03",
+      "decision_witness": {
+        "passage": "P1",
+        "quote": "Committee decided to raise the target range"
+      },
+      "guidance_witness": null,
+      "no_change": "within",
+      "outcome_date": "2023-06-14",
+      "previous_action": "higher",
+      "reference": "within",
+      "source_sha256": "f572c4ff81ac3a14ed14a3637877009ec14028cc8a0a24b20c9e0559873515a7",
+      "source_url": "https://www.federalreserve.gov/monetarypolicy/files/monetary20230503a1.pdf"
+    },
+    {
+      "actual": "higher",
+      "basis": "no-change comparator",
+      "date": "2023-06-14",
+      "decision_witness": {
+        "passage": "P1",
+        "quote": "Committee decided to maintain the target range"
+      },
+      "guidance_witness": null,
+      "no_change": "within",
+      "outcome_date": "2023-07-26",
+      "previous_action": "within",
+      "reference": "within",
+      "source_sha256": "0e0124a468bbc875df0728b2082fec149db10d2c7114f7d0dc94ded6fda232b9",
+      "source_url": "https://www.federalreserve.gov/monetarypolicy/files/monetary20230614a1.pdf"
+    },
+    {
+      "actual": "within",
+      "basis": "no-change comparator",
+      "date": "2023-07-26",
+      "decision_witness": {
+        "passage": "P1",
+        "quote": "Committee decided to raise the target range"
+      },
+      "guidance_witness": null,
+      "no_change": "within",
+      "outcome_date": "2023-09-20",
+      "previous_action": "higher",
+      "reference": "within",
+      "source_sha256": "663c1bc6ca3187a15399dbd7844224064e0cd665210ca47024bb3303f517ac9a",
+      "source_url": "https://www.federalreserve.gov/monetarypolicy/files/monetary20230726a1.pdf"
+    },
+    {
+      "actual": "within",
+      "basis": "no-change comparator",
+      "date": "2023-09-20",
+      "decision_witness": {
+        "passage": "P1",
+        "quote": "Committee decided to maintain the target range"
+      },
+      "guidance_witness": null,
+      "no_change": "within",
+      "outcome_date": "2023-11-01",
+      "previous_action": "within",
+      "reference": "within",
+      "source_sha256": "258875fea372eaa3bcf24311529eb21aa440e0bf973aedbe0166e911bb002dea",
+      "source_url": "https://www.federalreserve.gov/monetarypolicy/files/monetary20230920a1.pdf"
+    },
+    {
+      "actual": "within",
+      "basis": "no-change comparator",
+      "date": "2023-11-01",
+      "decision_witness": {
+        "passage": "P1",
+        "quote": "Committee decided to maintain the target range"
+      },
+      "guidance_witness": null,
+      "no_change": "within",
+      "outcome_date": "2023-12-13",
+      "previous_action": "within",
+      "reference": "within",
+      "source_sha256": "7de651346f83fffe1eee3371ce217e21fee76e67c963bf06ce5090d298de80a9",
+      "source_url": "https://www.federalreserve.gov/monetarypolicy/files/monetary20231101a1.pdf"
+    },
+    {
+      "actual": "within",
+      "basis": "no-change comparator",
+      "date": "2023-12-13",
+      "decision_witness": {
+        "passage": "P1",
+        "quote": "Committee decided to maintain the target range"
+      },
+      "guidance_witness": null,
+      "no_change": "within",
+      "outcome_date": "2024-01-31",
+      "previous_action": "within",
+      "reference": "within",
+      "source_sha256": "184b2656e813225e0489fda689e113520b2f255b9f2704adb0400421a4d797bd",
+      "source_url": "https://www.federalreserve.gov/monetarypolicy/files/monetary20231213a1.pdf"
+    },
+    {
+      "actual": "within",
+      "basis": "express forward guidance",
+      "date": "2024-01-31",
+      "decision_witness": {
+        "passage": "P1",
+        "quote": "Committee decided to maintain the target range"
+      },
+      "guidance_witness": {
+        "passage": "P2",
+        "quote": "does not expect it will be appropriate to reduce"
+      },
+      "no_change": "within",
+      "outcome_date": "2024-03-20",
+      "previous_action": "within",
+      "reference": "within",
+      "source_sha256": "e5a3eb8cf61b90c23fa0e7bd87f4ef4bb38388bc11ba699ac1ef6ac0283d779b",
+      "source_url": "https://www.federalreserve.gov/monetarypolicy/files/monetary20240131a1.pdf"
+    },
+    {
+      "actual": "within",
+      "basis": "express forward guidance",
+      "date": "2024-03-20",
+      "decision_witness": {
+        "passage": "P1",
+        "quote": "Committee decided to maintain the target range"
+      },
+      "guidance_witness": {
+        "passage": "P2",
+        "quote": "does not expect it will be appropriate to reduce"
+      },
+      "no_change": "within",
+      "outcome_date": "2024-05-01",
+      "previous_action": "within",
+      "reference": "within",
+      "source_sha256": "810ec4ef02de360d742e3f9705b653a81350337d032b582f62cbba7477e65513",
+      "source_url": "https://www.federalreserve.gov/monetarypolicy/files/monetary20240320a1.pdf"
+    },
+    {
+      "actual": "within",
+      "basis": "express forward guidance",
+      "date": "2024-05-01",
+      "decision_witness": {
+        "passage": "P1",
+        "quote": "Committee decided to maintain the target range"
+      },
+      "guidance_witness": {
+        "passage": "P1",
+        "quote": "does not expect it will be appropriate to reduce"
+      },
+      "no_change": "within",
+      "outcome_date": "2024-06-12",
+      "previous_action": "within",
+      "reference": "within",
+      "source_sha256": "fe6646ecc5c520330abf695c0011b6cf10d3e9c7502e48c4accb6d2b3e6a6a3e",
+      "source_url": "https://www.federalreserve.gov/monetarypolicy/files/monetary20240501a1.pdf"
+    },
+    {
+      "actual": "within",
+      "basis": "express forward guidance",
+      "date": "2024-06-12",
+      "decision_witness": {
+        "passage": "P1",
+        "quote": "Committee decided to maintain the target range"
+      },
+      "guidance_witness": {
+        "passage": "P2",
+        "quote": "does not expect it will be appropriate to reduce"
+      },
+      "no_change": "within",
+      "outcome_date": "2024-07-31",
+      "previous_action": "within",
+      "reference": "within",
+      "source_sha256": "97d04acc005e8f1e4d5f7073e6f8b3ca975fad369d6f14f2f823bef165a72dde",
+      "source_url": "https://www.federalreserve.gov/monetarypolicy/files/monetary20240612a1.pdf"
+    },
+    {
+      "actual": "lower",
+      "basis": "express forward guidance",
+      "date": "2024-07-31",
+      "decision_witness": {
+        "passage": "P1",
+        "quote": "Committee decided to maintain the target range"
+      },
+      "guidance_witness": {
+        "passage": "P2",
+        "quote": "does not expect it will be appropriate to reduce"
+      },
+      "no_change": "within",
+      "outcome_date": "2024-09-18",
+      "previous_action": "within",
+      "reference": "within",
+      "source_sha256": "dbf212778a5a566877f26c709489effab8bc8e09ad91984897e2676f20a2de06",
+      "source_url": "https://www.federalreserve.gov/monetarypolicy/files/monetary20240731a1.pdf"
+    },
+    {
+      "actual": "lower",
+      "basis": "continuation conditional on incoming data",
+      "date": "2024-09-18",
+      "decision_witness": {
+        "passage": "P2",
+        "quote": "Committee decided to lower the target range"
+      },
+      "guidance_witness": {
+        "passage": "P2",
+        "quote": "additional adjustments to the target range"
+      },
+      "no_change": "within",
+      "outcome_date": "2024-11-07",
+      "previous_action": "lower",
+      "reference": "lower",
+      "source_sha256": "415c291eb7e754b99349cd3a2b0c6561de8ef5258da9f037bbd0fc0564b22932",
+      "source_url": "https://www.federalreserve.gov/monetarypolicy/files/monetary20240918a1.pdf"
+    },
+    {
+      "actual": "lower",
+      "basis": "continuation conditional on incoming data",
+      "date": "2024-11-07",
+      "decision_witness": {
+        "passage": "P1",
+        "quote": "Committee decided to lower the target range"
+      },
+      "guidance_witness": {
+        "passage": "P2",
+        "quote": "additional adjustments to the target range"
+      },
+      "no_change": "within",
+      "outcome_date": "2024-12-18",
+      "previous_action": "lower",
+      "reference": "lower",
+      "source_sha256": "33b2da84c96683b7fff9f334b487baec3ebb150ffc5a0475b687544f9077640c",
+      "source_url": "https://www.federalreserve.gov/monetarypolicy/files/monetary20241107a1.pdf"
+    },
+    {
+      "actual": "within",
+      "basis": "continuation conditional on incoming data",
+      "date": "2024-12-18",
+      "decision_witness": {
+        "passage": "P1",
+        "quote": "Committee decided to lower the target range"
+      },
+      "guidance_witness": {
+        "passage": "P3",
+        "quote": "additional adjustments to the target range"
+      },
+      "no_change": "within",
+      "outcome_date": "2025-01-29",
+      "previous_action": "lower",
+      "reference": "lower",
+      "source_sha256": "9c21bc7aa2b6e8014ed3fac9d684093be0b8bf4cd61454579debc5e40b733ed0",
+      "source_url": "https://www.federalreserve.gov/monetarypolicy/files/monetary20241218a1.pdf"
+    },
+    {
+      "actual": "within",
+      "basis": "no-change comparator",
+      "date": "2025-01-29",
+      "decision_witness": {
+        "passage": "P1",
+        "quote": "Committee decided to maintain the target range"
+      },
+      "guidance_witness": null,
+      "no_change": "within",
+      "outcome_date": "2025-03-19",
+      "previous_action": "within",
+      "reference": "within",
+      "source_sha256": "fbb886257e82c1ef1c21b34f235dfe9435eefc902c04d53356874784d6691a21",
+      "source_url": "https://www.federalreserve.gov/monetarypolicy/files/monetary20250129a1.pdf"
+    },
+    {
+      "actual": "within",
+      "basis": "no-change comparator",
+      "date": "2025-03-19",
+      "decision_witness": {
+        "passage": "P2",
+        "quote": "Committee decided to maintain the target range"
+      },
+      "guidance_witness": null,
+      "no_change": "within",
+      "outcome_date": "2025-05-07",
+      "previous_action": "within",
+      "reference": "within",
+      "source_sha256": "994bda73108026f4b59cadfea19979bc1b4e14eec750d2315e9c66142158e509",
+      "source_url": "https://www.federalreserve.gov/monetarypolicy/files/monetary20250319a1.pdf"
+    },
+    {
+      "actual": "within",
+      "basis": "no-change comparator",
+      "date": "2025-05-07",
+      "decision_witness": {
+        "passage": "P1",
+        "quote": "Committee decided to maintain the target range"
+      },
+      "guidance_witness": null,
+      "no_change": "within",
+      "outcome_date": "2025-06-18",
+      "previous_action": "within",
+      "reference": "within",
+      "source_sha256": "b4af4f576ea67764285a6a1a663ff145f52b7be478eeff5153c508175355505b",
+      "source_url": "https://www.federalreserve.gov/monetarypolicy/files/monetary20250507a1.pdf"
+    },
+    {
+      "actual": "within",
+      "basis": "no-change comparator",
+      "date": "2025-06-18",
+      "decision_witness": {
+        "passage": "P1",
+        "quote": "Committee decided to maintain the target range"
+      },
+      "guidance_witness": null,
+      "no_change": "within",
+      "outcome_date": "2025-07-30",
+      "previous_action": "within",
+      "reference": "within",
+      "source_sha256": "fd5214f1d93b8289609fb5ac35c12108092d4c82c7dea0804ef8b60575166b7f",
+      "source_url": "https://www.federalreserve.gov/monetarypolicy/files/monetary20250618a1.pdf"
+    },
+    {
+      "actual": "lower",
+      "basis": "no-change comparator",
+      "date": "2025-07-30",
+      "decision_witness": {
+        "passage": "P1",
+        "quote": "Committee decided to maintain the target range"
+      },
+      "guidance_witness": null,
+      "no_change": "within",
+      "outcome_date": "2025-09-17",
+      "previous_action": "within",
+      "reference": "within",
+      "source_sha256": "a03d33f6c48a6e3b5d0c2cacb76c0792a517c99c6d900d0bb8f362145bc5e579",
+      "source_url": "https://www.federalreserve.gov/monetarypolicy/files/monetary20250730a1.pdf"
+    },
+    {
+      "actual": "lower",
+      "basis": "continuation conditional on incoming data",
+      "date": "2025-09-17",
+      "decision_witness": {
+        "passage": "P2",
+        "quote": "Committee decided to lower the target range"
+      },
+      "guidance_witness": {
+        "passage": "P2",
+        "quote": "additional adjustments to the target range"
+      },
+      "no_change": "within",
+      "outcome_date": "2025-10-29",
+      "previous_action": "lower",
+      "reference": "lower",
+      "source_sha256": "74f7ac62620517260433296be0c7c62037ec7013987859ba2583bffb28b2b8e9",
+      "source_url": "https://www.federalreserve.gov/monetarypolicy/files/monetary20250917a1.pdf"
+    },
+    {
+      "actual": "lower",
+      "basis": "continuation conditional on incoming data",
+      "date": "2025-10-29",
+      "decision_witness": {
+        "passage": "P3",
+        "quote": "Committee decided to lower the target range"
+      },
+      "guidance_witness": {
+        "passage": "P4",
+        "quote": "additional adjustments to the target range"
+      },
+      "no_change": "within",
+      "outcome_date": "2025-12-10",
+      "previous_action": "lower",
+      "reference": "lower",
+      "source_sha256": "a7ed111aafc91558c58ff47d594b6198bf616c9ffc48b3e61da640ba939a8efe",
+      "source_url": "https://www.federalreserve.gov/monetarypolicy/files/monetary20251029a1.pdf"
+    }
+  ],
+  "rule_sha256": "a072a9183068918ff0a05adaeae3a5a9148a640cf0dd3fff7fb8960ad7cb6d5a",
+  "scores": {
+    "no_change": {
+      "by_actual": {
+        "higher": 0,
+        "lower": 0,
+        "within": 22
+      },
+      "correct": 22
+    },
+    "previous_action": {
+      "by_actual": {
+        "higher": 9,
+        "lower": 4,
+        "within": 19
+      },
+      "correct": 32
+    },
+    "reference": {
+      "by_actual": {
+        "higher": 10,
+        "lower": 4,
+        "within": 21
+      },
+      "correct": 35
+    }
+  },
+  "sealed_predictions_sha256": "194bb967664b601ea3aad8ee8e91aed9d04a2d74c7b8463aca2081c7dba8ed0b",
+  "sources": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm"
+}

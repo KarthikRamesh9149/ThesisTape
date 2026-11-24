@@ -23,7 +23,7 @@ def main():
     subs = parser.add_subparsers(dest="action", required=True)
     f = subs.add_parser("fetch", help="download hash-pinned public publisher PDFs")
     f.add_argument("--with-evaluator", action="store_true")
-    subs.add_parser(
+    prep = subs.add_parser(
         "prepare", help="prepare the eight paid-boundary assignments without a provider"
     )
     subs.add_parser("demo", help="run the hand-authored Disney contract example")
@@ -35,6 +35,13 @@ def main():
         "funded-pilot",
         help="generate the registered eight reports using an explicitly funded pilot",
     )
+    for command in (prep, pay):
+        command.add_argument(
+            "--source-mode",
+            choices=("registered", "public-web"),
+            default="registered",
+            help="use identical pinned editions or let each arm search the dated web",
+        )
     for name in ["confirmed-project-cap", "confirmed-credits", "authorized-pilot-usd"]:
         pay.add_argument("--" + name, type=Decimal, required=True)
     pay.add_argument("--registration", required=True)
@@ -53,11 +60,12 @@ def main():
             args.authorized_pilot_usd,
             args.registration,
             lambda: OpenAIResponses(project_key(ROOT.parents[1] / ".env.local")),
+            source_mode=args.source_mode,
         )
     else:
         offline()
         if args.action == "prepare":
-            obj = prepare()
+            obj = prepare(args.source_mode)
         elif args.action == "demo":
             from .evaluator.contract_demo import demonstrate
 

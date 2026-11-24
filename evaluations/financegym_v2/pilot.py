@@ -19,6 +19,7 @@ from scripts.team_meter import Meter
 from . import checkpoint
 from .checkpoint import failed, finish
 from .evidence import CACHE, ROOT, digest, local_passages
+from .web_session import WebSession
 from .workflow import ModelContractError, Task, first_request, research
 
 PER_ARM = Decimal("0.25")
@@ -33,8 +34,13 @@ def registration():
         ROOT / n
         for n in (
             "workflow.py",
+            "calculations.py",
             "__main__.py",
             "evidence.py",
+            "filing_pages.py",
+            "forecasting.py",
+            "publisher_search.py",
+            "web_session.py",
             "gateway.py",
             "pilot.py",
             "checkpoint.py",
@@ -71,9 +77,13 @@ def registration():
     )
 
 
-def schedule():
+def schedule(source_mode="registered"):
+    if source_mode not in {"registered", "public-web"}:
+        raise ValueError("Unknown pilot evidence mode")
     tasks = json.loads((ROOT / "pilot-cases.json").read_bytes())
     reg = registration()
+    if source_mode == "public-web":
+        reg = digest(json_bytes({"registration": reg, "source_mode": source_mode}))
     rows = []
     rng = random.Random(SEED)
     for row in tasks:
@@ -91,6 +101,11 @@ def schedule():
                     "family": row["family"],
                     "cap_usd": str(PER_ARM),
                     "registration": reg,
+                    **(
+                        {"source_mode": source_mode}
+                        if source_mode == "public-web"
+                        else {}
+                    ),
                     "first_request_sha256": digest(json_bytes(prompt)),
                 }
             )
@@ -99,8 +114,8 @@ def schedule():
     return rows
 
 
-def prepare():
-    rows = schedule()
+def prepare(source_mode="registered"):
+    rows = schedule(source_mode)
     return {
         "phase": "awaiting separately authorized generations",
         "assignments": rows,
@@ -153,11 +168,11 @@ def run_assignment(row, directory, provider, corpus):
 
 
 def _run_assignment(row, directory, provider, corpus):
-    if provider is None or row not in schedule():
+    if provider is None or row not in schedule(row.get("source_mode", "registered")):
         raise ValueError("An explicit provider and registered assignment are required")
     directory = Path(directory)
     task = Task(row["question"], row["cutoff"])
-    candidates = tuple(corpus)
+    candidates = corpus if isinstance(corpus, WebSession) else tuple(corpus)
     cfg = checkpoint.configuration(row, candidates)
     # A canonical per-arm path and exclusive lock prevent duplicated dispatch on resume.
     if directory.name != row["arm"] or directory.parent.name != row["case"]:
@@ -186,10 +201,17 @@ def _run_assignment(row, directory, provider, corpus):
             if directory.exists():
                 directory.rmdir()
             meter = Meter(directory, new_record(cfg, directory, PER_ARM), provider)
+
+        def search(jobs, cutoff):
+            return candidates
+
+        discover = (
+            candidates.bind(meter.record, meter.save)
+            if isinstance(candidates, WebSession)
+            else search
+        )
         try:
-            result = research(
-                task, lambda jobs, cutoff: candidates, meter, arm=row["arm"]
-            )
+            result = research(task, discover, meter, arm=row["arm"])
         except (BudgetExhausted, ValidationError, ModelContractError) as error:
             result = failed(task, type(error).__name__)
         except CaseError:
@@ -236,6 +258,8 @@ def paired_gate(rows, *, expected_ids, seed=SEED):
 
     interval_pre = interval([x for x, _ in diffs])
     interval_post = interval([y for _, y in diffs])
+    team = [r for r in rows if r["arm"] == "team"]
+    pre, post = (mean(r[k] for r in team) for k in ("pre", "post"))
     return {
         "events": len(diffs),
         "pre_paired_difference": mean(x for x, _ in diffs),
@@ -243,10 +267,16 @@ def paired_gate(rows, *, expected_ids, seed=SEED):
         "pre_interval": interval_pre,
         "post_interval": interval_post,
         "mean_team_usd": str(sum(cost) / len(cost)),
+        "team_pre": pre,
+        "team_post": post,
         "extrapolated_400_usd": str(400 * sum(cost) / len(cost)),
         "enough_for_broader_trial": all(r["status"] == "complete" for r in rows)
-        and sum(x for x, _ in diffs) >= 0
-        and sum(y for _, y in diffs) > 0,
+        and len(expected_ids) >= 4
+        and pre >= 0.68
+        and post >= 0.22
+        and mean(x for x, _ in diffs) >= 0
+        and sum(y > 0 for _, y in diffs) * 2 >= len(expected_ids)
+        and mean(y for _, y in diffs) > 0,
         "authorizes_full_run": False,
     }
 
@@ -261,11 +291,12 @@ def launch(
     directory=ROOT.parents[1] / "runs/financegym-v2/paired",
     accounting=None,
     cache=CACHE,
+    source_mode="registered",
 ):
     """Fund just the four registered pairs. Reconcile earlier assignments before any new dispatch."""
     from evaluations.financegym.spend import report
 
-    rows = schedule()
+    rows = schedule(source_mode)
     if expected_registration != rows[0]["registration"]:
         raise ValueError("Pilot code, inputs or registration changed since preparation")
     directory.mkdir(exist_ok=True, parents=True)
@@ -311,14 +342,26 @@ def launch(
 
         if not existing:
             check_funding()
-        # Verify every case input before charging for a single case.
-        libraries = {
-            cutoff: tuple(local_passages(cutoff, cache))
-            for cutoff in sorted({r["cutoff"] for r in rows})
-        }
+        fixed = (
+            {
+                cutoff: tuple(local_passages(cutoff, cache))
+                for cutoff in sorted({r["cutoff"] for r in rows})
+            }
+            if source_mode == "registered"
+            else {}
+        )
+        libraries = {}
         for row in rows:
             key = row["case"] + "/" + row["arm"]
-            library = libraries[row["cutoff"]]
+            library = (
+                WebSession(
+                    Task(row["question"], row["cutoff"]),
+                    directory / row["case"] / ("web-" + row["arm"]),
+                )
+                if source_mode == "public-web"
+                else fixed[row["cutoff"]]
+            )
+            libraries[key] = library
             cfg = checkpoint.configuration(row, library)
             if key in existing:
                 record, result = existing[key]
@@ -359,7 +402,7 @@ def launch(
                 row,
                 directory / row["case"] / row["arm"],
                 provider,
-                libraries[row["cutoff"]],
+                libraries[key],
             )
             results[key] = {
                 "state": result["state"],

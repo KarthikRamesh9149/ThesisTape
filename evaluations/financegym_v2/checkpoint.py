@@ -11,6 +11,7 @@ from scripts.sol_baseline import json_bytes
 from scripts.team_meter import recorded_output, verify_ledger
 
 from .evidence import day, digest
+from .web_session import PendingSearch, WebSession
 from .workflow import ModelContractError, Task, release, research
 
 TERMINAL = {"complete", "qualified", "withheld", "failed"}
@@ -21,12 +22,23 @@ def failed(task, reason):
 
 
 def configuration(ticket, corpus):
-    if any(day(p.available) > day(ticket["cutoff"]) for p in corpus):
+    if isinstance(corpus, WebSession):
+        if ticket.get("source_mode") != "public-web" or (
+            ticket["question"],
+            ticket["cutoff"],
+        ) != (corpus.task.question, corpus.task.cutoff):
+            raise ValueError("Web task conflicts with the registered evidence mode")
+        source_sha = corpus.policy
+    elif ticket.get("source_mode") == "public-web" or any(
+        day(p.available) > day(ticket["cutoff"]) for p in corpus
+    ):
         raise ValueError("Pilot corpus was not prefiltered")
+    else:
+        source_sha = digest(json_bytes([p.public() for p in corpus]))
     return {
         "experiment": "financegym-v2-paired",
         "ticket": ticket,
-        "corpus_sha256": digest(json_bytes([p.public() for p in corpus])),
+        "corpus_sha256": source_sha,
     }
 
 
@@ -183,10 +195,18 @@ def replay(record, corpus, result):
             raise CaseError("Saved request order changed")
         return recorded_output(record["calls"][stage], stage, prompt, limit)
 
+    def search(jobs, cutoff):
+        return corpus
+
+    discover = corpus.bind(record) if isinstance(corpus, WebSession) else search
     try:
-        rebuilt = research(
-            task, lambda jobs, cutoff: corpus, recorded, arm=ticket["arm"]
-        )
+        rebuilt = research(task, discover, recorded, arm=ticket["arm"])
+    except PendingSearch:
+        if result is not None or next(stages, None) is not None:
+            raise CaseError(
+                "A billed request lacks its preceding web search receipt"
+            ) from None
+        return
     except NeedsDispatch:
         if result is not None:
             raise CaseError("Final report lacks a recorded request") from None

@@ -13,20 +13,22 @@ from scripts.team_meter import Meter
 from .. import checkpoint
 from ..evidence import ROOT, digest
 from ..pilot import schedule
+from ..web_session import WebSession
+from ..workflow import Task
 from .checks import HERE, blind_packets
 from .scoring import compare_grades, score_sheets, validate_grades
 
 RUNS = ROOT.parents[1] / "runs/financegym-v2/paired"
 
 
-def assemble(root=RUNS):
+def assemble(root=RUNS, source_mode="registered"):
     with own_run(root):
-        return _assemble(root)
+        return _assemble(root, source_mode)
 
 
-def _assemble(root):
+def _assemble(root, source_mode):
     results, costs = {}, {}
-    for ticket in schedule():
+    for ticket in schedule(source_mode):
         key = (ticket["case"], ticket["arm"])
         folder = root / key[0] / key[1]
         record = checkpoint.saved_record(folder, ticket)
@@ -35,6 +37,12 @@ def _assemble(root):
         result, cost, _ = checkpoint.inspect(
             Meter(folder, record, None, continuing=True)
         )
+        if source_mode == "public-web":
+            source = WebSession(
+                Task(ticket["question"], ticket["cutoff"]),
+                folder.parent / ("web-" + ticket["arm"]),
+            )
+            checkpoint.replay(record, source, result)
         results[key] = result
         costs[key] = str(cost)
     return results, costs
@@ -90,8 +98,11 @@ def main(argv=None):
     p.add_argument("step", choices=["prepare", "score"])
     p.add_argument("directory", type=Path)
     p.add_argument("--graded-sheet", type=Path)
+    p.add_argument(
+        "--source-mode", choices=("registered", "public-web"), default="registered"
+    )
     a = p.parse_args(argv)
-    results, costs = assemble(RUNS)
+    results, costs = assemble(RUNS, a.source_mode)
     grading = a.directory / "reader"
     private = a.directory / "operator"
     if a.step == "prepare":
