@@ -2,7 +2,10 @@
 
 import re
 from datetime import date
-from urllib.parse import urlsplit
+from itertools import pairwise
+from statistics import median
+
+from . import policy_documents
 
 EXPLICIT = re.compile(
     r"\bpredict\b|\b(?:would|do) you expect\b|\bgive a conditional direction\b|\bstate a conditional view\b|\b(?:forecast|estimate) whether\b|\bwhat (?:will|is likely to) happen\b|\bwhat (?:is|are) the (?:likely|expected) (?:consequences|effects|implications)\b|\boutlook\b|\b(?:could|might|would|will) (?:affect|alter|change|influence|mean for|drive|follow)\b|\bwhat are the implications for\b",
@@ -41,24 +44,66 @@ def targets(needs):
     }
 
 
-def main_directions(text):
-    # A direction in an if-clause is an assumption, not the predicted response.
+# Negating a cut leaves both a hold and an increase possible. Only an explicit
+# unchanged target (including a negated change) supplies a neutral direction.
+NEUTRAL = re.compile(
+    r"\b(?:unlikely to|(?:will|would|should|does|is expected to) not|won['’]t|no(?: material)?|(?:do|does|did) not expect (?:the )?(?:(?:policy|target|interest) )?rates? to)\s*(?:change|move)(?:s|d)?\b",
+    re.IGNORECASE,
+)
+NEGATED = re.compile(
+    r"\b(?:no|never|not(?! only)|unlikely|unlikely to|without|cannot|can['’]t|won['’]t|[a-z]+n['’]t)\b[^,;.!?]{0,68}$",
+    re.IGNORECASE,
+)
+TARGETS = (
+    r"(?:policy |interest |target )?rate[s]?|target range|committee|fomc",
+    r"margins?|profitability",
+    r"revenues?|sales",
+    r"spreads?",
+    r"unemployment|employment",
+)
+
+
+def main_directions(text, target=""):
     head = (
-        text.split(",", 1)[-1]
+        text.split(",", 1)[1]
         if re.match(r"\s*(?:if|assuming|provided|unless)\b", text, re.IGNORECASE)
         and "," in text
         else re.split(
             r"\s+(?:if|unless|provided that)\s+", text, maxsplit=1, flags=re.IGNORECASE
         )[0]
     )
-    # The driving variable may move in the opposite direction to the forecast target.
-    head = re.split(
-        r"\s+(?:because|although|even (?:if|as)|while|given that|as long as|driven by|on the back of)\s+",
+    clauses = re.split(
+        r"\s+(?:because|although|even (?:if|as)|while|given that|as long as|as(?= the committee| policy rates?)|driven by|on the back of)\s+",
         head,
-        maxsplit=1,
         flags=re.IGNORECASE,
-    )[0]
-    return {k for k, p in DIRECTIONS.items() if p.search(head)}
+    )
+    focus = clauses[0]
+    for pattern in TARGETS:
+        if re.search(r"\b(?:" + pattern + r")\b", target, re.IGNORECASE):
+            focus = next(
+                (
+                    c
+                    for c in clauses
+                    if re.search(r"\b(?:" + pattern + r")\b", c, re.IGNORECASE)
+                ),
+                focus,
+            )
+            break
+    directions = set()
+    if NEUTRAL.search(focus):
+        directions.add("within")
+    for phrase in re.split(
+        r"[,;.!?]|\b(?:but|instead|and)\b", focus, flags=re.IGNORECASE
+    ):
+        for direction, pattern in DIRECTIONS.items():
+            for word in pattern.finditer(phrase):
+                if not NEGATED.search(phrase[: word.start()]) and not re.match(
+                    r"\s+(?:is|seems|was) (?:unlikely|ruled out)\b",
+                    phrase[word.end() :],
+                    re.IGNORECASE,
+                ):
+                    directions.add(direction)
+    return directions
 
 
 def diagnostic(task, needs, blocks):
@@ -66,7 +111,7 @@ def diagnostic(task, needs, blocks):
     for key, need in targets(needs).items():
         parts = blocks.get(key, [])
         if DIRECTIONAL.search(need.anchor + " " + need.question) and not any(
-            main_directions(c["text"]) for c in parts
+            main_directions(c["text"], need.question) for c in parts
         ):
             problems[key] = [
                 "Give the requested direction for this actor or measure in its answer."
@@ -77,12 +122,16 @@ def diagnostic(task, needs, blocks):
 
     if EXPLICIT.search(task.question) and DIRECTIONAL.search(task.question):
         base, alternative = (
-            main_directions(text("base_case")),
-            main_directions(text("alternative")),
+            main_directions(text("base_case"), task.question),
+            main_directions(text("alternative"), task.question),
         )
         if len(base) != 1:
             problems["base_case"] = [
                 "Identify one primary outcome for the requested comparison. Put alternatives in their own field."
+            ]
+        if len(alternative) != 1:
+            problems["alternative"] = [
+                "Give one affirmative alternative outcome for the requested measure."
             ]
         if len(base) == len(alternative) == 1 and base == alternative:
             problems["alternative"] = [
@@ -102,10 +151,7 @@ def diagnostic(task, needs, blocks):
     return problems
 
 
-DECISION = re.compile(
-    r"\b(?:Committee|FOMC) (?:decided|voted|agreed) to (raise|lower|maintain|keep|reduce|increase) the target range\b",
-    re.IGNORECASE,
-)
+DECISION = policy_documents.DECISION
 ACTIONS = {
     "raise": "higher",
     "increase": "higher",
@@ -118,7 +164,7 @@ ACTIONS = {
 GUIDANCE = [
     (
         "higher",
-        r"(?:expects? (?:that )?it will soon be appropriate to raise|anticipates? (?:that )?(?:ongoing|further gradual) increases|(?:further gradual|ongoing) increases in the target range.{0,35}(?:appropriate|consistent))",
+        r"(?:expects? (?:that )?it will soon be appropriate to raise|anticipates? (?:that )?ongoing increases|ongoing increases in the target range.{0,35}(?:appropriate|consistent))",
     ),
     (
         "lower",
@@ -153,26 +199,17 @@ def policy_reference(question, cutoff, evidence):
         or not re.search(r"\b(?:rate|rates|target range)\b", question, re.IGNORECASE)
     ):
         return None
+    end = date.fromisoformat(cutoff)
     editions = {}
     for pid, p in evidence.items():
-        url = urlsplit(p.edition)
-        match = re.fullmatch(
-            r"/monetarypolicy/files/monetary(20\d{6})a1\.pdf", url.path
-        )
-        if (
-            p.kind != "publisher_pdf"
-            or url.scheme != "https"
-            or url.netloc != "www.federalreserve.gov"
-            or not match
-            or p.available.replace("-", "") != match[1]
-        ):
-            continue
-        age = (date.fromisoformat(cutoff) - date.fromisoformat(p.available)).days
-        if 0 <= age <= 75:
-            editions.setdefault(p.available, []).append((pid, p.text))
+        d = policy_documents.edition_day(p, end)
+        if d is not None and (end - d).days <= 450:
+            editions.setdefault(d.isoformat(), []).append((pid, p.text))
     if not editions:
         return None
     latest = max(editions)
+    if (end - date.fromisoformat(latest)).days > 75:
+        return None
     items = editions[latest]
 
     def witness(pattern):
@@ -193,6 +230,7 @@ def policy_reference(question, cutoff, evidence):
         "horizon": "next scheduled FOMC decision",
         "reference": "within",
         "basis": "no-change comparator",
+        "actionable": False,
         "guidance_witness": None,
     }
     for direction, pattern in GUIDANCE:
@@ -202,6 +240,7 @@ def policy_reference(question, cutoff, evidence):
                 **result,
                 "reference": direction,
                 "basis": "express forward guidance",
+                "actionable": True,
                 "guidance_witness": quote,
             }
     pattern = (
@@ -218,6 +257,56 @@ def policy_reference(question, cutoff, evidence):
                 **result,
                 "reference": action,
                 "basis": "continuation conditional on incoming data",
+                "actionable": True,
                 "guidance_witness": quote,
             }
+    # Longer-horizon guidance does not by itself date the next move. Estimate its timing
+    # from consecutive, dated decisions, and retain the supporting original passages.
+    gradual = re.compile(
+        r"(?:gradual (?:increases|adjustments)|further (?:gradual )?increases|only gradual increases|raise the target range.{0,30}gradually)",
+        re.IGNORECASE,
+    )
+    easing = re.compile(
+        r"(?:will act as appropriate to sustain the expansion|risks to the outlook|implications of global developments.{0,50}muted inflation)",
+        re.IGNORECASE,
+    )
+    for direction, language in (("higher", gradual), ("lower", easing)):
+        _, guidance = witness(language)
+        if not guidance:
+            continue
+        series = []
+        for dt in sorted(editions, reverse=True):
+            decision = next(
+                (
+                    (pid, m)
+                    for pid, text in editions[dt]
+                    if (m := DECISION.search(text))
+                ),
+                None,
+            )
+            if not decision:
+                continue
+            at = date.fromisoformat(dt)
+            if series and (series[-1][0] - at).days > 75:
+                break
+            pid, m = decision
+            series.append((at, ACTIONS[m[1].lower()], {"passage": pid, "quote": m[0]}))
+        hits = [i for i, (_, move, _) in enumerate(series) if move == direction]
+        if direction == "lower" and action == "lower":
+            call = "lower"
+        elif len(hits) >= 2 and not any(
+            move not in {direction, "within"} for _, move, _ in series[: hits[1] + 1]
+        ):
+            cadence = median([j - i for i, j in pairwise(hits)])
+            call = direction if hits[0] + 1 >= cadence else "within"
+        else:
+            continue
+        return {
+            **result,
+            "reference": call,
+            "actionable": True,
+            "basis": "guidance conditioned on the recent pace of decisions",
+            "guidance_witness": guidance,
+            "history_witnesses": [r[2] for r in series[:8]],
+        }
     return result

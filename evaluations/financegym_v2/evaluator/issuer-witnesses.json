@@ -1,0 +1,143 @@
+{
+  "amazon-audit": {
+    "net sales": {
+      "publisher": "Amazon",
+      "hosts": [
+        "s2.q4cdn.com"
+      ],
+      "requirements": [
+        "Net sales increased [\\d.]+% to \\$143\\.3 billion"
+      ]
+    },
+    "operating income": {
+      "publisher": "Amazon",
+      "hosts": [
+        "s2.q4cdn.com"
+      ],
+      "requirements": [
+        "Operating income increased to \\$15\\.3 billion"
+      ]
+    }
+  },
+  "amazon-transfer": {
+    "net sales": {
+      "publisher": "Amazon",
+      "hosts": [
+        "s2.q4cdn.com"
+      ],
+      "requirements": [
+        "Net sales increased [\\d.]+% to \\$143\\.1 billion"
+      ]
+    },
+    "operating income": {
+      "publisher": "Amazon",
+      "hosts": [
+        "s2.q4cdn.com"
+      ],
+      "requirements": [
+        "Operating income increased to \\$11\\.2 billion"
+      ]
+    }
+  },
+  "asml-audit": {
+    "net sales": {
+      "publisher": "ASML",
+      "hosts": [
+        "live.euronext.com"
+      ],
+      "requirements": [
+        "€7\\.5\\s*billion total net sales"
+      ]
+    },
+    "net bookings": {
+      "publisher": "ASML",
+      "hosts": [
+        "live.euronext.com"
+      ],
+      "requirements": [
+        "net bookings in Q3 of €2\\.6 billion"
+      ]
+    }
+  },
+  "asml-transfer": {
+    "net sales": {
+      "publisher": "ASML",
+      "hosts": [
+        "live.euronext.com"
+      ],
+      "requirements": [
+        "€7\\.7\\s*billion total net sales"
+      ]
+    },
+    "net bookings": {
+      "publisher": "ASML",
+      "hosts": [
+        "live.euronext.com"
+      ],
+      "requirements": [
+        "net bookings in Q1 of €3\\.9 billion"
+      ]
+    }
+  },
+  "fed-audit": {
+    "new target range": {
+      "publisher": "Federal Reserve",
+      "hosts": [
+        "www.federalreserve.gov"
+      ],
+      "requirements": [
+        "target range for the federal funds rate to 5-1/4 to 5-1/2 percent"
+      ]
+    },
+    "quarter-point increase": {
+      "publisher": "Federal Reserve",
+      "hosts": [
+        "www.federalreserve.gov"
+      ],
+      "requirements": [
+        "target range for the federal funds rate at 5 to 5-1/4 percent",
+        "target range for the federal funds rate to 5-1/4 to 5-1/2 percent"
+      ]
+    }
+  },
+  "ecb-control": {
+    "rate reduction": {
+      "publisher": "www.ecb.europa.eu",
+      "hosts": [
+        "web.archive.org"
+      ],
+      "requirements": [
+        "lower the three key ECB interest rates by 25 basis points"
+      ]
+    },
+    "deposit facility": {
+      "publisher": "www.ecb.europa.eu",
+      "hosts": [
+        "web.archive.org"
+      ],
+      "requirements": [
+        "deposit facility will be decreased to 4\\.25%, 4\\.50% and 3\\.75% respectively"
+      ]
+    }
+  },
+  "msft-transfer": {
+    "quarterly revenue": {
+      "publisher": "Microsoft",
+      "hosts": [
+        "www.sec.gov"
+      ],
+      "requirements": [
+        "(?:RevenueFromContractWithCustomerExcludingAssessedTax|Revenues|SalesRevenueNet) = 61858000000 USD; period 2024-01-01 to 2024-03-31"
+      ]
+    },
+    "quarterly operating income": {
+      "publisher": "Microsoft",
+      "hosts": [
+        "www.sec.gov"
+      ],
+      "requirements": [
+        "OperatingIncomeLoss = 27581000000 USD; period 2024-01-01 to 2024-03-31"
+      ]
+    }
+  }
+}

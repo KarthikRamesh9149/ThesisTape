@@ -76,13 +76,13 @@ def editions():
     return rows
 
 
-def publisher_bytes(url, *, max_bytes=18_000_000):
+def publisher_bytes(url, *, max_bytes=18_000_000, accept="application/pdf"):
     """Read a caller-approved PDF URL without following redirects or reading past the byte cap."""
     request = Request(
         url,
         headers={
             "User-Agent": "ThesisTape public research / source verification",
-            "Accept": "application/pdf",
+            "Accept": accept,
             "Accept-Encoding": "identity",
         },
     )
@@ -256,7 +256,23 @@ def select(candidates, queries, cutoff, *, limit=16, chars=11500):
     rows = sorted(unique.values(), key=lambda p: (p.edition, p.locator, p.text, p.url))
     if not rows:
         return {}
-    indexed = [(tokens(p.title), tokens(p.text), tokens(p.publisher)) for p in rows]
+
+    def indexed_text(p):
+        if p.kind != "sec_xbrl":
+            return p.text
+        tag = p.text.partition(" = ")[0]
+        label = re.sub(r"(?<=[a-z])(?=[A-Z])", " ", tag)
+        if tag in {
+            "RevenueFromContractWithCustomerExcludingAssessedTax",
+            "Revenues",
+            "SalesRevenueNet",
+        }:
+            label += " revenue net sales"
+        return label + " " + p.text
+
+    indexed = [
+        (tokens(p.title), tokens(indexed_text(p)), tokens(p.publisher)) for p in rows
+    ]
     freq = Counter(
         t for title, body, publisher in indexed for t in title | body | publisher
     )
@@ -289,6 +305,15 @@ def select(candidates, queries, cutoff, *, limit=16, chars=11500):
             )
             score += 4 * sum(phrase in row.text.lower() for phrase in pairs)
             text_lower = row.text.lower()
+            if row.kind == "sec_xbrl":
+                label = re.sub(
+                    r"(?<=[a-z])(?=[A-Z])", " ", row.text.partition(" = ")[0]
+                ).casefold()
+                if any(phrase in label for phrase in pairs) or (
+                    ("revenue" in wanted or "sales" in wanted)
+                    and label.startswith(("revenue", "sales revenue"))
+                ):
+                    score += 8
             if row.kind == "publisher_pdf":
                 page = int(row.locator.split()[-1])
                 score *= 1.3 + 0.80 / page**0.5
@@ -428,10 +453,19 @@ def financial_angles(question):
 
 def find_primary(initial, candidates, question, cutoff, *, chars=3600):
     """Search within the most relevant original publisher edition for a requested financial distinction."""
+    from . import policy_documents
+
+    budget = chars
+    history = []
+    if policy_documents.relevant(question):
+        for p in policy_documents.excerpts(candidates, day(cutoff)):
+            if len(p.text) <= chars and p not in initial.values():
+                history.append(p)
+                chars -= len(p.text)
     angles = financial_angles(question)
     publishers = [p for p in initial.values() if p.kind == "publisher_pdf"]
     if not publishers:
-        return {}
+        return {f"P{i}": p for i, p in enumerate(history, 1)}
     # Prefer the edition represented most often among selected passages; break ties by original rank.
     counts = Counter(p.edition for p in publishers)
     editions = sorted(counts, key=lambda u: -counts[u])[:2]
@@ -449,7 +483,21 @@ def find_primary(initial, candidates, question, cutoff, *, chars=3600):
     ]
     long_filing = len({(p.edition, p.locator) for p in pool}) >= 18
     direct = (
-        missing_formula_rows(publishers, pool, question, min(800, chars))
+        missing_formula_rows(
+            publishers,
+            pool,
+            question,
+            min(
+                1400
+                if re.search(
+                    r"dividend payout|payout ratio|cash dividends paid",
+                    question,
+                    re.IGNORECASE,
+                )
+                else 800,
+                chars,
+            ),
+        )
         if long_filing
         else []
     )
@@ -474,4 +522,46 @@ def find_primary(initial, candidates, question, cutoff, *, chars=3600):
         direct.extend(
             select(pool, angles, cutoff, limit=2 * len(angles), chars=chars).values()
         )
-    return {f"P{i}": p for i, p in enumerate(direct, 1)}
+    if long_filing:
+        # Use the remainder of the same context budget for original passages. A correctly
+        # identified statement page may have its denominator or explanatory text in another chunk.
+        left = budget - sum(len(p.text) for p in [*history, *direct])
+        if left >= 160:
+            concepts = [
+                (
+                    r"dividend payout",
+                    "dividends paid cash dividends common shareholders net income attributable",
+                ),
+                (
+                    r"return on assets",
+                    "total assets consolidated balance sheet net income net earnings",
+                ),
+                (
+                    r"inventory turnover",
+                    "inventories beginning ending inventory cost of goods sold cost of sales",
+                ),
+                (
+                    r"geograph|international markets",
+                    "geographic segments countries regions United States international operations",
+                ),
+                (
+                    r"retain|retention",
+                    "retention renewal attrition customer members recurring",
+                ),
+            ]
+            questions = [
+                q
+                for trigger, q in concepts
+                if re.search(trigger, question, re.IGNORECASE)
+            ] + [question]
+            visible = [*publishers, *direct]
+            remaining = [
+                p
+                for p in pool
+                if p not in direct
+                and not any(p.text in v.text for v in visible if v.locator == p.locator)
+            ]
+            direct.extend(
+                select(remaining, questions, cutoff, limit=6, chars=left).values()
+            )
+    return {f"P{i}": p for i, p in enumerate([*history, *direct], 1)}

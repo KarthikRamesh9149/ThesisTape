@@ -2,7 +2,9 @@
 
 import json
 import re
+from dataclasses import replace
 from datetime import datetime
+from functools import partial
 from http.client import HTTPException
 from io import BytesIO
 from pathlib import Path
@@ -16,9 +18,9 @@ from scripts.disney_hulu_case import CaseError
 from scripts.focused_archive import FocusedArchive
 from scripts.run_checkpoint import publish
 from scripts.sol_baseline import json_bytes
-from scripts.temporal_web import PublicHttp, candidates
+from scripts.temporal_web import PublicHttp, candidates, sec_facts
 
-from . import publisher_search
+from . import issuer_releases, policy_documents, publisher_search
 from .evidence import (
     archived_passages,
     day,
@@ -88,6 +90,8 @@ def direct_edition(url, cutoff, raw=None):
         or parts.netloc != parts.hostname
     ):
         return None
+    if issuer_releases.pdf_route(url, cutoff):
+        return issuer_releases.edition(url, cutoff, raw)
     month = bea_lead(url, cutoff)
     if month and raw and raw.startswith(b"%PDF-"):
         # A GDP release URL dates only the month. The publisher's embargo dateline
@@ -152,6 +156,12 @@ class PublicGateway:
         self.task, self.directory, self.cache = task, Path(directory), edition_cache
         self.http = http or PublicHttp()
         self.publisher_http = http or publisher_bytes
+        self.directory_http = http or partial(
+            publisher_bytes, accept="application/json"
+        )
+        self.sec_cache = {}
+        self.calendar_http = http or partial(publisher_bytes, accept="text/html")
+        self.policy_cache = {}
         self.archive = FocusedArchive(
             task.cutoff, self.directory, question=task.question, http=self.http
         )
@@ -193,11 +203,11 @@ class PublicGateway:
 
     def _publisher_record(self, job, found, cutoff):
         key = digest(json_bytes([cutoff, job.query]))
-        manifest = self.directory / f"publishers-v3-{key}.json"
+        manifest = self.directory / f"publishers-v4-{key}.json"
         if manifest.exists():
             return json.loads(manifest.read_bytes())
         entries, failures, counts = {}, {}, {}
-        for prefix in ("publishers-v2-", "publishers-"):
+        for prefix in ("publishers-v3-", "publishers-v2-", "publishers-"):
             old = self.directory / (prefix + key + ".json")
             if old.exists():
                 for row in json.loads(old.read_bytes())["entries"]:
@@ -223,7 +233,11 @@ class PublicGateway:
 
         def try_url(url, stage):
             row = direct_edition(url, cutoff)
-            if not row and not bea_lead(url, cutoff):
+            if (
+                not row
+                and not bea_lead(url, cutoff)
+                and not issuer_releases.pdf_route(url, cutoff)
+            ):
                 return False
             url = row["url"] if row else url
             if url in attempted or len(entries) >= 4:
@@ -278,7 +292,7 @@ class PublicGateway:
         def search(query, tag):
             try:
                 return candidates(self.http, query, cutoff)
-            except (OSError, HTTPException, ValueError) as exc:
+            except (OSError, HTTPException, ValueError, KeyError) as exc:
                 failures[tag] = getattr(exc, "code", type(exc).__name__)
                 return []
 
@@ -289,6 +303,22 @@ class PublicGateway:
             if len(attempted) >= 4:
                 break
             try_url(url, "public_search")
+        company = issuer_releases.issuer(context)
+        if company in {"Amazon", "ASML"}:
+            try:
+                period = issuer_releases.quarter(context)
+                for lead in issuer_releases.leads(
+                    company, period, end, self.calendar_http
+                ):
+                    if urlsplit(lead).hostname in blocked:
+                        break
+                    try_url(lead, "issuer_release")
+                    if lead in entries:
+                        break
+            except (OSError, HTTPException, ValueError, KeyError) as exc:
+                failures["issuer_release_index"] = getattr(
+                    exc, "code", type(exc).__name__
+                )
         for host, path in publisher_search.routes(context):
             if host in substantive_hosts or host in blocked or len(entries) >= 4:
                 continue
@@ -327,7 +357,7 @@ class PublicGateway:
                 rows = [r for u in leads if (r := direct_edition(u, cutoff))]
                 for row in sorted(rows, key=lambda r: r["date"], reverse=True)[:4]:
                     try_url(row["url"], "archive_index")
-            except (OSError, HTTPException, ValueError) as exc:
+            except (OSError, HTTPException, ValueError, KeyError) as exc:
                 failures["publisher_archive_index"] = getattr(
                     exc, "code", type(exc).__name__
                 )
@@ -358,6 +388,102 @@ class PublicGateway:
             )
         return pdf_passages(row, raw)
 
+    def _policy_history(self, current, cutoff):
+        if current in self.policy_cache:
+            return self.policy_cache[current]
+        manifest = self.directory / f"policy-history-{current}.json"
+        if manifest.is_file():
+            record = json.loads(manifest.read_bytes())
+            past = []
+            for row in record["entries"]:
+                if row["available"] >= current:
+                    raise ValueError(
+                        "Policy history must precede the current statement"
+                    )
+                past.extend(
+                    policy_documents.excerpts(
+                        self._saved_pdf(row, cutoff), day(current)
+                    )
+                )
+            self.policy_cache[current] = past, record["failures"]
+            return self.policy_cache[current]
+        dates = policy_documents.period_dates(
+            lambda url: self.calendar_http(url, max_bytes=1_500_000), day(current)
+        )
+        past, failures, entries = [], {}, []
+        for dt in dates:
+            url = policy_documents.statement_url(dt)
+            try:
+                row = direct_edition(url, cutoff)
+                raw = self.publisher_http(url, max_bytes=3_000_000)
+                row["sha256"] = digest(raw)
+                excerpts = policy_documents.excerpts(
+                    pdf_passages(row, raw), day(current)
+                )
+                if excerpts:
+                    publish(self.directory / (row["sha256"] + ".pdf"), raw)
+                    entries.append(row)
+                    past.extend(excerpts)
+            except (
+                OSError,
+                HTTPException,
+                ValueError,
+                RuntimeError,
+                PyPdfError,
+            ) as error:
+                failures[url] = getattr(error, "code", type(error).__name__)
+                if failures[url] in (403, 429):
+                    break
+        # A subsequent process can re-open every original and recheck its date and hash.
+        # Leave transiently incomplete lookups eligible for recovery on a new run.
+        if not failures and entries:
+            publish(manifest, json_bytes({"entries": entries, "failures": failures}))
+        self.policy_cache[current] = past, failures
+        return past, failures
+
+    def _quarterly_filing(self, job, cutoff):
+        text = self.task.question + " " + job.query
+        end = day(cutoff)
+        period = issuer_releases.quarter(text)
+        if not period or not issuer_releases.METRICS.search(text) or not job.titles:
+            return []
+        key = (period, tuple(job.titles), cutoff)
+        if key not in self.sec_cache:
+            identity = issuer_releases.frame_issuer(
+                self.directory_http, period, job.titles, end
+            )
+            passages = []
+            if identity:
+                cik, title = identity
+                actual_period = issuer_releases.fiscal_period(
+                    self.directory_http, cik, period, text
+                )
+                if (
+                    not actual_period
+                    or issuer_releases.quarter_end(*actual_period) >= end
+                ):
+                    self.sec_cache[key] = []
+                    return []
+                expected_end = str(issuer_releases.quarter_end(*actual_period))
+                first = (
+                    day(expected_end)
+                    .replace(month=actual_period[1] * 3 - 2, day=1)
+                    .isoformat()
+                )
+                for doc in sec_facts(self.directory_http, cik, cutoff):
+                    docs = archived_passages(
+                        {"request": {"max_date": cutoff}, "sources": [doc]}, cutoff
+                    )
+                    for p in docs:
+                        if f"period {first} to {expected_end}" in p.text:
+                            passages.append(
+                                replace(
+                                    p, title=f"{title} — {p.title}", publisher=title
+                                )
+                            )
+            self.sec_cache[key] = passages
+        return self.sec_cache[key]
+
     def __call__(self, jobs, cutoff):
         if self.task.cutoff != cutoff:
             raise ValueError("Gateway cutoff changed")
@@ -370,13 +496,43 @@ class PublicGateway:
             record = self._publisher_record(job, found, cutoff)
             for row in record["entries"]:
                 passages.extend(self._saved_pdf(row, cutoff))
+            filing_failures = {}
+            if policy_documents.relevant(self.task.question):
+                current = max(
+                    (
+                        p.available
+                        for p in passages
+                        if policy_documents.edition_day(p, day(cutoff))
+                    ),
+                    default=None,
+                )
+                if current:
+                    try:
+                        previous, problems = self._policy_history(current, cutoff)
+                        passages.extend(previous)
+                        filing_failures.update(problems)
+                    except (OSError, HTTPException, ValueError) as exc:
+                        filing_failures["policy_calendar"] = getattr(
+                            exc, "code", type(exc).__name__
+                        )
+            if not record["entries"]:
+                try:
+                    passages.extend(self._quarterly_filing(job, cutoff))
+                except (OSError, HTTPException, ValueError, KeyError) as exc:
+                    filing_failures["quarterly_filing"] = getattr(
+                        exc, "code", type(exc).__name__
+                    )
             self.health.append(
                 {
                     "query": job.query,
                     "archive_sources": len(found["sources"]),
                     "direct_editions": len(record["entries"]),
                     "publisher_lookups": record["lookups"],
-                    "failures": {**record["failures"], **found["service_failures"]},
+                    "failures": {
+                        **record["failures"],
+                        **found["service_failures"],
+                        **filing_failures,
+                    },
                 }
             )
         return passages

@@ -10,6 +10,8 @@ from pydantic import Field
 from scripts import verified_arithmetic
 from scripts.baseline_evidence import StrictOutput
 
+from . import operand_units
+
 
 class Mean(StrictOutput):
     operator: Literal["mean"]
@@ -17,21 +19,35 @@ class Mean(StrictOutput):
     inputs: list[str] = Field(min_length=2, max_length=8)
 
 
+class Magnitude(StrictOutput):
+    """Convert a signed cash flow or change to the explicitly requested absolute amount."""
+
+    operator: Literal["absolute"]
+    metric: str = Field(min_length=2, max_length=75)
+    unit: str = Field(min_length=1, max_length=40)
+    left: str
+    right: None
+
+
 class Plan(StrictOutput):
-    operations: list[verified_arithmetic.Calculation | Mean] = Field(max_length=8)
+    operations: list[verified_arithmetic.Calculation | Mean | Magnitude] = Field(
+        max_length=8
+    )
 
 
 INSTRUCTIONS = (
     verified_arithmetic.INSTRUCTIONS
     + """ For a multi-year average of a financial ratio, first
 compute each period's ratio using its own numerator and denominator. Then request mean with the distinct
-earlier C identifiers in inputs. Use the same unit for every period. The calculator counts the periods."""
+earlier C identifiers in inputs. Use the same unit for every period. The calculator counts the periods. For an explicitly requested magnitude (such as cash dividends paid from a signed cash flow), use absolute with one sourced left operand and null right; preserve the original sign otherwise."""
 )
 
 
-def evaluate(op, opened, calculated, rule):
+def evaluate(op, passages, opened, calculated, rule):
+    if isinstance(op, Magnitude):
+        return operand_units.magnitude(op, passages, opened, calculated)
     if not isinstance(op, Mean):
-        return verified_arithmetic.checked_operation(op, opened, calculated, rule)
+        return operand_units.checked(op, passages, opened, calculated, rule)
     if len(set(op.inputs)) != len(op.inputs) or any(
         i not in calculated for i in op.inputs
     ):
@@ -53,27 +69,35 @@ def evaluate(op, opened, calculated, rule):
 
 
 def compile_plan(operations, passages, rule):
-    first_mean = next(
-        (n for n, op in enumerate(operations) if isinstance(op, Mean)), len(operations)
-    )
-    values, errors = verified_arithmetic.compile_plan(
-        operations[:first_mean], passages, rule, normalize_labels=True
-    )
-    if first_mean == len(operations):
-        return values, errors
     opened = {key: SimpleNamespace(text=p["text"]) for key, p in passages.items()}
+    values, errors = {}, {}
     with localcontext() as ctx:
         ctx.prec = 28
-        for i, op in enumerate(operations[first_mean:], first_mean + 1):
+        for i, op in enumerate(operations, 1):
             key = f"C{i}"
-            if re.search(r"\d", op.metric) or not re.fullmatch(
-                r"[\w /%.$¥€£()–−-]+", op.metric
+            metric = re.sub(
+                r"\b(?:FY\s?(?:19|20)\d{2}|[QH][1-4])\b",
+                "",
+                op.metric,
+                flags=re.IGNORECASE,
+            )
+            metric = " ".join(metric.split()).strip()
+            if (
+                not metric
+                or re.search(r"\d", metric)
+                or not re.fullmatch(r"[\w /%.$¥€£()–−-]+", metric)
             ):
-                op = op.model_copy(
-                    update={"metric": op.operator.replace("_", " ").capitalize()}
-                )
+                metric = op.operator.replace("_", " ").capitalize()
+            elif metric.endswith((" after", " in", " for", " from")):
+                metric = metric.rsplit(" ", 1)[0]
             try:
-                values[key] = evaluate(op, opened, values, rule)
+                values[key] = evaluate(
+                    op.model_copy(update={"metric": metric}),
+                    passages,
+                    opened,
+                    values,
+                    rule,
+                )
             except (ValueError, ArithmeticError) as exc:
                 errors[key] = str(exc)
     return values, errors

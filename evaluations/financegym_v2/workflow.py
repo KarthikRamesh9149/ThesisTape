@@ -14,7 +14,7 @@ from scripts.sol_provider import LUNA, MODEL
 from scripts.team_report import typed_prompt
 
 from . import calculations as arithmetic_tools
-from . import forecasting
+from . import coverage, forecasting
 from .evidence import clean, day, digest, find_primary, open_pages, select
 
 
@@ -122,7 +122,7 @@ statement grounded in dated evidence. Use conditional mode for a base case, alte
 Answer explicit forecast questions in their own obligation. Name the affected actor or measure, the baseline
 being compared, the most likely change by the requested event, and how the evidence leads there. Trace material
 second-order effects when relevant to the question. Describe a credible countercase and what observation would
-make it more likely. Treat reference forecasts as comparators. Weigh contrary evidence and explain any departure.
+make it more likely. Use an actionable reference only in light of its quoted signal and contrary evidence. A no-change comparator alone supplies no forecast evidence. Weigh contrary evidence and explain any departure.
 If evidence is missing, use a precisely scoped condition and answer the rest. Never invent details. """
     + RULES
 )
@@ -459,6 +459,30 @@ def assemble(task, needs, draft, evidence, calculations):
         ):
             issues[key] = ["No time horizon or observable decision event"]
         add(key, [claim])
+
+    def amount_issue(anchor, key):
+        claims = blocks.get(key, [])
+        return coverage.quantitative_issue(
+            anchor,
+            " ".join(c["text"] for c in claims),
+            [ref["quote"] for c in claims for ref in c["citations"]],
+        )
+
+    for key, need in needs.items():
+        if issue := amount_issue(getattr(need, "anchor", ""), key):
+            issues.setdefault(key, []).append(issue)
+    for clause in coverage.clauses(task.question):
+        if not re.fullmatch(coverage.METRIC, clause, re.IGNORECASE):
+            continue
+        owners = [
+            k
+            for k, n in needs.items()
+            if clause.casefold() in n.anchor.casefold()
+            and not coverage.PAIRED.search(n.anchor)
+        ]
+        if owners and all(amount_issue(clause, k) for k in owners):
+            message = f"Answer the original request for {clause}."
+            issues.setdefault(owners[0], []).append(message)
     outlook = [b[0]["text"].casefold() for k, b in blocks.items() if k in FIELDS]
     if len(outlook) != len(set(outlook)):
         issues["outlook"] = ["Repeated outlook components"]
@@ -591,6 +615,24 @@ def research(task, discover, ask, *, arm="team", allow_repair=True):
             ask,
         )
         needs = needs_for(task, plan)
+    # Independent of the planner and the reviewer. Overlooked requests get their own
+    # search, answer slot, and witnessed review using the existing calls and spend cap.
+    for clause in coverage.missing(task.question, needs):
+        if len(needs) >= 16 or len(clause) > 400:
+            return {
+                **task.public(),
+                "state": "withheld",
+                "reasons": {"omitted": [clause]},
+            }
+        titles = list(
+            dict.fromkeys(t for n in needs.values() for t in n.search.titles)
+        )[:2]
+        obligation, query = coverage.request_text(clause, task.question)
+        needs[f"R{len(needs) + 1}"] = Need(
+            anchor=clause,
+            question=obligation[:340],
+            search=core.Search(query=query[:240], titles=titles, filing_terms=""),
+        )
     jobs = {n.search.query: n.search for n in needs.values()}
     queries = list(jobs)
     candidates = list(discover(list(jobs.values()), task.cutoff))

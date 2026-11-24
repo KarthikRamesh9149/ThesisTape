@@ -363,7 +363,7 @@ def discovery_probe(cutoff, question, query, title, expected, *, empty_index=Fal
             text = " ".join(items).casefold()
             if all(re.search(pattern, text.replace(" ", "")) for pattern in tests):
                 witnesses.append(url)
-        (manifest,) = folder.glob("publishers-v3-*.json")
+        (manifest,) = folder.glob("publishers-v4-*.json")
         entries = json.loads(manifest.read_bytes())["entries"]
         return {
             **gateway.health[0],

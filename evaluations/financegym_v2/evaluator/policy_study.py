@@ -19,6 +19,7 @@ from urllib.request import Request, urlopen
 from scripts.run_checkpoint import publish
 from scripts.sol_baseline import json_bytes
 
+from .. import policy_documents
 from ..__main__ import offline
 from ..evidence import digest, pdf_passages, publisher_bytes, select
 from ..forecasting import policy_reference
@@ -101,9 +102,15 @@ def fetch(folder):
     publish(folder / "sources.json", json_bytes(rows))
 
 
-def predict(folder, output):
+def rule_hash():
+    return digest(
+        RULE_PATH.read_bytes() + b"\0" + Path(policy_documents.__file__).read_bytes()
+    )
+
+
+def forbid_outcomes(*paths):
     offline()
-    outcome_files = {RATE_SNAPSHOT.resolve(), (folder / "rates.csv").resolve()}
+    outcome_files = {Path(p).resolve() for p in paths}
 
     def deny_outcomes(event, args):
         if (
@@ -114,36 +121,67 @@ def predict(folder, output):
             raise PermissionError("Later Fed outcomes are closed during prediction")
 
     sys.addaudithook(deny_outcomes)
-    rows = json.loads((folder / "sources.json").read_bytes())
-    lock_schedule([r["date"].replace("-", "") for r in rows])
+
+
+def predict_rows(rows, targeted, read):
+    """Advance in publication order. Only previously verified decision excerpts enter a forecast."""
+    history = []
     predictions = []
-    for row in rows[:-1]:
-        raw = (folder / (row["sha256"] + ".pdf")).read_bytes()
-        if digest(raw) != row["sha256"] or direct_edition(row["url"], row["date"]) != {
-            k: v for k, v in row.items() if k != "sha256"
-        }:
-            raise ValueError("Fed source provenance changed")
+    for row in rows:
+        asof = row["date"]
         pred = {
-            "date": row["date"],
-            "sha256": row["sha256"],
+            "date": asof,
+            "sha256": row.get("sha256"),
             "url": row["url"],
             "reference": None,
         }
         try:
-            passages = select(pdf_passages(row, raw), [QUESTION], row["date"])
-            signal = policy_reference(QUESTION, row["date"], passages)
-            if signal:
-                pred.update(signal)
-            else:
-                pred["unavailable"] = "No eligible current decision passage"
-        except ValueError as exc:
+            raw = read(row)
+            if digest(raw) != row.get("sha256") or direct_edition(row["url"], asof) != {
+                k: v for k, v in row.items() if k != "sha256"
+            }:
+                raise ValueError("Fed statement identity or hash changed")
+            original = pdf_passages(row, raw)
+            if asof in targeted:
+                visible = select(original, [QUESTION], asof)
+                recent = policy_documents.excerpts(history, date.fromisoformat(asof))[
+                    :7
+                ]
+                visible.update({f"H{i}": p for i, p in enumerate(recent, 1)})
+                signal = policy_reference(QUESTION, asof, visible)
+                if signal:
+                    pred.update(signal)
+                    pred["history_sources"] = {
+                        f"H{i}": p.edition for i, p in enumerate(recent, 1)
+                    }
+                else:
+                    pred["unavailable"] = "No eligible current decision passage"
+            history.extend(
+                policy_documents.excerpts(original, date.fromisoformat(asof))
+            )
+        except (ValueError, OSError) as exc:
             pred["unavailable"] = str(exc)
-        predictions.append(pred)
+        if asof in targeted:
+            predictions.append(pred)
+    if [r["date"] for r in predictions] != sorted(targeted):
+        raise ValueError("Incomplete or unordered policy series")
+    return predictions
+
+
+def predict(folder, output):
+    forbid_outcomes(RATE_SNAPSHOT, folder / "rates.csv")
+    rows = json.loads((folder / "sources.json").read_bytes())
+    lock_schedule([r["date"].replace("-", "") for r in rows])
+    predictions = predict_rows(
+        rows[:-1],
+        {r["date"] for r in rows[:-1]},
+        lambda row: (folder / (row["sha256"] + ".pdf")).read_bytes(),
+    )
     publish(
         output,
         json_bytes(
             {
-                "rule_sha256": digest(RULE_PATH.read_bytes()),
+                "rule_sha256": rule_hash(),
                 "dates_sha256": DATES,
                 "rows": predictions,
             }
@@ -166,7 +204,7 @@ def grade(folder, predictions, output):
     schedule = [r["date"] for r in json.loads((folder / "sources.json").read_bytes())]
     lock_schedule([d.replace("-", "") for d in schedule])
     if (
-        frame["rule_sha256"] != digest(RULE_PATH.read_bytes())
+        frame["rule_sha256"] != rule_hash()
         or [r["date"] for r in frame["rows"]] != schedule[:-1]
     ):
         raise ValueError("Incomplete forecast series or a different rule")

@@ -210,7 +210,28 @@ def statement_rows(rows, queries, max_rows):
 # Consolidated totals precede narrower variants in the choice of labels, irrespective of issuer.
 AMOUNT = r"(?:[$€£¥]\s*)?(?:\(\s*)?[−-]?\d[\d,]*(?:\.\d+)?(?:\s*\))?"
 SERIES = rf"\s+{AMOUNT}(?:\s+{AMOUNT}){{1,7}}"
+PAYOUT = r"dividend payout|payout ratio|cash dividends paid"
 FORMULA_ROWS = [
+    (
+        PAYOUT,
+        "cash",
+        [
+            [
+                r"(?:cash )?dividends paid(?: to (?:common )?(?:shareholders|stockholders))?",
+                r"payments? of (?:cash )?dividends",
+                r"(?<!net of )(?<!of )(?:cash )?dividends",
+            ]
+        ],
+    ),
+    (
+        PAYOUT,
+        "income",
+        [
+            [
+                r"net (?:earnings|income)(?:\s*\(loss\))? attributable to (?!noncontrolling|non-controlling|minority)[^\d$]{1,85}?"
+            ]
+        ],
+    ),
     (
         r"net (?:profit|income|earnings) margin|net margin",
         "income",
@@ -318,6 +339,20 @@ def missing_formula_rows(visible, pool, question, chars):
             if len(matched) != len(labels):
                 continue
             for text, p in matched:
+                # Preserve the surrounding cash-flow classification and signed financing rows.
+                if (
+                    family == "cash"
+                    and re.search(PAYOUT, question, re.IGNORECASE)
+                    and len(p.text) <= chars
+                    and not any(
+                        p.text in v.text
+                        for v in [*visible, *result]
+                        if (v.edition, v.locator) == key
+                    )
+                ):
+                    result.append(p)
+                    chars -= len(p.text)
+                    continue
                 if len(text) <= chars and not any(
                     text in old.text
                     for old in [*visible, *result]

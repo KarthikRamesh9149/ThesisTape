@@ -225,7 +225,7 @@ def witness_hit(reference, snippets):
     return len(expected & seen) >= 0.5 * len(expected)
 
 
-def margin_example(texts, question):
+def margin_example(texts, question, edition):
     """Check the previously reported Best Buy failure using only each arm's saved writer excerpts."""
     from .. import calculations as math_tools
     from ..workflow import Claim, Task, compile_claim
@@ -235,7 +235,7 @@ def margin_example(texts, question):
         if not any(re.search(r"2017.{0,38}2016.{0,38}2015", s) for s in snippets):
             continue
         packet = {
-            f"P{i}": {"text": s, "proof": {"locator": "p. " + page}}
+            f"P{i}": {"text": s, "edition": edition, "proof": {"locator": "p. " + page}}
             for i, s in enumerate(snippets, 1)
         }
         refs, inputs = [], []
@@ -299,6 +299,64 @@ def margin_example(texts, question):
             "checked_sentence": checked["text"],
         }
     return None
+
+
+def payout_example(texts, question, edition):
+    """Exercise the printed distribution and attributable-income operands on saved writer pages."""
+    from .. import calculations, operand_units
+
+    packet = {}
+    for page, snippets in texts.items():
+        for snippet in snippets:
+            packet[f"P{len(packet) + 1}"] = {
+                "edition": edition,
+                "locator": "p. " + page,
+                "text": snippet,
+            }
+    cash = earnings = None
+    for key, passage in packet.items():
+        text = passage["text"]
+        if not cash and (m := operand_units.DIVIDEND_PAYMENT.search(text + " ")):
+            n = next(operand_units.NUMBER.finditer(m[1].strip()), None)
+            if n:
+                cash = key, n[0], m[0].strip()
+        if not earnings and (
+            m := re.search(
+                r"net income attributable to (?:shareowners|shareholders|stockholders)[^$\d]{0,70}\$?\s*([\d,]+)",
+                text,
+                re.IGNORECASE,
+            )
+        ):
+            earnings = key, m[1], m[0]
+    if not cash or not earnings:
+        return None
+    plan = calculations.Plan(
+        operations=[
+            {
+                "operator": "absolute",
+                "metric": "Cash dividends paid",
+                "unit": "millions",
+                "left": cash[0] + ":" + cash[1],
+                "right": None,
+            },
+            {
+                "operator": "divide",
+                "metric": "Dividend payout ratio",
+                "unit": "ratio",
+                "left": "C1",
+                "right": earnings[0] + ":" + earnings[1],
+            },
+        ]
+    )
+    results, errors = calculations.compile_plan(plan.operations, packet, None)
+    if errors:
+        raise ValueError(errors)
+    return {
+        "cash_row": cash[2],
+        "earnings_row": earnings[2],
+        "locators": [packet[cash[0]]["locator"], packet[earnings[0]]["locator"]],
+        "rounded_ratio": calculations.for_display(question, results)["C2"]["value"],
+    }
 
 
 def compare(folder, baseline, candidate, output, split):
@@ -441,7 +499,9 @@ def compare(folder, baseline, candidate, output, split):
     example = "financebench_id_02608"
     if example in tasks:
         answers = [
-            margin_example(arm[example]["texts"], tasks[example]["question"])
+            margin_example(
+                arm[example]["texts"], tasks[example]["question"], tasks[example]["doc"]
+            )
             for arm in arms
         ]
         answer = keys[example]["answer"]
@@ -454,6 +514,12 @@ def compare(folder, baseline, candidate, output, split):
                 answers[1] and answers[1]["rounded_percent"] + "%" == answer
             ),
         }
+    payout = "financebench_id_06272"
+    if payout in tasks:
+        task = tasks[payout]
+        result["payout_development_check"] = payout_example(
+            arms[1][payout]["texts"], task["question"], task["doc"]
+        )
     publish(output, json_bytes(result))
 
 
