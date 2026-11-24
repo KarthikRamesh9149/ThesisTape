@@ -1,9 +1,11 @@
 """Unpaid contract, integrity, point-in-time and funding tests for the new candidate."""
 
 import copy
+import io
 import json
 import tempfile
 import unittest
+from contextlib import redirect_stdout
 from dataclasses import replace
 from decimal import Decimal
 from pathlib import Path
@@ -193,6 +195,24 @@ class ClaimTests(unittest.TestCase):
             ),
         )
 
+    def test_currency_words_scale_and_figure_must_agree_at_one_occurrence(self):
+        source = "Operating profit was 121.5 billion yen. The fee was 5 million Canadian dollars; revenue was 25 billion US dollars."
+        self.passages["P1"]["text"] = source
+        cites = [ref("P1", source)]
+        for changed in (
+            "Operating profit was {{P1|121.5}} billion dollars.",
+            "The fee was {{P1|5}} billion Canadian dollars.",
+            "The fee was {{P1|5}} million US dollars.",
+        ):
+            with self.subTest(changed=changed), self.assertRaises(ValueError):
+                self.check(changed, refs=cites)
+        for correct in (
+            "Operating profit was JPY {{P1|121.5}} billion.",
+            "The fee was CAD {{P1|5}} million.",
+            "Revenue was {{P1|25}} billion US dollars.",
+        ):
+            self.assertIn("was", self.check(correct, refs=cites))
+
     def test_false_locator_and_swapped_quote_fail(self):
         for refs in [
             [ref("P2", "Retail volumes rose")],
@@ -225,6 +245,14 @@ class ClaimTests(unittest.TestCase):
         self.assertIn("1.5", memo)
         self.assertIn("Checked calculations", memo)
         self.assertIn("2.4", memo)
+        for text in (
+            "The magnitude gap is {{C1}} billion yen.",
+            "The magnitude gap is − {{C1}} percentage points.",
+        ):
+            with self.subTest(text=text), self.assertRaises(ValueError):
+                w.compile_claim(
+                    claim.model_copy(update={"text": text}), task, self.passages, math
+                )
 
 
 class WorkflowTests(unittest.TestCase):
@@ -351,6 +379,45 @@ class WorkflowTests(unittest.TestCase):
         with self.assertRaises(TimeoutError):
             w.research(task, lambda j, c: [], lost)
         self.assertEqual(calls, ["orchestrator.plan"])
+
+    def test_reviewer_cannot_drop_an_unanswered_clause_on_recheck(self):
+        task, library = demo.case()
+        for repair in ("no matching clause", "same answer", "substantive correction"):
+            with self.subTest(repair=repair):
+                stages = []
+
+                def ask(stage, prompt, limit, repair=repair, stages=stages):
+                    stages.append(stage)
+                    if stage == "research.arithmetic_repair":
+                        return json.dumps({"operations": []})
+                    if stage == "orchestrator.additions":
+                        plan = json.loads(
+                            demo.response("orchestrator.plan", prompt, limit)
+                        )
+                        plan["needs"] = [
+                            plan["needs"][0 if repair == "no matching clause" else 1]
+                        ]
+                        plan["requires_calculation"] = True
+                        return json.dumps(plan)
+                    obj = json.loads(demo.response(stage, prompt, limit))
+                    if stage == "review.initial":
+                        obj["missed_question_parts"] = [demo.ANCHORS[1]]
+                    if stage == "lead.revise" and repair == "substantive correction":
+                        obj["answers"][1]["claims"][1]["text"] += (
+                            " The size of the additional cash payment depended on that appraisal."
+                        )
+                    return json.dumps(obj)
+
+                result = w.research(task, lambda jobs, cutoff: library, ask)
+                self.assertEqual(
+                    stages.count("research.arithmetic_repair"),
+                    int(repair != "no matching clause"),
+                )
+                if repair == "substantive correction":
+                    self.assertIn("depended on that appraisal", w.release(result))
+                else:
+                    self.assertEqual(result["state"], "withheld")
+                    self.assertIn(demo.ANCHORS[1], result["reasons"]["omitted"])
 
 
 class PilotTests(unittest.TestCase):
@@ -527,6 +594,251 @@ class MeteredPilotTests(unittest.TestCase):
                     pilot.run_assignment(self.ticket, directory, provider, lib)
             self.assertEqual(provider.counted, 0)
 
+    def changed_provider(self, transform):
+        provider = self.provider()
+        generate = provider.generate
+
+        def changed(payload):
+            reply = generate(payload)
+            transform(reply.body, payload)
+            return reply
+
+        provider.generate = changed
+        return provider
+
+    def test_billed_incomplete_or_refusal_finishes_once(self):
+        def incomplete(body, payload):
+            body.update(
+                status="incomplete", incomplete_details={"reason": "max_output_tokens"}
+            )
+
+        def refused(body, payload):
+            body["output"][0]["content"] = [
+                {"type": "refusal", "refusal": "No response"}
+            ]
+
+        with patch.object(pilot, "schedule", return_value=[self.ticket]):
+            for change in (incomplete, refused):
+                dest = (
+                    self.dest.parent.parent
+                    / change.__name__
+                    / self.ticket["case"]
+                    / self.ticket["arm"]
+                )
+                with self.subTest(change=change.__name__):
+                    provider = self.changed_provider(change)
+                    result, paid = pilot.run_assignment(
+                        self.ticket, dest, provider, self.library
+                    )
+                    self.assertEqual(result["state"], "failed")
+                    self.assertEqual(provider.generated, 1)
+                    self.assertGreater(paid, 0)
+                    retry = self.provider()
+                    self.assertEqual(
+                        pilot.run_assignment(self.ticket, dest, retry, self.library),
+                        (result, paid),
+                    )
+                    self.assertEqual((retry.counted, retry.generated), (0, 0))
+
+    def test_billed_invalid_planner_finishes_after_one_correction(self):
+        def bad_anchor(body, payload):
+            item = body["output"][0]["content"][0]
+            obj = json.loads(item["text"])
+            obj["needs"][0]["anchor"] = "unrelated request"
+            item["text"] = json.dumps(obj)
+
+        with patch.object(pilot, "schedule", return_value=[self.ticket]):
+            provider = self.changed_provider(bad_anchor)
+            result, paid = pilot.run_assignment(
+                self.ticket, self.dest, provider, self.library
+            )
+            self.assertEqual(result["state"], "failed")
+            self.assertEqual(provider.generated, 2)
+            self.assertGreater(paid, 0)
+
+    def test_corrupted_released_memo_is_detected_before_replay(self):
+        with patch.object(pilot, "schedule", return_value=[self.ticket]):
+            pilot.run_assignment(self.ticket, self.dest, self.provider(), self.library)
+            path = self.dest / "result.json"
+            altered = json.loads(path.read_bytes())
+            altered["memo"] += " altered conclusion"
+            path.write_text(json.dumps(altered))
+            with self.assertRaisesRegex(ValueError, "result|research state|receipt"):
+                pilot.run_assignment(
+                    self.ticket, self.dest, self.provider(), self.library
+                )
+
+    def test_recover_incomplete_private_receipt_after_interruption(self):
+        provider = self.changed_provider(
+            lambda body, payload: body.update(status="incomplete")
+        )
+        with patch.object(pilot, "schedule", return_value=[self.ticket]):
+            with (
+                patch.object(
+                    pilot.Meter,
+                    "settle",
+                    side_effect=OSError("crash before settlement"),
+                ),
+                self.assertRaises(OSError),
+            ):
+                pilot.run_assignment(self.ticket, self.dest, provider, self.library)
+            retry = self.provider()
+            result, cost = pilot.run_assignment(
+                self.ticket, self.dest, retry, self.library
+            )
+            self.assertEqual(result["state"], "failed")
+            self.assertGreater(cost, 0)
+            self.assertEqual((retry.counted, retry.generated), (0, 0))
+            ids = self.dest / "provider-ids.json"
+            ids.write_text("{}")
+            with self.assertRaisesRegex(ValueError, "receipt"):
+                pilot.run_assignment(self.ticket, self.dest, retry, self.library)
+            self.assertEqual(retry.generated, 0)
+
+    def test_billed_duplicate_writer_or_unknown_review_does_not_strand_assignment(self):
+        def bad_draft(body, payload):
+            if payload["text"]["format"]["name"] == "Draft":
+                item = body["output"][0]["content"][0]
+                data = json.loads(item["text"])
+                data["answers"].append(data["answers"][0])
+                item["text"] = json.dumps(data)
+
+        def bad_review(body, payload):
+            if payload["text"]["format"]["name"] == "Review":
+                item = body["output"][0]["content"][0]
+                data = json.loads(item["text"])
+                data["checks"][0]["item"] = "R40000"
+                item["text"] = json.dumps(data)
+
+        with patch.object(pilot, "schedule", return_value=[self.ticket]):
+            for change in (bad_draft, bad_review):
+                dest = (
+                    self.dest.parent.parent
+                    / change.__name__
+                    / self.ticket["case"]
+                    / self.ticket["arm"]
+                )
+                result, cost = pilot.run_assignment(
+                    self.ticket, dest, self.changed_provider(change), self.library
+                )
+                self.assertEqual(result["state"], "failed")
+                self.assertGreater(cost, 0)
+                self.assertEqual(
+                    result["reasons"]["assignment"], ["ModelContractError"]
+                )
+
+    def test_one_fixable_identifier_error_keeps_the_report(self):
+        broken = set()
+
+        def once(body, payload):
+            name = payload["text"]["format"]["name"]
+            if name in {"Draft", "Review"} and name not in broken:
+                broken.add(name)
+                item = body["output"][0]["content"][0]
+                data = json.loads(item["text"])
+                field = "answers" if name == "Draft" else "checks"
+                data[field].append(data[field][0])
+                item["text"] = json.dumps(data)
+
+        with patch.object(pilot, "schedule", return_value=[self.ticket]):
+            provider = self.changed_provider(once)
+            result, paid = pilot.run_assignment(
+                self.ticket, self.dest, provider, self.library
+            )
+            self.assertEqual((result["state"], provider.generated), ("complete", 7))
+            self.assertLessEqual(paid, pilot.PER_ARM)
+
+    def test_preflight_last_ticket_before_transport_or_first_ticket(self):
+        first = {**self.ticket, "case": "first-unstarted"}
+        opts = {
+            "directory": self.dest.parent.parent,
+            "accounting": lambda: {"settled_estimate_usd": "0", "outstanding_usd": "0"},
+        }
+        with patch.object(pilot, "schedule", return_value=[first, self.ticket]):
+            pilot.run_assignment(self.ticket, self.dest, self.provider(), self.library)
+            call = lambda: pilot.launch(
+                Decimal(10),
+                Decimal(4),
+                Decimal(2),
+                self.ticket["registration"],
+                lambda: self.fail("late corruption opened the provider"),
+                **opts,
+            )
+            with (
+                patch.object(pilot, "local_passages", return_value=self.library[:-1]),
+                self.assertRaisesRegex(ValueError, "corpus"),
+            ):
+                call()
+            result = self.dest / "result.json"
+            updated = json.loads(result.read_bytes())
+            updated["question"] = first["case"]
+            result.write_text(json.dumps(updated))
+            with self.assertRaisesRegex(ValueError, "result"):
+                call()
+            result.unlink()
+            with self.assertRaisesRegex(ValueError, "regular file"):
+                call()
+            self.assertFalse((self.dest.parent.parent / first["case"]).exists())
+
+    def test_final_receipt_before_seal_recovers_without_funding_or_provider(self):
+        with (
+            patch.object(pilot, "schedule", return_value=[self.ticket]),
+            patch.object(pilot, "local_passages", return_value=self.library),
+        ):
+            with (
+                patch.object(
+                    pilot, "finish", side_effect=OSError("interrupted before report")
+                ),
+                self.assertRaises(OSError),
+            ):
+                pilot.run_assignment(
+                    self.ticket, self.dest, self.provider(), self.library
+                )
+            opts = {
+                "directory": self.dest.parent.parent,
+                "accounting": lambda: {
+                    "settled_estimate_usd": "0",
+                    "outstanding_usd": "0",
+                },
+            }
+            result = pilot.launch(
+                Decimal(1),
+                Decimal(0),
+                Decimal(0),
+                self.ticket["registration"],
+                lambda: self.fail("recovery opened a transport"),
+                **opts,
+            )
+            self.assertEqual(result["disney-contract/team"]["state"], "complete")
+            self.assertTrue((self.dest / "result.json").is_file())
+
+    def test_interrupted_budget_decision_keeps_its_zero_and_never_redispatches(self):
+        from evaluations.financegym_v2 import checkpoint
+
+        ticket = {**self.ticket, "arm": "single"}
+        folder = self.dest.parent / "single"
+        provider = self.provider()
+        provider.count = lambda prompt: 271000
+        with patch.object(pilot, "schedule", return_value=[ticket]):
+            with (
+                patch.object(
+                    checkpoint,
+                    "publish",
+                    side_effect=OSError("interrupted at result write"),
+                ),
+                self.assertRaises(OSError),
+            ):
+                pilot.run_assignment(ticket, folder, provider, self.library)
+            record = json.loads((folder / "run.json").read_bytes())
+            self.assertEqual(record["finishing"]["state"], "failed")
+            retry = self.provider()
+            result, cost = pilot.run_assignment(ticket, folder, retry, self.library)
+            self.assertEqual(result["reasons"]["assignment"], ["BudgetExhausted"])
+            self.assertEqual((cost, retry.counted, retry.generated), (0, 0, 0))
+            self.assertNotIn(
+                "finishing", json.loads((folder / "run.json").read_bytes())
+            )
+
 
 class SemanticMutationTests(unittest.TestCase):
     def test_single_fact_cannot_swap_month_or_sign(self):
@@ -581,6 +893,105 @@ class SemanticMutationTests(unittest.TestCase):
 
 
 class BlindGradesTests(unittest.TestCase):
+    def examples(self):
+        from evaluations.financegym_v2.evaluator import scoring
+
+        answer = "The committee lowered the target range by half a percentage point."
+        direction = "If inflation continues to cool, the range is likely to move lower at the next meeting."
+        memo = (
+            f"# Research\n\n## Answer\n\n{answer} [P1, p. 1](<https://example.test/source.pdf>)\n"
+            f"\n## Outlook\n\n**Base case.** {direction} [P1, p. 1](<https://example.test/source.pdf>)\n"
+        )
+        memo += "**Alternative.** A different reading of inflation could point to a higher range.\n"
+        packets = {
+            alias: {"memo": memo, "cutoff": "2024-09-19"}
+            for alias in ("paper-a", "paper-b")
+        }
+        key = {
+            alias: {"case": "fomc-2024sep", "arm": arm, "status": "complete"}
+            for alias, arm in zip(packets, ("single", "team"), strict=True)
+        }
+        sheets = scoring.score_sheets(packets, key)
+        for sheet in sheets.values():
+            for item in [*sheet["pre"], *sheet["forecast"].values()]:
+                item["points"] = 0
+            sheet["pre"][1].update(points=2, witness=answer)
+            sheet["forecast"]["direction"].update(points=4, witness=direction)
+            sheet["predicted_direction"] = "lower"
+        return packets, key, sheets, dict.fromkeys(packets, "0.01")
+
+    def test_positive_marks_require_prose_in_the_right_section(self):
+        from evaluations.financegym_v2.evaluator import scoring
+
+        packets, key, sheets, costs = self.examples()
+        score = scoring.aggregate(packets, key, sheets, costs)
+        self.assertEqual(score["rows"][0]["pre"], 2 / 12)
+        self.assertEqual(score["rows"][0]["post"], 0.6)
+        old = sheets["paper-a"]["forecast"]["direction"]["witness"]
+        for witness in (
+            ".",
+            "Base case.",
+            "## Outlook",
+            "P1, p. 1",
+            "https://example.test/source.pdf",
+            "could point to a higher range",
+            sheets["paper-a"]["pre"][1]["witness"],
+        ):
+            with self.subTest(witness=witness):
+                sheets["paper-a"]["forecast"]["direction"]["witness"] = witness
+                with self.assertRaisesRegex(ValueError, "prose"):
+                    scoring.aggregate(packets, key, sheets, costs)
+        sheets["paper-a"]["forecast"]["direction"]["witness"] = old
+        sheets["paper-a"]["predicted_direction"] = "undetermined"
+        with self.assertRaisesRegex(ValueError, "direction"):
+            scoring.aggregate(packets, key, sheets, costs)
+
+    def test_operator_seals_once_before_reveal_and_recovers_after_interruption(self):
+        from evaluations.financegym_v2.evaluator import grade, scoring
+        from scripts.run_checkpoint import own_run
+
+        packets, key, sheets, costs = self.examples()
+        raw = w.json_bytes(sheets)
+        with tempfile.TemporaryDirectory() as td:
+            private = Path(td)
+            seal = private / "signed-grades.json"
+            with patch.object(
+                grade, "compare_grades", side_effect=OSError("outcome unavailable")
+            ):
+                with self.assertRaises(OSError):
+                    grade.seal_and_score(private, packets, key, raw, costs)
+                self.assertEqual(seal.read_bytes(), raw)
+            self.assertFalse((private / "comparison.json").exists())
+            with (
+                own_run(private),
+                self.assertRaisesRegex(ValueError, "Another process"),
+            ):
+                grade.seal_and_score(private, packets, key, raw, costs)
+            result = grade.seal_and_score(private, packets, key, raw, costs)
+            self.assertEqual(result, scoring.aggregate(packets, key, sheets, costs))
+            sheets["paper-a"]["pre"][1]["points"] = 4
+            with self.assertRaisesRegex(ValueError, "already sealed"):
+                grade.seal_and_score(private, packets, key, w.json_bytes(sheets), costs)
+            self.assertEqual(seal.read_bytes(), raw)
+
+    def test_invalid_or_ambiguous_grades_cannot_seal_or_open_outcome_key(self):
+        from evaluations.financegym_v2.evaluator import grade
+
+        packets, key, sheets, costs = self.examples()
+        sheets["paper-a"]["pre"][1]["witness"] = "a missing quote"
+        with (
+            tempfile.TemporaryDirectory() as td,
+            patch.object(
+                grade,
+                "compare_grades",
+                side_effect=AssertionError("invalid grades opened outcomes"),
+            ),
+        ):
+            for raw in (w.json_bytes(sheets), b'{"paper-a": {}, "paper-a": {}}'):
+                with self.assertRaises(ValueError):
+                    grade.seal_and_score(Path(td), packets, key, raw, costs)
+            self.assertFalse((Path(td) / "signed-grades.json").exists())
+
     def test_blank_packets_keep_cost_and_score_zero(self):
         from evaluations.financegym_v2.evaluator import scoring
 
@@ -713,6 +1124,37 @@ class FullScheduleTests(unittest.TestCase):
             result = scoring.aggregate(masked, key, sheets, measured)
             self.assertFalse(result["paired"]["enough_for_broader_trial"])
             self.assertEqual(len(result["rows"]), 8)
+
+            # Exercise the operator's normal command entries over the same eight durable runs.
+            export = Path(td) / "grading"
+            with patch.object(grade, "RUNS", Path(td)), redirect_stdout(io.StringIO()):
+                grade.main(["prepare", str(export)])
+                reader = export / "reader"
+                self.assertEqual(
+                    {p.name for p in reader.iterdir()},
+                    {"reports.json", "sheet.json", "grading-guide.md"},
+                )
+                raw = (reader / "sheet.json").read_text()
+                future = json.loads((checks.HERE / "editions.json").read_bytes())
+                self.assertTrue(all(row["url"] not in raw for row in future))
+                sheets = json.loads(raw)
+                for sheet in sheets.values():
+                    for it in sheet["pre"]:
+                        self.assertTrue(
+                            it["source_url"].endswith(f"#page={it['page']}")
+                        )
+                        self.assertEqual(len(it["edition_sha256"]), 64)
+                    for it in [*sheet["pre"], *sheet["forecast"].values()]:
+                        it["points"] = 0
+                    sheet["predicted_direction"] = "undetermined"
+                graded = reader / "graded.json"
+                graded.write_bytes(w.json_bytes(sheets))
+                grade.main(["score", str(export), "--graded-sheet", str(graded)])
+                report = json.loads((export / "operator/comparison.json").read_bytes())
+                self.assertEqual(
+                    (len(report["rows"]), report["file_sha256"]),
+                    (8, evidence.digest(graded.read_bytes())),
+                )
 
 
 class GatewayFailureTests(unittest.TestCase):

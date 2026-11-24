@@ -9,14 +9,17 @@ from statistics import mean
 
 from pydantic import ValidationError
 
+from scripts.disney_hulu_case import CaseError
 from scripts.research_team import check_configuration, new_record
-from scripts.run_checkpoint import load, own_run, publish
+from scripts.run_checkpoint import own_run
 from scripts.sol_baseline import json_bytes
 from scripts.sol_provider import MODEL_RATES, BudgetExhausted
-from scripts.team_meter import Meter, verify_ledger
+from scripts.team_meter import Meter
 
-from .evidence import CACHE, ROOT, day, digest, local_passages
-from .workflow import Task, first_request, release, research
+from . import checkpoint
+from .checkpoint import failed, finish
+from .evidence import CACHE, ROOT, digest, local_passages
+from .workflow import ModelContractError, Task, first_request, research
 
 PER_ARM = Decimal("0.25")
 PILOT_ENVELOPE = Decimal(10)
@@ -30,9 +33,11 @@ def registration():
         ROOT / n
         for n in (
             "workflow.py",
+            "__main__.py",
             "evidence.py",
             "gateway.py",
             "pilot.py",
+            "checkpoint.py",
             "editions.json",
             "pilot-cases.json",
         )
@@ -46,6 +51,8 @@ def registration():
             "checks.py",
             "grade.py",
             "criteria.json",
+            "outcomes.json",
+            "grading-guide.md",
             "editions.json",
         )
     )
@@ -139,63 +146,58 @@ def fundable(
 
 def run_assignment(row, directory, provider, corpus):
     """A controlled experiment over identical dated editions. The scheduler/operator owns tranche authorization."""
+    directory = Path(directory)
+    directory.parent.parent.mkdir(parents=True, exist_ok=True)
+    with own_run(directory.parent.parent):
+        return _run_assignment(row, directory, provider, corpus)
+
+
+def _run_assignment(row, directory, provider, corpus):
     if provider is None or row not in schedule():
         raise ValueError("An explicit provider and registered assignment are required")
     directory = Path(directory)
     task = Task(row["question"], row["cutoff"])
     candidates = tuple(corpus)
-    if any(day(p.available) > day(task.cutoff) for p in candidates):
-        raise ValueError("Pilot corpus was not prefiltered")
-    corpus_hash = digest(json_bytes([p.public() for p in candidates]))
-    cfg = {
-        "experiment": "financegym-v2-paired",
-        "ticket": row,
-        "corpus_sha256": corpus_hash,
-    }
+    cfg = checkpoint.configuration(row, candidates)
     # A canonical per-arm path and exclusive lock prevent duplicated dispatch on resume.
     if directory.name != row["arm"] or directory.parent.name != row["case"]:
         raise ValueError("Unexpected pilot assignment path")
     directory.parent.mkdir(parents=True, exist_ok=True)
     with own_run(directory.parent):
-        exists = (directory / "run.json").is_file()
-        record = (
-            load(directory / "run.json")
-            if exists
-            else new_record(cfg, directory, PER_ARM)
-        )
-        if exists:
+        record = checkpoint.saved_record(directory, row)
+        if record is not None:
             check_configuration(record, cfg)
-            if Decimal(record["budget_usd"]) != PER_ARM:
-                raise ValueError("Pilot cap changed")
-        if exists and record["state"] == "failed":
-            result = load(directory / "result.json")
-            paid, pending = verify_ledger(record, partial=True)
-            if pending or digest(json_bytes(result)) != record.get("result_sha256"):
-                raise ValueError("Invalid terminal failure receipt")
-            return result, paid
-        meter = Meter(directory, record, provider, continuing=exists)
-        if exists:
-            meter.restore()
+            meter = Meter(directory, record, provider, continuing=True)
+            result, paid, error = checkpoint.inspect(meter)
+            if result is not None:
+                checkpoint.replay(record, candidates, result)
+                return result, paid
+            if error:
+                return finish(meter, failed(task, error))
+            if record.get("finishing") is not None:
+                rebuilt = checkpoint.replay(record, candidates, None)
+                if rebuilt is None:
+                    raise CaseError(
+                        "Release decision cannot be reconstructed from receipts"
+                    )
+                return finish(meter, rebuilt)
+        else:
+            # An empty directory can be left between mkdir and the initial checkpoint.
+            if directory.exists():
+                directory.rmdir()
+            meter = Meter(directory, new_record(cfg, directory, PER_ARM), provider)
         try:
             result = research(
                 task, lambda jobs, cutoff: candidates, meter, arm=row["arm"]
             )
-        except (BudgetExhausted, ValidationError) as error:
-            result = {
-                **task.public(),
-                "state": "failed",
-                "reasons": {"assignment": [type(error).__name__]},
-            }
-        if result["state"] in {"complete", "qualified"}:
-            release(result)
-        paid, pending = verify_ledger(record, partial=result["state"] == "failed")
-        if pending:
-            raise ValueError("Pilot has pending reservations")
-        publish(directory / "result.json", json_bytes(result))
-        record["state"] = result["state"]
-        record["result_sha256"] = digest(json_bytes(result))
-        meter.save()
-        return result, paid
+        except (BudgetExhausted, ValidationError, ModelContractError) as error:
+            result = failed(task, type(error).__name__)
+        except CaseError:
+            reason = checkpoint.billed_output_failure(directory, meter.record)
+            if reason is None:
+                raise
+            result = failed(task, reason)
+        return finish(meter, result)
 
 
 def paired_gate(rows, *, expected_ids, seed=SEED):
@@ -271,59 +273,95 @@ def launch(
         earlier = (accounting or report)()
         spent = Decimal(0)
         left = Decimal(0)
+        existing, results = {}, {}
         for row in rows:
-            path = directory / row["case"] / row["arm"] / "run.json"
-            if not path.exists():
+            folder = directory / row["case"] / row["arm"]
+            key = row["case"] + "/" + row["arm"]
+            record = checkpoint.saved_record(folder, row)
+            if record is None:
                 left += PER_ARM
                 continue
-            record = load(path)
-            if record["ticket"] != row or Decimal(record["budget_usd"]) != PER_ARM:
-                raise ValueError(
-                    "Different registered pilot already occupies this directory"
-                )
-            paid, pending = verify_ledger(record, partial=True)
+            with own_run(folder.parent):
+                meter = Meter(folder, record, None, continuing=True)
+                result, paid, error = checkpoint.inspect(meter)
+                if result is None and error:
+                    result, paid = finish(
+                        meter, failed(Task(row["question"], row["cutoff"]), error)
+                    )
+            existing[key] = record, result
             spent += paid
-            if pending:
-                # Reconcile local receipts without constructing a transport or redispatching.
-                with own_run(path.parent.parent):
-                    meter = Meter(path.parent, record, None, continuing=True)
-                    meter.restore()
-                paid_after, _ = verify_ledger(record, partial=True)
-                spent += paid_after - paid
-                paid = paid_after
-            if (
-                record["state"] not in {"complete", "qualified", "failed", "withheld"}
-                or not (path.parent / "result.json").is_file()
-            ):
+            if result is None:
                 left += PER_ARM - paid
-        if left and not fundable(
-            project_limit=project_cap,
-            prior_settled=Decimal(earlier["settled_estimate_usd"]) + spent,
-            outstanding=Decimal(earlier["outstanding_usd"]),
-            other_allocations=Decimal(1),
-            credits_available=credits,
-            approved=authorized - spent,
-            requested=left,
-        ):
-            raise ValueError(
-                "Remaining registered assignments exceed confirmed funding"
-            )
+            else:
+                results[key] = {"state": result["state"], "cost_usd": str(paid)}
+
+        def check_funding():
+            if left and not fundable(
+                project_limit=project_cap,
+                prior_settled=Decimal(earlier["settled_estimate_usd"]) + spent,
+                outstanding=Decimal(earlier["outstanding_usd"]),
+                other_allocations=Decimal(1),
+                credits_available=credits,
+                approved=authorized - spent,
+                requested=left,
+            ):
+                raise ValueError(
+                    "Remaining registered assignments exceed confirmed funding"
+                )
+
+        if not existing:
+            check_funding()
         # Verify every case input before charging for a single case.
         libraries = {
-            r["cutoff"]: local_passages(r["cutoff"], cache)
-            for r in rows
-            if r["arm"] == "single"
+            cutoff: tuple(local_passages(cutoff, cache))
+            for cutoff in sorted({r["cutoff"] for r in rows})
         }
-        provider = make_provider() if left else object()
-        results = {}
         for row in rows:
-            result, paid = run_assignment(
+            key = row["case"] + "/" + row["arm"]
+            library = libraries[row["cutoff"]]
+            cfg = checkpoint.configuration(row, library)
+            if key in existing:
+                record, result = existing[key]
+                check_configuration(record, cfg)
+                rebuilt = checkpoint.replay(record, library, result)
+                if result is None:
+                    folder = directory / row["case"] / row["arm"]
+                    meter = Meter(folder, record, None, continuing=True)
+                    available = PER_ARM - meter.spent
+                    sidecar = folder / "result.json"
+                    if (
+                        sidecar.exists() or record.get("finishing") is not None
+                    ) and rebuilt is None:
+                        raise CaseError(
+                            "Existing unsealed result has no verified terminal replay"
+                        )
+                    if rebuilt is None and available == 0:
+                        rebuilt = failed(
+                            Task(row["question"], row["cutoff"]), "BudgetExhausted"
+                        )
+                    if rebuilt is not None:
+                        recovered, paid = finish(meter, rebuilt)
+                        results[key] = {
+                            "state": recovered["state"],
+                            "cost_usd": str(paid),
+                        }
+                        left -= available
+        if existing:
+            check_funding()
+        if len(results) == len(rows):
+            return results
+        provider = make_provider()
+        for row in rows:
+            key = row["case"] + "/" + row["arm"]
+            if key in results:
+                continue
+            result, paid = _run_assignment(
                 row,
                 directory / row["case"] / row["arm"],
                 provider,
                 libraries[row["cutoff"]],
             )
-            results[row["case"] + "/" + row["arm"]] = {
+            results[key] = {
                 "state": result["state"],
                 "cost_usd": str(paid),
             }

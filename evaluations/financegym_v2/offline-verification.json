@@ -271,7 +271,14 @@
     "future_witnesses": 4,
     "pre_witnesses": 12
   },
-  "registration": "a0df5da95f04183381759d5e74e1d634c5e0ccccf425aff586ec4698dee9385e",
+  "pilot_question_only_retrieval": {
+    "cases": 4,
+    "method": "question clauses and original-page search, followed by the fixed page-opening policy from the earlier regression replay",
+    "pre_witnesses": 12,
+    "selected_pre_witnesses": 10,
+    "with_fixed_page_opens": 10
+  },
+  "registration": "61d12853e0b754db66a69f4c623ae1543886c9d1085450a8940cdf85fe27d404",
   "transfer": [
     {
       "case": "alleghany-merger-2022",

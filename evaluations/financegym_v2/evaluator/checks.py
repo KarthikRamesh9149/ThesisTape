@@ -1,6 +1,7 @@
 """Operator-only verification and scoring materials. The research module never imports this module."""
 
 import json
+from collections import Counter
 from io import BytesIO
 from pathlib import Path
 
@@ -21,11 +22,12 @@ def verify_pilot(cache=CACHE):
         raise ValueError("Outcome edition is present in the agent library")
     tasks = {r["id"]: r for r in json.loads((ROOT / "pilot-cases.json").read_bytes())}
     criteria = json.loads((HERE / "criteria.json").read_bytes())
-    if set(criteria) != set(tasks):
+    later = json.loads((HERE / "outcomes.json").read_bytes())
+    if set(criteria) != set(tasks) or set(later) != set(tasks):
         raise ValueError("Unmatched pilot rubric")
     n = 0
     for name, grade in criteria.items():
-        for k, item in [("pre", x) for x in grade["pre"]] + [("post", grade["post"])]:
+        for k, item in [("pre", x) for x in grade] + [("post", later[name])]:
             sid, page, witness = item[:3]
             row = linked[sid]
             future = day(row["available"]) > day(tasks[name]["cutoff"])
@@ -44,6 +46,62 @@ def verify_pilot(cache=CACHE):
         "future_witnesses": len(tasks),
         "agent_editions": len(material),
         "evaluator_editions": len(outcomes),
+    }
+
+
+def fixed_page_requests(picks, queries):
+    """Use the original offline diagnostic's three page opens, in stable rank order."""
+    from ..workflow import OpenPage
+
+    counts = Counter(p.url for p in picks.values())
+    pages = {}
+    for pid, p in picks.items():
+        if p.kind == "publisher_pdf":
+            pages.setdefault(p.url, pid)
+    ranked = sorted(pages, key=lambda url: -counts[url])
+    return [
+        OpenPage(passage=pages[url], find=q[:240])
+        for url, q in zip(ranked[:3], queries)
+    ]
+
+
+def pilot_retrieval(cache=CACHE):
+    """Freeze both stages of question-only selection before opening historical criteria."""
+    from scripts.focused_archive import facets
+
+    from ..evidence import find_primary, local_passages, open_pages, select
+
+    tasks = json.loads((ROOT / "pilot-cases.json").read_bytes())
+    packets = {}
+    for t in tasks:
+        cutoff, question = t["cutoff"], t["question"]
+        library = local_passages(cutoff, cache)
+        queries = facets(question) or [question]
+        initial = select(library, queries, cutoff)
+        primary = find_primary(initial, library, question, cutoff)
+        reopened = open_pages(
+            initial, library, fixed_page_requests(initial, queries), cutoff
+        )
+        first = [*initial.values(), *primary.values()]
+        packets[t["id"]] = (first, [*first, *reopened.values()])
+    urls = {row["id"]: row["url"] for row in editions()}
+    criteria = json.loads((HERE / "criteria.json").read_bytes())
+    counts = [0, 0]
+    for cid, items in criteria.items():
+        for sid, page, witness, _ in items:
+            for i, material in enumerate(packets[cid]):
+                counts[i] += any(
+                    p.edition == urls[sid]
+                    and p.locator == f"p. {page}"
+                    and clean(witness).casefold() in clean(p.text).casefold()
+                    for p in material
+                )
+    return {
+        "cases": len(packets),
+        "pre_witnesses": sum(len(items) for items in criteria.values()),
+        "selected_pre_witnesses": counts[0],
+        "with_fixed_page_opens": counts[1],
+        "method": "question clauses and original-page search, followed by the fixed page-opening policy from the earlier regression replay",
     }
 
 
@@ -95,7 +153,6 @@ def regressions(cache=CACHE):
         select,
     )
     from ..history import RESULTS
-    from ..workflow import OpenPage
 
     marks = json.loads((HERE / "regressions.json").read_bytes())
     catalog = {r["id"]: r["url"] for r in editions()}
@@ -123,22 +180,9 @@ def regressions(cache=CACHE):
                 # Fixed, question-only open policy for the zero-generation diagnostic.
                 # Prioritize a release page already selected by the search, then spend the remaining
                 # page opens on distinct relevant pages in the same query order.
-                distinct = {}
-                for pid, p in picks.items():
-                    if p.kind == "publisher_pdf":
-                        distinct.setdefault(p.url, pid)
-                datesorted = sorted(
-                    distinct.values(),
-                    key=lambda pid: (
-                        -sum(1 for p in picks.values() if p.url == picks[pid].url)
-                    ),
+                opens = fixed_page_requests(
+                    picks, [s["query"] for s in prior["searches"]]
                 )
-                opens = [
-                    OpenPage(passage=pid, find=q[:240])
-                    for pid, q in zip(
-                        datesorted[:3], [s["query"] for s in prior["searches"]]
-                    )
-                ]
                 added = open_pages(picks, sources + archive_sources, opens, cutoff)
                 targeted = find_primary(
                     picks, sources + archive_sources, prior["question"], cutoff
@@ -292,11 +336,22 @@ def acceptance(result):
     if len(targets) != 10 or not all(v["selected"] for v in targets):
         raise ValueError("An original financial witness failed to reach the writer")
     if (
-        result["pilot_provenance"]["future_witnesses"] != 4
+        result["pilot_provenance"]["pre_witnesses"] != 12
+        or result["pilot_provenance"]["future_witnesses"] != 4
+        or result["pilot_question_only_retrieval"]["cases"] != 4
+        or result["pilot_question_only_retrieval"]["pre_witnesses"] != 12
         or len(result["transfer"]) != 12
         or len(result["locked_transfer"]) != 24
     ):
         raise ValueError("Incomplete pilot or transfer populations")
+    # Keep the original transfer denominators and the previously recorded evidence reach.
+    for split, total, prior_hits in (("transfer", 36, 34), ("locked_transfer", 72, 69)):
+        rows = result[split]
+        if (
+            sum(r["criteria"] for r in rows) != total
+            or sum(r["full_witness_sets_retrieved"] for r in rows) < prior_hits
+        ):
+            raise ValueError("Frozen transfer evidence reach regressed")
     return {
         "eligible_for": "a separately funded paired pilot",
         "quality_score": "unmeasured",

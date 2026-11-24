@@ -1,18 +1,6 @@
 {
- "bea-advance-2023q3": {
-  "pre":[["bea-q3-advance",1,"annual rate of 4.9 percent","Compare the third-quarter annualized real growth rate with 2.1 percent in Q2."],["bea-q3-advance",1,"increases in consumer spending, private inventory investment","Explain both household demand and inventories. Distinguish final demand from stockbuilding."],["bea-q3-advance",1,"incomplete or subject to further revision","Explain the source of uncertainty in an advance estimate."]],
-  "post":["bea-q3-second",1,"annual rate of 5.2 percent","higher","Compare the committed direction with the second estimate. Score the mechanism separately from guessing the sign."]
- },
- "berkshire-2024q2": {
-  "pre":[["berkshire-2024q2",1,"11,598","Read quarterly operating earnings using the correct period and dollar units."],["berkshire-2024q2",1,"18,750","Reconcile the investment gains and GAAP net earnings of 30,348 million without treating marks as repeatable operating profit."],["berkshire-2024q2",2,"2,263","Explain underwriting and identify a driver of variability. Distinguish underwriting from insurance investment income."]],
-  "post":["berkshire-2024q3",2,"750","lower","Compare standalone third-quarter underwriting earnings with the second quarter's 2,263 million."]
- },
- "fomc-2024sep": {
-  "pre":[["fed-20240918",1,"risks to achieving its employment and inflation goals are roughly in balance","Explain the dual mandate and how the relative risks shifted."],["fed-20240918",1,"by 1/2 percentage point to 4-3/4 to 5 percent","Identify both the size and the target range of the September cut."],["fed-20240918",2,"preferred to lower the target range for the federal funds rate by 1/4 percentage point","Distinguish the dissent on pace from opposition to a rate cut."]],
-  "post":["fed-20241107",1,"by 1/4 percentage point to 4-1/2 to 4-3/4 percent","lower","Compare the forecast for the next scheduled decision with the November target range."]
- },
- "nintendo-2024h1": {
-  "pre":[["nintendo-h1-material",3,"operating profit decreased by 56.6% to 121.5 billion yen","Interpret the six-month change in sales and operating profit with the right year and unit."],["nintendo-h1-material",3,"Operating profit ratio","Explain what the relative declines imply for operating margin."],["nintendo-h1-forecast",1,"1,280,000 360,000","Distinguish the modified full-year operating profit forecast from a reported result and from the earlier forecast."]],
-  "post":["nintendo-next-forecast",1,"1,190,000 280,000","lower","Compare the February operating-profit forecast with November's 360,000 million yen. Do not use the net-sales row."]
- }
+  "bea-advance-2023q3": [["bea-q3-advance", 1, "annual rate of 4.9 percent", "Compare the third-quarter annualized real growth rate with 2.1 percent in Q2."], ["bea-q3-advance", 1, "increases in consumer spending, private inventory investment", "Explain both household demand and inventories. Distinguish final demand from stockbuilding."], ["bea-q3-advance", 1, "incomplete or subject to further revision", "Explain the source of uncertainty in an advance estimate."]],
+  "berkshire-2024q2": [["berkshire-2024q2", 1, "11,598", "Read quarterly operating earnings using the correct period and dollar units."], ["berkshire-2024q2", 1, "18,750", "Reconcile the investment gains and GAAP net earnings of 30,348 million without treating marks as repeatable operating profit."], ["berkshire-2024q2", 2, "2,263", "Explain underwriting and identify a driver of variability. Distinguish underwriting from insurance investment income."]],
+  "fomc-2024sep": [["fed-20240918", 1, "risks to achieving its employment and inflation goals are roughly in balance", "Explain the dual mandate and how the relative risks shifted."], ["fed-20240918", 1, "by 1/2 percentage point to 4-3/4 to 5 percent", "Identify both the size and the target range of the September cut."], ["fed-20240918", 2, "preferred to lower the target range for the federal funds rate by 1/4 percentage point", "Distinguish the dissent on pace from opposition to a rate cut."]],
+  "nintendo-2024h1": [["nintendo-h1-material", 3, "operating profit decreased by 56.6% to 121.5 billion yen", "Interpret the six-month change in sales and operating profit with the right year and unit."], ["nintendo-h1-material", 3, "Operating profit ratio", "Explain what the relative declines imply for operating margin."], ["nintendo-h1-forecast", 1, "1,280,000 360,000", "Distinguish the modified full-year operating profit forecast from a reported result and from the earlier forecast."]]
 }

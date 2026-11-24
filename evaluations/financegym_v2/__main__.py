@@ -65,6 +65,7 @@ def main():
         else:
             from .evaluator.checks import (
                 acceptance,
+                pilot_retrieval,
                 regressions,
                 transfer,
                 verify_pilot,
@@ -81,6 +82,7 @@ def main():
                 "transfer": transfer(),
                 "locked_transfer": transfer("blind"),
                 "pilot_provenance": verify_pilot(),
+                "pilot_question_only_retrieval": pilot_retrieval(),
                 "disney": demonstrate(),
                 "registration": prepare()["assignments"][0]["registration"],
             }

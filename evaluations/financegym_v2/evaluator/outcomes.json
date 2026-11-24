@@ -1,0 +1,6 @@
+{
+  "bea-advance-2023q3": ["bea-q3-second", 1, "annual rate of 5.2 percent", "higher", "Compare the committed direction with the second estimate. Score the mechanism separately from guessing the sign."],
+  "berkshire-2024q2": ["berkshire-2024q3", 2, "750", "lower", "Compare standalone third-quarter underwriting earnings with the second quarter's 2,263 million."],
+  "fomc-2024sep": ["fed-20241107", 1, "by 1/4 percentage point to 4-1/2 to 4-3/4 percent", "lower", "Compare the forecast for the next scheduled decision with the November target range."],
+  "nintendo-2024h1": ["nintendo-next-forecast", 1, "1,190,000 280,000", "lower", "Compare the February operating-profit forecast with November's 360,000 million yen. Do not use the net-sales row."]
+}
