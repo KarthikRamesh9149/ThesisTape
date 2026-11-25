@@ -32,6 +32,80 @@
       "settled": "0.243962",
       "state": "failed"
     },
+    "0e90279baaef71d2ee00adc1e260687c829e9a11c45482609ca21ce4096f9f5f": {
+      "calls": 6,
+      "evidence_sha256": "ffde7548b312f4f2b4f14a505d7004337d3fca262d43f8f45f19072c3f6623f8",
+      "held": "0",
+      "path": "nov26/transfer-pilot/cpi/single",
+      "requests": [
+        "053e8e792e4e40484cd2416803da3d4c1e493d51d7881e16df37442164615678",
+        "2624364fe362cbc1d49c6541f4835ebe72d1fd490a541aa87396238eaf750960",
+        "9b7485757ff587b111fd273c4ff4160fa2bc341d7570b4e98f2f0eb24678d5ee",
+        "9ff390560733f735eeb7b40a12dba34bccd50c711b11df565a487a8b18695120",
+        "a3b856f04e8b7c7835d12ad7c0b33fe6653d40687f3ae5f9321108a3f26aa25f",
+        "b2dec9aeb98df0c454e76e174ef1069bb9f673db56ef61c178b368e84cdee6e4"
+      ],
+      "responses": [
+        "0230609e4989fef8414cbcd38397348ae9d97660cd5e19663c018a0f8af76304",
+        "28168d8bddcec917cc1e8e48ebeb6525e2fa37d72b5c4b8758421c30cbb7b4f7",
+        "28c9eb50c2dca8340dd3cc81d11d9cd34a0e8c2229e21a2356bdc9cfbb84ed7f",
+        "97e849e08c06bda5f103ff07bff729a6af0c15583c14be56c25eaa9fedc650af",
+        "ccdc4115e347dd6a5c9f7888296b40808796230cae7963d5c163bb4f89719a91",
+        "e7b71c7345238f037ef3605f649a073365667b9a96741739771d63eda3067a4e"
+      ],
+      "settled": "0.144112",
+      "state": "withheld"
+    },
+    "1167ddd5e46927d62df96e32e67bee985ef35548f81d4a35560cd07c5563e5e5": {
+      "calls": 7,
+      "evidence_sha256": "967308108e3d10411fcd225d57376bda1d6f9379fcb49716d31b774e85ed6c5d",
+      "held": "0",
+      "path": "nov26/transfer-pilot/airline/team",
+      "requests": [
+        "67090b56869e551ae726f9612a2e78c76504b9f7d587d67c2b4540263b7245c7",
+        "6766368bb0e8cb9151dd30e10ca5fa15832268b4c63e59333743231cf2787652",
+        "80c9e86f09a6c17b0b0d580fd996520dd15cc7581ee317a9e6728e3ca4d85219",
+        "885ca0c8e6f258bce2253f4df399f2175bba450b45398b3aec904cabdf826d36",
+        "b993663f712e49717f2eb8b3cd3c30b96ffaa158261be11c7a5886ab722cac30",
+        "caae9d5303dcdba30c444d7eabb364bd3df25fd9527365c54b73f3a2c96609e1",
+        "d92c46903f0aa7f561c85138c0ad320f18cdef1a7457bf51d65d40545b1dc58c"
+      ],
+      "responses": [
+        "1fed5e2d997aa5b7e813c67f4d6602ce55e0aea092fe1f89415b60b8ea169283",
+        "440b1e2bea37f2e32c3ec82f61066b02bf07b30dc3eade7557bd7031c948e668",
+        "74625ca06090168cb9b146ef001e1df4388aba3aedf34bbfd78bb0a403f6b4f3",
+        "855a20a18c73f6e6733b99ce33a566cf71ec17fe5e70dcf785fed8a3df053e9e",
+        "bd16c44c379fc74dd80380d3ecc30c3cd8051b64d5bb3d222d5285891c3b70bd",
+        "d43d24ccd7d8377a010118ca5c6f4de9c03125e0aeb3e21b519bf01234ecb7fd",
+        "ee45cf01e5c5e6eb068c346ef8ba63a654e95ade5a545a4afb36ebba920a9706"
+      ],
+      "settled": "0.1282728",
+      "state": "withheld"
+    },
+    "124ace401d6f88e3819569eb4f5c327db46fecc6eb8653f357e572d1304d9b15": {
+      "calls": 6,
+      "evidence_sha256": "e6a382e0d6dbc38a9a1a56bcd74c1b343a392ad4148728971230b2b0f2880694",
+      "held": "0",
+      "path": "nov26/transfer-pilot/retail/single",
+      "requests": [
+        "309d792ab7c4365ebfa876efd0f1e560f22b368a5edb5da008bc0c72332ebbd6",
+        "353a3ae5dfe03d442cba06c7511bb0bc4082083350a652f356f94bd34b77a33a",
+        "a5457be0ea88989ca398b7d94b2a5b4a1575875ba87134cf7ae22513f49dab67",
+        "ad11024c0d3d9b1e382358646f70761a1eee5e940a327d0c0c1dd137b1aa49a8",
+        "b091ec34778985cc3ff07ca27f390fcbe0c5a688e79976a8af7be3dd34161463",
+        "f3034e35d7270e3b99920d2dc7cfa98c3ab6d0cb45d6d151a2a5b5dfa4ad35ad"
+      ],
+      "responses": [
+        "43a1b20d943d9ca0bcee81cae0c0e9e036e24af9cd41e0d02b737bedf99f529d",
+        "4ba92e3625624220cb8d789fbe1e47550200d0ad3dae5fa8e85a7b55bc531c27",
+        "58b2d8ad28e8b60288430285032bc092cb02cb7f78b8eb41e520bc1d82c7e6ef",
+        "9b98843475cb540ea835fd57880d1ddaecf80b2349080d8c7c1ce5ab40459dad",
+        "cd4f634854f23ae5baac7d88b899aecc2af761d92e6f48b311135cdf617bf778",
+        "dea49c3c0534b092103daa5025bbe2f098439743c5beaeded978b4713213b509"
+      ],
+      "settled": "0.140404",
+      "state": "withheld"
+    },
     "14477524060b09a5dd42002f0f4395e4cfe61beebd33fc41ab9fa6beaeb72ee0": {
       "calls": 9,
       "evidence_sha256": "9931380e9665b4c7a053caa2c63b3da58a7cc2fc46edc282eba0e6668b2cedc0",
@@ -138,6 +212,58 @@
       "settled": "0.1520563",
       "state": "withheld"
     },
+    "8f7aec8c83a358450c8cdbd87df8aa9f5a10713ec3866b0d4a465c435a1af4c5": {
+      "calls": 7,
+      "evidence_sha256": "e1bb1932670ce6c89d80a71a584504cdb71445474cf2ff71770a916b44d6dc34",
+      "held": "0",
+      "path": "nov26/transfer-pilot/cpi/team",
+      "requests": [
+        "0cfc0c5bb2b6e1bcb50d7e440ba71e2a5dc83012c21f7e7bda632b57d6d2e56f",
+        "1471906644d7c9e75271984ea020d7543d5823dbbe742f8dfe471289a24d2848",
+        "6cf0f9332a89ef397f995c7aaac035b825f63a9860abe4285ce6c74f86c9b314",
+        "921a7a20faa5a52b61f41f3491ecd5d4b25440fe4b3e60a01ea2d3c14671f2d6",
+        "b86505898360969bc0b5a4b5a0c652e74602c0149ead7b9d9f6836ab34a6a0c3",
+        "d7e132b9dee24c34e07e07ad59dc05723223f8d41687947646e123e17c364687",
+        "e0354a4d0a90128f028078795bf769adb5eaed7a4e1456f50847f3ac4f2224de"
+      ],
+      "responses": [
+        "4036c882ad2404345e6a2f1431e9baf626e372da6b3d708caa4fd99908c67f76",
+        "558d6e645653c19b83bf7bba462ded9321bbe7de44ff654cf0b839ded6fa751d",
+        "6cba80f0005522da8a373e521050e11fffda64e0efe20210030c571452dd947c",
+        "6d0560c6bfa041722ecd7da05b8c489208cff5b2d5ddecb9613e309103a4fac4",
+        "8afba7f7381e472be66029e27f12fee4b167d101a59d46ddf8df4a2c6bd3fcec",
+        "b9467c4955df96574756c2b18aecde0a7105279ccc3d80e350e399c6410f5132",
+        "bf6b07f1b1aad8d84497e8f0fff3cdc9944fa8ede8327fe3081f14e40d10004e"
+      ],
+      "settled": "0.1439879",
+      "state": "withheld"
+    },
+    "9ac3d9255d652491a31ab332f8a1f89489d66fb3e3c217717ac5ccf4c8413afa": {
+      "calls": 7,
+      "evidence_sha256": "bd4ae1d3824bbe189b07b27a112c9bedf76fb83bc7de4d4703a3768aca7a0b18",
+      "held": "0",
+      "path": "nov26/transfer-pilot/airline/single",
+      "requests": [
+        "4595b454e72cb36a3cacea81d1b5f80fb01eb3259fd1619fd294c1bb3cf4233d",
+        "47d4a5f8b59c0b9ab999964b25ee52c741f50be5b53f1f903e1491762b82ca6e",
+        "992d78f430b505ee633ac5af83edb1aca56136490c0691002daf3533bf3193ef",
+        "a486b1a54b0313d7a4a40f5d7dff9ada9ec355a38ea9d038f822986203a7eae4",
+        "c80e0957d4e84b57b00719cc67deb1e0b0781e91a433c0152da274e540a05241",
+        "c9ee93a5b4e57b5554c63406d3e1eafff87cf212e22e7a1a60fcf5032c344e52",
+        "da06e4be64c532d6a7e9202fbc7e067d615770cb17560315a5d0b493d05f828a"
+      ],
+      "responses": [
+        "01a2891cd6c0cc280de6c1b98767b95843548a1b36051630c1e585257d479fd3",
+        "1efef0dde30c8a6025cb92bc0bf1d4dae6a99f6b713fb710b245fc0373c2091c",
+        "2ee81b16dc5a547950b9afa8733c1a4a53759aa2dd41c576dc47bcf9350e35ae",
+        "357d22ecfdeda13b0331008653201b90a2afeff6a19b537abd99d74330bcde28",
+        "5b7899af6a129c92f5dcd9d7398ea8f3144853740189af4cc12530351b7500a9",
+        "9b4729233ff3c9998c3af9e0b959b9bb5975d02e6745065016f3fcad0748765e",
+        "c585029945979b06a186dfbee0b11f4ec515345833a7730e03939e38d87701e5"
+      ],
+      "settled": "0.163122",
+      "state": "withheld"
+    },
     "a7801d2cb2ea97088df29f13e019eb714b4028cd553f69dac17999313762ebfd": {
       "calls": 10,
       "evidence_sha256": "83e964066cbf1856dd9edccb3cbf843957b2f5a27b26c7c188f92a37f4505b34",
@@ -221,14 +347,40 @@
       ],
       "settled": "0.123416",
       "state": "failed"
+    },
+    "ce699832b8dcb72be1c56bb2bfc69ae111dd434d1b58ec070188452569428b06": {
+      "calls": 7,
+      "evidence_sha256": "b0b026453e0ae9ddd21f4d26e6e448b796370a3ebdbe18a30ee69c9881ce4b7f",
+      "held": "0",
+      "path": "nov26/transfer-pilot/retail/team",
+      "requests": [
+        "4ee11a4222eafed147b9183be24f8428a12a202e804947f803248a9bd8b672cd",
+        "570d82eb2ff51e3e9830ec159af90556fa1b3ccbf1d6db2477d7d9d0da23a77a",
+        "64e29f5f7b048c656d09a6478a6d4a8dad6aa6f5525c759c139692cb1e4db75c",
+        "e9175e8d90d8d551ef3ef3952561f8e3e8b33ea1f98c3cd1da536b9497811816",
+        "ebf1af919b2e0f84eb794f3fb3492698103859d97f4774f49bf6b40a50643365",
+        "f6a592a4225bc5505fc0ec17f4716d4fa7269978920aaa299db20eeca7aa48f7",
+        "f9ffcfddbbeb3ecf521d23bc6e9e6fa8caab30287755131faa17370e7c487f8f"
+      ],
+      "responses": [
+        "01ce8008f9f2ec6c518e0032c638ada165057879d24656ce9413d9be14ff1b4c",
+        "0ccde9ad8cb85d46119b2e30e9ab9014692515df77d6ce4f762f1b9c21844094",
+        "176d1170dd3de44a310141a6e6edb84c5c39ab28d74fba4994962a04068ba5a4",
+        "288912a70725bbce4a5bb4fc73d9a2f7fc3a87a1c9365a3f3419090768697aa3",
+        "4ad7a0574ac078ec39f3ec08e85f37d2b888fe5f28197d7f4bb0154a8a93a76f",
+        "652506f92f55246300d9f1302931a2b31bccc5d3e8dc099cb55b7361e8714e04",
+        "e0bdc5ac6117454f595976bbe3f59aeb4cf61775da76af2fae7bde4bfaf8fabc"
+      ],
+      "settled": "0.1499230",
+      "state": "withheld"
     }
   },
-  "sha256": "fbec9aaf6d800a1921a0f6dd62422dc0880b4ead2b37ff0cf7aece81a2bb80c4",
+  "sha256": "deeb1c8b96eaf9bafd0e59184b2161958ddaa0ace7516d381f5fc83abdb48ef3",
   "totals": {
-    "assignments": 8,
-    "calls": 63,
+    "assignments": 14,
+    "calls": 103,
     "outstanding_usd": "0",
-    "settled_estimate_usd": "1.3459763"
+    "settled_estimate_usd": "2.2157980"
   },
   "version": 1
 }

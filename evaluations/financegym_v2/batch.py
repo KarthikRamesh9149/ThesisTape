@@ -5,7 +5,7 @@ import json
 import math
 import re
 import tempfile
-from decimal import Decimal
+from decimal import Decimal, DecimalException, Inexact, localcontext
 from pathlib import Path
 
 from pydantic import ValidationError
@@ -27,7 +27,7 @@ from .workflow import ModelContractError, Task, first_request, release, research
 RUN = ROOT.parents[1] / "runs/financegym-v2/final-400"
 
 
-def prepare(questions, arm, case_cap):
+def prepare(questions, arm, case_cap, *, pool_usd=None, unstarted_floor_usd=None):
     originals = runner.tasks(questions)
     if arm not in {"single", "team"} or not case_cap.is_finite() or case_cap <= 0:
         raise ValueError(
@@ -51,6 +51,33 @@ def prepare(questions, arm, case_cap):
         "case_cap_usd": format(cap, "f"),
         "maximum_usd": format(cap * len(originals), "f"),
     }
+    if pool_usd is not None or unstarted_floor_usd is not None:
+        if not all(
+            isinstance(v, Decimal) and v.is_finite() and v > 0
+            for v in (pool_usd, unstarted_floor_usd)
+        ):
+            raise ValueError(
+                "Pooled mode requires positive, finite pool and unstarted floor amounts"
+            )
+        try:
+            with localcontext() as ctx:
+                ctx.traps[Inexact] = True
+                ceiling = case_cap.normalize()
+                total = pool_usd.normalize()
+                floor = unstarted_floor_usd.normalize()
+                if not floor * len(originals) <= total <= ceiling * len(originals):
+                    raise ValueError(
+                        "The pool must cover all question floors and cannot exceed all question ceilings"
+                    )
+                plan.update(
+                    budget_policy="sequential-pool-v1",
+                    maximum_usd=format(total, "f"),
+                    unstarted_floor_usd=format(floor, "f"),
+                )
+        except DecimalException as exc:
+            raise ValueError(
+                "Pooled USD amounts cannot be represented exactly"
+            ) from exc
     tickets = []
     for row in originals:
         task = Task(row["question"], row["cutoff"])
@@ -60,7 +87,11 @@ def prepare(questions, arm, case_cap):
                 "arm": arm,
                 "question": task.question,
                 "cutoff": task.cutoff,
-                "cap_usd": plan["case_cap_usd"],
+                **(
+                    {"maximum_case_usd": plan["case_cap_usd"]}
+                    if "budget_policy" in plan
+                    else {"cap_usd": plan["case_cap_usd"]}
+                ),
                 "source_mode": "public-web",
                 "first_request_sha256": digest(json_bytes(first_request(task, arm))),
             }
@@ -71,6 +102,33 @@ def prepare(questions, arm, case_cap):
         **plan,
         "registration": registration,
         "assignments": [{**t, "registration": registration} for t in tickets],
+    }
+
+
+def allocated_ticket(plan, template, following, previous_settled):
+    """Recompute the immutable ticket from the verified, finished prefix of this run."""
+    if "budget_policy" not in plan:
+        return template
+    floor = Decimal(plan["unstarted_floor_usd"])
+    try:
+        with localcontext() as ctx:
+            ctx.traps[Inexact] = True
+            protected = following * floor
+            cap = min(
+                Decimal(template["maximum_case_usd"]),
+                Decimal(plan["maximum_usd"]) - previous_settled - protected,
+            )
+    except DecimalException as exc:
+        raise CaseError("The remaining pool cannot be allocated exactly") from exc
+    if cap < floor:
+        raise CaseError(
+            "Prior charges leave insufficient funding for the registered floors"
+        )
+    return {
+        **template,
+        "cap_usd": format(cap.normalize(), "f"),
+        "previous_settled_usd": format(previous_settled.normalize(), "f"),
+        "unstarted_reserve_usd": format(protected.normalize(), "f"),
     }
 
 
@@ -212,10 +270,18 @@ def funded_run(
     *,
     root=RUN,
     prior_exposure=_prior_exposure,
+    pool_usd=None,
+    unstarted_floor_usd=None,
 ):
     from .test_spend import project_guard
 
-    plan = prepare(questions, arm, case_cap)
+    plan = prepare(
+        questions,
+        arm,
+        case_cap,
+        pool_usd=pool_usd,
+        unstarted_floor_usd=unstarted_floor_usd,
+    )
     if plan["registration"] != expected:
         raise ValueError(
             "Review the registration produced by prepare for this candidate"
@@ -236,20 +302,46 @@ def funded_run(
         journal = root / "started.json"
         started = json.loads(read_saved_file(journal)) if journal.exists() else {}
         remaining, spent, ids, unfinished = Decimal(0), Decimal(0), set(), []
-        for row in tickets:
+        known_prefix = Decimal(0)
+        for index, template in enumerate(tickets):
+            following = len(tickets) - index - 1
+            row = allocated_ticket(plan, template, following, known_prefix)
+            if (
+                pool_usd is not None
+                and unfinished
+                and (
+                    row["case"] in started
+                    or (root / row["case"] / arm / "run.json").exists()
+                )
+            ):
+                raise CaseError(
+                    "A pooled checkpoint is missing a completed predecessor"
+                )
             session = _session(root, row)
             meter, result = _restore(root, row, session)
             _check_started(started, row, meter)
+            if (
+                result is None
+                and meter is not None
+                and meter.spent == Decimal(row["cap_usd"])
+            ):
+                result, _ = checkpoint.finish(
+                    meter, checkpoint.failed(session.task, "BudgetExhausted")
+                )
             if meter is not None:
                 spent += meter.spent
                 _track_ids(meter, ids)
             if result is None:
-                remaining += Decimal(row["cap_usd"]) - (meter.spent if meter else 0)
-                unfinished.append((row, session, meter))
+                remaining += case_cap - (meter.spent if meter else 0)
+                unfinished.append((template, following, session, meter))
             elif result["state"] not in {"complete", "qualified"}:
                 raise CaseError(f"Batch stopped at {row['case']}: {result['state']}")
+            else:
+                known_prefix += meter.spent
         if not unfinished:
             return {"released": len(tickets), "settled_usd": str(spent)}
+        if pool_usd is not None:
+            remaining = min(pool_usd - spent, remaining)
         settled, outstanding = prior_exposure()
         usable_credits = credits - pilot.RESERVE - outstanding
         if (
@@ -272,7 +364,8 @@ def funded_run(
             _registered(root, plan, create=True)
         provider = make_provider()
         with pause_on_signal() as pause:
-            for row, session, meter in unfinished:
+            for template, following, session, meter in unfinished:
+                row = allocated_ticket(plan, template, following, known_prefix)
                 previous = set(meter.ids) if meter else set()
                 paid = meter.spent if meter else Decimal(0)
                 result, meter = _generate(
@@ -280,6 +373,13 @@ def funded_run(
                 )
                 _track_ids(meter, ids, previous)
                 spent += meter.spent - paid
+                known_prefix += meter.spent
+                if meter.spent > Decimal(row["cap_usd"]) or spent > Decimal(
+                    plan["maximum_usd"]
+                ):
+                    raise CaseError(
+                        "Verified provider spend exceeds the registered allocation"
+                    )
                 if result["state"] not in {"complete", "qualified"}:
                     raise CaseError(
                         f"Generation stopped at {row['case']}: {result['state']}. See its saved result and receipts."
@@ -318,9 +418,17 @@ def validate_file(questions, answers):
     }
 
 
-def export(questions, arm, case_cap, dest, *, root=RUN):
+def export(
+    questions, arm, case_cap, dest, *, root=RUN, pool_usd=None, unstarted_floor_usd=None
+):
     """Publish both files atomically after offline prompt, evidence and cost replay on all 400."""
-    plan = prepare(questions, arm, case_cap)
+    plan = prepare(
+        questions,
+        arm,
+        case_cap,
+        pool_usd=pool_usd,
+        unstarted_floor_usd=unstarted_floor_usd,
+    )
     if not root.is_dir():
         raise ValueError("No batch checkpoints to export")
     with own_run(root):
@@ -332,7 +440,10 @@ def export(questions, arm, case_cap, dest, *, root=RUN):
             area.mkdir()
             audits, seen, total = [], set(), Decimal(0)
             with (area / "answers.jsonl").open("xb") as stream:
-                for row in plan["assignments"]:
+                for index, template in enumerate(plan["assignments"]):
+                    row = allocated_ticket(
+                        plan, template, len(plan["assignments"]) - index - 1, total
+                    )
                     session = _session(root, row, ExportSession)
                     meter, result = _restore(root, row, session)
                     _check_started(started, row, meter)
@@ -361,6 +472,18 @@ def export(questions, arm, case_cap, dest, *, root=RUN):
                     audits.append(
                         {
                             "task_id": row["case"],
+                            **(
+                                {
+                                    k: row[k]
+                                    for k in (
+                                        "cap_usd",
+                                        "previous_settled_usd",
+                                        "unstarted_reserve_usd",
+                                    )
+                                }
+                                if pool_usd is not None
+                                else {}
+                            ),
                             "state": result["state"],
                             "report_sha256": digest(memo.encode()),
                             "estimated_cost_usd": str(meter.spent),
@@ -393,6 +516,75 @@ def export(questions, arm, case_cap, dest, *, root=RUN):
             return summary
 
 
+def replay_pilot_budget(
+    questions,
+    arm,
+    case_cap,
+    *,
+    pool_usd=None,
+    unstarted_floor_usd=None,
+    verify_receipts=False,
+):
+    """Apply the registered allocation policy to recorded fixed-source requests and settlements."""
+    plan = prepare(
+        questions,
+        arm,
+        case_cap,
+        pool_usd=pool_usd,
+        unstarted_floor_usd=unstarted_floor_usd,
+    )
+    published = json.loads(read_saved_file(ROOT / "research/primary-pilot-cost.json"))
+    if verify_receipts:
+        from .evaluator.pilot_cost import audit
+
+        if published != audit():
+            raise CaseError("Saved pilot receipts differ from the published cost audit")
+    cases = [row for row in published["assignments"] if row["arm"] == arm]
+    if len(cases) != 4 or len({row["case"] for row in cases}) != 4:
+        raise CaseError("Expected the four primary pilot sequences")
+    prefix, results = Decimal(0), []
+    for index, row in enumerate(cases):
+        following = len(plan["assignments"]) - index - 1
+        feasible_prefix = (
+            pool_usd is None
+            or prefix + (following + 1) * unstarted_floor_usd <= pool_usd
+        )
+        cap = None
+        if feasible_prefix:
+            ticket = allocated_ticket(
+                plan, plan["assignments"][index], following, prefix
+            )
+            cap = Decimal(ticket["cap_usd"])
+        results.append(
+            {
+                "case": row["case"],
+                "observed_state": row["state"],
+                "effective_cap_usd": str(cap) if cap is not None else None,
+                "settled_before_usd": str(prefix),
+                "peak_stage": row["peak_stage"],
+                "peak_required_usd": row["peak_required_usd"],
+                "observed_spend_usd": row["settled_usd"],
+                "recorded_sequence_fits": cap is not None
+                and Decimal(row["peak_required_usd"]) <= cap,
+            }
+        )
+        prefix += Decimal(row["settled_usd"])
+    return {
+        "basis": "Four historical fixed-source cases, placed first in a 400-question budget. Each case uses preceding observed settlements even if an earlier report was withheld. Actual research stops at the first withheld or failed report. A smaller token allowance can change an answer.",
+        "source": "verified private receipts"
+        if verify_receipts
+        else "published verified pilot cost audit",
+        "recorded_sequences_that_fit": sum(
+            r["recorded_sequence_fits"] for r in results
+        ),
+        "observed_released_reports": sum(
+            r["observed_state"] in {"complete", "qualified"} for r in results
+        ),
+        "observed_settled_usd": str(prefix),
+        "cases": results,
+    }
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parsers = parser.add_subparsers(dest="action", required=True)
@@ -404,10 +596,30 @@ def main():
     launch.add_argument("--registration", required=True)
     dump = parsers.add_parser("export")
     dump.add_argument("--destination", type=Path, required=True)
-    for p in [prep, launch, dump]:
+    replay = parsers.add_parser(
+        "replay-pilot-budget",
+        help="compare the old pilot reservations with the final allocation",
+    )
+    replay.add_argument("--verify-receipts", action="store_true")
+    for p in [prep, launch, dump, replay]:
         p.add_argument("questions", type=Path)
         p.add_argument("--arm", choices=("single", "team"), required=True)
-        p.add_argument("--per-question-usd", type=Decimal, required=True)
+        p.add_argument(
+            "--per-question-usd",
+            type=Decimal,
+            required=True,
+            help="hard ceiling on one active question",
+        )
+        p.add_argument(
+            "--pool-usd",
+            type=Decimal,
+            help="hard total generation cap; requires --unstarted-floor-usd",
+        )
+        p.add_argument(
+            "--unstarted-floor-usd",
+            type=Decimal,
+            help="funding protected for every later question; requires --pool-usd",
+        )
     verify = parsers.add_parser(
         "validate", help="check FinanceGym JSONL format and exact public question order"
     )
@@ -416,18 +628,31 @@ def main():
     a = parser.parse_args()
     if a.action != "funded-run":
         offline()
+    pooled = (
+        {"pool_usd": a.pool_usd, "unstarted_floor_usd": a.unstarted_floor_usd}
+        if a.action != "validate"
+        else {}
+    )
     if a.action == "prepare":
-        plan = prepare(a.questions, a.arm, a.per_question_usd)
+        plan = prepare(a.questions, a.arm, a.per_question_usd, **pooled)
         if a.output:
             a.output.parent.mkdir(parents=True, exist_ok=True)
             publish(a.output, json_bytes(plan))
         result = {k: v for k, v in plan.items() if k != "assignments"} | {
             "assignments": len(plan["assignments"])
         }
+    elif a.action == "replay-pilot-budget":
+        result = replay_pilot_budget(
+            a.questions,
+            a.arm,
+            a.per_question_usd,
+            **pooled,
+            verify_receipts=a.verify_receipts,
+        )
     elif a.action == "validate":
         result = validate_file(a.questions, a.answers)
     elif a.action == "export":
-        result = export(a.questions, a.arm, a.per_question_usd, a.destination)
+        result = export(a.questions, a.arm, a.per_question_usd, a.destination, **pooled)
     else:
         from scripts.sol_provider import OpenAIResponses, project_key
 
@@ -440,6 +665,7 @@ def main():
             a.confirmed_credits,
             a.authorized_run_usd,
             lambda: OpenAIResponses(project_key(ROOT.parents[1] / ".env.local")),
+            **pooled,
         )
     print(json.dumps(result, indent=2))
 

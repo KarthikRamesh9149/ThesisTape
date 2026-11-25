@@ -143,6 +143,27 @@ class TestSpendTests(unittest.TestCase):
         ):
             self.fail()
 
+    def test_original_pilot_counts_supplementary_charges_and_requires_saved_primary(
+        self,
+    ):
+        self.call()
+        self.call(tranche="nov26/transfer-pilot", response="second", request=None)
+        with own_run(self.root / "paired"):
+            self.assertEqual(
+                spend.check_commitment(
+                    "paired", Decimal("3.9992"), self.root, self.archive
+                ),
+                Decimal("0.0004"),
+            )
+            with self.assertRaisesRegex(ValueError, "USD 4"):
+                spend.check_commitment(
+                    "paired", Decimal("3.9993"), self.root, self.archive
+                )
+        spend.seal(self.root, self.archive)
+        shutil.rmtree(self.root / "paired")
+        with self.assertRaisesRegex(ValueError, "Restore archived"):
+            spend.check_commitment("paired", Decimal("1"), self.root, self.archive)
+
     def test_snapshot_survives_clean_checkout_and_repeated_capture_without_private_ids(
         self,
     ):

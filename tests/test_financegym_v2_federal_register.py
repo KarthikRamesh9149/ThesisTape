@@ -1,10 +1,11 @@
 import json
+from dataclasses import replace
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest import TestCase
 
 from evaluations.financegym_v2 import federal_register as fr
-from evaluations.financegym_v2.evidence import digest, select
+from evaluations.financegym_v2.evidence import day, digest, select
 from scripts.disney_hulu_case import CaseError
 
 QUESTION = "How will the U.S. aluminum tariff affect imports of aluminum articles?"
@@ -35,6 +36,26 @@ class FederalRegisterTests(TestCase):
         self.assertEqual({p.available for p in rows}, {ISSUE})
         self.assertEqual({p.edition for p in rows}, {fr.edition_url(ISSUE, DOC)})
         self.assertEqual({p.locator for p in rows}, {"p. 1", "p. 2", "p. 3"})
+
+    def test_finds_duty_cell_without_accepting_future_or_other_publisher(self):
+        rows = fr.passages(FIXTURE.read_bytes(), ISSUE, DOC, CUTOFF)
+        (chosen,) = fr.duty_evidence(rows, QUESTION, day(CUTOFF), 1000)
+        self.assertIn("25%", chosen.text)
+        self.assertIn(chosen, rows)
+        self.assertEqual(fr.duty_evidence(rows, QUESTION, day("2025-03-04"), 1000), [])
+        self.assertEqual(fr.duty_evidence(rows, QUESTION, day(CUTOFF), 30), [])
+        self.assertEqual(
+            fr.duty_evidence(
+                [replace(chosen, edition="https://other.example/current")],
+                QUESTION,
+                day(CUTOFF),
+                1000,
+            ),
+            [],
+        )
+        self.assertEqual(
+            fr.duty_evidence(rows, "How were US steel sales?", day(CUTOFF), 1000), []
+        )
 
     def test_identity_date_and_single_edition_are_checked_against_original(self):
         raw = FIXTURE.read_bytes()

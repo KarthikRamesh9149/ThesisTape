@@ -484,7 +484,7 @@ def financial_angles(question):
 
 def find_primary(initial, candidates, question, cutoff, *, chars=3600):
     """Search within the most relevant original publisher edition for a requested financial distinction."""
-    from . import policy_documents
+    from . import federal_register, policy_documents
 
     candidates = list(candidates)
     budget = chars
@@ -547,6 +547,9 @@ def find_primary(initial, candidates, question, cutoff, *, chars=3600):
     ]
     direct.extend(table_rows)
     chars -= sum(len(p.text) for p in table_rows)
+    duties = federal_register.duty_evidence(pool, question, end, chars)
+    direct.extend(duties)
+    chars -= sum(len(p.text) for p in duties)
     disclosures = disclosure_rows(pool, question, chars if not angles else chars // 3)
     direct.extend(disclosures)
     chars -= sum(len(p.text) for p in disclosures)

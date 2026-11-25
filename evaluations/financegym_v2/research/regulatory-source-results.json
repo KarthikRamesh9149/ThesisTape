@@ -1,0 +1,55 @@
+[
+  {
+    "topic": "aluminum",
+    "cutoff": "2025-03-11",
+    "question": "How will the U.S. aluminum tariff affect imports of aluminum articles?",
+    "search": "When does the aluminum tariff take effect and what duty rate applies?",
+    "all_editions": 4,
+    "visible_editions": 4,
+    "official_pages_visible": [
+      "https://www.govinfo.gov/content/pkg/FR-2024-12-04/pdf/2024-27686.pdf#page=1",
+      "https://www.govinfo.gov/content/pkg/FR-2024-12-04/pdf/2024-27686.pdf#page=2",
+      "https://www.govinfo.gov/content/pkg/FR-2025-03-05/pdf/2025-03596.pdf#page=1",
+      "https://www.govinfo.gov/content/pkg/FR-2025-03-05/pdf/2025-03596.pdf#page=2",
+      "https://www.govinfo.gov/content/pkg/FR-2025-03-05/pdf/2025-03596.pdf#page=3"
+    ],
+    "cutoff_observed": true,
+    "witnesses": {
+      "rate": {
+        "url": "https://www.govinfo.gov/content/pkg/FR-2025-03-05/pdf/2025-03596.pdf#page=3",
+        "locator": "p. 3"
+      },
+      "effective": {
+        "url": "https://www.govinfo.gov/content/pkg/FR-2025-03-05/pdf/2025-03596.pdf#page=1",
+        "locator": "p. 1"
+      }
+    }
+  },
+  {
+    "topic": "chips",
+    "cutoff": "2025-01-20",
+    "question": "What changes did US export controls on advanced computing semiconductors impose on manufacturers?",
+    "search": "What due diligence requirements apply to advanced computing semiconductor manufacturers?",
+    "all_editions": 3,
+    "visible_editions": 3,
+    "official_pages_visible": [
+      "https://www.govinfo.gov/content/pkg/FR-2024-12-05/pdf/2024-28270.pdf#page=1",
+      "https://www.govinfo.gov/content/pkg/FR-2024-12-05/pdf/2024-28270.pdf#page=2",
+      "https://www.govinfo.gov/content/pkg/FR-2024-12-05/pdf/2024-28270.pdf#page=3",
+      "https://www.govinfo.gov/content/pkg/FR-2025-01-16/pdf/2025-00711.pdf#page=1",
+      "https://www.govinfo.gov/content/pkg/FR-2025-01-16/pdf/2025-00711.pdf#page=2",
+      "https://www.govinfo.gov/content/pkg/FR-2025-01-16/pdf/2025-00711.pdf#page=3"
+    ],
+    "cutoff_observed": true,
+    "witnesses": {
+      "customer checks": {
+        "url": "https://www.govinfo.gov/content/pkg/FR-2025-01-16/pdf/2025-00711.pdf#page=1",
+        "locator": "p. 1"
+      },
+      "regulated actors": {
+        "url": "https://www.govinfo.gov/content/pkg/FR-2025-01-16/pdf/2025-00711.pdf#page=1",
+        "locator": "p. 1"
+      }
+    }
+  }
+]

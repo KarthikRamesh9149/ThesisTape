@@ -238,6 +238,193 @@ class BatchTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "400 reports"):
             batch.validate_file(self.questions, path)
 
+    def three_case_pool(self):
+        self.rows.extend([{**self.case, "task_id": key * 24} for key in ("b", "c")])
+        self.cap = Decimal("0.07")
+        return {"pool_usd": Decimal("0.07"), "unstarted_floor_usd": Decimal("0.01")}
+
+    def launch_pool(self, policy, *, approved="0.07", credits="5.07"):
+        registered = batch.prepare(self.questions, "team", self.cap, **policy)
+        return batch.funded_run(
+            self.questions,
+            "team",
+            self.cap,
+            registered["registration"],
+            Decimal(140),
+            Decimal(credits),
+            Decimal(approved),
+            self.factory,
+            root=self.where,
+            prior_exposure=lambda: (Decimal(10), Decimal(0)),
+            **policy,
+        )
+
+    def test_pooled_registration_and_funding_deny_before_provider(self):
+        policy = self.three_case_pool()
+        for pool, floor in [
+            (None, Decimal("0.01")),
+            (Decimal("0.07"), None),
+            (Decimal("0.02"), Decimal("0.01")),
+            (Decimal("0.22"), Decimal("0.01")),
+            (Decimal("NaN"), Decimal("0.01")),
+        ]:
+            with self.subTest(pool=pool, floor=floor), self.assertRaises(ValueError):
+                batch.prepare(
+                    self.questions,
+                    "team",
+                    self.cap,
+                    pool_usd=pool,
+                    unstarted_floor_usd=floor,
+                )
+        for approved, credits in [("0.069", "5.07"), ("0.07", "5.069")]:
+            with self.assertRaisesRegex(ValueError, "funding"):
+                self.launch_pool(policy, approved=approved, credits=credits)
+        self.factory.assert_not_called()
+        self.transport.assert_not_called()
+        self.assertFalse((self.where / "registration.json").exists())
+        flat = self.prepare()["registration"]
+        pooled = batch.prepare(self.questions, "team", self.cap, **policy)
+        self.assertNotEqual(flat, pooled["registration"])
+        self.assertNotIn("cap_usd", pooled["assignments"][0])
+
+    def test_pooled_tickets_resume_from_actual_settlement_and_export(self):
+        from evaluations.financegym_v2.evaluator.pilot_cost import commitments
+
+        policy = self.three_case_pool()
+        original_count = self.provider.count
+
+        def interrupt_second(payload):
+            if (
+                self.provider.generated > 5
+                and payload["text"]["format"]["name"] == "Draft"
+            ):
+                raise OSError("paused mid second case")
+            return original_count(payload)
+
+        with (
+            patch.object(self.provider, "count", side_effect=interrupt_second),
+            self.assertRaisesRegex(OSError, "paused"),
+        ):
+            self.launch_pool(policy)
+        self.assertGreater(self.provider.generated, 5)
+        first = json.loads(
+            (self.where / self.rows[0]["task_id"] / "team/run.json").read_bytes()
+        )
+        middle_path = self.where / self.rows[1]["task_id"] / "team/run.json"
+        middle_ticket = json.loads(middle_path.read_bytes())["ticket"]
+        first_cost = Decimal(first["estimated_model_cost_usd"])
+        self.assertEqual(Decimal(first["budget_usd"]), Decimal("0.05"))
+        self.assertGreater(max(commitments(first).values()), policy["pool_usd"] / 3)
+        self.assertLess(first_cost, max(commitments(first).values()))
+        self.assertEqual(
+            Decimal(middle_ticket["cap_usd"]),
+            policy["pool_usd"] - first_cost - policy["unstarted_floor_usd"],
+        )
+        done = self.launch_pool(policy)
+        self.assertEqual((done["released"], self.provider.generated), (3, 15))
+        self.assertEqual(middle_ticket, json.loads(middle_path.read_bytes())["ticket"])
+        self.factory.side_effect = AssertionError(
+            "Opened paid provider for a completed pooled journal"
+        )
+        self.transport.side_effect = AssertionError(
+            "Opened network while replaying pooled run"
+        )
+        self.assertEqual(done, self.launch_pool(policy, approved="0", credits="0"))
+        with patch.object(batch, "validate_file", return_value={"rows": 3}):
+            dest = self.base / "pool-export"
+            batch.export(
+                self.questions, "team", self.cap, dest, root=self.where, **policy
+            )
+            audit = json.loads((dest / "audit.json").read_bytes())
+        total = Decimal(0)
+        for index, row in enumerate(audit["assignments"]):
+            self.assertEqual(Decimal(row["previous_settled_usd"]), total)
+            hold = (2 - index) * policy["unstarted_floor_usd"]
+            self.assertEqual(Decimal(row["unstarted_reserve_usd"]), hold)
+            self.assertLessEqual(
+                total + Decimal(row["cap_usd"]) + hold, policy["pool_usd"]
+            )
+            total += Decimal(row["estimated_cost_usd"])
+        self.assertEqual(total, Decimal(done["settled_usd"]))
+
+    def test_pooled_out_of_order_or_lost_predecessor_blocks_transport(self):
+        policy = self.three_case_pool()
+        self.launch_pool(policy)
+        case = self.where / self.rows[0]["task_id"]
+        case.rename(self.base / "missing-case")
+        self.factory.side_effect = AssertionError(
+            "Dispatched after losing a settled preceding case"
+        )
+        with self.assertRaisesRegex(ValueError, "Restore the original checkpoint"):
+            self.launch_pool(policy)
+        # Even losing the same row from the begun journal cannot conceal later recorded cases.
+        path = self.where / "started.json"
+        entries = json.loads(path.read_bytes())
+        del entries[self.rows[0]["task_id"]]
+        path.write_text(json.dumps(entries))
+        with self.assertRaisesRegex(ValueError, "missing a completed predecessor"):
+            self.launch_pool(policy)
+
+    def test_unsettled_pooled_dispatch_stops_all_new_spend(self):
+        policy = self.three_case_pool()
+        self.provider.generate = Mock(
+            side_effect=TimeoutError("simulated ambiguous dispatch")
+        )
+        with self.assertRaises(TimeoutError):
+            self.launch_pool(policy)
+        self.factory.side_effect = AssertionError(
+            "Opened provider before settling the active ticket"
+        )
+        with self.assertRaisesRegex(ValueError, "Unconfirmed provider dispatch"):
+            self.launch_pool(policy)
+        self.assertFalse((self.where / self.rows[1]["task_id"]).exists())
+
+    def test_worst_case_spend_hits_pool_exactly_and_preserves_every_future_floor(self):
+        policy = self.three_case_pool()
+        plan = batch.prepare(self.questions, "team", self.cap, **policy)
+        paid = Decimal(0)
+        for index, template in enumerate(plan["assignments"]):
+            left = len(plan["assignments"]) - index - 1
+            row = batch.allocated_ticket(plan, template, left, paid)
+            cap = Decimal(row["cap_usd"])
+            self.assertGreaterEqual(cap, policy["unstarted_floor_usd"])
+            self.assertLessEqual(
+                paid + cap + left * policy["unstarted_floor_usd"], policy["pool_usd"]
+            )
+            paid += cap
+        self.assertEqual(paid, policy["pool_usd"])
+
+    def test_measured_pilot_budget_replay_keeps_independent_release_outcomes(self):
+        self.rows[:] = [{**self.case, "task_id": f"{i:024x}"} for i in range(400)]
+        flat = batch.replay_pilot_budget(self.questions, "team", Decimal("0.15"))
+        pooled = batch.replay_pilot_budget(
+            self.questions,
+            "team",
+            Decimal("0.25"),
+            pool_usd=Decimal(70),
+            unstarted_floor_usd=Decimal("0.15"),
+        )
+        self.assertEqual(
+            (
+                flat["recorded_sequences_that_fit"],
+                pooled["recorded_sequences_that_fit"],
+            ),
+            (0, 4),
+        )
+        self.assertEqual(pooled["observed_released_reports"], 1)
+        self.assertEqual(Decimal(pooled["observed_settled_usd"]), Decimal("0.5864543"))
+        constrained = batch.replay_pilot_budget(
+            self.questions,
+            "team",
+            Decimal("0.25"),
+            pool_usd=Decimal(60),
+            unstarted_floor_usd=Decimal("0.15"),
+        )
+        self.assertEqual(len(constrained["cases"]), 4)
+        self.assertIsNone(constrained["cases"][1]["effective_cap_usd"])
+        self.factory.assert_not_called()
+        self.transport.assert_not_called()
+
     def test_project_accounts_include_outstanding_and_settled_v1_v2(self):
         with (
             patch(

@@ -67,7 +67,9 @@ def passages(raw, published, number, cutoff):
         raise ValueError("GPO masthead differs from the indexed issue date")
     tail = " ".join(clean(p.extract_text() or "") for p in pdf.pages[-3:])
     tail = tail.translate(str.maketrans({"–": "-", "—": "-", "−": "-"}))
-    if not re.search(r"FR Doc\.\s+" + re.escape(number) + r"\s+Filed\b", tail, re.IGNORECASE):
+    if not re.search(
+        r"FR Doc\.\s+" + re.escape(number) + r"\s+Filed\b", tail, re.IGNORECASE
+    ):
         raise ValueError("GPO printed document number differs from index")
     # A granule can contain portions of adjacent notices printed on the same page.
     # Cite the issue page; the PDF reader also checks creation and modification dates.
@@ -157,3 +159,41 @@ def search(question, cutoff, directory, index_http, pdf_http):
     if entries and not errors:
         publish(manifest, json_bytes({"source": source, "entries": entries}))
     return result, errors
+
+
+def duty_evidence(pool, question, cutoff, chars):
+    """Find a printed tariff rate and its scope in the nominated issue of the Register."""
+    if not search_term(question) or not re.search(
+        r"tariffs?|import dut(?:y|ies)", question, re.IGNORECASE
+    ):
+        return []
+    subjects = {s.casefold() for s in SUBJECT.findall(question)}
+    ranked = []
+    for passage in pool:
+        if (
+            passage.kind != "publisher_pdf"
+            or day(passage.available) > cutoff
+            or not passage.edition.startswith("https://www.govinfo.gov/content/pkg/FR-")
+            or len(passage.text) > chars
+        ):
+            continue
+        body = passage.text.casefold()
+        if not re.search(r"\bdut(?:y|ies)\b", body) or not re.search(
+            r"\b\d+(?:\.\d+)?\s*(?:%|percent\b)", body
+        ):
+            continue
+        scope = len(subjects & {s.casefold() for s in SUBJECT.findall(body)})
+        legal = sum(
+            s in body
+            for s in (
+                "applicable",
+                "ad valorem",
+                "subheading",
+                "entered",
+                "articles",
+                "derivative",
+                "additional duty",
+            )
+        )
+        ranked.append((passage.available, scope, legal, passage.locator, passage))
+    return [max(ranked, key=lambda row: row[:4])[-1]] if ranked else []
