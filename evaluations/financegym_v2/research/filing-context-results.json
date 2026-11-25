@@ -1,0 +1,173 @@
+{
+  "api_calls": 0,
+  "case_changes": {
+    "pages": {
+      "gained": [],
+      "lost": []
+    },
+    "texts": {
+      "gained": [
+        "financebench_id_01226",
+        "financebench_id_03856",
+        "financebench_id_03882",
+        "financebench_id_00222",
+        "financebench_id_03473",
+        "financebench_id_10499",
+        "financebench_id_04171"
+      ],
+      "lost": []
+    },
+    "witnesses": {
+      "gained": [
+        "financebench_id_01226",
+        "financebench_id_03856",
+        "financebench_id_03882",
+        "financebench_id_00222",
+        "financebench_id_03473",
+        "financebench_id_10499",
+        "financebench_id_04171"
+      ],
+      "lost": []
+    }
+  },
+  "control_selection_sha256": "2435dfba419c6e1167d8780b76a249593dae1e943f6d3ed9e8564f3c19a0e929",
+  "filings": 84,
+  "final_selection_sha256": "b83f7ac414b647298967526a375e5db9751df43a62f007f84750805d142486c9",
+  "inputs_sha256": "f030cadb64fa921e19ed350d4969b0f715441b5225b2618e912d909309fd2ad8",
+  "issuers": 32,
+  "material": "FinanceBench public release cc39aeb4afdf33909ee1412188bf89035950c2eb. Each task receives its named original filing.",
+  "measurement": "Complete pages require every annotated page. Complete text requires matching at least half of each reference excerpt’s five-word sequences on its cited page. The issuer filing was supplied. This measures reading and retrieval; it yields no FinanceGym score.",
+  "packet_sizes": {
+    "candidate": {
+      "compressed_utf8_bytes": 2999421,
+      "excerpt_characters": 2722913,
+      "passages": 2703,
+      "serialized_utf8_bytes": 4083174
+    },
+    "cases_exceeding_control_in_any_measure": 0,
+    "control": {
+      "compressed_utf8_bytes": 3073803,
+      "excerpt_characters": 2728117,
+      "passages": 3682,
+      "serialized_utf8_bytes": 4573710
+    },
+    "scope": "Evidence payload plus the source-key instruction for compressed packets, across all 150 questions."
+  },
+  "paired_counts": {
+    "all": {
+      "candidate": {
+        "chars": 2722913,
+        "pages": 125,
+        "texts": 100,
+        "witnesses": 126
+      },
+      "control": {
+        "chars": 2728117,
+        "pages": 125,
+        "texts": 93,
+        "witnesses": 119
+      },
+      "n": 150
+    },
+    "new_companies": {
+      "candidate": {
+        "chars": 425945,
+        "pages": 22,
+        "texts": 20,
+        "witnesses": 27
+      },
+      "control": {
+        "chars": 426624,
+        "pages": 22,
+        "texts": 18,
+        "witnesses": 25
+      },
+      "n": 22
+    },
+    "other_questions_same_companies": {
+      "candidate": {
+        "chars": 1855171,
+        "pages": 80,
+        "texts": 62,
+        "witnesses": 76
+      },
+      "control": {
+        "chars": 1858737,
+        "pages": 80,
+        "texts": 58,
+        "witnesses": 72
+      },
+      "n": 104
+    },
+    "prior_24": {
+      "candidate": {
+        "chars": 441797,
+        "pages": 23,
+        "texts": 18,
+        "witnesses": 23
+      },
+      "control": {
+        "chars": 442756,
+        "pages": 23,
+        "texts": 17,
+        "witnesses": 22
+      },
+      "n": 24
+    }
+  },
+  "published_regression_examples": {
+    "financebench_id_02608": {
+      "annual_margins_percent": [
+        "3.116513971017435220668477020",
+        "2.269277474195506982392228294",
+        "3.056595354371699843823595032"
+      ],
+      "checked_sentence": "The average net profit margin was 2.8%.",
+      "fiscal_years": [
+        2017,
+        2016,
+        2015
+      ],
+      "original_rows": [
+        "Net earnings attributable to Best Buy Co., Inc. shareholders $ 1,228 $ 897 $ 1,233",
+        "Revenue $ 39,403 $ 39,528 $ 40,339"
+      ],
+      "page": 56,
+      "rounded_percent": "2.8"
+    },
+    "financebench_id_06272": {
+      "cash_row": "Dividends (7,616) (7,252) (7,047)",
+      "earnings_row": "Net Income Attributable to Shareowners of The Coca-Cola Company $ 9,542",
+      "locators": [
+        "p. 66",
+        "p. 63"
+      ],
+      "rounded_ratio": "0.80"
+    }
+  },
+  "questions": 150,
+  "selection_isolation": "Selection had network access, the evaluator answers, previous grader outputs and project credentials blocked. Each question saw only its own issuer edition.",
+  "source_sha256": {
+    "evaluator/filing_study.py": "a35bc252d747e9399e31ea6eb2c237ff6ffb8a8a89059191079d95c849c13f33",
+    "evidence.py": "5804e7138435d78324e950e4089c4d80e59d7c1c394436ece7ec1b5b2909e0b6",
+    "filing_context.py": "947af4fd990b580db39415502a34ae5ad55e5aeac098c2ed7b65e237da521fd0",
+    "filing_pages.py": "6c7493e9afe30b1f720d67da2391acf3f950bc2672cdfbfb01a3f8856f7a0a75",
+    "release_tables.py": "e52349131f249e3a7b71dc983c6254b7aa55dd32dca3ee9c756f83e74a26db8e"
+  },
+  "web_session_replay": {
+    "checked_margin_percent": "2.8",
+    "filing_sha256": "4570187fa697f252e08c8f99c409446fbcde05b08358851d34d4cb1c8bd1cec8",
+    "first_arithmetic_input_sha256": "20288e7cd414add1374aa59d9c02acc3a25851d801bb2a979454747cea9dac1d",
+    "gateway_reads": 1,
+    "materialized_original_pages": 107,
+    "pages": 109,
+    "prior_writer_passages": 24,
+    "receipt_sha256": "4d027ebaaf53b4080556e3d89366cebc818c91ef1517fc9b52f8c648711f706c",
+    "replayed_arithmetic_input_sha256": "20288e7cd414add1374aa59d9c02acc3a25851d801bb2a979454747cea9dac1d",
+    "revised_writer_passages": 19,
+    "scope": "Real, hash-checked Best Buy PDF fed by a local gateway adapter into WebSession.bind and workflow.research. The model adapter recorded the arithmetic request; the offline arithmetic evaluator checked the cited rows. No live network or model call was used.",
+    "source_excerpt_references": 738,
+    "source_page": 56,
+    "web_session_source_sha256": "33ed75dbb4df5ff416b1c34fe5816a0fb09517f07cbd921d000e5ba0f0a2240e"
+  }
+}

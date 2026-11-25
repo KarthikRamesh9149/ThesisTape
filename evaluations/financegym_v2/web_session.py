@@ -1,6 +1,8 @@
 """Bind each model-directed public search to its request, dated passages and metered assignment."""
 
 import json
+import re
+from dataclasses import replace
 from pathlib import Path
 from urllib.parse import urlsplit
 
@@ -8,7 +10,7 @@ from scripts.disney_hulu_case import CaseError, read_saved_file
 from scripts.run_checkpoint import publish
 from scripts.sol_baseline import json_bytes
 
-from .evidence import Passage, day, digest
+from .evidence import Passage, clean, day, digest
 from .gateway import PublicGateway
 
 
@@ -25,6 +27,74 @@ def validate_passages(passages, cutoff):
             or not link.hostname
         ):
             raise CaseError("Ineligible passage in web search response")
+
+
+def page_identity(p):
+    page = re.fullmatch(r"p\. ([1-9]\d*)", p.locator)
+    if p.kind != "publisher_pdf" or not page or p.url != p.edition + "#page=" + page[1]:
+        raise CaseError("Private page text has an invalid PDF citation")
+    return p.edition, p.locator, p.publisher, p.available, p.title
+
+
+def page_witnesses(passages):
+    """Persist the plain and layout renderings once per verified original PDF page."""
+    entries = {}
+    for index, passage in enumerate(passages):
+        if not passage.page_views:
+            continue
+        key = page_identity(passage)
+        entry = entries.setdefault(
+            key, {"indices": [], "views": list(passage.page_views)}
+        )
+        if entry["views"] != list(passage.page_views):
+            raise CaseError("Conflicting original renderings for one PDF page")
+        entry["indices"].append(index)
+    return list(entries.values())
+
+
+def restore_passages(envelope, cutoff):
+    """Legacy receipts contain public excerpts only. Never infer a private page for them."""
+    rows = envelope["passages"]
+    if not isinstance(rows, list) or any(
+        not isinstance(p, dict) or "page_views" in p for p in rows
+    ):
+        raise CaseError("Invalid public passage in web search receipt")
+    passages = [Passage(**p) for p in rows]
+    validate_passages(passages, cutoff)
+    entries = envelope.get("pdf_page_witnesses", [])
+    if not isinstance(entries, list):
+        raise CaseError("Invalid private PDF page witnesses")
+    seen = set()
+    for entry in entries:
+        if not isinstance(entry, dict) or set(entry) != {"indices", "views"}:
+            raise CaseError("Invalid private PDF page witness")
+        indices, views = entry["indices"], entry["views"]
+        if (
+            not isinstance(views, list)
+            or not 1 <= len(views) <= 2
+            or not all(isinstance(v, str) and v and clean(v) == v for v in views)
+            or len(set(views)) != len(views)
+            or not isinstance(indices, list)
+            or not indices
+            or not all(type(i) is int and 0 <= i < len(passages) for i in indices)
+            or indices != sorted(set(indices))
+        ):
+            raise CaseError(
+                "Invalid rendering or reference index in private PDF witness"
+            )
+        key = page_identity(passages[indices[0]])
+        if key in seen:
+            raise CaseError("Duplicate private PDF page witness")
+        seen.add(key)
+        original = tuple(views)
+        for i in indices:
+            p = passages[i]
+            if page_identity(p) != key or not any(
+                p.text and p.text in v for v in original
+            ):
+                raise CaseError("PDF page does not contain the cited original excerpt")
+            passages[i] = replace(p, page_views=original)
+    return passages
 
 
 class WebSession:
@@ -89,16 +159,20 @@ class WebSession:
                     "passages": [p.public() for p in result],
                     "search_health": self.gateway.health[start:],
                 }
+                private_pages = page_witnesses(result)
+                if private_pages:
+                    envelope["pdf_page_witnesses"] = private_pages
+                # Validate before the caller commits the receipt hash to its charge record.
+                restored = restore_passages(envelope, cutoff)
                 raw = json_bytes(envelope)
                 if path.is_symlink():
                     raise CaseError("Invalid web search receipt path")
                 publish(path, raw)
                 record.setdefault("web_receipts", {})[key] = digest(raw)
                 save()
+                return restored
             if envelope["request"] != request:
                 raise CaseError("Web search receipt contains a different request")
-            result = [Passage(**p) for p in envelope["passages"]]
-            validate_passages(result, cutoff)
-            return result
+            return restore_passages(envelope, cutoff)
 
         return search
