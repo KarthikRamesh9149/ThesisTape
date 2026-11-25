@@ -120,6 +120,16 @@ def main_directions(text, target=""):
         flags=re.IGNORECASE,
     )
     directions = set()
+    sign = re.search(
+        r"\b(positive|negative) (?:is|remains) (?:my |our |the )?(?:base case|forecast|call)\b"
+        r"|\b(?:growth|change|reading|print) (?:is likely to|would|will|should) be (positive|negative)\b",
+        focus,
+        re.IGNORECASE,
+    )
+    if sign and not NEGATED.search(focus[: sign.start()]):
+        directions.add(
+            "higher" if (sign[1] or sign[2]).casefold() == "positive" else "lower"
+        )
     if NEUTRAL.search(focus):
         directions.add("within")
     for m in COMPARATIVE.finditer(focus):

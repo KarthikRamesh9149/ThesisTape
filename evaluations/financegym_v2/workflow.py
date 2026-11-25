@@ -14,10 +14,11 @@ from scripts.sol_provider import LUNA, MODEL
 from scripts.team_report import typed_prompt
 
 from . import calculations as arithmetic_tools
-from . import coverage, forecasting
+from . import coverage, forecasting, table_claims
 from .evidence import clean, day, digest, find_primary, open_pages, select
 from .filing_context import expand_filing_context
 from .prompt_packet import pack_prompt
+from .table_claims import CURRENCY, NUMBER_CELL, SCALE
 
 
 class Need(StrictOutput):
@@ -212,8 +213,6 @@ def needs_for(task, plan):
     return needs
 
 
-CURRENCY = r"(?:(?:U\.?S\.?|United States|Canadian|Australian)\s+dollars?|US\$|C\$|A\$|USD|CAD|AUD|EUR|GBP|JPY|CNY|RMB|dollars?|yen|yuan|euros?|pounds?(?: sterling)?|\$|€|£|¥)"
-SCALE = r"(?:billions?|millions?|trillions?|thousands?)"
 RATE = r"(?:%|percentage points?|percent|basis points?|bps?)"
 UNIT = rf"(?:{CURRENCY}|{SCALE}|{RATE})(?![a-z])"
 UNITS = re.compile(rf"(?<![a-z]){UNIT}", re.IGNORECASE)
@@ -234,7 +233,6 @@ RATE_SECTION = re.compile(
     r"\b(?:percentage points?(?: at annual rates?)?|percent change(?: at annual rates?)?)\s*:",
     re.IGNORECASE,
 )
-NUMBER_CELL = r"[+−-]?\d+(?:,\d{3})*(?:\.\d+)?"
 STAT_ROW = re.compile(
     rf"(?=(?:^|\s)\d{{1,3}}\s+[A-Za-z][^:;!?\d]{{1,110}}?\s+"
     rf"(?P<cells>(?:{NUMBER_CELL}\s+){{2,}}{NUMBER_CELL})(?=\s|$))"
@@ -247,12 +245,14 @@ MONEY_DECLARATION = re.compile(
 )
 
 
-def table_declaration(pid, passages, literal, quotes):
+def table_declaration(pid, passages, literal, quotes, display=""):
     """Find an exact unit declaration governing every witnessed occurrence in a printed table."""
     p = passages[pid]
     if not p.get("edition") or not re.fullmatch(r"p\. \d+", p.get("locator", "")):
         return None
     text = clean(p["text"])
+    if scoped := table_claims.scoped_header(pid, text, literal, quotes, display):
+        return scoped
     amount_rows = list(PRINTED_ROW.finditer(text))
     stat_rows = list(STAT_ROW.finditer(text))
     rate_sections = list(RATE_SECTION.finditer(text))
@@ -493,7 +493,15 @@ def compile_claim(claim, task, passages, calculations):
             if not any(
                 core.literal_in(literal, quote) for quote in witnesses.get(ident, [])
             ):
-                raise ValueError("Figure falls outside the quoted witness")
+                ref = table_claims.corroborated_table_witness(
+                    ident, literal, witnesses, passages
+                )
+                if ref is None:
+                    raise ValueError(
+                        f"Figure {ident}|{literal} falls outside the quoted witness. Use the exact row and identifier that contains this amount."
+                    )
+                table_refs.append(ref)
+                witnesses[ident].append(ref.quote)
             claimed = adjacent_units(prefix, literal, suffix)
             page = passages[ident]["url"].split("#:~:text=")[0]
             table_text = clean(passages[ident]["text"])
@@ -520,9 +528,16 @@ def compile_claim(claim, task, passages, calculations):
                 fits_units(claimed, units, surrounding, headers)
                 for units, surrounding in occurrences
             ):
-                ref = table_declaration(ident, passages, literal, witnesses[ident])
+                ref = table_declaration(
+                    ident, passages, literal, witnesses[ident], paragraph.text
+                )
                 if ref is None or not any(
-                    fits_units(claimed, units, surrounding, [unit_names(ref.quote)])
+                    fits_units(
+                        claimed,
+                        units,
+                        surrounding,
+                        [unit_names(table_claims.header_basis(ref.quote))],
+                    )
                     for units, surrounding in occurrences
                 ):
                     raise ValueError(
@@ -651,7 +666,9 @@ def assemble(task, needs, draft, evidence, calculations):
                 f"[{pid}, {evidence[pid].locator}](<{evidence[pid].url}>)"
                 for pid in claim["pids"]
             )
-            lines += [prefix + claim["text"] + " " + links, ""]
+            claim["line_number"] = len(lines)
+            claim["rendered"] = prefix + claim["text"] + " " + links
+            lines += [claim["rendered"], ""]
             used.update(claim["calculation_ids"])
     if used:
         lines += ["## Checked calculations", ""]
@@ -664,20 +681,46 @@ def assemble(task, needs, draft, evidence, calculations):
     return "\n".join(lines), blocks, issues
 
 
+def witnessed(witness, item, memo_lines):
+    """Bind a review quote to a single item and the exact rendered lines, including citations."""
+    parts = re.split(r"\n{1,2}", witness.strip())
+    if any(len(part) < 12 or "\n" in part for part in parts):
+        return False
+    for start in range(len(item) - len(parts) + 1):
+        group = item[start : start + len(parts)]
+        first = group[0]["line_number"]
+        if not all(
+            block["line_number"] == first + 2 * i
+            and block["line_number"] < len(memo_lines)
+            and memo_lines[block["line_number"]] == block["rendered"]
+            and (i == 0 or memo_lines[block["line_number"] - 1] == "")
+            for i, block in enumerate(group)
+        ):
+            continue
+        if len(parts) == 1:
+            if parts[0] in group[0]["text"]:
+                return True
+        elif (
+            group[0]["text"].endswith(parts[0])
+            and group[-1]["text"].startswith(parts[-1])
+            and [c["text"] for c in group[1:-1]] == parts[1:-1]
+        ):
+            return True
+    return False
+
+
 def assess(memo, blocks, issues, needs, review):
     expected = set(needs) | set(FIELDS)
-    seen, failed = set(), dict(issues)
+    lines = memo.splitlines()
+    seen, failed = set(), {k: list(v) for k, v in issues.items()}
     for verdict in review.checks:
         k = verdict.item
         if k not in expected or k in seen:
             raise ModelContractError("Unknown or duplicate review item")
         seen.add(k)
         witness = verdict.witness.strip()
-        if (
-            verdict.grade != "direct"
-            or len(witness) < 12
-            or not any(witness in c["text"] for c in blocks.get(k, []))
-            or witness not in memo
+        if verdict.grade != "direct" or not witnessed(
+            witness, blocks.get(k, []), lines
         ):
             failed.setdefault(k, []).append(verdict.reason)
     for k in expected - seen:
@@ -1071,8 +1114,7 @@ def research(task, discover, ask, *, arm="team", allow_repair=True):
             and any(checks[k].grade == "direct" for k in needs)
             and all(
                 c.grade in {"direct", "partial"}
-                and len(c.witness.strip()) >= 12
-                and any(c.witness in b["text"] for b in blocks.get(k, []))
+                and witnessed(c.witness, blocks.get(k, []), memo.splitlines())
                 for k, c in checks.items()
             )
         ):

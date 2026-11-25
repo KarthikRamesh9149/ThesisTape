@@ -1,0 +1,249 @@
+"""Bind numerical claims to the specific printed unit, report period and data column."""
+
+import re
+from datetime import datetime
+
+from scripts import research_desk_agent as core
+
+from . import coverage
+from .evidence import clean
+
+CURRENCY = r"(?:(?:U\.?S\.?|United States|Canadian|Australian)\s+dollars?|US\$|C\$|A\$|USD|CAD|AUD|EUR|GBP|JPY|CNY|RMB|dollars?|yen|yuan|euros?|pounds?(?: sterling)?|\$|€|£|¥)"
+SCALE = r"(?:billions?|millions?|trillions?|thousands?)"
+NUMBER_CELL = r"[+−-]?\d+(?:,\d{3})*(?:\.\d+)?"
+
+FLAT_MONEY_HEADER = re.compile(
+    rf"\(\s*(?P<basis>{CURRENCY}\s+in\s+{SCALE})\b[^()]{{0,75}}\)", re.IGNORECASE
+)
+
+
+def header_basis(quote):
+    if re.match(r"Table\s*\d+", quote, re.IGNORECASE) and quote.casefold().endswith(
+        "% change"
+    ):
+        return "percent"
+    flat = FLAT_MONEY_HEADER.fullmatch(quote)
+    return flat["basis"] if flat else quote
+
+
+MONTH_NAME = r"(?:January|February|March|April|May|June|July|August|September|October|November|December)"
+MONTH_PAIR = re.compile(
+    rf"\b({MONTH_NAME})(?: ((?:19|20)\d{{2}}))? to ({MONTH_NAME})(?: ((?:19|20)\d{{2}}))?\b",
+    re.IGNORECASE,
+)
+
+
+def mixed_change_header(pid, text, literal, quotes, display):
+    """Read a change column only from a quoted header, matching period and complete data row."""
+    prefix = display.partition("{{" + pid + "|" + literal + "}}")[0]
+    stated = MONTH_PAIR.findall(re.split(r"[.;]\s", prefix)[-1])
+    if len(stated) != 1:
+        return None
+    for header in quotes:
+        if not re.match(
+            r"Table\s*\d+\b|Table\d+\s", header, re.IGNORECASE
+        ) or not re.search(
+            r"\b(?:thousands|millions|billions) of \w+ % change$", header, re.IGNORECASE
+        ):
+            continue
+        periods = list(MONTH_PAIR.finditer(header))
+        if not periods or not all(m[4] for m in periods):
+            continue
+        levels = re.findall(
+            rf"\b{MONTH_NAME} (?:19|20)\d{{2}}[rp]?\b",
+            header[: periods[0].start()],
+            re.IGNORECASE,
+        )
+        if not levels:
+            continue
+        columns = [
+            i
+            for i, m in enumerate(periods)
+            if all(
+                not q or q.casefold() == a.casefold()
+                for q, a in zip(stated[0], (m[1], m[2] or m[4], m[3], m[4]))
+            )
+        ]
+        if len(columns) != 1:
+            continue
+        for row in quotes:
+            cells = re.fullmatch(
+                rf"[^\d%:]{{2,130}}?\s+((?:{NUMBER_CELL}\s+)+{NUMBER_CELL})", row
+            )
+            if not cells:
+                continue
+            values = cells[1].split()
+            if (
+                len(values) != len(levels) + len(periods)
+                or values[len(levels) + columns[0]] != literal
+            ):
+                continue
+            if text.count(header) != 1 or text.count(row) != 1:
+                continue
+            following = text.partition(header)[2]
+            if row not in following or re.search(
+                r"\bTable\s*\d+", following.partition(row)[0], re.IGNORECASE
+            ):
+                continue
+            # Return the quoted dated heading. Only its change column applies here.
+            return core.Ref(passage=pid, quote=header)
+    return None
+
+
+def monthly_chart_header(pid, text, literal, quotes, display):
+    """Bind a reading to the displayed series, never a tick before the chart title."""
+    month = r"(?:January|February|March|April|May|June|July|August|September|October|November|December) (?:19|20)\d{2}"
+    heading = re.compile(
+        rf"Chart \d+[.]\s+(?:One-month|Monthly) percent change[^:]{{1,150}}?"
+        rf"(?P<start>{month})\s+[-–]\s+(?P<end>{month})\s+Percent change",
+        re.IGNORECASE,
+    )
+    for quote in quotes:
+        label = heading.fullmatch(quote)
+        if not label or len(re.findall(re.escape(quote), text)) != 1:
+            continue
+        start, end = (datetime.strptime(label[k], "%B %Y") for k in ("start", "end"))
+        marker = "{{" + pid + "|" + literal + "}}"
+        before, separator, after = display.partition(marker)
+        if not separator:
+            continue
+        before = re.split(r"(?:[.;]|\band\b)\s+", before, flags=re.IGNORECASE)[-1]
+        after = re.split(
+            r"(?:[.;]|\band\b)\s+", after, maxsplit=1, flags=re.IGNORECASE
+        )[0]
+        names = r"January|February|March|April|May|June|July|August|September|October|November|December"
+        month_pattern = re.compile(
+            r"\b(" + names + r")(?:\s+((?:19|20)\d{2}))?\b", re.IGNORECASE
+        )
+        preceding, following = (
+            month_pattern.findall(before),
+            month_pattern.findall(after),
+        )
+        period = following[0] if following else preceding[-1] if preceding else None
+        if (
+            not period
+            or period[0].casefold() != end.strftime("%B").casefold()
+            or period[1]
+            and int(period[1]) != end.year
+        ):
+            continue
+        periods = (end.year - start.year) * 12 + end.month - start.month + 1
+        after = text.split(quote, 1)[1].lstrip()
+        for series in quotes:
+            if not re.fullmatch(rf"{NUMBER_CELL}(?:\s+{NUMBER_CELL})+", series):
+                continue
+            nums = series.split()
+            if (
+                not 2 <= periods <= 48
+                or len(nums) != periods
+                or nums[-1] != literal
+                or nums.count(literal) != 1
+                or not after.startswith(series)
+            ):
+                continue
+            # A truncated quote can masquerade as a full sequence unless the
+            # next token is a real boundary.
+            remainder = after[len(series) :]
+            if remainder and not re.match(
+                r"^\s+(?:Chart|Table)\s+\d+[.]", remainder, re.IGNORECASE
+            ):
+                continue
+            return core.Ref(passage=pid, quote=quote)
+    return None
+
+
+def period_end(text):
+    month = r"(January|February|March|April|May|June|July|August|September|October|November|December)"
+    periods = set()
+    for pattern in (
+        month + r"[- ]quarter (?:of )?((?:19|20)\d{2})",
+        r"(?:three months|quarter) ended\b[^.;:]{0,45}?"
+        + month
+        + r" \d{1,2},? ((?:19|20)\d{2})",
+    ):
+        periods.update(
+            (m.casefold(), y) for m, y in re.findall(pattern, text, re.IGNORECASE)
+        )
+    return next(iter(periods)) if len(periods) == 1 else None
+
+
+def first_money_cell(literal, text):
+    """Recognize a unique level in a named monetary row; exclude per-unit/rate rows and later columns."""
+    if not re.fullmatch(NUMBER_CELL, literal):
+        return None
+    hits = [
+        m
+        for m in re.finditer(re.escape(literal), text)
+        if core.literal_in(literal, text[max(0, m.start() - 2) : m.end() + 2])
+    ]
+    if len(hits) != 1:
+        return None
+    hit = hits[0]
+    prefix = text[max(0, hit.start() - 100) : hit.start()]
+    label = re.split(r"[\d%:;()%]", prefix)[-1].strip(" ,$£¥€.")
+    metrics = {
+        k
+        for k, v in coverage.METRICS.items()
+        if re.search(r"\b(?:" + v + r")\b", label, re.IGNORECASE)
+    }
+    if len(metrics) != 1 or re.search(
+        r"\b(?:per|margin|rate|unit|ratio|cents?|percent|change)\b",
+        label,
+        re.IGNORECASE,
+    ):
+        return None
+    if re.match(
+        r"\s*(?:%|cents?|basis points?|bps|pts)\b|\s*%",
+        text[hit.end() :],
+        re.IGNORECASE,
+    ):
+        return None
+    # Keep the row label and the exact first cell as a verifiable local quote.
+    offset = prefix.casefold().rfind(label.casefold())
+    basis = re.findall(r"\b(GAAP|adjusted)\b", label, re.IGNORECASE)
+    if not basis:
+        basis = re.findall(
+            r"\b(GAAP|adjusted)\s+[$€£¥]\s+change\b", text[: hit.start()], re.IGNORECASE
+        )
+    return (next(iter(metrics)), basis[-1].casefold() if basis else None), text[
+        hit.start() - len(prefix) + offset : hit.end()
+    ]
+
+
+def corroborated_table_witness(pid, literal, witnesses, passages):
+    """Recover a missing row quote only when two already-cited passages agree on metric and amount."""
+    if pid not in witnesses or len(re.sub(r"\D", "", literal)) < 4:
+        return None
+    source = passages[pid]
+    cell = first_money_cell(literal, clean(source["text"]))
+    reporting_period = period_end(source["text"])
+    if not cell or not source.get("edition") or not reporting_period:
+        return None
+    if any(
+        other != pid
+        and passages[other].get("edition") == source["edition"]
+        and passages[other].get("available") == source.get("available")
+        and period_end(passages[other]["text"]) == reporting_period
+        and any(
+            (confirmed := first_money_cell(literal, quote)) and confirmed[0] == cell[0]
+            for quote in refs
+        )
+        for other, refs in witnesses.items()
+    ):
+        return core.Ref(passage=pid, quote=cell[1])
+    return None
+
+
+def scoped_header(pid, text, literal, quotes, display):
+    if column := mixed_change_header(pid, text, literal, quotes, display):
+        return column
+    if chart := monthly_chart_header(pid, text, literal, quotes, display):
+        return chart
+    explicit_flat = [
+        match[0] for quote in quotes for match in FLAT_MONEY_HEADER.finditer(quote)
+    ]
+    if explicit_flat and first_money_cell(literal, text):
+        declarations = list(FLAT_MONEY_HEADER.finditer(text))
+        if len({header_basis(m[0]).casefold() for m in declarations}) == 1:
+            return core.Ref(passage=pid, quote=explicit_flat[0])
+    return None
