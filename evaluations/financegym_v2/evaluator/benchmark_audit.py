@@ -28,17 +28,17 @@ from scripts.sol_baseline import json_bytes
 from ..__main__ import offline
 from ..evidence import (
     CACHE,
-    Passage,
     archived_passages,
     digest,
     editions,
     find_primary,
     open_pages,
-    page_chunks,
+    pdf_page_passages,
     pdf_passages,
     publisher_bytes,
     select,
 )
+from ..filing_context import expand_filing_context
 from ..gateway import PublicGateway, direct_edition
 from ..history import RESULTS, SUBMISSION
 from ..pilot import paired_gate, registration
@@ -69,18 +69,16 @@ def rank_filing(row):
     )
     cutoff = packet.case.cutoff[:10]
     pool = [
-        Passage(
+        passage
+        for number, page in enumerate(pdf.pages, 1)
+        for passage in pdf_page_passages(
             source["title"],
-            source["url"] + f"#page={number}",
             source["url"],
             row["company"],
             source["published"][:10],
-            "publisher_pdf",
-            f"p. {number}",
-            block,
+            number,
+            page,
         )
-        for number, page in enumerate(pdf.pages, 1)
-        for block in page_chunks(page)
     ]
     question = packet.case.question
     queries = facets(question) or [question]
@@ -92,6 +90,9 @@ def rank_filing(row):
         ).values(),
         *find_primary(initial, pool, question, cutoff).values(),
     ]
+
+    packet = {f"P{i}": p for i, p in enumerate(dict.fromkeys(expanded), 1)}
+    expanded = list(expand_filing_context(packet, pool, question, cutoff).values())
 
     def pages(passages):
         return sorted({int(p.locator.removeprefix("p. ")) for p in passages})

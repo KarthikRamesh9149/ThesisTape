@@ -1,0 +1,252 @@
+"""Offline coverage for the full-run funding, replay and local export boundaries."""
+
+import json
+import tempfile
+import unittest
+from decimal import Decimal
+from pathlib import Path
+from unittest.mock import Mock, patch
+
+from evaluations.financegym_v2 import batch
+from evaluations.financegym_v2.evaluator import contract_demo as demo
+from tests import test_financegym_v2 as pilot_fixtures
+
+
+class BatchTests(unittest.TestCase):
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.base = Path(temp.name)
+        self.where = self.base / "batch"
+        self.questions = self.base / "public.jsonl"
+        task, self.passages = demo.case()
+        self.case = {
+            "task_id": "a" * 24,
+            "question": task.question,
+            "cutoff": task.cutoff,
+        }
+        self.rows = [self.case]
+        self.addCleanup(patch.stopall)
+        patch.object(batch.runner, "tasks", side_effect=lambda path: self.rows).start()
+        self.transport = patch(
+            "evaluations.financegym_v2.web_session.PublicGateway"
+        ).start()
+        self.transport.return_value.health = []
+        self.transport.return_value.return_value = self.passages
+        self.cap = Decimal("0.15")
+        self.registration = self.prepare()["registration"]
+        self.provider = pilot_fixtures.MeteredPilotTests().provider()
+        self.factory = Mock(return_value=self.provider)
+
+    def prepare(self):
+        return batch.prepare(self.questions, "team", self.cap)
+
+    def run_batch(self, *, credits="75", approved="0.15", registration=None):
+        return batch.funded_run(
+            self.questions,
+            "team",
+            self.cap,
+            registration or self.registration,
+            Decimal(140),
+            Decimal(credits),
+            Decimal(approved),
+            self.factory,
+            root=self.where,
+            prior_exposure=lambda: (Decimal(10), Decimal("0.01")),
+        )
+
+    def export(self, destination=None):
+        return batch.export(
+            self.questions,
+            "team",
+            self.cap,
+            destination or self.base / "export",
+            root=self.where,
+        )
+
+    def test_preparation_funding_and_registration_before_provider_or_gateway(self):
+        plan = self.prepare()
+        self.assertEqual(plan, batch.prepare(self.questions, "team", Decimal("0.150")))
+        self.assertNotEqual(
+            plan["registration"],
+            batch.prepare(self.questions, "single", self.cap)["registration"],
+        )
+        with self.assertRaisesRegex(ValueError, "registration"):
+            self.run_batch(registration="stale")
+        for credits, approved in [("5.15", "0.15"), ("75", "0.14")]:
+            with self.assertRaisesRegex(ValueError, "funding"):
+                self.run_batch(credits=credits, approved=approved)
+        self.assertFalse((self.where / "registration.json").exists())
+        self.factory.assert_not_called()
+        self.transport.assert_not_called()
+
+    def test_metered_fixture_resume_replay_and_atomic_export(self):
+        first = self.run_batch()
+        self.assertEqual(first["released"], 1)
+        self.assertGreater(Decimal(first["settled_usd"]), 0)
+        self.assertEqual(self.provider.generated, 5)
+        self.factory.side_effect = AssertionError("Constructed provider during replay")
+        self.transport.side_effect = AssertionError("Opened network during replay")
+        self.assertEqual(self.run_batch(credits="0", approved="0"), first)
+        # This is a one-case transport rehearsal. The production validator requires all 400.
+        with self.assertRaisesRegex(ValueError, "400"):
+            self.export()
+        self.assertFalse((self.base / "export").exists())
+        with patch.object(batch, "validate_file", return_value={"rows": 1}):
+            summary = self.export()
+            output = self.base / "export/answers.jsonl"
+            answer = json.loads(output.read_bytes())
+            self.assertEqual(summary["provider_generations"], self.provider.generated)
+            self.assertEqual(summary["estimated_cost_usd"], first["settled_usd"])
+            self.assertEqual(answer["num_docs_retrieved"], 1)
+            self.assertEqual(answer["cutoff"], self.case["cutoff"])
+            self.assertGreaterEqual(answer["elapsed_s"], 0)
+            self.assertIn("](<https://", answer["report"])
+            self.assertEqual(summary, self.export())
+            with output.open("ab") as stream:
+                stream.write(b"\n")
+            with self.assertRaisesRegex(ValueError, "different export"):
+                self.export()
+        self.factory.assert_called_once()
+        (receipt,) = (self.where / self.case["task_id"] / "web-team").glob("*.json")
+        receipt.write_bytes(receipt.read_bytes() + b" ")
+        with self.assertRaisesRegex(ValueError, "receipt changed"):
+            self.export(self.base / "tampered")
+        self.assertFalse((self.base / "tampered").exists())
+
+    def test_resume_reuses_completed_calls_after_pre_dispatch_interruption(self):
+        count = self.provider.count
+
+        def interrupt(payload):
+            if payload["text"]["format"]["name"] == "Draft":
+                raise OSError("local interruption before reservation")
+            return count(payload)
+
+        with (
+            patch.object(self.provider, "count", side_effect=interrupt),
+            self.assertRaisesRegex(OSError, "before reservation"),
+        ):
+            self.run_batch()
+        before = self.provider.generated
+        self.assertGreater(before, 0)
+        self.assertLess(before, 5)
+        self.assertEqual(self.run_batch()["released"], 1)
+        self.assertEqual(self.provider.generated, 5)
+        self.assertEqual(self.transport.return_value.call_count, 1)
+
+    def test_missing_started_checkpoint_does_not_rebill_case(self):
+        first = self.run_batch()
+        self.assertEqual(first["released"], 1)
+        case = self.where / self.case["task_id"]
+        case.rename(self.base / "moved-case")
+        self.factory.side_effect = AssertionError("Regenerated the missing checkpoint")
+        with self.assertRaisesRegex(ValueError, "Restore the original checkpoint"):
+            self.run_batch()
+        with self.assertRaisesRegex(ValueError, "Restore the original checkpoint"):
+            self.export()
+
+    def test_cross_assignment_response_identity_collision_is_detected(self):
+        self.rows.append({**self.case, "task_id": "b" * 24})
+        self.registration = self.prepare()["registration"]
+        original = self.provider.generate
+
+        def duplicate_ids(payload):
+            if self.provider.generated == 5:
+                self.provider.generated = 0
+            return original(payload)
+
+        with (
+            patch.object(self.provider, "generate", side_effect=duplicate_ids),
+            self.assertRaisesRegex(ValueError, "receipt was reused"),
+        ):
+            self.run_batch(approved="0.30")
+        self.factory.side_effect = AssertionError(
+            "Opened provider despite duplicate receipts"
+        )
+        with self.assertRaisesRegex(ValueError, "receipt was reused"):
+            self.run_batch(approved="0.30")
+        with self.assertRaisesRegex(ValueError, "receipt was reused"):
+            self.export()
+        self.assertFalse((self.base / "export").exists())
+
+    def test_incomplete_release_or_ambiguous_charge_cannot_redispatch_or_export(self):
+        self.provider.generate = Mock(
+            side_effect=TimeoutError("simulated ambiguous charge")
+        )
+        with self.assertRaises(TimeoutError):
+            self.run_batch()
+        self.factory.side_effect = AssertionError(
+            "Reopened provider for unresolved charge"
+        )
+        for op in (self.run_batch, self.export):
+            with self.assertRaisesRegex(ValueError, r"Unconfirmed provider dispatch"):
+                op()
+        self.assertFalse((self.base / "export").exists())
+
+    def test_withheld_result_stops_before_funding_next_case(self):
+        # Both synthetic identifiers exercise a multi-row stopping boundary using a single fixture question.
+        self.rows.append({**self.case, "task_id": "b" * 24})
+        self.registration = self.prepare()["registration"]
+        self.transport.return_value.return_value = []
+        with self.assertRaisesRegex(ValueError, "withheld"):
+            self.run_batch(approved="0.30")
+        self.assertFalse((self.where / self.rows[1]["task_id"]).exists())
+        self.factory.side_effect = AssertionError(
+            "Terminal failure cannot be silently retried"
+        )
+        with self.assertRaisesRegex(ValueError, "withheld"):
+            self.run_batch(approved="0.30")
+        with self.assertRaisesRegex(ValueError, "No reviewed complete report"):
+            self.export()
+        self.assertFalse((self.base / "export").exists())
+
+    def test_submission_schema_preserves_native_links_and_refuses_incomplete_or_reordered_rows(
+        self,
+    ):
+        self.rows[:] = [
+            {
+                "task_id": f"{i:024x}",
+                "question": f"Original question {i}?",
+                "cutoff": "2020-02-20",
+            }
+            for i in range(400)
+        ]
+        answers = [
+            {
+                "question": row["question"],
+                "cutoff": row["cutoff"],
+                "report": "A sentence. [Source](<https://example.com/a_(b)>)",
+                "elapsed_s": 0.125,
+                "num_docs_retrieved": 1,
+            }
+            for row in self.rows
+        ]
+        answers[-1]["report"] = "A sentence. [Source](https://example.com/a)"
+        path = self.base / "answers.jsonl"
+
+        def save():
+            path.write_text("".join(json.dumps(a) + "\n" for a in answers))
+
+        save()
+        self.assertEqual(batch.validate_file(self.questions, path)["rows"], 400)
+        answers[-1], answers[-2] = answers[-2], answers[-1]
+        save()
+        with self.assertRaisesRegex(ValueError, "Invalid full-run report"):
+            batch.validate_file(self.questions, path)
+        answers.pop()
+        save()
+        with self.assertRaisesRegex(ValueError, "400 reports"):
+            batch.validate_file(self.questions, path)
+
+    def test_project_accounts_include_outstanding_and_settled_v1_v2(self):
+        with (
+            patch(
+                "evaluations.financegym.spend.report",
+                return_value={"settled_estimate_usd": "8", "outstanding_usd": "1"},
+            ),
+            patch(
+                "evaluations.financegym_v2.test_spend.report",
+                return_value={"settled_estimate_usd": "2", "outstanding_usd": "0.5"},
+            ),
+        ):
+            self.assertEqual(batch._prior_exposure(), (Decimal(10), Decimal("1.5")))

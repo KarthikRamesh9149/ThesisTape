@@ -1,0 +1,102 @@
+import json
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from unittest import TestCase
+
+from evaluations.financegym_v2 import federal_register as fr
+from evaluations.financegym_v2.evidence import digest, select
+from scripts.disney_hulu_case import CaseError
+
+QUESTION = "How will the U.S. aluminum tariff affect imports of aluminum articles?"
+ISSUE = "2025-03-05"
+DOC = "2025-03596"
+CUTOFF = "2025-03-11"
+FIXTURE = Path(__file__).with_name("fixtures") / "federal_register/2025-03596.pdf"
+
+
+class FederalRegisterTests(TestCase):
+    def test_original_issue_returns_decision_figures_and_effective_date(self):
+        raw = FIXTURE.read_bytes()
+        self.assertEqual(
+            digest(raw),
+            "b7cde2c946480f735f5d86c74aff96507d4e4e76aa4ea67bdb960c3265a09275",
+        )
+        rows = fr.passages(raw, ISSUE, DOC, CUTOFF)
+        writer = select(
+            rows,
+            [
+                QUESTION,
+                "When does the aluminum tariff take effect and what is the rate?",
+            ],
+            CUTOFF,
+        )
+        self.assertTrue(any("25%" in p.text for p in writer.values()))
+        self.assertTrue(any("March 12, 2025" in p.text for p in writer.values()))
+        self.assertEqual({p.available for p in rows}, {ISSUE})
+        self.assertEqual({p.edition for p in rows}, {fr.edition_url(ISSUE, DOC)})
+        self.assertEqual({p.locator for p in rows}, {"p. 1", "p. 2", "p. 3"})
+
+    def test_identity_date_and_single_edition_are_checked_against_original(self):
+        raw = FIXTURE.read_bytes()
+        for data, date, number, end in [
+            (raw, ISSUE, DOC, "2025-03-04"),
+            (raw, "2025-03-04", DOC, CUTOFF),
+            (raw, ISSUE, "2025-11111", CUTOFF),
+            (raw.replace(b"D:20250305", b"D:20260305"), ISSUE, DOC, CUTOFF),
+        ]:
+            with (
+                self.subTest(date=date, number=number, end=end),
+                self.assertRaises(ValueError),
+            ):
+                fr.passages(data, date, number, end)
+
+    def test_search_returns_only_gpo_content_and_cache_is_hash_verified(self):
+        self.assertIsNone(
+            fr.search_term("Do EU aluminum tariffs give us an advantage in Germany?")
+        )
+        self.assertIsNone(fr.search_term("Is American steel demand improving?"))
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+
+            def index(url, **_):
+                self.assertIn("publication_date", url)
+
+                def row(date, number):
+                    pdf = fr.edition_url(date, number)
+                    return {
+                        "publication_date": date,
+                        "document_number": number,
+                        "pdf_url": pdf,
+                        "title": "CURRENT INDEX METADATA",
+                    }
+
+                return json.dumps(
+                    {
+                        "results": [
+                            row("2025-04-08", "2025-11111"),
+                            row(ISSUE, DOC)
+                            | {"pdf_url": "https://untrusted.example/discovery"},
+                            row(ISSUE, DOC),
+                        ]
+                    }
+                ).encode()
+
+            def source(url, **_):
+                self.assertEqual(url, fr.edition_url(ISSUE, DOC))
+                return FIXTURE.read_bytes()
+
+            result, errors = fr.search(QUESTION, CUTOFF, root, index, source)
+            self.assertTrue(result)
+            self.assertEqual(errors, {})
+            self.assertNotIn("CURRENT INDEX METADATA", str(result))
+
+            def offline(*_, **__):
+                self.fail("Replay attempted network")
+
+            self.assertEqual(
+                fr.search(QUESTION, CUTOFF, root, offline, offline), (result, {})
+            )
+            (path,) = root.glob("*.pdf")
+            path.write_bytes(path.read_bytes() + b"changed")
+            with self.assertRaises(CaseError):
+                fr.search(QUESTION, CUTOFF, root, offline, offline)

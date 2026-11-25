@@ -20,7 +20,7 @@ from scripts.run_checkpoint import publish
 from scripts.sol_baseline import json_bytes
 from scripts.temporal_web import PublicHttp, candidates, sec_facts
 
-from . import issuer_releases, policy_documents, publisher_search
+from . import federal_register, issuer_releases, policy_documents, publisher_search
 from .evidence import (
     archived_passages,
     day,
@@ -162,6 +162,7 @@ class PublicGateway:
         self.sec_cache = {}
         self.calendar_http = http or partial(publisher_bytes, accept="text/html")
         self.policy_cache = {}
+        self.federal_register_search = None
         self.archive = FocusedArchive(
             task.cutoff, self.directory, question=task.question, http=self.http
         )
@@ -490,6 +491,30 @@ class PublicGateway:
         if self.library is None:
             self.library = local_passages(cutoff, self.cache)
         passages = list(self.library)
+        if jobs and federal_register.search_term(self.task.question):
+            if self.federal_register_search is None:
+                try:
+                    self.federal_register_search = federal_register.search(
+                        self.task.question,
+                        cutoff,
+                        self.directory,
+                        self.directory_http,
+                        self.publisher_http,
+                    )
+                except (OSError, HTTPException, ValueError, KeyError) as exc:
+                    self.federal_register_search = (
+                        [],
+                        {"federal_register": getattr(exc, "code", type(exc).__name__)},
+                    )
+            official, errors = self.federal_register_search
+            passages.extend(official)
+            self.health.append(
+                {
+                    "source": "Federal Register",
+                    "direct_editions": len({p.edition for p in official}),
+                    "failures": errors,
+                }
+            )
         for job in jobs:
             found = self._archive_search(job, cutoff)
             passages.extend(archived_passages(found, cutoff))

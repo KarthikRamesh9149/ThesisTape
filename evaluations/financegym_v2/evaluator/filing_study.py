@@ -21,7 +21,8 @@ from scripts.run_checkpoint import publish
 from scripts.sol_baseline import json_bytes
 
 from ..__main__ import offline
-from ..evidence import Passage, digest, find_primary, open_pages, page_chunks, select
+from ..evidence import digest, find_primary, open_pages, pdf_page_passages, select
+from ..filing_context import expand_filing_context
 from ..pilot import registration
 from .benchmark_audit import blind_worker, cohort
 from .checks import fixed_page_requests
@@ -135,18 +136,16 @@ def rank_document(group, folder):
     url = corpus.BASE + quote("pdfs/" + key + ".pdf")
     company = rows[0]["company"]
     pool = [
-        Passage(
+        passage
+        for i, pair in enumerate(pages, 1)
+        for passage in pdf_page_passages(
             key.replace("_", " "),
-            url + f"#page={i}",
             url,
             company,
             corpus.AVAILABLE[:10],
-            "publisher_pdf",
-            f"p. {i}",
-            chunk,
+            i,
+            ExtractedPage(*pair),
         )
-        for i, pair in enumerate(pages, 1)
-        for chunk in page_chunks(ExtractedPage(*pair))
     ]
     records = []
     for row in rows:
@@ -162,6 +161,8 @@ def rank_document(group, folder):
         ]
         first = list(initial.values())
         full = list(dict.fromkeys(first + extra))
+        packet = {f"P{i}": p for i, p in enumerate(full, 1)}
+        full = list(expand_filing_context(packet, pool, question, cut).values())
 
         def measure(items):
             return {

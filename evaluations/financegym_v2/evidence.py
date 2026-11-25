@@ -7,7 +7,7 @@ import math
 import re
 import unicodedata
 from collections import Counter
-from dataclasses import asdict, dataclass
+from dataclasses import dataclass, field, fields, replace
 from datetime import date
 from hashlib import sha256
 from pathlib import Path
@@ -21,6 +21,7 @@ from scripts.focused_archive import check_source, terms
 from scripts.run_checkpoint import publish
 from scripts.temporal_web import NoRedirect
 
+from . import release_tables
 from .filing_pages import (
     INTENTS,
     disclosure_rows,
@@ -57,9 +58,17 @@ class Passage:
     kind: str
     locator: str
     text: str
+    # Shared by every excerpt of one page; never send the full page to the model.
+    page_views: tuple[str, ...] = field(
+        default=(), compare=False, hash=False, repr=False
+    )
 
     def public(self):
-        return asdict(self)
+        return {
+            f.name: getattr(self, f.name)
+            for f in fields(self)
+            if f.name != "page_views"
+        }
 
 
 def editions():
@@ -127,10 +136,11 @@ def chunks(text, size=850):
         yield " ".join(buf)
 
 
-def page_chunks(page, plain=None):
+def page_chunks(page, plain=None, *, layout=None):
     """Keep the narrative reading order and offer the publisher's column layout for numerical tables."""
     original = (page.extract_text() or "") if plain is None else plain
-    layout = page.extract_text(extraction_mode="layout") or ""
+    if layout is None:
+        layout = page.extract_text(extraction_mode="layout") or ""
     # PDF layout padding can contain thousands of spaces. Split columns once per line.
     table_lines = sum(
         sum(bool(re.match(r"[$(−-]?\d", col)) for col in re.split(r"\s{2,}", line)) >= 3
@@ -143,6 +153,28 @@ def page_chunks(page, plain=None):
     if table_lines >= 2:
         blocks.extend(row for row in row_chunks(layout) if len(row) >= 20)
     return tuple(dict.fromkeys(blocks))
+
+
+def pdf_page_passages(title, url, publisher, available, page_number, page, plain=None):
+    """Construct search excerpts and retain their original page text for bounded expansion."""
+    plain = (page.extract_text() or "") if plain is None else plain
+    layout = page.extract_text(extraction_mode="layout") or ""
+    views = tuple(dict.fromkeys(v for v in (clean(plain), clean(layout)) if v))
+    base = Passage(
+        title,
+        f"{url}#page={page_number}",
+        url,
+        publisher,
+        available,
+        "publisher_pdf",
+        f"p. {page_number}",
+        "",
+        views,
+    )
+    for text in page_chunks(page, plain, layout=layout):
+        yield replace(base, text=text)
+    for text in release_tables.table_sections(layout):
+        yield replace(base, kind=release_tables.TABLE_KIND, text=text, page_views=())
 
 
 def printed_date(d, text):
@@ -181,18 +213,17 @@ def _pdf_passages(frozen_row, raw):
     if not printed_date(day(row["date"]), " ".join(pages[:2] + pages[-3:])):
         raise ValueError(f"No printed date witness for {row['id']}")
     return tuple(
-        Passage(
+        passage
+        for i, page in enumerate(pdf.pages, 1)
+        for passage in pdf_page_passages(
             row["title"],
-            row["url"] + f"#page={i}",
             row["url"],
             row["publisher"],
             row["available"],
-            "publisher_pdf",
-            f"p. {i}",
-            block,
+            i,
+            page,
+            pages[i - 1],
         )
-        for i, page in enumerate(pdf.pages, 1)
-        for block in page_chunks(page, pages[i - 1])
     )
 
 
@@ -246,7 +277,7 @@ def select(candidates, queries, cutoff, *, limit=16, chars=11500):
         raise ValueError("Invalid retrieval request")
     unique = {}
     for p in candidates:
-        if day(p.available) > cutoff_day:
+        if p.kind == release_tables.TABLE_KIND or day(p.available) > cutoff_day:
             continue
         if urlsplit(p.url).scheme != "https" or not urlsplit(p.url).hostname:
             continue
@@ -455,22 +486,27 @@ def find_primary(initial, candidates, question, cutoff, *, chars=3600):
     """Search within the most relevant original publisher edition for a requested financial distinction."""
     from . import policy_documents
 
+    candidates = list(candidates)
     budget = chars
+    end = day(cutoff)
     history = []
     if policy_documents.relevant(question):
-        for p in policy_documents.excerpts(candidates, day(cutoff)):
+        for p in policy_documents.excerpts(candidates, end):
             if len(p.text) <= chars and p not in initial.values():
                 history.append(p)
                 chars -= len(p.text)
     angles = financial_angles(question)
-    publishers = [p for p in initial.values() if p.kind == "publisher_pdf"]
+    publishers = [
+        p
+        for p in initial.values()
+        if p.kind == "publisher_pdf" and day(p.available) <= end
+    ]
     if not publishers:
         return {f"P{i}": p for i, p in enumerate(history, 1)}
     # Prefer the edition represented most often among selected passages; break ties by original rank.
     counts = Counter(p.edition for p in publishers)
     editions = sorted(counts, key=lambda u: -counts[u])[:2]
     selected = set(initial.values())
-    end = day(cutoff)
     pool = [
         p
         for p in candidates
@@ -502,6 +538,15 @@ def find_primary(initial, candidates, question, cutoff, *, chars=3600):
         else []
     )
     chars -= sum(len(p.text) for p in direct)
+    table_rows = [
+        p
+        for p in release_tables.contribution_rows(
+            candidates, editions, question, end, chars
+        )
+        if p not in selected
+    ]
+    direct.extend(table_rows)
+    chars -= sum(len(p.text) for p in table_rows)
     disclosures = disclosure_rows(pool, question, chars if not angles else chars // 3)
     direct.extend(disclosures)
     chars -= sum(len(p.text) for p in disclosures)

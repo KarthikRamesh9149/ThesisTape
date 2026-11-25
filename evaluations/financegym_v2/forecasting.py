@@ -17,15 +17,15 @@ DIRECTIONAL = re.compile(
 )
 DIRECTIONS = {
     "higher": re.compile(
-        r"\b(?:rais(?:e|ed|es)|hikes?|increas(?:e|es|ed)|accelerat(?:e|es)|rise|rises|higher|grow|grows|strengthen|expand|upward|upside)\b",
+        r"\b(?:rais(?:e|ed|es)|hikes?|increas(?:e|es|ed)|accelerat(?:e|es)|rise|rises|higher|grow|grows|strengthen|expand|upwards?|upside|exceed(?:s)?|outpace(?:s)?|overshoot(?:s)?)\b",
         re.IGNORECASE,
     ),
     "lower": re.compile(
-        r"\b(?:cut|cuts|lower|fall|falls|decline|declines|decrease|decreases|contract|weaken|shrink|reduce|reduces|downward|downside)\b",
+        r"\b(?:cut|cuts|lower|fall|falls|decline|declines|decrease|decreases|contract|weaken|shrink|reduce|reduces|downwards?|downside|undershoot(?:s)?)\b",
         re.IGNORECASE,
     ),
     "within": re.compile(
-        r"\b(?:maintain|maintained|hold|holds|stay|unchanged|unrevised|stable|flat|steady|on hold|reaffirm|reiterate)\b",
+        r"\b(?:maintain|maintained|hold|holds|stay|unchanged|unrevised|stable|flat|steady|on hold|reaffirm|reiterate|keep(?:s)? (?:the |its )?(?:(?:federal funds|policy|interest|earnings|profit) )?(?:rates?|target range|guidance) (?:at|steady|unchanged|intact))\b",
         re.IGNORECASE,
     ),
 }
@@ -54,16 +54,43 @@ NEGATED = re.compile(
     r"\b(?:no|never|not(?! only)|unlikely|unlikely to|without|cannot|can['’]t|won['’]t|[a-z]+n['’]t)\b[^,;.!?]{0,68}$",
     re.IGNORECASE,
 )
-TARGETS = (
-    r"(?:policy |interest |target )?rate[s]?|target range|committee|fomc",
-    r"margins?|profitability",
-    r"revenues?|sales",
-    r"spreads?",
-    r"unemployment|employment",
+# Comparatives need a baseline or an explicit call. A mere level such as
+# "inflation above target" in a historical explanation is not a forecast.
+COMPARATIVE = re.compile(r"\b(above|below)\b", re.IGNORECASE)
+BASELINE = re.compile(
+    r"^\s+(?:the |its |last |this )?(?:[\d,.]+(?:\s*(?:%|percent(?:age points?)?))?\s+)?"
+    r"(?:(?:annualized|initial|first|advance|prior|previous|reported|current|earlier|last)\s+){0,3}"
+    r"(?:estimate|headline|baseline|guidance|consensus|quarter|level|reading|benchmark|forecast)\b",
+    re.IGNORECASE,
+)
+TARGETS = tuple(
+    re.compile(r"\b(?:" + pattern + r")\b", re.IGNORECASE)
+    for pattern in (
+        r"second estimate|revised estimate|GDP(?: growth)?",
+        r"(?:policy |interest |target )?rate[s]?|target range|committee|fomc",
+        r"margins?|profitability",
+        r"revenues?|sales",
+        r"spreads?",
+        r"unemployment|employment",
+    )
 )
 
 
 def main_directions(text, target=""):
+    text = re.sub(
+        r"^\s*as of\s+(?:\d{4}-\d{2}-\d{2}|[A-Za-z]+\s+\d{1,2},?\s+\d{4}|\d{1,2}\s+[A-Za-z]+\s+\d{4})\s*[,;:]?\s*",
+        "",
+        text,
+        flags=re.IGNORECASE,
+    )
+    # A preference explicitly distinguishes a primary call from its comparison.
+    text = re.sub(
+        r"(\bmore likely to\b[^.;!?]{1,200}?)\s+than (?:to\s+)?[^.;!?]+",
+        r"\1",
+        text,
+        count=1,
+        flags=re.IGNORECASE,
+    )
     head = (
         text.split(",", 1)[1]
         if re.match(r"\s*(?:if|assuming|provided|unless)\b", text, re.IGNORECASE)
@@ -78,22 +105,28 @@ def main_directions(text, target=""):
         flags=re.IGNORECASE,
     )
     focus = clauses[0]
-    for pattern in TARGETS:
-        if re.search(r"\b(?:" + pattern + r")\b", target, re.IGNORECASE):
-            focus = next(
-                (
-                    c
-                    for c in clauses
-                    if re.search(r"\b(?:" + pattern + r")\b", c, re.IGNORECASE)
-                ),
-                focus,
-            )
-            break
+    requested = [pattern for pattern in TARGETS if pattern.search(target)]
+    if len(requested) == 1:
+        wanted = requested[0]
+        if not wanted.search(focus) and any(other.search(focus) for other in TARGETS):
+            return set()
+        focus = next((c for c in clauses if wanted.search(c)), focus)
+    # A risk of an action cited to explain a decision is not another call.
+    focus = re.sub(
+        r"\b(?:risk|benefit|cost|danger)s? (?:of|from) (?:another |a |an |the )?"
+        r"(?:cut|hike|increase|decrease|rise|fall)\b",
+        "",
+        focus,
+        flags=re.IGNORECASE,
+    )
     directions = set()
     if NEUTRAL.search(focus):
         directions.add("within")
+    for m in COMPARATIVE.finditer(focus):
+        if BASELINE.match(focus[m.end() :]) and not NEGATED.search(focus[: m.start()]):
+            directions.add("higher" if m[1].lower() == "above" else "lower")
     for phrase in re.split(
-        r"[,;.!?]|\b(?:but|instead|and)\b", focus, flags=re.IGNORECASE
+        r"[,;!?]|(?<!\d)\.|\.(?!\d)|\b(?:but|instead|and)\b", focus, flags=re.IGNORECASE
     ):
         for direction, pattern in DIRECTIONS.items():
             for word in pattern.finditer(phrase):

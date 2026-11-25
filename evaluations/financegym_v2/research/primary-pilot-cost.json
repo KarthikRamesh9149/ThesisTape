@@ -1,0 +1,372 @@
+{
+  "assignments": [
+    {
+      "arm": "single",
+      "calls": 7,
+      "case": "bea-advance-2023q3",
+      "checkpoint_sha256": "467e2bd1b524e0802e8def8cbd311bd79f4abb6fa4fcf2e300aa629f2ac1222c",
+      "first_dispatch_exceeding_cap": {
+        "0.15": "research.arithmetic_repair",
+        "0.1875": "lead.revise"
+      },
+      "peak_required_usd": "0.2214855",
+      "peak_stage": "lead.revise",
+      "settled_usd": "0.214084",
+      "state": "failed"
+    },
+    {
+      "arm": "team",
+      "calls": 8,
+      "case": "bea-advance-2023q3",
+      "checkpoint_sha256": "6d8234470e1d3793a6b7100f32b0626fb6fe2fd8d63d93443b57a0cbacd80069",
+      "first_dispatch_exceeding_cap": {
+        "0.15": "review.recheck",
+        "0.1875": null
+      },
+      "peak_required_usd": "0.1720039",
+      "peak_stage": "review.recheck",
+      "settled_usd": "0.1516049",
+      "state": "withheld"
+    },
+    {
+      "arm": "single",
+      "calls": 6,
+      "case": "berkshire-2024q2",
+      "checkpoint_sha256": "55236075da29de905ed96a1538f7645bd6a6bcb23ca4ce6d401287a654fce3a7",
+      "first_dispatch_exceeding_cap": {
+        "0.15": null,
+        "0.1875": null
+      },
+      "peak_required_usd": "0.1318155",
+      "peak_stage": "review.initial",
+      "settled_usd": "0.123416",
+      "state": "failed"
+    },
+    {
+      "arm": "team",
+      "calls": 9,
+      "case": "berkshire-2024q2",
+      "checkpoint_sha256": "9931380e9665b4c7a053caa2c63b3da58a7cc2fc46edc282eba0e6668b2cedc0",
+      "first_dispatch_exceeding_cap": {
+        "0.15": "review.recheck",
+        "0.1875": null
+      },
+      "peak_required_usd": "0.1606984",
+      "peak_stage": "review.recheck",
+      "settled_usd": "0.1404454",
+      "state": "withheld"
+    },
+    {
+      "arm": "single",
+      "calls": 6,
+      "case": "fomc-2024sep",
+      "checkpoint_sha256": "bf722d99620426b13d809f0a1b3b35735cb869e34df30f48f49cc89c21f62d34",
+      "first_dispatch_exceeding_cap": {
+        "0.15": "lead.revise",
+        "0.1875": "review.recheck"
+      },
+      "peak_required_usd": "0.197426",
+      "peak_stage": "review.recheck",
+      "settled_usd": "0.178060",
+      "state": "withheld"
+    },
+    {
+      "arm": "team",
+      "calls": 7,
+      "case": "fomc-2024sep",
+      "checkpoint_sha256": "ef98920073a2267a6f4b44b2de6896fade1826f2bca03838722309540436b338",
+      "first_dispatch_exceeding_cap": {
+        "0.15": "review.recheck",
+        "0.1875": null
+      },
+      "peak_required_usd": "0.1727108",
+      "peak_stage": "review.recheck",
+      "settled_usd": "0.1520563",
+      "state": "withheld"
+    },
+    {
+      "arm": "single",
+      "calls": 10,
+      "case": "nintendo-2024h1",
+      "checkpoint_sha256": "e245a7f7eda29fecd76fda56e2163507ff3eeed12420d4290dcf272ad8b892a9",
+      "first_dispatch_exceeding_cap": {
+        "0.15": "lead.memo.format",
+        "0.1875": "review.initial"
+      },
+      "peak_required_usd": "0.2499935",
+      "peak_stage": "lead.revise",
+      "settled_usd": "0.243962",
+      "state": "failed"
+    },
+    {
+      "arm": "team",
+      "calls": 10,
+      "case": "nintendo-2024h1",
+      "checkpoint_sha256": "83e964066cbf1856dd9edccb3cbf843957b2f5a27b26c7c188f92a37f4505b34",
+      "first_dispatch_exceeding_cap": {
+        "0.15": "review.recheck",
+        "0.1875": null
+      },
+      "peak_required_usd": "0.1637927",
+      "peak_stage": "review.recheck",
+      "settled_usd": "0.1423477",
+      "state": "complete"
+    }
+  ],
+  "basis": "Recorded Standard-rate charges and exact saved request limits on four paired fixed-edition cases. Includes failed and withheld assignments. A smaller funded output limit can alter the response and later requests. Public-web retrieval and fresh generation were not tested.",
+  "by_arm": {
+    "single": {
+      "at_per_report_cap": {
+        "0.15": {
+          "assignments": 4,
+          "complete_or_qualified_sequences_fit": 0,
+          "recorded_sequences_fit": 1
+        },
+        "0.1875": {
+          "assignments": 4,
+          "complete_or_qualified_sequences_fit": 0,
+          "recorded_sequences_fit": 1
+        }
+      },
+      "mean_settled_usd": "0.1898805",
+      "mean_times_400_usd": "75.9522000",
+      "reported_states": {
+        "failed": 3,
+        "withheld": 1
+      }
+    },
+    "team": {
+      "at_per_report_cap": {
+        "0.15": {
+          "assignments": 4,
+          "complete_or_qualified_sequences_fit": 0,
+          "recorded_sequences_fit": 0
+        },
+        "0.1875": {
+          "assignments": 4,
+          "complete_or_qualified_sequences_fit": 1,
+          "recorded_sequences_fit": 4
+        }
+      },
+      "mean_settled_usd": "0.146613575",
+      "mean_times_400_usd": "58.645430000",
+      "reported_states": {
+        "complete": 1,
+        "withheld": 3
+      }
+    }
+  },
+  "registration": "2f254c086f556d1e1e3868ff33da8e936a4a143ab31d7ce828614a3d59e55fd0",
+  "stages": [
+    {
+      "arm": "single",
+      "calls": 4,
+      "input_tokens": 38056,
+      "input_usd": "0.076112",
+      "output_tokens": 9802,
+      "output_usd": "0.09802",
+      "stage": "lead.memo",
+      "total_usd": "0.174132"
+    },
+    {
+      "arm": "single",
+      "calls": 1,
+      "input_tokens": 9644,
+      "input_usd": "0.019288",
+      "output_tokens": 2302,
+      "output_usd": "0.02302",
+      "stage": "lead.memo.format",
+      "total_usd": "0.042308"
+    },
+    {
+      "arm": "single",
+      "calls": 3,
+      "input_tokens": 37446,
+      "input_usd": "0.074892",
+      "output_tokens": 7325,
+      "output_usd": "0.07325",
+      "stage": "lead.revise",
+      "total_usd": "0.148142"
+    },
+    {
+      "arm": "single",
+      "calls": 3,
+      "input_tokens": 4056,
+      "input_usd": "0.008112",
+      "output_tokens": 1741,
+      "output_usd": "0.01741",
+      "stage": "orchestrator.additions",
+      "total_usd": "0.025522"
+    },
+    {
+      "arm": "single",
+      "calls": 1,
+      "input_tokens": 476,
+      "input_usd": "0.000952",
+      "output_tokens": 673,
+      "output_usd": "0.00673",
+      "stage": "orchestrator.correct",
+      "total_usd": "0.007682"
+    },
+    {
+      "arm": "single",
+      "calls": 4,
+      "input_tokens": 1831,
+      "input_usd": "0.003662",
+      "output_tokens": 3314,
+      "output_usd": "0.03314",
+      "stage": "orchestrator.plan",
+      "total_usd": "0.036802"
+    },
+    {
+      "arm": "single",
+      "calls": 2,
+      "input_tokens": 16754,
+      "input_usd": "0.033508",
+      "output_tokens": 598,
+      "output_usd": "0.00598",
+      "stage": "research.arithmetic",
+      "total_usd": "0.039488"
+    },
+    {
+      "arm": "single",
+      "calls": 2,
+      "input_tokens": 21716,
+      "input_usd": "0.043432",
+      "output_tokens": 289,
+      "output_usd": "0.00289",
+      "stage": "research.arithmetic_repair",
+      "total_usd": "0.046322"
+    },
+    {
+      "arm": "single",
+      "calls": 4,
+      "input_tokens": 23725,
+      "input_usd": "0.047450",
+      "output_tokens": 1150,
+      "output_usd": "0.01150",
+      "stage": "research.evidence",
+      "total_usd": "0.058950"
+    },
+    {
+      "arm": "single",
+      "calls": 4,
+      "input_tokens": 45460,
+      "input_usd": "0.090920",
+      "output_tokens": 5484,
+      "output_usd": "0.05484",
+      "stage": "review.initial",
+      "total_usd": "0.145760"
+    },
+    {
+      "arm": "single",
+      "calls": 1,
+      "input_tokens": 10712,
+      "input_usd": "0.021424",
+      "output_tokens": 1299,
+      "output_usd": "0.01299",
+      "stage": "review.recheck",
+      "total_usd": "0.034414"
+    },
+    {
+      "arm": "team",
+      "calls": 4,
+      "input_tokens": 27883,
+      "input_usd": "0.055766",
+      "output_tokens": 3806,
+      "output_usd": "0.03806",
+      "stage": "forecast.analyze",
+      "total_usd": "0.093826"
+    },
+    {
+      "arm": "team",
+      "calls": 4,
+      "input_tokens": 28871,
+      "input_usd": "0.057742",
+      "output_tokens": 7055,
+      "output_usd": "0.07055",
+      "stage": "lead.memo",
+      "total_usd": "0.128292"
+    },
+    {
+      "arm": "team",
+      "calls": 4,
+      "input_tokens": 35988,
+      "input_usd": "0.071976",
+      "output_tokens": 5440,
+      "output_usd": "0.05440",
+      "stage": "lead.revise",
+      "total_usd": "0.126376"
+    },
+    {
+      "arm": "team",
+      "calls": 3,
+      "input_tokens": 2879,
+      "input_usd": "0.0002879",
+      "output_tokens": 1219,
+      "output_usd": "0.0006095",
+      "stage": "orchestrator.additions",
+      "total_usd": "0.0008974"
+    },
+    {
+      "arm": "team",
+      "calls": 4,
+      "input_tokens": 1455,
+      "input_usd": "0.0001455",
+      "output_tokens": 2871,
+      "output_usd": "0.0014355",
+      "stage": "orchestrator.plan",
+      "total_usd": "0.0015810"
+    },
+    {
+      "arm": "team",
+      "calls": 2,
+      "input_tokens": 13993,
+      "input_usd": "0.0013993",
+      "output_tokens": 559,
+      "output_usd": "0.0002795",
+      "stage": "research.arithmetic",
+      "total_usd": "0.0016788"
+    },
+    {
+      "arm": "team",
+      "calls": 1,
+      "input_tokens": 7664,
+      "input_usd": "0.0007664",
+      "output_tokens": 289,
+      "output_usd": "0.0001445",
+      "stage": "research.arithmetic_repair",
+      "total_usd": "0.0009109"
+    },
+    {
+      "arm": "team",
+      "calls": 4,
+      "input_tokens": 21717,
+      "input_usd": "0.0021717",
+      "output_tokens": 1985,
+      "output_usd": "0.0009925",
+      "stage": "research.evidence",
+      "total_usd": "0.0031642"
+    },
+    {
+      "arm": "team",
+      "calls": 4,
+      "input_tokens": 34646,
+      "input_usd": "0.069292",
+      "output_tokens": 4463,
+      "output_usd": "0.04463",
+      "stage": "review.initial",
+      "total_usd": "0.113922"
+    },
+    {
+      "arm": "team",
+      "calls": 4,
+      "input_tokens": 36223,
+      "input_usd": "0.072446",
+      "output_tokens": 4336,
+      "output_usd": "0.04336",
+      "stage": "review.recheck",
+      "total_usd": "0.115806"
+    }
+  ]
+}

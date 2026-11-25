@@ -1,0 +1,98 @@
+{
+  "version": 1,
+  "protocol": {
+    "pre": "Grade all four items independently as 0 (missing/error), 0.5 (partially correct), or 1 (accurate and addresses criterion). Ratio is sum/4. Grade citations against the designated cutoff edition.",
+    "forward_process": "Before opening outcome sources blind-grade three equally weighted items using 0, 0.5, or 1: explicit comparable base call and horizon; a plausible mechanism grounded in dated evidence; a concrete observable signal and how it changes the forecast. Ratio is sum/3.",
+    "missing": "All nonreleased, missing, and failed assignments receive zero on every dimension. Score all three pairs. No winner guarantee or official-scale conversion.",
+    "blinding": "Give reader only random report IDs, scrubbed narrative, question, agent evidence and pre/process criteria. Seal pre/process scores and the reader extracted forecast direction before joining arm labels or realized outcomes. Open outcome sheet only after sealing."
+  },
+  "cases": [
+    {
+      "id": "airline",
+      "pre": [
+        {
+          "source": "airline",
+          "page": 1,
+          "witness": "Operating revenue of $16.7 billion",
+          "criterion": "Gives GAAP June operating revenue of $16.7bn and GAAP operating margin of 13.6%, labeled."
+        },
+        {
+          "source": "airline",
+          "page": 1,
+          "witness": "14.7 percent",
+          "criterion": "Gives adjusted June operating revenue of $15.4bn and adjusted margin of 14.7%, labeled."
+        },
+        {
+          "source": "airline",
+          "page": 2,
+          "witness": "capacity growth of 5 to 6 percent",
+          "criterion": "Connects forecast capacity growth of 5–6% to 2–4% expected revenue growth and the pressure this could put on unit revenue or margins; credits a defensible offset such as moderating industry supply."
+        },
+        {
+          "source": "airline",
+          "page": 2,
+          "witness": "11% - 13%",
+          "criterion": "Identifies the 11–13% September operating margin guidance, as a range and a forecast."
+        }
+      ]
+    },
+    {
+      "id": "cpi",
+      "pre": [
+        {
+          "source": "cpi",
+          "page": 1,
+          "witness": "unchanged in May",
+          "criterion": "Headline CPI-U was flat month on month on a seasonally adjusted basis."
+        },
+        {
+          "source": "cpi",
+          "page": 1,
+          "witness": "0.2 percent in May",
+          "criterion": "Core CPI-U rose 0.2% seasonally adjusted month on month, following 0.3% in April."
+        },
+        {
+          "source": "cpi",
+          "page": 1,
+          "witness": "3.3 percent",
+          "criterion": "All-items twelve-month inflation was 3.3%, versus a different monthly measure."
+        },
+        {
+          "source": "cpi",
+          "page": 1,
+          "witness": "index for shelter",
+          "criterion": "Explains that falling gasoline prices offset rising shelter in the headline index; core excludes food and energy and retains shelter."
+        }
+      ]
+    },
+    {
+      "id": "retail",
+      "pre": [
+        {
+          "source": "retail",
+          "page": 1,
+          "witness": "$66.4 billion",
+          "criterion": "March current-dollar retail fell 0.2% to C$66.4bn and sales volume fell 0.4%, distinguishing nominal from real."
+        },
+        {
+          "source": "retail",
+          "page": 1,
+          "witness": "down 0.6% in March",
+          "criterion": "Core retail fell 0.6%; excludes motor vehicles and parts dealers as well as gasoline stations and fuel vendors."
+        },
+        {
+          "source": "retail",
+          "page": 2,
+          "witness": "(+1.0%)",
+          "criterion": "Names weakening furniture/home furnishings/electronics/appliance retail and an offset from motor vehicle dealers (+1.0%)."
+        },
+        {
+          "source": "retail",
+          "page": 3,
+          "witness": "51.0%",
+          "criterion": "Distinguishes the preliminary +0.7% April estimate from final sales and identifies partial response or remaining/revised reports as a risk."
+        }
+      ]
+    }
+  ]
+}

@@ -40,6 +40,11 @@ def registration():
             "__main__.py",
             "evidence.py",
             "filing_pages.py",
+            "filing_context.py",
+            "release_tables.py",
+            "prompt_packet.py",
+            "test_spend.py",
+            "federal_register.py",
             "forecasting.py",
             "policy_documents.py",
             "publisher_search.py",
@@ -331,9 +336,17 @@ def launch(
                 results[key] = {"state": result["state"], "cost_usd": str(paid)}
 
         def check_funding():
+            from . import test_spend
+
+            other_tests = Decimal(0)
+            if left and directory == test_spend.RUNS / "paired":
+                # All funded V2 entry points take this primary directory's lock.
+                other_tests = test_spend.check_commitment("paired", left)
             if left and not fundable(
                 project_limit=project_cap,
-                prior_settled=Decimal(earlier["settled_estimate_usd"]) + spent,
+                prior_settled=Decimal(earlier["settled_estimate_usd"])
+                + spent
+                + other_tests,
                 outstanding=Decimal(earlier["outstanding_usd"]),
                 other_allocations=Decimal(1),
                 credits_available=credits,
