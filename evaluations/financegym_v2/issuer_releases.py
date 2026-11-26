@@ -302,6 +302,17 @@ def frame_issuer(http, period, titles, cutoff):
     if frame.get("tag") != "OperatingIncomeLoss" or frame.get("ccp") != f"CY{y}Q{q}":
         raise ValueError("Unexpected SEC frame")
     requested = {company_name(t): t for t in titles if company_name(t)}
+    # The planner often names an earnings call or filing rather than giving the legal
+    # name alone. Resolve only the complete issuer prefix before a document marker.
+    for title in titles:
+        parts = re.split(
+            r"\s+(?:[-–—]\s*)?(?=(?:reports?|announces?|posts?|Q[1-4]|FY\s*20\d{2}|fiscal|first[ -]quarter|second[ -]quarter|third[ -]quarter|fourth[ -]quarter|quarterly|earnings|annual report|financial results|form (?:8-K|10-[QK]))\b)",
+            title,
+            maxsplit=1,
+            flags=re.IGNORECASE,
+        )
+        if len(parts) == 2 and (prefix := company_name(parts[0])):
+            requested.setdefault(prefix, parts[0].strip(" ,-–—"))
     matches = {
         (str(r["cik"]), requested[name])
         for r in frame["data"]

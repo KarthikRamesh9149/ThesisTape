@@ -243,3 +243,41 @@ class FilingQuarterTests(unittest.TestCase):
             )
         )
         self.assertNotIn("FUTURE DIRECTORY VALUE", str(evidence))
+
+    def test_planned_document_titles_resolve_only_complete_unambiguous_issuers(self):
+        frame = json.dumps(
+            {
+                "ccp": "CY2024Q2",
+                "tag": "OperatingIncomeLoss",
+                "data": [
+                    {"entityName": "Example Corp", "cik": 1234},
+                    {"entityName": "Another Corp", "cik": 9876},
+                ],
+            }
+        ).encode()
+
+        def directory(url, *, max_bytes):
+            return frame
+
+        query = ((2024, 2), date(2024, 9, 5))
+        for title in (
+            "Example Reports Q2 Fiscal 2024 Results",
+            "Example Q2 Earnings Call",
+        ):
+            self.assertEqual(
+                issuer_releases.frame_issuer(directory, query[0], [title], query[1]),
+                ("1234", "Example"),
+            )
+        self.assertIsNone(
+            issuer_releases.frame_issuer(
+                directory, query[0], ["Example Labs Q2 Earnings Call"], query[1]
+            )
+        )
+        self.assertIsNone(
+            issuer_releases.frame_issuer(
+                directory,
+                query[0],
+                ["Example Reports Q2 Results", "Another Reports Q2 Results"],
+                query[1],
+            )
+        )

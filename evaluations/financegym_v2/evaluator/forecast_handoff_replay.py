@@ -36,7 +36,7 @@ def capture(folder, root, view):
     ticket = record["ticket"]
     if ticket.get("source_mode") == "public-web":
         task = workflow.Task(ticket["question"], ticket["cutoff"])
-        corpus = WebSession(task, folder.parent / "web-team")
+        corpus = WebSession(task, folder.parent / ("web-" + ticket["arm"]))
     elif "transfer-pilot" in folder.parts:
         from evaluations.financegym_v2.evaluator import transfer_study
 

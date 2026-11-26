@@ -34,9 +34,10 @@ def report_periods(http, cik, wanted):
     )
 
     def read(rows):
-        for key, end in zip(
+        for key, end, primary in zip(
             zip(rows["accessionNumber"], rows["filingDate"], rows["form"], strict=True),
             rows["reportDate"],
+            rows.get("primaryDocument", [None] * len(rows["reportDate"])),
             strict=True,
         ):
             _, filed, form = key
@@ -44,11 +45,11 @@ def report_periods(http, cik, wanted):
                 continue
             boundaries[end] = min(filed, boundaries.get(end, filed))
             if key in wanted:
-                if key in resolved and resolved[key] != end:
+                if key in resolved and resolved[key] != (end, primary):
                     raise ValueError(
-                        "EDGAR reported conflicting dates for one accession"
+                        "EDGAR reported conflicting primary document metadata for one accession"
                     )
-                resolved[key] = end
+                resolved[key] = end, primary
 
     filings = index.get("filings", {})
     if "recent" not in filings:
@@ -69,7 +70,7 @@ def report_periods(http, cik, wanted):
                 )
             )
     periods = {}
-    for key, end in resolved.items():
+    for key, (end, primary) in resolved.items():
         previous = max(
             (
                 d
@@ -81,7 +82,7 @@ def report_periods(http, cik, wanted):
         start = date.fromisoformat(previous) + timedelta(days=1) if previous else None
         if start and not 61 <= (date.fromisoformat(end) - start).days + 1 <= 121:
             start = None
-        periods[key] = (str(start) if start else None, end)
+        periods[key] = (str(start) if start else None, end, primary)
     return periods
 
 
@@ -146,7 +147,7 @@ def quarterly_docs(
     indexed = report_periods(http, cik, set(groups))
     documents = []
     seen = set()
-    for key, (reported_start, reported_end) in sorted(
+    for key, (reported_start, reported_end, primary) in sorted(
         indexed.items(),
         key=lambda item: (item[0][1], item[0][2].endswith("/A"), item[0][0]),
         reverse=True,
@@ -178,6 +179,9 @@ def quarterly_docs(
             "accession": acc,
             "filed": filed,
             "cik": cik,
+            "primary_document": primary if isinstance(primary, str) else "",
+            "reported_end": reported_end,
+            "form": form,
             "original_sha256": fingerprint(json_bytes([reported_end, rows])),
             "locator": f"Form {form}, financial statements for period ended {reported_end}",
         }

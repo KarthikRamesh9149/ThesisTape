@@ -441,6 +441,14 @@ def financial_angles(question):
     """Instrument-specific leads. These are search terms, never evidence or assumed outcomes."""
     angles = [
         (
+            r"\b(?:competition and markets authority|CMA)\b.*\b(?:remedy|remedies)\b|\b(?:remedy|remedies)\b.*\b(?:competition and markets authority|CMA)\b",
+            (
+                "possible structural remedies prohibition divestiture of overlapping operations",
+                "invites comments on possible remedies deadline for responses",
+                "loss of a close competitor competitive constraint innovation product development",
+            ),
+        ),
+        (
             r"ramp[ -]?up|productive capacity|mine extension|production guidance",
             (
                 "production guidance revised volume output range previous outlook",
@@ -484,12 +492,18 @@ def financial_angles(question):
 
 def find_primary(initial, candidates, question, cutoff, *, chars=3600):
     """Search within the most relevant original publisher edition for a requested financial distinction."""
-    from . import federal_register, policy_documents
+    from . import cma_documents, federal_register, policy_documents
 
     candidates = list(candidates)
     budget = chars
     end = day(cutoff)
     history = []
+    for passage in cma_documents.operative_passages(
+        candidates, question, cutoff, chars
+    ):
+        if passage not in initial.values():
+            history.append(passage)
+            chars -= len(passage.text)
     if policy_documents.relevant(question):
         for p in policy_documents.excerpts(candidates, end):
             if len(p.text) <= chars and p not in initial.values():

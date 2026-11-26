@@ -1,0 +1,93 @@
+{
+  "found": 8,
+  "requested": 8,
+  "results": [
+    {
+      "cutoff": "2024-02-05",
+      "issuer": "Apple",
+      "items": [
+        {
+          "witness": "net sales of iPhone",
+          "writer_citation": "https://www.sec.gov/Archives/edgar/data/320193/000032019324000006/aapl-20231230.htm#:~:text=Europe%20net%20sales%20increased%2010%25%20or%20%242.7%20billion%20during,Europe%20net%20sales%20during%20the%20first%20quarter%20of%202024."
+        },
+        {
+          "witness": "Mac net sales were relatively flat",
+          "writer_citation": "https://www.sec.gov/Archives/edgar/data/320193/000032019324000006/aapl-20231230.htm#:~:text=Mac%20net%20sales%20were%20relatively%20flat%20during%20the%20first,of%202024%20compared%20to%20the%20same%20quarter%20in%202023."
+        }
+      ],
+      "management_passages_selected": 5,
+      "original_url": "https://www.sec.gov/Archives/edgar/data/320193/000032019324000006/aapl-20231230.htm",
+      "question": "In Q1 FY2024, what did the December quarter report say about iPhone and Mac net sales?"
+    },
+    {
+      "cutoff": "2024-04-29",
+      "issuer": "Microsoft",
+      "items": [
+        {
+          "witness": "grew 31% driven by growth in our consumption-based services",
+          "writer_citation": "https://www.sec.gov/Archives/edgar/data/789019/000095017024048288/msft-20240331.htm#:~:text=Server%20products%20and%20cloud%20services%20revenue%20increased%20%244.8%20billion,Windows%20Server%20and%20SQL%20Server%20running%20in%20multi-cloud%20environments."
+        }
+      ],
+      "management_passages_selected": 5,
+      "original_url": "https://www.sec.gov/Archives/edgar/data/789019/000095017024048288/msft-20240331.htm",
+      "question": "In Q3 FY2024, what drove Azure and other cloud services revenue growth in the quarter?"
+    },
+    {
+      "cutoff": "2024-09-05",
+      "issuer": "NVIDIA",
+      "items": [
+        {
+          "witness": "demand for our Hopper GPU computing platform",
+          "writer_citation": "https://www.sec.gov/Archives/edgar/data/1045810/000104581024000264/nvda-20240728.htm#:~:text=Data%20Center%20revenue%20was%20up%20154%25%20from%20a%20year,and%20includes%20a%20doubling%20of%20Ethernet%20for%20AI%20revenue."
+        }
+      ],
+      "management_passages_selected": 5,
+      "original_url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581024000264/nvda-20240728.htm",
+      "question": "In Q2 FY2025, what drove second-quarter Data Center revenue and demand for Hopper?"
+    },
+    {
+      "cutoff": "2024-06-10",
+      "issuer": "Costco Wholesale",
+      "items": [
+        {
+          "witness": "increase in comparable sales",
+          "writer_citation": "https://www.sec.gov/Archives/edgar/data/909832/000090983224000029/cost-20240512.htm#:~:text=The%20improvement%20in%20net%20sales%20for%20the%20third%20quarter,the%20first%20thirty-six%20weeks%20of%202024%2C%20led%20by%20pharmacy."
+        },
+        {
+          "witness": "24 net new warehouses",
+          "writer_citation": "https://www.sec.gov/Archives/edgar/data/909832/000090983224000029/cost-20240512.htm#:~:text=The%20improvement%20in%20net%20sales%20for%20the%20third%20quarter,the%20first%20thirty-six%20weeks%20of%202024%2C%20led%20by%20pharmacy."
+        }
+      ],
+      "management_passages_selected": 5,
+      "original_url": "https://www.sec.gov/Archives/edgar/data/909832/000090983224000029/cost-20240512.htm",
+      "question": "In Q3 FY2024, why did net sales rise and how did comparable sales and new warehouses contribute?"
+    },
+    {
+      "cutoff": "2024-06-10",
+      "issuer": "Walmart",
+      "items": [
+        {
+          "witness": "contributed approximately 2.9% to comparable sales",
+          "writer_citation": "https://www.sec.gov/Archives/edgar/data/104169/000010416924000105/wmt-20240430.htm#:~:text=Comparable%20sales%20in%20the%20U.S.%2C%20including%20fuel%2C%20increased%204.9%25,which%20was%20primarily%20driven%20by%20store-fulfilled%20pickup%20and%20delivery."
+        }
+      ],
+      "management_passages_selected": 5,
+      "original_url": "https://www.sec.gov/Archives/edgar/data/104169/000010416924000105/wmt-20240430.htm",
+      "question": "In Q1 FY2025, how did comparable sales and eCommerce contribute to growth in the Walmart U.S. segment?"
+    },
+    {
+      "cutoff": "2024-08-27",
+      "issuer": "The Home Depot",
+      "items": [
+        {
+          "witness": "high interest rate environment pressuring home improvement demand",
+          "writer_citation": "https://www.sec.gov/Archives/edgar/data/354950/000035495024000201/hd-20240728.htm#:~:text=Total%20comparable%20sales%20for%20the%20second%20quarter%20of%20fiscal,slightly%20offset%20by%20demand%20for%20new%20and%20innovative%20products."
+        }
+      ],
+      "management_passages_selected": 5,
+      "original_url": "https://www.sec.gov/Archives/edgar/data/354950/000035495024000201/hd-20240728.htm",
+      "question": "In Q2 FY2024, how did higher interest rates and large discretionary projects affect demand during the fiscal second quarter?"
+    }
+  ],
+  "unit": "Selected explanatory passage from the original issuer report; supplied issuer name, no supplied filing URL"
+}

@@ -137,3 +137,51 @@ class ReversalForecasts(unittest.TestCase):
             "base_case",
             self.check(outlook="Lean above 9.2% for Delta Systems’ Q4 growth."),
         )
+
+
+class SignedAndQualitativeForecasts(unittest.TestCase):
+    def test_ranked_sign_belongs_to_the_requested_financial_measure(self):
+        target = "Which direction was most likely for comparable store sales?"
+        for text, expected in [
+            (
+                "Global comparable store sales growth is most likely to be negative if visits stay weak.",
+                {"lower"},
+            ),
+            (
+                "Positive was the most likely year-over-year direction for comparable store sales.",
+                {"higher"},
+            ),
+            (
+                "Margin growth is most likely to be negative while sales face uncertainty.",
+                set(),
+            ),
+            (
+                "Analysts gave negative reviews to the sales strategy.",
+                set(),
+            ),
+            ("Global comparable sales growth is not likely to be negative.", set()),
+        ]:
+            self.assertEqual(f.main_directions(text, target), expected)
+
+    def test_a_paraphrase_cannot_impose_a_numeric_choice_on_an_event_outcome(self):
+        task = NS(
+            question="Forecast whether the acquisition will close with conditions or be abandoned. Give a development that would change it."
+        )
+        need = NS(
+            anchor="a development that would change it",
+            question="What would change your forecast, and in which direction?",
+        )
+        text = "Switch from abandonment to closing with remedies if the agency endorses a viable divestiture."
+        self.assertNotIn(
+            "R1", f.diagnostic(task, {"R1": need}, {"R1": [{"text": text}]})
+        )
+        numeric = NS(question="Forecast the direction of comparable sales growth.")
+        need = NS(anchor=numeric.question, question="Which direction is most likely?")
+        self.assertIn(
+            "R1",
+            f.diagnostic(
+                numeric,
+                {"R1": need},
+                {"R1": [{"text": "Management expects challenges."}]},
+            ),
+        )

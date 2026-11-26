@@ -10,7 +10,7 @@ from typing import NamedTuple
 from . import policy_documents
 
 EXPLICIT = re.compile(
-    r"\bpredict\b|\b(?:would|do) you expect\b|\bgive a conditional direction\b|\bstate a conditional view\b|\b(?:forecast|estimate) whether\b|\bwhat (?:will|is likely to) happen\b|\bwhat (?:is|are) the (?:likely|expected) (?:consequences|effects|implications)\b|\boutlook\b|\b(?:could|might|would|will) (?:affect|alter|change|influence|mean for|drive|follow)\b|\bwhat are the implications for\b",
+    r"\bpredict\b|\b(?:would|do) you expect\b|\bgive a conditional direction\b|\bstate a conditional view\b|\b(?:forecast|estimate) (?:whether|the direction)\b|\bwhat (?:will|is likely to) happen\b|\bwhat (?:is|are) the (?:likely|expected) (?:consequences|effects|implications)\b|\boutlook\b|\b(?:could|might|would|will) (?:affect|alter|change|influence|mean for|drive|follow)\b|\bwhat are the implications for\b",
     re.IGNORECASE,
 )
 DIRECTIONAL = re.compile(
@@ -132,8 +132,9 @@ def main_directions(text, target=""):
     )
     directions = set()
     sign = re.search(
-        r"\b(positive|negative) (?:is|remains) (?:my |our |the )?(?:base case|forecast|call)\b"
-        r"|\b(?:growth|change|reading|print) (?:is likely to|would|will|should) be (positive|negative)\b",
+        r"\b(positive|negative) (?:(?:is|remains) (?:my |our |the )?(?:base case|forecast|call)"
+        r"|(?:is|was) the most likely (?:year[- ]over[- ]year )?direction)\b"
+        r"|\b(?:growth|change|reading|print) (?:is (?:most )?likely to|would|will|should) be (positive|negative)\b",
         focus,
         re.IGNORECASE,
     )
@@ -634,7 +635,17 @@ def diagnostic(task, needs, blocks):
         ):
             continue
         parts = blocks.get(key, [])
-        if DIRECTIONAL.search(need.anchor + " " + need.question) and not any(
+        # A planner's phrase such as "in which direction" can refer to a different
+        # transaction outcome. Numeric direction is required by a directional user
+        # request; qualitative outcomes still get the full semantic review.
+        numeric_request = DIRECTIONAL.search(need.anchor) or (
+            DIRECTIONAL.search(need.question)
+            and (
+                DIRECTIONAL.search(task.question)
+                or any(p.search(need.anchor) for p in TARGETS)
+            )
+        )
+        if numeric_request and not any(
             main_directions(c["text"], need.question) for c in parts
         ):
             problems[key] = [

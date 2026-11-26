@@ -21,7 +21,9 @@ from scripts.sol_baseline import json_bytes
 from scripts.temporal_web import PublicHttp, candidates
 
 from . import (
+    cma_documents,
     federal_register,
+    filing_narrative,
     filing_quarters,
     issuer_releases,
     policy_documents,
@@ -168,6 +170,9 @@ class PublicGateway:
         self.sec_cache = {}
         self.sec_http = lru_cache(maxsize=4)(self.directory_http)
         self.calendar_http = http or partial(publisher_bytes, accept="text/html")
+        self.filing_html = lru_cache(maxsize=2)(self.calendar_http)
+        self.unavailable_filings = set()
+        self.cma_cache = {}
         self.policy_cache = {}
         self.federal_register_search = None
         self.archive = FocusedArchive(
@@ -460,7 +465,8 @@ class PublicGateway:
             text,
             re.IGNORECASE,
         )
-        if not period or not financial or not job.titles:
+        qualitative = filing_narrative.ANALYSIS.search(text)
+        if not period or not (financial or qualitative) or not job.titles:
             return []
         ending = issuer_releases.specified_ending(source)
         calendar = bool(
@@ -477,10 +483,10 @@ class PublicGateway:
             identity = issuer_releases.frame_issuer(
                 self.sec_http, period, job.titles, end
             )
-            passages = []
+            title, filings = "", []
             if identity:
                 cik, title = identity
-                for doc in filing_quarters.quarterly_docs(
+                filings = filing_quarters.quarterly_docs(
                     self.sec_http,
                     cik,
                     period,
@@ -488,16 +494,44 @@ class PublicGateway:
                     ending=ending,
                     fiscal=fiscal,
                     calendar=calendar,
-                ):
-                    docs = archived_passages(
-                        {"request": {"max_date": cutoff}, "sources": [doc]}, cutoff
+                )
+            self.sec_cache[key] = title, filings
+        title, filings = self.sec_cache[key]
+        passages = archived_passages(
+            {"request": {"max_date": cutoff}, "sources": filings}, cutoff
+        )
+        narrative_periods = set()
+        for filing in filings if qualitative else ():
+            period_end = filing["proof"]["reported_end"]
+            if period_end in narrative_periods:
+                continue
+            # Filings are newest first. An amendment can supersede the original discussion.
+            narrative_periods.add(period_end)
+            url = filing_narrative.locator(filing["proof"])
+            if not url or url in self.unavailable_filings:
+                continue
+            try:
+                passages.extend(
+                    filing_narrative.evidence(
+                        filing,
+                        self.filing_html,
+                        job.query,
+                        self.task.question,
+                        cutoff,
+                        job.filing_terms,
                     )
-                    for p in docs:
-                        passages.append(
-                            replace(p, title=f"{title} — {p.title}", publisher=title)
-                        )
-            self.sec_cache[key] = passages
-        return self.sec_cache[key]
+                )
+            except (OSError, HTTPException, ValueError, KeyError) as exc:
+                self.unavailable_filings.add(url)
+                self.health.append(
+                    {
+                        "source": "SEC primary document",
+                        "failures": {url: getattr(exc, "code", type(exc).__name__)},
+                    }
+                )
+        return [
+            replace(p, title=f"{title} — {p.title}", publisher=title) for p in passages
+        ]
 
     def __call__(self, jobs, cutoff):
         if self.task.cutoff != cutoff:
@@ -589,6 +623,22 @@ class PublicGateway:
                     "source": "Federal Register archived notice links",
                     "direct_editions": len({p.edition for p in verified}),
                     "failures": problems,
+                }
+            )
+        if jobs and re.search(
+            r"\b(?:CMA|Competition and Markets Authority)\b",
+            self.task.question,
+            re.IGNORECASE,
+        ):
+            attachments, errors = cma_documents.documents(
+                passages, self.task.question, cutoff, self.http, self.cma_cache
+            )
+            passages.extend(attachments)
+            self.health.append(
+                {
+                    "source": "UK CMA archived decisions",
+                    "direct_editions": len({p.edition for p in attachments}),
+                    "failures": errors,
                 }
             )
         return passages
