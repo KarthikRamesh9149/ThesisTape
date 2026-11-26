@@ -1,0 +1,457 @@
+{
+  "cases": {
+    "69f904b728538874c086dad9": {
+      "historical_phrases_forwarded": [],
+      "label": "projected",
+      "missing_targets": [],
+      "routed": true
+    },
+    "69f904b728538874c086dadb": {
+      "historical_phrases_forwarded": [],
+      "label": "projected",
+      "missing_targets": [],
+      "routed": true
+    },
+    "69f904b728538874c086dae7": {
+      "historical_phrases_forwarded": [],
+      "label": "as_of",
+      "missing_targets": [],
+      "routed": false
+    },
+    "69f904b728538874c086daea": {
+      "historical_phrases_forwarded": [],
+      "label": "projected",
+      "missing_targets": [],
+      "routed": true
+    },
+    "69f904b728538874c086daf8": {
+      "historical_phrases_forwarded": [],
+      "label": "as_of",
+      "missing_targets": [],
+      "routed": false
+    },
+    "69f904b728538874c086dafd": {
+      "historical_phrases_forwarded": [
+        "Roche's guidance on the absence of biosimilar competition"
+      ],
+      "label": "projected",
+      "missing_targets": [],
+      "routed": true
+    },
+    "69f904b728538874c086dafe": {
+      "historical_phrases_forwarded": [],
+      "label": "projected",
+      "missing_targets": [
+        "drug's competitive positioning in the PD-1 market"
+      ],
+      "routed": false
+    },
+    "69f904b728538874c086db00": {
+      "historical_phrases_forwarded": [
+        "Eisai’s 50% downward revision in FY2027 sales forecasts"
+      ],
+      "label": "projected",
+      "missing_targets": [
+        "mitigate the financial impact"
+      ],
+      "routed": true
+    },
+    "69f904b728538874c086db04": {
+      "historical_phrases_forwarded": [],
+      "label": "as_of",
+      "missing_targets": [],
+      "routed": false
+    },
+    "69f904b728538874c086db0a": {
+      "historical_phrases_forwarded": [],
+      "label": "projected",
+      "missing_targets": [],
+      "routed": true
+    },
+    "69f904b728538874c086db0d": {
+      "historical_phrases_forwarded": [],
+      "label": "as_of",
+      "missing_targets": [],
+      "routed": false
+    },
+    "69f904b728538874c086db12": {
+      "historical_phrases_forwarded": [],
+      "label": "projected",
+      "missing_targets": [
+        "valuation outlook"
+      ],
+      "routed": false
+    },
+    "69f904b728538874c086db1f": {
+      "historical_phrases_forwarded": [],
+      "label": "projected",
+      "missing_targets": [],
+      "routed": true
+    },
+    "69f904b728538874c086db21": {
+      "historical_phrases_forwarded": [],
+      "label": "projected",
+      "missing_targets": [
+        "USD/CAD interest rate parity",
+        "North American cross-border trade financing"
+      ],
+      "routed": false
+    },
+    "69f904b728538874c086db34": {
+      "historical_phrases_forwarded": [],
+      "label": "as_of",
+      "missing_targets": [],
+      "routed": false
+    },
+    "6a03ef0efa21f81d852c0b08": {
+      "historical_phrases_forwarded": [],
+      "label": "projected",
+      "missing_targets": [],
+      "routed": true
+    },
+    "6a03ef0efa21f81d852c0b0e": {
+      "historical_phrases_forwarded": [],
+      "label": "projected",
+      "missing_targets": [],
+      "routed": true
+    },
+    "6a03ef0efa21f81d852c0b14": {
+      "historical_phrases_forwarded": [],
+      "label": "as_of",
+      "missing_targets": [],
+      "routed": false
+    },
+    "6a03ef0efa21f81d852c0b19": {
+      "historical_phrases_forwarded": [],
+      "label": "projected",
+      "missing_targets": [],
+      "routed": true
+    },
+    "6a03ef0efa21f81d852c0b2a": {
+      "historical_phrases_forwarded": [],
+      "label": "projected",
+      "missing_targets": [
+        "company's valuation as it transitions into a copper-focused producer"
+      ],
+      "routed": false
+    },
+    "6a03ef0efa21f81d852c0b33": {
+      "historical_phrases_forwarded": [],
+      "label": "as_of",
+      "missing_targets": [],
+      "routed": false
+    },
+    "6a03ef0efa21f81d852c0b3c": {
+      "historical_phrases_forwarded": [],
+      "label": "projected",
+      "missing_targets": [],
+      "routed": true
+    },
+    "6a03ef0efa21f81d852c0b42": {
+      "historical_phrases_forwarded": [],
+      "label": "projected",
+      "missing_targets": [],
+      "routed": true
+    },
+    "6a03ef0efa21f81d852c0b45": {
+      "historical_phrases_forwarded": [],
+      "label": "ambiguous",
+      "missing_targets": [],
+      "routed": false
+    },
+    "6a03ef0efa21f81d852c0b49": {
+      "historical_phrases_forwarded": [],
+      "label": "as_of",
+      "missing_targets": [],
+      "routed": false
+    },
+    "6a03ef0efa21f81d852c0b56": {
+      "historical_phrases_forwarded": [
+        "mid-2025 price target revisions from Barclays and Morgan Stanley"
+      ],
+      "label": "as_of",
+      "missing_targets": [],
+      "routed": true
+    },
+    "6a03ef0efa21f81d852c0b71": {
+      "historical_phrases_forwarded": [],
+      "label": "projected",
+      "missing_targets": [],
+      "routed": true
+    },
+    "6a03ef0efa21f81d852c0b72": {
+      "historical_phrases_forwarded": [],
+      "label": "projected",
+      "missing_targets": [],
+      "routed": true
+    },
+    "6a03ef0efa21f81d852c0b74": {
+      "historical_phrases_forwarded": [],
+      "label": "projected",
+      "missing_targets": [
+        "risk of the Swiss National Bank returning to negative interest rates"
+      ],
+      "routed": false
+    },
+    "6a03ef0efa21f81d852c0b7a": {
+      "historical_phrases_forwarded": [],
+      "label": "as_of",
+      "missing_targets": [],
+      "routed": false
+    },
+    "6a03ef0efa21f81d852c0b83": {
+      "historical_phrases_forwarded": [],
+      "label": "projected",
+      "missing_targets": [],
+      "routed": true
+    },
+    "6a03ef0efa21f81d852c0b8e": {
+      "historical_phrases_forwarded": [],
+      "label": "projected",
+      "missing_targets": [],
+      "routed": true
+    },
+    "6a03ef0efa21f81d852c0b91": {
+      "historical_phrases_forwarded": [],
+      "label": "as_of",
+      "missing_targets": [],
+      "routed": false
+    },
+    "6a03ef0efa21f81d852c0ba1": {
+      "historical_phrases_forwarded": [],
+      "label": "projected",
+      "missing_targets": [
+        "mitigate pipeline risk",
+        "capture the narcolepsy market across different patient segments"
+      ],
+      "routed": false
+    },
+    "6a03ef0efa21f81d852c0ba4": {
+      "historical_phrases_forwarded": [],
+      "label": "projected",
+      "missing_targets": [
+        "primary execution risks"
+      ],
+      "routed": false
+    },
+    "6a03ef0efa21f81d852c0bb4": {
+      "historical_phrases_forwarded": [],
+      "label": "as_of",
+      "missing_targets": [],
+      "routed": false
+    },
+    "6a03ef0efa21f81d852c0bb5": {
+      "historical_phrases_forwarded": [],
+      "label": "projected",
+      "missing_targets": [
+        "growth trajectory",
+        "margin expansion goals"
+      ],
+      "routed": false
+    },
+    "6a03ef0efa21f81d852c0bbf": {
+      "historical_phrases_forwarded": [],
+      "label": "ambiguous",
+      "missing_targets": [],
+      "routed": false
+    },
+    "6a03ef0efa21f81d852c0bc3": {
+      "historical_phrases_forwarded": [],
+      "label": "projected",
+      "missing_targets": [],
+      "routed": true
+    },
+    "6a04cfe2a3882eb36cfc92df": {
+      "historical_phrases_forwarded": [],
+      "label": "projected",
+      "missing_targets": [
+        "potential restart of the Cobre Panama mine"
+      ],
+      "routed": true
+    },
+    "6a04cfe2a3882eb36cfc92e5": {
+      "historical_phrases_forwarded": [],
+      "label": "ambiguous",
+      "missing_targets": [],
+      "routed": false
+    },
+    "6a04cfe2a3882eb36cfc92eb": {
+      "historical_phrases_forwarded": [],
+      "label": "as_of",
+      "missing_targets": [],
+      "routed": false
+    },
+    "6a04cfe2a3882eb36cfc92f7": {
+      "historical_phrases_forwarded": [],
+      "label": "ambiguous",
+      "missing_targets": [],
+      "routed": false
+    },
+    "6a04cfe2a3882eb36cfc9305": {
+      "historical_phrases_forwarded": [],
+      "label": "projected",
+      "missing_targets": [
+        "free cash flow",
+        "balance sheet stability"
+      ],
+      "routed": false
+    },
+    "6a04cfe2a3882eb36cfc9316": {
+      "historical_phrases_forwarded": [],
+      "label": "ambiguous",
+      "missing_targets": [],
+      "routed": false
+    },
+    "6a04cfe2a3882eb36cfc9320": {
+      "historical_phrases_forwarded": [],
+      "label": "projected",
+      "missing_targets": [
+        "commercial trajectory",
+        "market penetration of its long-acting HIV portfolio"
+      ],
+      "routed": false
+    },
+    "6a04cfe2a3882eb36cfc9321": {
+      "historical_phrases_forwarded": [],
+      "label": "as_of",
+      "missing_targets": [],
+      "routed": false
+    },
+    "6a04cfe2a3882eb36cfc9324": {
+      "historical_phrases_forwarded": [],
+      "label": "projected",
+      "missing_targets": [],
+      "routed": true
+    },
+    "6a04cfe2a3882eb36cfc932b": {
+      "historical_phrases_forwarded": [],
+      "label": "projected",
+      "missing_targets": [
+        "projected volatility",
+        "liquidation risk for investors in the PLTU 2x leveraged ETF"
+      ],
+      "routed": false
+    },
+    "6a04cfe2a3882eb36cfc9333": {
+      "historical_phrases_forwarded": [],
+      "label": "projected",
+      "missing_targets": [],
+      "routed": true
+    },
+    "6a04cfe2a3882eb36cfc9343": {
+      "historical_phrases_forwarded": [
+        "recent quarterly sales beat of $4.19 billion"
+      ],
+      "label": "projected",
+      "missing_targets": [],
+      "routed": true
+    },
+    "6a04cfe2a3882eb36cfc9349": {
+      "historical_phrases_forwarded": [],
+      "label": "projected",
+      "missing_targets": [
+        "operational and compliance risks for TCO"
+      ],
+      "routed": true
+    },
+    "6a04cfe2a3882eb36cfc934c": {
+      "historical_phrases_forwarded": [
+        "the DESTINY-Breast09 results"
+      ],
+      "label": "projected",
+      "missing_targets": [],
+      "routed": true
+    },
+    "6a04cfe2a3882eb36cfc9356": {
+      "historical_phrases_forwarded": [],
+      "label": "projected",
+      "missing_targets": [],
+      "routed": true
+    },
+    "6a04cfe2a3882eb36cfc9357": {
+      "historical_phrases_forwarded": [],
+      "label": "projected",
+      "missing_targets": [
+        "drive IAG’s long-haul profitability through 2026"
+      ],
+      "routed": true
+    },
+    "6a04cfe2a3882eb36cfc9364": {
+      "historical_phrases_forwarded": [],
+      "label": "as_of",
+      "missing_targets": [],
+      "routed": false
+    },
+    "6a04cfe2a3882eb36cfc9366": {
+      "historical_phrases_forwarded": [],
+      "label": "projected",
+      "missing_targets": [
+        "operational margins",
+        "strategic growth initiatives for the remainder of 2025"
+      ],
+      "routed": false
+    },
+    "6a04cfe2a3882eb36cfc936e": {
+      "historical_phrases_forwarded": [],
+      "label": "projected",
+      "missing_targets": [],
+      "routed": true
+    },
+    "6a04cfe2a3882eb36cfc936f": {
+      "historical_phrases_forwarded": [],
+      "label": "projected",
+      "missing_targets": [],
+      "routed": true
+    },
+    "6a04cfe2a3882eb36cfc9376": {
+      "historical_phrases_forwarded": [],
+      "label": "projected",
+      "missing_targets": [
+        "a valuation ceiling for Air Products and Chemicals (APD)"
+      ],
+      "routed": false
+    },
+    "6a04cfe2a3882eb36cfc938c": {
+      "historical_phrases_forwarded": [],
+      "label": "projected",
+      "missing_targets": [
+        "subsequent impact on US Dollar valuation",
+        "Federal Reserve interest rate expectations"
+      ],
+      "routed": false
+    },
+    "6a04cfe2a3882eb36cfc9393": {
+      "historical_phrases_forwarded": [],
+      "label": "projected",
+      "missing_targets": [],
+      "routed": true
+    },
+    "6a04cfe2a3882eb36cfc939a": {
+      "historical_phrases_forwarded": [],
+      "label": "as_of",
+      "missing_targets": [],
+      "routed": false
+    },
+    "6a04cfe2a3882eb36cfc939c": {
+      "historical_phrases_forwarded": [],
+      "label": "projected",
+      "missing_targets": [],
+      "routed": true
+    }
+  },
+  "counts": {
+    "ambiguous_questions": 5,
+    "ambiguous_routed": 0,
+    "as_of_questions": 16,
+    "as_of_routed": 1,
+    "fully_covered_projected": 25,
+    "historical_phrases": 64,
+    "historical_phrases_forwarded": 5,
+    "projected_questions": 43,
+    "targets": 65,
+    "targets_covered": 39
+  },
+  "labels_sha256": "6e41a688d7a373e4753ce55d2f7c991303e1ebfc405592942a32f12609d6fc77",
+  "public_sha256": "1be781afd34abff47c3ebeb452ed9e46a23b94c087c69b9cfbd3a58d21193fac",
+  "router_sha256": "344563c9c24afe334b0267bb41ad27afa4c4e5663798fd4755390dffde2c7302"
+}
