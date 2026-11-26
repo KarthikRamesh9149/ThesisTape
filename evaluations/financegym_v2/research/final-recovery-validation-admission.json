@@ -1,0 +1,7 @@
+{
+  "case": "event-0d14640891fe",
+  "child_checkpoint_sha256": "0ef0382562a59d8edf4b31eb7423c41674ed513ddc3ab31763ece51ebf62010d",
+  "parent_checkpoint_sha256": "b6b713cb5335e9b694e2554c0993e1e1510cf46ad03618452c1f03376b4afa07",
+  "parent_result_sha256": "d1c6e36e89e5a4b9dbe22368bd1f327da594e57c42a6ff6f15069c05b924bcdf",
+  "registration": "487553fbc8f84b4c48f8380fe109d84d596ad9a71d4d3157f29061be769336a5"
+}

@@ -3,10 +3,13 @@
 import json
 import unittest
 from decimal import Decimal
+from types import SimpleNamespace
 from unittest.mock import patch
 
 from evaluations.financegym_v2 import batch, test_spend
 from evaluations.financegym_v2.evaluator import recovery_validation as rv
+from evaluations.financegym_v2.evaluator import recovery_validation_grade as grade
+from evaluations.financegym_v2.evaluator import web_holdout_grade
 from tests import test_financegym_v2_batch_recovery as fixture
 
 
@@ -231,6 +234,80 @@ class RecoveryValidationTests(unittest.TestCase):
         self.child.rename(self.f.base / "moved")
         with self.assertRaisesRegex(ValueError, "Restore"):
             self.op()
+
+    def grade_fixture(self, dest):
+        case = self.parent["assignments"][0]["case"]
+        access = []
+
+        def locked(name):
+            access.append(name)
+            if name == "grader/rubric.json":
+                return {
+                    case: {
+                        "source": {"url": "https://example.test/dated-filing"},
+                        "items": [
+                            {"criterion": "Identifies the payment", "page": "Item 8.01"}
+                        ],
+                        "direction_options": ["up", "down", "unclear"],
+                    }
+                }
+            self.assertEqual(name, "grader/outcomes.json")
+            self.assertTrue((dest / "operator/signed-grades.json").is_file())
+            return {case: {"verdict": "up"}}
+
+        study = SimpleNamespace(locked=locked, digest=rv.digest)
+        grader = rv.final.isolated(web_holdout_grade)
+        grader.study = study
+        self.enterContext(
+            patch.object(rv.final, "harness", return_value=(study, grader))
+        )
+        return access, case
+
+    def test_independent_child_grading_has_separate_provenance_and_seals_before_reveal(
+        self,
+    ):
+        self.original()
+        self.op()
+        dest = self.f.base / "child-only"
+        access, case = self.grade_fixture(dest)
+        result = grade.packet(dest, root=self.root, archive=self.archive)
+        self.assertEqual(result["enrolled"], 1)
+        self.assertEqual(access, ["grader/rubric.json"])
+        material = json.loads((dest / "reader/reports.json").read_bytes())
+        self.assertEqual(set(material), {case})
+        self.assertNotIn("parent", material[case])
+        self.assertTrue(material[case]["memo"])
+        self.assertEqual(
+            json.loads((dest / "operator/recovery-provenance.json").read_bytes())[
+                "original_state"
+            ],
+            "withheld",
+        )
+        marks = json.loads((dest / "reader/sheet.json").read_bytes())
+        for group in web_holdout_grade.GROUPS:
+            for mark in marks[case][group]:
+                mark.update(points=0, quote="")
+        scored = grade.score(
+            dest, batch.json_bytes(marks), root=self.root, archive=self.archive
+        )
+        self.assertFalse(scored["official_score"])
+        self.assertIn("grader/outcomes.json", access)
+        (dest / "operator/recovery-provenance.json").write_text("{}")
+        with self.assertRaisesRegex(ValueError, "same registered recovery"):
+            grade.score(
+                dest, batch.json_bytes(marks), root=self.root, archive=self.archive
+            )
+
+    def test_withheld_child_is_an_empty_denominator_row(self):
+        self.original()
+        self.f.refuse = True
+        self.assertEqual(self.op()["state"], "withheld")
+        dest = self.f.base / "blank-child"
+        _, case = self.grade_fixture(dest)
+        grade.packet(dest, root=self.root, archive=self.archive)
+        self.assertEqual(
+            json.loads((dest / "reader/reports.json").read_bytes())[case]["memo"], ""
+        )
 
     def test_interrupted_after_writer_resumes_only_fresh_review(self):
         self.original()
