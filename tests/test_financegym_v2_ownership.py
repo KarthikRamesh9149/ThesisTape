@@ -267,13 +267,24 @@ class OwnershipEvidence(unittest.TestCase):
         qty = re.search(r"(75,000) units of (Common Stock) (disposed)", p.text)
         source = {"available": p.available, "raw_url": TICKET.url(CIK, raw=True)}
 
-        def check(p, price):
+        def check(p, price, raw=None):
             px = re.search(r"([\d.]+)", price)
             return study.original_matches(
-                p.public(), source, ET.fromstring(self.raw), qty, px, code
+                p.public(),
+                source,
+                ET.fromstring(self.raw if raw is None else raw),
+                qty,
+                px,
+                code,
             )
 
         self.assertTrue(check(p, "182.7354"))
+        self.assertTrue(
+            check(p, "182.7354", self.raw.replace(b"Common Stock", b"Common  Stock"))
+        )
+        self.assertFalse(
+            check(p, "182.7354", self.raw.replace(b"Common Stock", b"Preferred Stock"))
+        )
         self.assertFalse(check(p, "182.7355"))
         self.assertFalse(
             check(

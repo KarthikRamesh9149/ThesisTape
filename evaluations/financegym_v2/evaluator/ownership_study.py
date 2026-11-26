@@ -104,6 +104,10 @@ def equal_number(value, raw, tolerance=Decimal(0)):
     return abs(Decimal(value.replace(",", "")) - Decimal(raw)) <= tolerance
 
 
+def same_label(first, second):
+    return first.casefold().split() == second.casefold().split()
+
+
 def originals(health, folder):
     found = {}
     for source in health:
@@ -143,7 +147,7 @@ def original_matches(p, witness, xml, qty, px, code):
     row = rows[index]
     return (
         row.findtext("transactionDate/value") in p["text"]
-        and row.findtext("securityTitle/value", "").casefold() == qty[2].casefold()
+        and same_label(row.findtext("securityTitle/value", ""), qty[2])
         and row.findtext("transactionCoding/transactionCode") == code[1]
         and row.findtext("transactionAmounts/transactionAcquiredDisposedCode/value")
         == {"acquired": "A", "disposed": "D"}[qty[3]]
@@ -207,7 +211,7 @@ def grade(case, references, selected, source_files):
                 and p["locator"].startswith("Table " + tab + ",")
                 and coded[1] == r["TRANS_CODE"]
                 and date(r["TRANS_DATE"]) in body
-                and qty[2].casefold() == r["SECURITY_TITLE"].casefold()
+                and same_label(qty[2], r["SECURITY_TITLE"])
                 and qty[3]
                 == {"A": "acquired", "D": "disposed"}.get(r["TRANS_ACQUIRED_DISP_CD"])
                 # Some bulk fields are rounded to hundredths. Exact original values were checked above.
