@@ -1,0 +1,346 @@
+{
+  "split": "validation",
+  "mode": "production_plans",
+  "questions": 24,
+  "counts": {
+    "original": {
+      "projected_total": 10,
+      "projected_routed": 3,
+      "targets": 15,
+      "targets_covered": 4,
+      "as_of_total": 9,
+      "as_of_routed": 3,
+      "ambiguous_total": 5,
+      "ambiguous_routed": 1
+    },
+    "candidate": {
+      "projected_total": 10,
+      "projected_routed": 9,
+      "targets": 15,
+      "targets_covered": 13,
+      "as_of_total": 9,
+      "as_of_routed": 0,
+      "ambiguous_total": 5,
+      "ambiguous_routed": 0
+    }
+  },
+  "cases": [
+    {
+      "task_id": "69f904b728538874c086db2e",
+      "label": "projected",
+      "original": {
+        "routed": true,
+        "targets_covered": [
+          "projected 2026 profitability"
+        ]
+      },
+      "candidate": {
+        "routed": true,
+        "targets_covered": [
+          "projected 2026 profitability"
+        ]
+      }
+    },
+    {
+      "task_id": "6a04cfe2a3882eb36cfc9347",
+      "label": "as_of",
+      "original": {
+        "routed": true,
+        "targets_covered": []
+      },
+      "candidate": {
+        "routed": false,
+        "targets_covered": []
+      }
+    },
+    {
+      "task_id": "6a04cfe2a3882eb36cfc9339",
+      "label": "as_of",
+      "original": {
+        "routed": false,
+        "targets_covered": []
+      },
+      "candidate": {
+        "routed": false,
+        "targets_covered": []
+      }
+    },
+    {
+      "task_id": "6a04cfe2a3882eb36cfc9334",
+      "label": "ambiguous",
+      "original": {
+        "routed": false,
+        "targets_covered": []
+      },
+      "candidate": {
+        "routed": false,
+        "targets_covered": []
+      }
+    },
+    {
+      "task_id": "6a04cfe2a3882eb36cfc934a",
+      "label": "ambiguous",
+      "original": {
+        "routed": false,
+        "targets_covered": []
+      },
+      "candidate": {
+        "routed": false,
+        "targets_covered": []
+      }
+    },
+    {
+      "task_id": "6a04cfe2a3882eb36cfc9344",
+      "label": "projected",
+      "original": {
+        "routed": false,
+        "targets_covered": []
+      },
+      "candidate": {
+        "routed": true,
+        "targets_covered": [
+          "probability of a range break toward the bank's 142.00 target"
+        ]
+      }
+    },
+    {
+      "task_id": "6a04cfe2a3882eb36cfc932e",
+      "label": "projected",
+      "original": {
+        "routed": true,
+        "targets_covered": [
+          "strategic outlook",
+          "feasibility of a management-led buyout"
+        ]
+      },
+      "candidate": {
+        "routed": true,
+        "targets_covered": [
+          "strategic outlook",
+          "feasibility of a management-led buyout"
+        ]
+      }
+    },
+    {
+      "task_id": "6a04cfe2a3882eb36cfc92fd",
+      "label": "projected",
+      "original": {
+        "routed": false,
+        "targets_covered": []
+      },
+      "candidate": {
+        "routed": true,
+        "targets_covered": [
+          "zanzalintinib succeeding as a franchise successor to cabozantinib"
+        ]
+      }
+    },
+    {
+      "task_id": "6a04cfe2a3882eb36cfc9303",
+      "label": "projected",
+      "original": {
+        "routed": false,
+        "targets_covered": []
+      },
+      "candidate": {
+        "routed": false,
+        "targets_covered": []
+      }
+    },
+    {
+      "task_id": "6a03ef0efa21f81d852c0ba5",
+      "label": "as_of",
+      "original": {
+        "routed": false,
+        "targets_covered": []
+      },
+      "candidate": {
+        "routed": false,
+        "targets_covered": []
+      }
+    },
+    {
+      "task_id": "6a03ef0efa21f81d852c0b59",
+      "label": "as_of",
+      "original": {
+        "routed": true,
+        "targets_covered": []
+      },
+      "candidate": {
+        "routed": false,
+        "targets_covered": []
+      }
+    },
+    {
+      "task_id": "69f904b728538874c086dafa",
+      "label": "as_of",
+      "original": {
+        "routed": false,
+        "targets_covered": []
+      },
+      "candidate": {
+        "routed": false,
+        "targets_covered": []
+      }
+    },
+    {
+      "task_id": "6a03ef0efa21f81d852c0b68",
+      "label": "projected",
+      "original": {
+        "routed": false,
+        "targets_covered": []
+      },
+      "candidate": {
+        "routed": true,
+        "targets_covered": [
+          "secure sanctioned shipping capacity",
+          "navigate seasonal ice-lane closures"
+        ]
+      }
+    },
+    {
+      "task_id": "6a03ef0efa21f81d852c0bbd",
+      "label": "as_of",
+      "original": {
+        "routed": false,
+        "targets_covered": []
+      },
+      "candidate": {
+        "routed": false,
+        "targets_covered": []
+      }
+    },
+    {
+      "task_id": "6a04cfe2a3882eb36cfc9377",
+      "label": "as_of",
+      "original": {
+        "routed": false,
+        "targets_covered": []
+      },
+      "candidate": {
+        "routed": false,
+        "targets_covered": []
+      }
+    },
+    {
+      "task_id": "6a03ef0efa21f81d852c0b43",
+      "label": "ambiguous",
+      "original": {
+        "routed": false,
+        "targets_covered": []
+      },
+      "candidate": {
+        "routed": false,
+        "targets_covered": []
+      }
+    },
+    {
+      "task_id": "6a03ef0efa21f81d852c0b28",
+      "label": "projected",
+      "original": {
+        "routed": true,
+        "targets_covered": [
+          "long-term margin profile"
+        ]
+      },
+      "candidate": {
+        "routed": true,
+        "targets_covered": [
+          "long-term margin profile"
+        ]
+      }
+    },
+    {
+      "task_id": "6a03ef0efa21f81d852c0b1b",
+      "label": "ambiguous",
+      "original": {
+        "routed": true,
+        "targets_covered": []
+      },
+      "candidate": {
+        "routed": false,
+        "targets_covered": []
+      }
+    },
+    {
+      "task_id": "6a03ef0efa21f81d852c0b5e",
+      "label": "as_of",
+      "original": {
+        "routed": true,
+        "targets_covered": []
+      },
+      "candidate": {
+        "routed": false,
+        "targets_covered": []
+      }
+    },
+    {
+      "task_id": "69f904b728538874c086db30",
+      "label": "ambiguous",
+      "original": {
+        "routed": false,
+        "targets_covered": []
+      },
+      "candidate": {
+        "routed": false,
+        "targets_covered": []
+      }
+    },
+    {
+      "task_id": "6a03ef0efa21f81d852c0baa",
+      "label": "projected",
+      "original": {
+        "routed": false,
+        "targets_covered": []
+      },
+      "candidate": {
+        "routed": true,
+        "targets_covered": [
+          "UK business investment",
+          "hiring trends"
+        ]
+      }
+    },
+    {
+      "task_id": "6a03ef0efa21f81d852c0b52",
+      "label": "as_of",
+      "original": {
+        "routed": false,
+        "targets_covered": []
+      },
+      "candidate": {
+        "routed": false,
+        "targets_covered": []
+      }
+    },
+    {
+      "task_id": "6a03ef0efa21f81d852c0bbc",
+      "label": "projected",
+      "original": {
+        "routed": false,
+        "targets_covered": []
+      },
+      "candidate": {
+        "routed": true,
+        "targets_covered": [
+          "Disney's valuation"
+        ]
+      }
+    },
+    {
+      "task_id": "6a04cfe2a3882eb36cfc934b",
+      "label": "projected",
+      "original": {
+        "routed": false,
+        "targets_covered": []
+      },
+      "candidate": {
+        "routed": true,
+        "targets_covered": [
+          "global price stability",
+          "inventory liquidation strategies for exporters"
+        ]
+      }
+    }
+  ]
+}

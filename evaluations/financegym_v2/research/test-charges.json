@@ -1,5 +1,33 @@
 {
   "assignments": {
+    "0347e09d0a32e885118724d99e6dcb7f53228e7acaa1764ca612406ca365f1e8": {
+      "calls": 1,
+      "evidence_sha256": "f350a278d891af7a4c46fdbe303f565df7e3d88413dccc5d9f0db03a70a5a5a4",
+      "held": "0",
+      "path": "nov26/consequence-routing-pilot/6a04cfe2a3882eb36cfc9377/team",
+      "requests": [
+        "12fd8bb285956631e1fcb3c8183248cbedbaa6dbf9a0037e73fc1a84d5b4ea26"
+      ],
+      "responses": [
+        "2f955d4aca685e00a65690c048b2e623e5d5760b94539b88ae45153b1ad00e8c"
+      ],
+      "settled": "0.0004532",
+      "state": "withheld"
+    },
+    "05b1511c71575a4c058b74d49e811af73c2c7ab01a9a2d2c9779cf343513f5ec": {
+      "calls": 1,
+      "evidence_sha256": "26b388e62211820a4ee47bea1c1167eef3677cf0228cc1e762b7df4da73fc5a0",
+      "held": "0",
+      "path": "nov26/consequence-routing-pilot/6a03ef0efa21f81d852c0b28/team",
+      "requests": [
+        "73b10992748394d4ce42ffab9fba5d36da0862c14c251f9c46661ae94e94acc1"
+      ],
+      "responses": [
+        "865964419f0ffd1186b7e428fc20a614db499894192e964528cb4847d56101da"
+      ],
+      "settled": "0.0003297",
+      "state": "withheld"
+    },
     "0b0c465c8bb124ddd12502acc359da013cfa82f39296c6bf9a76754f7d056e8c": {
       "calls": 10,
       "evidence_sha256": "e245a7f7eda29fecd76fda56e2163507ff3eeed12420d4290dcf272ad8b892a9",
@@ -31,6 +59,20 @@
       ],
       "settled": "0.243962",
       "state": "failed"
+    },
+    "0c9751c95091faf2b0a14ecda34b9b9be2e6c8932427a94b55403a6e94a9bd3a": {
+      "calls": 1,
+      "evidence_sha256": "ccd85efb8c8f48e754efb5d651ce372608f5231a078dff6a53ad88601d57a3bc",
+      "held": "0",
+      "path": "nov26/consequence-routing-pilot/6a04cfe2a3882eb36cfc9334/team",
+      "requests": [
+        "47c7e21a5d10c0076b9e8bde2108b201ea3c1c06f34c52db85779a0aa82e264d"
+      ],
+      "responses": [
+        "41a8a36a62f70117aa73b95d567955c424cfe039563fcd604e17537b72616044"
+      ],
+      "settled": "0.0003198",
+      "state": "withheld"
     },
     "0e90279baaef71d2ee00adc1e260687c829e9a11c45482609ca21ce4096f9f5f": {
       "calls": 6,
@@ -204,6 +246,20 @@
       "settled": "0.1913078",
       "state": "withheld"
     },
+    "30ce183343d3998e9aa39ae745e129b5cef589ab809b0237e573273d029c0266": {
+      "calls": 1,
+      "evidence_sha256": "ae48069eaae823897afcf665c670c7876c037a2a4877630835b94690f8d5a4e7",
+      "held": "0",
+      "path": "nov26/consequence-routing-pilot/6a04cfe2a3882eb36cfc92fd/team",
+      "requests": [
+        "669c73245076f06acd31e86fb8ffd79aa62a8004d3a88cc16effeb0e8822c117"
+      ],
+      "responses": [
+        "f884534e11a09c1c5de4faa66b34ce16ef82ba2006df8b26bbd83169ef71e8fb"
+      ],
+      "settled": "0.0002622",
+      "state": "withheld"
+    },
     "376864284ca2b85d6aa8f30ec087cbc80542cc97ec9e0bc7d14995b6b4207072": {
       "calls": 9,
       "evidence_sha256": "8c4a89e2c3b0c92400421d4ee3f2d8ad483f71fd3dc4f85cb3f0df0ef7c66a7b",
@@ -232,6 +288,20 @@
         "f9cea9e2841e1022f6a266e8060f46ca3f47b3f9cfbbc8cff2f863b80f22aeb1"
       ],
       "settled": "0.1521404",
+      "state": "withheld"
+    },
+    "3813f80ad20acea79813498104b06045a1c411ad22ad2b97b9af124c93beaea5": {
+      "calls": 1,
+      "evidence_sha256": "7887fc54eeb09b37ac43c0f84395138190f1279fe5fed1cbbd49e3e1d2be03cc",
+      "held": "0",
+      "path": "nov26/consequence-routing-pilot/6a03ef0efa21f81d852c0b68/team",
+      "requests": [
+        "a07be8a77188d8dd4fd5dd7058c2bb708107c34b7e1360b79e3872ee1f382f17"
+      ],
+      "responses": [
+        "bd1f7f59ba7d72d43144574a8fb51d9378c4692d0d3fa361b437735e23bd0137"
+      ],
+      "settled": "0.0002063",
       "state": "withheld"
     },
     "3d7fdf170f521dd181debda193f801806439e446c2e44b037636d49d0eabbec3": {
@@ -310,6 +380,34 @@
       "settled": "0.1520563",
       "state": "withheld"
     },
+    "42ec6a30a3924534b21817087ee0ed4ab4845ffcde07fbe126bb883ba0cd2e46": {
+      "calls": 1,
+      "evidence_sha256": "fd642399020d4e5a04c70f8c43afe4c175018b01f80e120ee1edf540f45f5203",
+      "held": "0",
+      "path": "nov26/consequence-routing-pilot/6a03ef0efa21f81d852c0b5e/team",
+      "requests": [
+        "d493f9e2dd81fb0b7b3087d837ff0f7f0fe4307b010d48f6650f507a5fe62072"
+      ],
+      "responses": [
+        "adab8fbf979422419db78d0007e1f7f5cb4b6237259ccb3e70ebdbd3bb561620"
+      ],
+      "settled": "0.0003722",
+      "state": "withheld"
+    },
+    "4611988f525e7988cac7e250e27331a17c7eb6a64beffc13cb502af01df63be4": {
+      "calls": 1,
+      "evidence_sha256": "23cff9008a133d865a770a364c0d306df3c957bd7971b179ae423ada456c5d42",
+      "held": "0",
+      "path": "nov26/consequence-routing-pilot/6a03ef0efa21f81d852c0b59/team",
+      "requests": [
+        "92a5c41dfdd06f2311c71a97ef42be43240ae1bbacae7a0f70d9940076ccba93"
+      ],
+      "responses": [
+        "f903dcbc6cf3763c4a1482d6f7ac331fde00116139cec04b5d11f3942a3faab2"
+      ],
+      "settled": "0.0004321",
+      "state": "withheld"
+    },
     "4945bbda5a443d9fe4a404218022b3e17c87e23a88e5468d93a3dbc2bbf8f7d1": {
       "calls": 7,
       "evidence_sha256": "474459b9a65817a21527d016f8c0fc87fe44e1758dcaf6ec8fe11df09f0aad99",
@@ -336,6 +434,20 @@
       "settled": "0.1332860",
       "state": "complete"
     },
+    "4a7a899df541f1379c4117ae14d2b53bce091da6c203e718bd4bf3f44a29c069": {
+      "calls": 1,
+      "evidence_sha256": "95d049338264ceda6ae5799a85b4a3c62006e786face42e377914b771e01b53c",
+      "held": "0",
+      "path": "nov26/consequence-routing-pilot/6a03ef0efa21f81d852c0bbd/team",
+      "requests": [
+        "79411e9753cc31e599b411e664b6798c75edac5ff7fa9e1e52409596b1df878c"
+      ],
+      "responses": [
+        "abd1d1aa3a63f3cc007d86856d7f8c8e3c5a21ff6f2f86a2cb5ac7181b54c2b4"
+      ],
+      "settled": "0.0004009",
+      "state": "withheld"
+    },
     "4c805f8ef1c78e48fa0289bf7c2f6311ab5cd2027c27092df71684b8b0357395": {
       "calls": 7,
       "evidence_sha256": "de503c90b5d76bab8ae20ff296be3690ecd12605c1a64abcef38d3bef2e55e52",
@@ -360,6 +472,76 @@
         "fc9780525bd758ba28df85e8813b5252053068f11968f228287c2068dd93a526"
       ],
       "settled": "0.1485392",
+      "state": "withheld"
+    },
+    "4d4f638ebc6bdfb530518e0ce5c411f227154fb4ac1f0bb0d3a4712da65730ed": {
+      "calls": 1,
+      "evidence_sha256": "d71911e3910e25e1308c78b141cfe426b67d998fd3cfdafe193d9e44f389ffb4",
+      "held": "0",
+      "path": "nov26/consequence-routing-pilot/6a03ef0efa21f81d852c0b52/team",
+      "requests": [
+        "e9651aaed89a8ad6288b889e50208ef1b4584c92b45ea80f6f1c0a1b1609b65f"
+      ],
+      "responses": [
+        "22eb9566562f3dd0762c11b02bd9590984a9727d292ab58ec10d7e52cd1148b9"
+      ],
+      "settled": "0.0003812",
+      "state": "withheld"
+    },
+    "5e1c35848b37fbe82072e2e496a31259835de7ecff0627ab16a3b590d9a7e2d7": {
+      "calls": 1,
+      "evidence_sha256": "acbcbbfee96e6e6e928529028789c282532c85f781b42dfadb6e9bb8d16afd69",
+      "held": "0",
+      "path": "nov26/consequence-routing-pilot/6a03ef0efa21f81d852c0ba5/team",
+      "requests": [
+        "ee1744bbf0ff9a3a3a45666bc43ae1319ffc11a42ffd6a89fefc42cce89b2582"
+      ],
+      "responses": [
+        "8a850d65f30f83afe1da8e3e8c35d159b3e4a08eacebda5585327240fc185ca4"
+      ],
+      "settled": "0.00042",
+      "state": "withheld"
+    },
+    "6cb501158b7d5311f5fb1924828ec9aeccd03e5d2659e50d086046bdcdf4f35f": {
+      "calls": 1,
+      "evidence_sha256": "79d8910698559a786cc97159eeee598468369402c819038f216b6f5261d306bb",
+      "held": "0",
+      "path": "nov26/consequence-routing-pilot/6a03ef0efa21f81d852c0baa/team",
+      "requests": [
+        "6b131165f4b9be74091830d9bd39fc44da694cb23370ce2a4147c1c79261634a"
+      ],
+      "responses": [
+        "d5f790c82fed5608145833b037f4958546a2210c7ccc7d5c4f97794297a511e0"
+      ],
+      "settled": "0.0002363",
+      "state": "withheld"
+    },
+    "71fb4818201cd1e51c9f2721463514f9502b77ae58a5f5a4ab6b108b5c4325e3": {
+      "calls": 1,
+      "evidence_sha256": "bf798bb6db365ba08ffcb4e395ed3c26193ecc1b48d6eee8b7b516deb05ebd27",
+      "held": "0",
+      "path": "nov26/consequence-routing-pilot/6a03ef0efa21f81d852c0b1b/team",
+      "requests": [
+        "d2a4967c4e7ef04eb54dd6682bd52e0ea70b834b0775e66d1603337e578c7167"
+      ],
+      "responses": [
+        "83b46c3a6990e02136b975afeb7d6457363216a8a2cdf70a71d84919d4510147"
+      ],
+      "settled": "0.0003976",
+      "state": "withheld"
+    },
+    "7331497f8b0ba3810cb8fd177f326c790fa4946dee42e1822af5abe6be725dbc": {
+      "calls": 1,
+      "evidence_sha256": "06fe944924680632172d22db25b2131ede2665e7610a2f843c40c29ec881a4fa",
+      "held": "0",
+      "path": "nov26/consequence-routing-pilot/69f904b728538874c086dafa/team",
+      "requests": [
+        "d61141c4c6e6c6306ef7e08ef5365f60db280f602c39953334d233704f4199db"
+      ],
+      "responses": [
+        "b147dc89627c06530d76f3078b10c1244814b03aeaf43f8e411af41e2ec1c3c7"
+      ],
+      "settled": "0.0004228",
       "state": "withheld"
     },
     "7cdcd91420b17d094d3495a8fa0879dd02c3a7019533adb5f4107302fc4a4711": {
@@ -548,6 +730,20 @@
       "settled": "0.1423477",
       "state": "complete"
     },
+    "a7b1426c989f42d2fe18debbfa359b8a0c1c97e362e32b6ce6e8e4ce345582e1": {
+      "calls": 1,
+      "evidence_sha256": "f346424ab353708d450d754ce4f46e84879da8f759fa4722aa7f4bb725deed08",
+      "held": "0",
+      "path": "nov26/consequence-routing-pilot/6a04cfe2a3882eb36cfc934b/team",
+      "requests": [
+        "46eb3cb67bfd1982338a0d78e2039178e4385f7128969f65a507dfeb54eabb22"
+      ],
+      "responses": [
+        "9c30efe88f1275bbbb0de0232bccddda7fa49fcf2b4c82c39bd0e46b52844eb8"
+      ],
+      "settled": "0.0004275",
+      "state": "withheld"
+    },
     "afb7a633f83011391d83ef4a9e1cd0093c776c45731433cdf28d8563ee43039c": {
       "calls": 8,
       "evidence_sha256": "6d8234470e1d3793a6b7100f32b0626fb6fe2fd8d63d93443b57a0cbacd80069",
@@ -576,6 +772,20 @@
       "settled": "0.1516049",
       "state": "withheld"
     },
+    "b574f899c38c29dc972279905cc07ace1b75ccd0a31a2cf331a3cf7958c29e39": {
+      "calls": 1,
+      "evidence_sha256": "3774a0cc2c15f82cfae4bc141251901080f027917876909503430b37121d4d60",
+      "held": "0",
+      "path": "nov26/consequence-routing-pilot/69f904b728538874c086db30/team",
+      "requests": [
+        "c22c85fae6f5dbc4f58998c912888c80a5596430f6b848678656b7593ae472fc"
+      ],
+      "responses": [
+        "b3cbb73e48c215608aadbe1ec54448d22fcc8b73279d46e06a85a0b7450c50d6"
+      ],
+      "settled": "0.0004223",
+      "state": "withheld"
+    },
     "b6b713cb5335e9b694e2554c0993e1e1510cf46ad03618452c1f03376b4afa07": {
       "calls": 7,
       "evidence_sha256": "ab79646676d025b6843edaa67c4758e8c2efb13a078d34106047a991e411aada",
@@ -600,6 +810,20 @@
         "c19c25363810ea337835d3bcb3c567e90da41bbf04ce2fdc3ab464089ffa0d24"
       ],
       "settled": "0.1502592",
+      "state": "withheld"
+    },
+    "bb39fc219e810c54a2bb87c404c00eccdc84a4d53e17a9bf8681f1e9b1e1c9b9": {
+      "calls": 1,
+      "evidence_sha256": "144b878815797d081fe0b8d92876ead6408027eefc46e4fa3eba65dc33ee2ffd",
+      "held": "0",
+      "path": "nov26/consequence-routing-pilot/6a04cfe2a3882eb36cfc9339/team",
+      "requests": [
+        "9f3450bb264cf9b82908f174cc246614e3cc3953d6d4b761f4661dc7380611b3"
+      ],
+      "responses": [
+        "9d9a3de655aaa57df3fcbbb691f98aba893430a6c7934a0ab31c03b54c2462e2"
+      ],
+      "settled": "0.0003303",
       "state": "withheld"
     },
     "bd77a3b02dd762344d1e9092229075340e4b7fd9522a0e9b57806aa027a67d17": {
@@ -652,6 +876,104 @@
       "settled": "0.1499230",
       "state": "withheld"
     },
+    "d1c4d2a96a5a2babac8584c377d3b0a8930fad697c13e51ef22f8e54524a5fc5": {
+      "calls": 1,
+      "evidence_sha256": "b7467edbfc6d3ab1b50254a54f6ac69d9f6fcbf0ac002776e2001ae0b207b87c",
+      "held": "0",
+      "path": "nov26/consequence-routing-pilot/6a04cfe2a3882eb36cfc9344/team",
+      "requests": [
+        "14332e970fed29acbda9b60f050e8ca65e63338285c6a2ef562944ca13224e71"
+      ],
+      "responses": [
+        "1e96bb96d8596b91eb9fff3735e82790463fe50ecc856387318738b44b8fdcd2"
+      ],
+      "settled": "0.000258",
+      "state": "withheld"
+    },
+    "d359563bf5101f7f549aea36cf2ffee36570c5895cd2f4d0cc36a7c29944d468": {
+      "calls": 1,
+      "evidence_sha256": "e7e46cdd949bf5c1a3105c8299848ab938fd224b393db98bdf4bffeac7357afc",
+      "held": "0",
+      "path": "nov26/consequence-routing-pilot/6a04cfe2a3882eb36cfc9303/team",
+      "requests": [
+        "6c63d0c986346291fcb7feb3907bd5815546fb979054866b27768ca8671863ad"
+      ],
+      "responses": [
+        "69ca42948ca19fe9a98bd38510f95d78225aeeec2d52efe48be6777282322bbd"
+      ],
+      "settled": "0.0002749",
+      "state": "withheld"
+    },
+    "d37df9edc62a5ef1005cd80cb72ea15aa88f9c96f8d0d6baa50a6cfba0e63b69": {
+      "calls": 1,
+      "evidence_sha256": "12737bd641e6129e6c7bc5cf11eec6fe8f171a836c44880184b6526e5f0de90e",
+      "held": "0",
+      "path": "nov26/consequence-routing-pilot/6a03ef0efa21f81d852c0b43/team",
+      "requests": [
+        "1ed27c4b6f418c9619442c15099606f26cf2191f11dde250b0fc2c32a0eb38f8"
+      ],
+      "responses": [
+        "a4dddeee1c9491bfd69ff1e7ab620b2f3a3b2ab593f19e1f3cdbe8b02cc9fb8b"
+      ],
+      "settled": "0.0004255",
+      "state": "withheld"
+    },
+    "dc7fc4dbb3d31b0914e7098bdd246d963d81dbb607aaa376d21ff13b9cf0fcf7": {
+      "calls": 1,
+      "evidence_sha256": "a2decb9b299d03692a4cd3b7cbb88cfbd5db7fc6367b602334686af9b69c3379",
+      "held": "0",
+      "path": "nov26/consequence-routing-pilot/69f904b728538874c086db2e/team",
+      "requests": [
+        "dde32b493d8978d2003d2d0d72674506637e89c6eb616a11519f5a809bf7b282"
+      ],
+      "responses": [
+        "e1b031bb2dd5361508103fda79f53c66950f0182670135932b7e0bd23a30721a"
+      ],
+      "settled": "0.0003857",
+      "state": "withheld"
+    },
+    "e3cdda9ae927a7375f005a9ebb3679578d80defd4c1b25f899a8b7cc8dca431a": {
+      "calls": 1,
+      "evidence_sha256": "997494915684ae03163655239aff76f8e12e628e527b08a508135a403eb3d8ef",
+      "held": "0",
+      "path": "nov26/consequence-routing-pilot/6a04cfe2a3882eb36cfc9347/team",
+      "requests": [
+        "a7425fdf1ad633e5e2f3f1f7e731656e8760ec19bb158a2d03bbd9769220533b"
+      ],
+      "responses": [
+        "3994d129773ccedb68665e817a871a244e2d9ca7b606cbcd4ac95a55401a7649"
+      ],
+      "settled": "0.0003804",
+      "state": "withheld"
+    },
+    "e985569f74c5085bad4f22502a6b83607f790cc5867a7c888f2d1eb7325277d1": {
+      "calls": 1,
+      "evidence_sha256": "bc91259a44fa3bb47e645f4bef8ddb105b6278789e84d3e6de58ecccd248c3a7",
+      "held": "0",
+      "path": "nov26/consequence-routing-pilot/6a04cfe2a3882eb36cfc934a/team",
+      "requests": [
+        "0a08ddbb3520ebea988b452f75e3e546f536a00cc685934b5b05d29f19e5dd24"
+      ],
+      "responses": [
+        "1d9e8df7a86134c8a64d07e369cbff2887e80ad335e964119d6dfe5349dbbd44"
+      ],
+      "settled": "0.0004696",
+      "state": "withheld"
+    },
+    "ecc76a7d907f3bcefcdc355e38c2e493897b383fd8a5789df2e0a8a9cf416169": {
+      "calls": 1,
+      "evidence_sha256": "e20b0207314ef0722777cecd1164a5b1ff9a86b5df8677953794edfe7df4dcdb",
+      "held": "0",
+      "path": "nov26/consequence-routing-pilot/6a03ef0efa21f81d852c0bbc/team",
+      "requests": [
+        "b5aaf8fda1710e2e7cc8631620f42b0a60caa9d44793aa0bc576e34482fa9ac4"
+      ],
+      "responses": [
+        "417fdb3032af35467220090bf8fe128fb2ce53fd2815ff5d196709bdd43a1c2f"
+      ],
+      "settled": "0.0004034",
+      "state": "withheld"
+    },
     "f75c7fc53f452afac5323085c0246fcfe611b95681c0a8d7b5f44c03bb82cbfe": {
       "calls": 6,
       "evidence_sha256": "c1b68f880cfd055146e771393351261377f6a9300557fdf0e808ca8bb0cc414a",
@@ -675,14 +997,28 @@
       ],
       "settled": "0.157844",
       "state": "complete"
+    },
+    "fbc53a75abc28c1002ce0410b7244e9a1c909535005ccae24dc76ce149947d5b": {
+      "calls": 1,
+      "evidence_sha256": "314bb82818a6b14aad164e6ab430fde1bdfd7d887a41e08ca61782cf9987264b",
+      "held": "0",
+      "path": "nov26/consequence-routing-pilot/6a04cfe2a3882eb36cfc932e/team",
+      "requests": [
+        "90ce74bb3fb62d767030c248c56a1f2e42b18bd2b6da000f6fab17e51e522ec5"
+      ],
+      "responses": [
+        "86c29b57c60de3a749472e01d56a42f4c9d74c019e1872322ce0a51b12716aec"
+      ],
+      "settled": "0.0004971",
+      "state": "withheld"
     }
   },
-  "sha256": "51a26b63f41230f5d30e703db328360d36420a1eeb888a0a70a5bfc8eeac9dde",
+  "sha256": "5cd1b1be38010de6b409f7bf54cc4e7f2424d53212af5888be1d9986da9b7f18",
   "totals": {
-    "assignments": 26,
-    "calls": 182,
+    "assignments": 50,
+    "calls": 206,
     "outstanding_usd": "0",
-    "settled_estimate_usd": "3.8878920"
+    "settled_estimate_usd": "3.8968010"
   },
   "version": 1
 }

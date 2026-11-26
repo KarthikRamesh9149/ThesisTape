@@ -1,0 +1,663 @@
+{
+  "split": "confirmation",
+  "mode": "original_clauses",
+  "questions": 48,
+  "counts": {
+    "original": {
+      "projected_total": 27,
+      "projected_routed": 2,
+      "targets": 45,
+      "targets_covered": 3,
+      "ambiguous_total": 11,
+      "ambiguous_routed": 1,
+      "as_of_total": 10,
+      "as_of_routed": 2
+    },
+    "candidate": {
+      "projected_total": 27,
+      "projected_routed": 20,
+      "targets": 45,
+      "targets_covered": 33,
+      "ambiguous_total": 11,
+      "ambiguous_routed": 2,
+      "as_of_total": 10,
+      "as_of_routed": 0
+    }
+  },
+  "cases": [
+    {
+      "task_id": "6a03ef0efa21f81d852c0bc4",
+      "label": "projected",
+      "original": {
+        "routed": false,
+        "targets_covered": []
+      },
+      "candidate": {
+        "routed": false,
+        "targets_covered": []
+      }
+    },
+    {
+      "task_id": "6a04cfe2a3882eb36cfc938d",
+      "label": "projected",
+      "original": {
+        "routed": false,
+        "targets_covered": []
+      },
+      "candidate": {
+        "routed": true,
+        "targets_covered": [
+          "retail footprint",
+          "vertical integration strategy",
+          "PBM regulatory risks"
+        ]
+      }
+    },
+    {
+      "task_id": "69f909e72a1a9227625eafb5",
+      "label": "projected",
+      "original": {
+        "routed": false,
+        "targets_covered": []
+      },
+      "candidate": {
+        "routed": true,
+        "targets_covered": [
+          "fiscal stability",
+          "sovereign credit rating"
+        ]
+      }
+    },
+    {
+      "task_id": "6a03ef0efa21f81d852c0b9d",
+      "label": "projected",
+      "original": {
+        "routed": false,
+        "targets_covered": []
+      },
+      "candidate": {
+        "routed": true,
+        "targets_covered": [
+          "deal's timeline",
+          "final valuation"
+        ]
+      }
+    },
+    {
+      "task_id": "6a04cfe2a3882eb36cfc936d",
+      "label": "projected",
+      "original": {
+        "routed": false,
+        "targets_covered": []
+      },
+      "candidate": {
+        "routed": true,
+        "targets_covered": [
+          "operational stability",
+          "capital expenditure plans"
+        ]
+      }
+    },
+    {
+      "task_id": "6a04cfe2a3882eb36cfc9367",
+      "label": "ambiguous",
+      "original": {
+        "routed": false,
+        "targets_covered": []
+      },
+      "candidate": {
+        "routed": false,
+        "targets_covered": []
+      }
+    },
+    {
+      "task_id": "6a03ef0efa21f81d852c0ba9",
+      "label": "projected",
+      "original": {
+        "routed": false,
+        "targets_covered": []
+      },
+      "candidate": {
+        "routed": false,
+        "targets_covered": []
+      }
+    },
+    {
+      "task_id": "69f904b728538874c086daee",
+      "label": "projected",
+      "original": {
+        "routed": false,
+        "targets_covered": []
+      },
+      "candidate": {
+        "routed": true,
+        "targets_covered": [
+          "ability to maintain sovereign revenue levels"
+        ]
+      }
+    },
+    {
+      "task_id": "6a03ef0efa21f81d852c0b77",
+      "label": "ambiguous",
+      "original": {
+        "routed": false,
+        "targets_covered": []
+      },
+      "candidate": {
+        "routed": false,
+        "targets_covered": []
+      }
+    },
+    {
+      "task_id": "6a03ef0efa21f81d852c0b54",
+      "label": "projected",
+      "original": {
+        "routed": false,
+        "targets_covered": []
+      },
+      "candidate": {
+        "routed": false,
+        "targets_covered": []
+      }
+    },
+    {
+      "task_id": "6a04cfe2a3882eb36cfc9358",
+      "label": "projected",
+      "original": {
+        "routed": false,
+        "targets_covered": []
+      },
+      "candidate": {
+        "routed": false,
+        "targets_covered": []
+      }
+    },
+    {
+      "task_id": "6a03ef0efa21f81d852c0b31",
+      "label": "projected",
+      "original": {
+        "routed": false,
+        "targets_covered": []
+      },
+      "candidate": {
+        "routed": true,
+        "targets_covered": [
+          "valuation sustainability"
+        ]
+      }
+    },
+    {
+      "task_id": "6a03ef0efa21f81d852c0b94",
+      "label": "projected",
+      "original": {
+        "routed": false,
+        "targets_covered": []
+      },
+      "candidate": {
+        "routed": true,
+        "targets_covered": [
+          "long-term operational margins",
+          "manufacturing flexibility"
+        ]
+      }
+    },
+    {
+      "task_id": "6a03ef0efa21f81d852c0b27",
+      "label": "as_of",
+      "original": {
+        "routed": true,
+        "targets_covered": []
+      },
+      "candidate": {
+        "routed": false,
+        "targets_covered": []
+      }
+    },
+    {
+      "task_id": "6a03ef0efa21f81d852c0b1d",
+      "label": "as_of",
+      "original": {
+        "routed": false,
+        "targets_covered": []
+      },
+      "candidate": {
+        "routed": false,
+        "targets_covered": []
+      }
+    },
+    {
+      "task_id": "6a04cfe2a3882eb36cfc931b",
+      "label": "projected",
+      "original": {
+        "routed": false,
+        "targets_covered": []
+      },
+      "candidate": {
+        "routed": true,
+        "targets_covered": [
+          "agency’s litigation strategy"
+        ]
+      }
+    },
+    {
+      "task_id": "6a03ef0efa21f81d852c0b3d",
+      "label": "ambiguous",
+      "original": {
+        "routed": false,
+        "targets_covered": []
+      },
+      "candidate": {
+        "routed": false,
+        "targets_covered": []
+      }
+    },
+    {
+      "task_id": "6a04cfe2a3882eb36cfc9359",
+      "label": "as_of",
+      "original": {
+        "routed": false,
+        "targets_covered": []
+      },
+      "candidate": {
+        "routed": false,
+        "targets_covered": []
+      }
+    },
+    {
+      "task_id": "6a03ef0efa21f81d852c0b82",
+      "label": "projected",
+      "original": {
+        "routed": false,
+        "targets_covered": []
+      },
+      "candidate": {
+        "routed": false,
+        "targets_covered": []
+      }
+    },
+    {
+      "task_id": "6a04cfe2a3882eb36cfc9373",
+      "label": "as_of",
+      "original": {
+        "routed": false,
+        "targets_covered": []
+      },
+      "candidate": {
+        "routed": false,
+        "targets_covered": []
+      }
+    },
+    {
+      "task_id": "6a04cfe2a3882eb36cfc9310",
+      "label": "projected",
+      "original": {
+        "routed": false,
+        "targets_covered": []
+      },
+      "candidate": {
+        "routed": true,
+        "targets_covered": [
+          "achieve its projected annual revenue"
+        ]
+      }
+    },
+    {
+      "task_id": "6a04cfe2a3882eb36cfc93a6",
+      "label": "ambiguous",
+      "original": {
+        "routed": false,
+        "targets_covered": []
+      },
+      "candidate": {
+        "routed": true,
+        "targets_covered": []
+      }
+    },
+    {
+      "task_id": "69f904b728538874c086dae8",
+      "label": "projected",
+      "original": {
+        "routed": false,
+        "targets_covered": []
+      },
+      "candidate": {
+        "routed": true,
+        "targets_covered": [
+          "strategic shift toward copper and iron ore"
+        ]
+      }
+    },
+    {
+      "task_id": "6a03ef0efa21f81d852c0bb9",
+      "label": "projected",
+      "original": {
+        "routed": false,
+        "targets_covered": []
+      },
+      "candidate": {
+        "routed": false,
+        "targets_covered": []
+      }
+    },
+    {
+      "task_id": "6a03ef0efa21f81d852c0b80",
+      "label": "projected",
+      "original": {
+        "routed": false,
+        "targets_covered": []
+      },
+      "candidate": {
+        "routed": true,
+        "targets_covered": [
+          "long-term operating margins",
+          "capital allocation strategy"
+        ]
+      }
+    },
+    {
+      "task_id": "6a03ef0efa21f81d852c0b0d",
+      "label": "as_of",
+      "original": {
+        "routed": false,
+        "targets_covered": []
+      },
+      "candidate": {
+        "routed": false,
+        "targets_covered": []
+      }
+    },
+    {
+      "task_id": "6a04cfe2a3882eb36cfc92ec",
+      "label": "projected",
+      "original": {
+        "routed": false,
+        "targets_covered": []
+      },
+      "candidate": {
+        "routed": true,
+        "targets_covered": [
+          "ability to achieve self-sustained profitability"
+        ]
+      }
+    },
+    {
+      "task_id": "6a04cfe2a3882eb36cfc92fa",
+      "label": "ambiguous",
+      "original": {
+        "routed": false,
+        "targets_covered": []
+      },
+      "candidate": {
+        "routed": false,
+        "targets_covered": []
+      }
+    },
+    {
+      "task_id": "6a04cfe2a3882eb36cfc9392",
+      "label": "as_of",
+      "original": {
+        "routed": false,
+        "targets_covered": []
+      },
+      "candidate": {
+        "routed": false,
+        "targets_covered": []
+      }
+    },
+    {
+      "task_id": "6a04cfe2a3882eb36cfc9375",
+      "label": "ambiguous",
+      "original": {
+        "routed": false,
+        "targets_covered": []
+      },
+      "candidate": {
+        "routed": false,
+        "targets_covered": []
+      }
+    },
+    {
+      "task_id": "69f904b728538874c086db0f",
+      "label": "projected",
+      "original": {
+        "routed": false,
+        "targets_covered": []
+      },
+      "candidate": {
+        "routed": true,
+        "targets_covered": [
+          "long-term industrial software positioning",
+          "operational synergy"
+        ]
+      }
+    },
+    {
+      "task_id": "69f904b728538874c086db1b",
+      "label": "projected",
+      "original": {
+        "routed": false,
+        "targets_covered": []
+      },
+      "candidate": {
+        "routed": false,
+        "targets_covered": []
+      }
+    },
+    {
+      "task_id": "69f904b728538874c086db32",
+      "label": "as_of",
+      "original": {
+        "routed": false,
+        "targets_covered": []
+      },
+      "candidate": {
+        "routed": false,
+        "targets_covered": []
+      }
+    },
+    {
+      "task_id": "6a03ef0efa21f81d852c0b30",
+      "label": "projected",
+      "original": {
+        "routed": false,
+        "targets_covered": []
+      },
+      "candidate": {
+        "routed": true,
+        "targets_covered": [
+          "ability to scale commercial operations",
+          "funding a broad multi-asset clinical pipeline"
+        ]
+      }
+    },
+    {
+      "task_id": "69f904b728538874c086dae6",
+      "label": "ambiguous",
+      "original": {
+        "routed": false,
+        "targets_covered": []
+      },
+      "candidate": {
+        "routed": false,
+        "targets_covered": []
+      }
+    },
+    {
+      "task_id": "6a03ef0efa21f81d852c0b8f",
+      "label": "ambiguous",
+      "original": {
+        "routed": false,
+        "targets_covered": []
+      },
+      "candidate": {
+        "routed": false,
+        "targets_covered": []
+      }
+    },
+    {
+      "task_id": "6a04cfe2a3882eb36cfc9380",
+      "label": "projected",
+      "original": {
+        "routed": true,
+        "targets_covered": [
+          "upcoming performance outlook"
+        ]
+      },
+      "candidate": {
+        "routed": true,
+        "targets_covered": [
+          "upcoming performance outlook"
+        ]
+      }
+    },
+    {
+      "task_id": "6a03ef0efa21f81d852c0b7b",
+      "label": "projected",
+      "original": {
+        "routed": true,
+        "targets_covered": [
+          "peak sales outlook",
+          "global commercialization strategy"
+        ]
+      },
+      "candidate": {
+        "routed": true,
+        "targets_covered": [
+          "peak sales outlook",
+          "global commercialization strategy"
+        ]
+      }
+    },
+    {
+      "task_id": "6a04cfe2a3882eb36cfc9302",
+      "label": "as_of",
+      "original": {
+        "routed": false,
+        "targets_covered": []
+      },
+      "candidate": {
+        "routed": false,
+        "targets_covered": []
+      }
+    },
+    {
+      "task_id": "6a03ef0efa21f81d852c0bb8",
+      "label": "projected",
+      "original": {
+        "routed": false,
+        "targets_covered": []
+      },
+      "candidate": {
+        "routed": true,
+        "targets_covered": [
+          "consolidated margins"
+        ]
+      }
+    },
+    {
+      "task_id": "6a03ef0efa21f81d852c0b88",
+      "label": "ambiguous",
+      "original": {
+        "routed": true,
+        "targets_covered": []
+      },
+      "candidate": {
+        "routed": true,
+        "targets_covered": []
+      }
+    },
+    {
+      "task_id": "6a04cfe2a3882eb36cfc938e",
+      "label": "projected",
+      "original": {
+        "routed": false,
+        "targets_covered": []
+      },
+      "candidate": {
+        "routed": true,
+        "targets_covered": [
+          "commercial strategy",
+          "projections for RASM",
+          "planned retirement of aging widebody fleets"
+        ]
+      }
+    },
+    {
+      "task_id": "6a04cfe2a3882eb36cfc9338",
+      "label": "projected",
+      "original": {
+        "routed": false,
+        "targets_covered": []
+      },
+      "candidate": {
+        "routed": true,
+        "targets_covered": [
+          "market expectations for interest rate trajectory",
+          "central bank independence"
+        ]
+      }
+    },
+    {
+      "task_id": "6a04cfe2a3882eb36cfc939e",
+      "label": "as_of",
+      "original": {
+        "routed": true,
+        "targets_covered": []
+      },
+      "candidate": {
+        "routed": false,
+        "targets_covered": []
+      }
+    },
+    {
+      "task_id": "6a04cfe2a3882eb36cfc92ff",
+      "label": "ambiguous",
+      "original": {
+        "routed": false,
+        "targets_covered": []
+      },
+      "candidate": {
+        "routed": false,
+        "targets_covered": []
+      }
+    },
+    {
+      "task_id": "6a04cfe2a3882eb36cfc9306",
+      "label": "as_of",
+      "original": {
+        "routed": false,
+        "targets_covered": []
+      },
+      "candidate": {
+        "routed": false,
+        "targets_covered": []
+      }
+    },
+    {
+      "task_id": "69f904b728538874c086db07",
+      "label": "ambiguous",
+      "original": {
+        "routed": false,
+        "targets_covered": []
+      },
+      "candidate": {
+        "routed": false,
+        "targets_covered": []
+      }
+    },
+    {
+      "task_id": "6a04cfe2a3882eb36cfc939b",
+      "label": "projected",
+      "original": {
+        "routed": false,
+        "targets_covered": []
+      },
+      "candidate": {
+        "routed": true,
+        "targets_covered": [
+          "stabilize Coloplast's margins"
+        ]
+      }
+    }
+  ]
+}
