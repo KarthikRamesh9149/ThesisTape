@@ -570,6 +570,20 @@
       "settled": "0.1158089",
       "state": "withheld"
     },
+    "7f743e1e591b78316c40b8e0ad045b05baebe409db8f7d3a3643ceb6fd1906a8": {
+      "calls": 1,
+      "evidence_sha256": "70bcbd9d888f7e957ed92bdff64ffbfc4ac01ab893ab7db18783f900866ea823",
+      "held": "0",
+      "path": "nov26/canada-review-pilot/canada-saved-draft/team",
+      "requests": [
+        "466f3f08a72a0c7fd99b081d8cee8d6aa0ed709d812365a6e5b1ce8fccfe8475"
+      ],
+      "responses": [
+        "353c34ac130662792ffd7afeb28960e58a04aa4e8edd3c407af1f71569245c3e"
+      ],
+      "settled": "0.025402",
+      "state": "failed"
+    },
     "8f7aec8c83a358450c8cdbd87df8aa9f5a10713ec3866b0d4a465c435a1af4c5": {
       "calls": 7,
       "evidence_sha256": "e1bb1932670ce6c89d80a71a584504cdb71445474cf2ff71770a916b44d6dc34",
@@ -1033,12 +1047,12 @@
       "state": "withheld"
     }
   },
-  "sha256": "6d9daed0afd72d3c5029d842ed2a670b7669da64bbec95bcd8feca55f9e2c326",
+  "sha256": "0b5ec91afc019d41fdbff808058ecb941c8e0ccaff471f81d4e09cff150b7cb4",
   "totals": {
-    "assignments": 51,
-    "calls": 210,
+    "assignments": 52,
+    "calls": 211,
     "outstanding_usd": "0",
-    "settled_estimate_usd": "3.9609819"
+    "settled_estimate_usd": "3.9863839"
   },
   "version": 1
 }

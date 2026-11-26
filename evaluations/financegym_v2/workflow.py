@@ -14,7 +14,14 @@ from scripts.sol_provider import LUNA, MODEL
 from scripts.team_report import typed_prompt
 
 from . import calculations as arithmetic_tools
-from . import consequences, coverage, forecasting, ownership, table_claims
+from . import (
+    consequences,
+    coverage,
+    forecasting,
+    ownership,
+    review_budget,
+    table_claims,
+)
 from .evidence import clean, day, digest, find_primary, open_pages, select
 from .filing_context import expand_filing_context
 from .prompt_packet import pack_prompt
@@ -1013,6 +1020,7 @@ def supply_missing(task, needs):
 
 def research(task, discover, ask, *, arm="team", allow_repair=True):
     """The caller supplies a cutoff-bound gateway and a metered or recorded response adapter."""
+    review_budget.protect(ask)
     first = first_request(task, arm)
     plan = request(
         "orchestrator.plan", first["model"], PLAN, task.public(), Plan, 1600, ask

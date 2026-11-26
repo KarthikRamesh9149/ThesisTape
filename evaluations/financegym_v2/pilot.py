@@ -47,6 +47,7 @@ def registration():
             "filing_context.py",
             "release_tables.py",
             "prompt_packet.py",
+            "review_budget.py",
             "test_spend.py",
             "federal_register.py",
             "cma_documents.py",

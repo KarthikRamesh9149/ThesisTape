@@ -1,0 +1,58 @@
+{
+  "case": "Canada saved draft, reviewer-only",
+  "state": "failed",
+  "provider_status": "incomplete",
+  "input_tokens": 8821,
+  "allotted_output_tokens": 776,
+  "used_output_tokens": 776,
+  "settled_usd": "0.025402",
+  "cumulative_case_spend_usd": "0.0895829",
+  "valid_review": false,
+  "usable_original_reviews": 47,
+  "completed_output_tokens_by_item_count": {
+    "9": {
+      "n": 8,
+      "min": 958,
+      "max": 1086
+    },
+    "10": {
+      "n": 11,
+      "min": 1012,
+      "max": 1257
+    },
+    "11": {
+      "n": 21,
+      "min": 1033,
+      "max": 1445
+    },
+    "12": {
+      "n": 7,
+      "min": 1092,
+      "max": 1477
+    }
+  },
+  "primary_admission_floor": 900,
+  "case_funding_rehearsal": {
+    "0.094": {
+      "after_the_same_paid_draft_usd": "0.0298191",
+      "meets_admission_floor": false,
+      "funds_full_2700": false,
+      "full_reservation_usd": "0.0490525",
+      "admissible_output_tokens": 0
+    },
+    "0.15": {
+      "after_the_same_paid_draft_usd": "0.0858191",
+      "meets_admission_floor": true,
+      "funds_full_2700": true,
+      "full_reservation_usd": "0.0490525",
+      "admissible_output_tokens": 2700
+    },
+    "0.25": {
+      "after_the_same_paid_draft_usd": "0.1858191",
+      "meets_admission_floor": true,
+      "funds_full_2700": true,
+      "full_reservation_usd": "0.0490525",
+      "admissible_output_tokens": 2700
+    }
+  }
+}
