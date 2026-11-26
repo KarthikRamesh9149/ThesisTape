@@ -49,14 +49,39 @@ FUTURE_YEAR = re.compile(
     re.IGNORECASE,
 )
 CONTEXT = re.compile(
-    r",\s*(?:given|considering|despite|amid(?:st)?|particularly in light of|"
-    r"especially considering|in light of)\b",
+    r",\s*(?:(?:particularly|especially)\s+)?(?:given|considering|despite|amid(?:st)?|"
+    r"in light of|following)\b|\s+despite\b",
     re.IGNORECASE,
 )
 ATTRIBUTION = re.compile(
     r"\b(?:what (?:is|are) (?:the )?.{0,60}?(?:forecast|guidance|projection|price target)|"
     r"(?:revisions?|changes?|shift) (?:to|in) .{0,65}?(?:outlook|guidance|price targets?|projections?)|"
     r"(?:previously|formerly) (?:forecast|projected|expected))\b",
+    re.IGNORECASE,
+)
+REPORTED_ITEM = re.compile(
+    r"^(?:what|which)\b[^,;?]{0,65}\b(?:(?:did|does|have|has)\b"
+    r"[^,;?]{0,55}\b(?:report(?:ed)?|disclos(?:e|ed)|list(?:ed)?|identif(?:y|ied)|"
+    r"flag(?:ged)?|cit(?:e|ed)|announc(?:e|ed))|"
+    r"(?:were|was|are|is|have been|has been)\s+(?:(?:previously|already)\s+)?"
+    r"(?:reported|disclosed|listed|identified|flagged|cited|announced|forecast|projected))\b",
+    re.IGNORECASE,
+)
+PROSPECTIVE_VERB = re.compile(
+    r"\b(?:likely|unlikely|poised|expected|set)\s+to\s+(?:\w+ly\s+)?$",
+    re.IGNORECASE,
+)
+EVENT_EXPOSURE = re.compile(
+    r"\b(?:risk|threat|possibility|chance) of\b|\b(?:recession|downgrade|default|execution|integration) risks?\b"
+    r"|\b(?:resulting|potential|prospective)\s+(?:\w+\s+){0,2}(?:risks?|shifts?|changes?)\b"
+    r"|\bwhat (?:\w+ )?risks?\b.{0,125}\b(?:pose|create|present|monitor|materialize)\w*\b"
+    r"|\bpath to\b.{0,20}\b(?:IPO|listing|approval|closing|completion|break.?even|profitability)\b"
+    r"|\bposition(?:s|ing|ed)?\s+(?:\S+\s+){0,5}to\s+\w+"
+    r"|\btrajectory\b.{0,80}\b(?:toward|towards|terminal|future|next)\b",
+    re.IGNORECASE,
+)
+PASSIVE_EFFECT = re.compile(
+    r"\bbe (?:\w+ly )?(?:affected|impacted|influenced|altered|shaped|changed|driven) by\b",
     re.IGNORECASE,
 )
 
@@ -67,7 +92,11 @@ def _focus(part, cutoff):
     ask = POLITE.sub("", main)
     effect = EFFECT.search(ask)
     target = ask
-    if effect:
+    forward = FORWARD_ASK.match(ask)
+    passive = PASSIVE_EFFECT.search(ask)
+    if passive and forward:
+        target = ask[forward.end() : passive.start()].strip()
+    elif effect:
         start = effect.start() if DIRECTIONAL_VERB.match(effect[0]) else effect.end()
         target = ask[start:].strip(" ,")
     if not target:
@@ -83,7 +112,9 @@ def _focus(part, cutoff):
         and re.search(r"\b(?:mean|signal|imply|suggest)\b", effect[0], re.IGNORECASE)
     ):
         return ""
-    if FORWARD_ASK.search(ask):
+    if REPORTED_ITEM.search(ask) and not (effect and signpost):
+        return ""
+    if forward:
         return target
     if (
         re.match(r"^(?:what|which)\b", ask, re.IGNORECASE)
@@ -98,11 +129,33 @@ def _focus(part, cutoff):
         return ""
     if ATTRIBUTION.search(ask):
         return ""
+    if (
+        effect and PROSPECTIVE_VERB.search(ask[: effect.start()])
+    ) or EVENT_EXPOSURE.search(target):
+        return target
     if forecasting.EXPLICIT.search(ask) or signpost or CONTINGENT_EVENT.search(ask):
         return target
     if re.search(r"\b(?:mean|signal|imply|implies) for\b", ask, re.IGNORECASE):
         return target
     return ""
+
+
+def _echoed_target(focus, followup):
+    """A driver-only anchor can own a consequence repeated in its planner question."""
+    # Compare only original text. An LLM paraphrase cannot introduce a new target.
+    options = [focus, *re.split(r"\s+(?:and|or)\s+", focus, flags=re.IGNORECASE)]
+    found = []
+    for option in options:
+        phrase = re.sub(
+            r"^(?:its|their|the)\s+", "", option, flags=re.IGNORECASE
+        ).strip(" ,")
+        if len(phrase.split()) >= 2 and re.search(
+            r"(?<!\w)" + re.escape(phrase) + r"(?!\w)", followup, re.IGNORECASE
+        ):
+            if option == focus:
+                return [phrase]
+            found.append(phrase)
+    return found
 
 
 def obligations(question, cutoff, needs):
@@ -141,6 +194,8 @@ def obligations(question, cutoff, needs):
                     overlap = focus[left - start : right - start].strip()
                     if re.search(r"\w{3,}", overlap):
                         matched.append(overlap)
+                elif anchor_start + len(anchor) <= start:
+                    matched.extend(_echoed_target(focus, getattr(need, "question", "")))
         if matched:
             routes[key] = " … ".join(dict.fromkeys(matched))
     return routes

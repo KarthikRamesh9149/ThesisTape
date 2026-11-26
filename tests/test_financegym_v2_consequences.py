@@ -15,6 +15,83 @@ def route(text, *anchors, cutoff="2023-11-02", paraphrase="What needs explaining
 
 
 class ConsequenceTests(unittest.TestCase):
+    def test_likelihood_can_precede_the_verb_and_passive_targets_precede_the_cause(
+        self,
+    ):
+        q = "How is an export quota likely to affect unit margins and sales volume, following the ministry's announcement?"
+        self.assertEqual(
+            route(q, q, "the ministry's announcement"),
+            {"R1": "unit margins and sales volume"},
+        )
+        q = "How will operating margins be affected by higher freight charges, particularly given the margin guidance?"
+        self.assertEqual(
+            route(q, q, "freight charges", "margin guidance"),
+            {"R1": "operating margins"},
+        )
+
+    def test_separates_prospective_exposure_from_observed_or_reported_risk(self):
+        for q, target in (
+            (
+                "What risk does a new covenant pose to debt refinancing?",
+                "debt refinancing",
+            ),
+            (
+                "How does the rating review alter the threat of a downgrade?",
+                "threat of a downgrade",
+            ),
+            (
+                "How is the new plant positioning the company to capture export demand?",
+                "capture export demand",
+            ),
+            (
+                "How does the change complicate the path to a public listing?",
+                "path to a public listing",
+            ),
+            (
+                "How should investors assess the policy rate trajectory as it moves toward a stated terminal rate?",
+                "policy rate trajectory",
+            ),
+        ):
+            with self.subTest(q=q):
+                self.assertIn(target, route(q, q)["R1"])
+        for q in (
+            "Which risks were listed in the previous filing, including the risk of a downgrade?",
+            "What execution risks did the annual report disclose?",
+            "What risks does management list for its pipeline?",
+            "How did the risk of a downgrade affect yields last year?",
+            "How does the risk of default affect today's accounting accrual?",
+        ):
+            with self.subTest(q=q):
+                self.assertEqual(route(q, q), {})
+
+    def test_cause_only_anchor_may_forward_only_an_original_consequence_it_explicitly_asks_about(
+        self,
+    ):
+        q = "How will advance orders influence its ability to refinance debt and recover rental income?"
+        anchor = "advance orders"
+        self.assertEqual(
+            route(
+                q,
+                anchor,
+                paraphrase="Could advance orders support the ability to refinance debt and recover rental income?",
+            ),
+            {"R1": "ability to refinance debt and recover rental income"},
+        )
+        self.assertEqual(
+            route(q, anchor, paraphrase="Can this issuer recover rental income?"),
+            {"R1": "recover rental income"},
+        )
+        for paraphrase in (
+            "Did advance orders rise?",
+            "What will happen to profit?",
+            "Can it recover rental incomes?",
+        ):
+            self.assertEqual(route(q, anchor, paraphrase=paraphrase), {})
+        q = "What was last year's sales volume, and how will advance orders influence operating cash flow?"
+        self.assertEqual(
+            route(q, "sales volume", paraphrase="Will operating cash flow improve?"), {}
+        )
+
     def test_long_subject_and_two_targets_preserve_their_separate_destinations(self):
         q = "How will the removal of the largest customer after the merger affect market share and operating margins, given last year's outlook?"
         self.assertEqual(
