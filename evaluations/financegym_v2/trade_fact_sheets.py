@@ -24,6 +24,8 @@ from .evidence import archived_passages, day, digest, publisher_bytes, tokens
 HOST = "www.whitehouse.gov"
 HEALTH = "Archived White House trade fact sheets"
 LOCATOR = "archived fact sheet"
+ACTION_LOCATOR = "archived presidential action"
+READER_VERSION = 2
 INDEX = "https://web.archive.org/cdx/search/cdx?"
 FIELDS = ["timestamp", "original", "digest"]
 POLICY = re.compile(
@@ -47,6 +49,15 @@ MONTH = re.compile(
 PATH = re.compile(
     r"/(?:briefing-room/statements-releases/(20\d\d/\d\d/\d\d)|fact-sheets/(20\d\d/\d\d))/(fact-sheet-[a-z0-9-]+)/?"
 )
+ACTION_PATH = re.compile(
+    r"/(?:briefing-room/presidential-actions/(20\d\d/\d\d/\d\d)|presidential-actions/(20\d\d/\d\d))/([a-z0-9-]+)/?"
+)
+CALENDAR_DAY = re.compile(
+    r"\b(?:" + "|".join(calendar.month_name[1:]) + r")\s+\d{1,2}\b", re.IGNORECASE
+)
+EFFECTIVE = re.compile(
+    r"\b(?:effective|on or after|no later than|takes? effect)\b", re.IGNORECASE
+)
 ARCHIVE_ERRORS = (OSError, HTTPException, EOFError, ValueError, TypeError, zlib.error)
 MAX_HTML = 1_500_000
 
@@ -64,11 +75,17 @@ def fetch(url, *, max_bytes):
     return publisher_bytes(url, max_bytes=max_bytes, accept="text/html")
 
 
-def subjects(text):
+def has_provision(text, version=READER_VERSION):
+    return PROVISION.search(text) or (
+        version >= 2 and re.search(r"\btariff[- ]free\b", text, re.IGNORECASE)
+    )
+
+
+def subjects(text, version=READER_VERSION):
     text = re.sub(r"\b(?:Chinese|Chinas)\b", "China", text, flags=re.IGNORECASE)
     text = re.sub(r"\bCanadian\b", "Canada", text, flags=re.IGNORECASE)
     text = re.sub(r"\bMexican\b", "Mexico", text, flags=re.IGNORECASE)
-    return {
+    tags = {
         m[0]
         .casefold()
         .rstrip("s")
@@ -76,10 +93,11 @@ def subjects(text):
         .replace("chip", "semiconductor")
         for m in federal_register.SUBJECT.finditer(text)
     }
+    return tags if version >= 2 else tags - {"auto part"}
 
 
-def in_scope(sentence, wanted):
-    found = subjects(sentence)
+def in_scope(sentence, wanted, version=READER_VERSION):
+    found = subjects(sentence, version)
     if found & (wanted - COUNTRIES or wanted):
         return True
     # A question can ask for a general levy on several countries and then a
@@ -120,7 +138,7 @@ def capture_identity(stamp, origin, cutoff):
     try:
         captured = datetime.strptime(stamp, "%Y%m%d%H%M%S").date()
         url = urlsplit(origin)
-        path = PATH.fullmatch(url.path)
+        path = PATH.fullmatch(url.path) or ACTION_PATH.fullmatch(url.path)
         if (
             captured > cutoff
             or not path
@@ -137,16 +155,20 @@ def capture_identity(stamp, origin, cutoff):
     return captured, path[3].replace("-", " ")
 
 
-def nominations(question, end, month, http, errors):
+def nominations(question, end, month, http, errors, *, action=False):
     wanted = subjects(question)
     month_path = month.strftime("%Y/%m")
     entries = {}
     # Both site layouts were in use in January 2025.
     layouts = []
     if month.strftime("%Y-%m") <= "2025-01":
-        layouts.append("briefing-room/statements-releases")
+        layouts.append(
+            "briefing-room/presidential-actions"
+            if action
+            else "briefing-room/statements-releases"
+        )
     if month.strftime("%Y-%m") >= "2025-01":
-        layouts.append("fact-sheets")
+        layouts.append("presidential-actions" if action else "fact-sheets")
     for layout in layouts:
         path = f"/{layout}/{month_path}/"
         params = [
@@ -183,6 +205,8 @@ def nominations(question, end, month, http, errors):
                 continue
             _, title = identity
             tags = subjects(title)
+            if action and (not POLICY.search(title) or not (tags & wanted)):
+                continue
             if not POLICY.search(title) and not (tags & wanted):
                 continue
             if not (tags & wanted) and not (
@@ -212,7 +236,9 @@ class Canonical(HTMLParser):
             self.urls.add(a.get("content"))
 
 
-def read_capture(question, cutoff, row, raw):
+def read_capture(question, cutoff, row, raw, *, version=READER_VERSION):
+    if type(version) is not int or version not in {1, READER_VERSION}:
+        raise ValueError("Unknown White House source reader version")
     stamp, origin, checksum = row
     identity = capture_identity(stamp, origin, day(cutoff))
     if not identity or len(raw) > MAX_HTML:
@@ -233,9 +259,24 @@ def read_capture(question, cutoff, row, raw):
     ):
         raise ValueError("Archived fact sheet has a different canonical address")
     title, blocks = article(body)
-    if not re.match(r"Fact Sheet\s*:", title, re.IGNORECASE) or not blocks:
+    action = bool(ACTION_PATH.fullmatch(urlsplit(origin).path))
+    if action:
+        if (
+            version == 1
+            or not POLICY.search(title)
+            or not any(
+                re.search(
+                    r"\b(?:a proclamation|hereby proclaim|hereby ordered)\b",
+                    block,
+                    re.IGNORECASE,
+                )
+                for block in blocks
+            )
+        ):
+            raise ValueError("Expected an original presidential action on trade")
+    elif not re.match(r"Fact Sheet\s*:", title, re.IGNORECASE) or not blocks:
         raise ValueError("Expected an archived White House fact sheet")
-    wanted = subjects(question)
+    wanted = subjects(question, version)
     edition = f"https://web.archive.org/web/{stamp}/{origin}"
     source = doc(
         title,
@@ -246,23 +287,31 @@ def read_capture(question, cutoff, row, raw):
             "capture": stamp,
             "original_url": origin,
             "original_sha256": digest(raw),
-            "locator": LOCATOR,
+            "locator": ACTION_LOCATOR if action else LOCATOR,
         },
         blocks,
     )
     scored = []
+    boundary = r"(?<!\b[A-Z]\.)(?<=[.!?])\s+(?=[A-Z(])"
+    if version >= 2:
+        boundary += r"|(?<=:)\s+(?=\(\d{1,2}\)\s+[A-Z])"
     for block in blocks:
         # Keep the complete operative sentence. Avoid dividing U.S. or U.K. qualifiers.
-        for sentence in re.split(r"(?<!\b[A-Z]\.)(?<=[.!?])\s+(?=[A-Z(])", block):
-            found = subjects(sentence)
+        for sentence in re.split(boundary, block):
+            found = subjects(sentence, version)
             if (
                 len(sentence) > 750
-                or not in_scope(sentence, wanted)
+                or not in_scope(sentence, wanted, version)
                 or not OPERATIVE.search(sentence)
-                or not PROVISION.search(sentence)
+                or not has_provision(sentence, version)
             ):
                 continue
             rank = (
+                bool(
+                    action
+                    and EFFECTIVE.search(sentence)
+                    and CALENDAR_DAY.search(sentence)
+                ),
                 len(found & wanted),
                 len(tokens(sentence) & tokens(question)),
                 -len(sentence),
@@ -278,36 +327,53 @@ def search(question, cutoff, http, directory=None):
     if not federal_register.search_term(question):
         return [], [], {}
     end, errors, found, originals = day(cutoff), {}, [], []
-    attempts = 0
-    for month in months(question, end):
-        for row in nominations(question, end, month, http, errors)[
-            : min(2, 3 - attempts)
-        ]:
-            stamp, origin, _ = row
-            attempts += 1
-            try:
-                raw = http(
-                    f"https://web.archive.org/web/{stamp}id_/{origin}",
-                    max_bytes=MAX_HTML,
-                )
-                rows = read_capture(question, cutoff, row, raw)
-            except ARCHIVE_ERRORS as exc:
-                errors[origin] = getattr(exc, "code", type(exc).__name__)
-                continue
-            if rows:
-                checksum = digest(raw)
-                if directory is not None:
-                    directory.mkdir(parents=True, exist_ok=True)
-                    publish(directory / f"fact-sheet-{checksum}.bin", raw)
-                originals.append([*row, checksum])
-                found.extend(rows)
-        if found or attempts >= 3:
+
+    def read(row):
+        stamp, origin, _ = row
+        try:
+            raw = http(
+                f"https://web.archive.org/web/{stamp}id_/{origin}", max_bytes=MAX_HTML
+            )
+            rows = read_capture(question, cutoff, row, raw)
+        except ARCHIVE_ERRORS as exc:
+            errors[origin] = getattr(exc, "code", type(exc).__name__)
+            return
+        if rows:
+            checksum = digest(raw)
+            if directory is not None:
+                directory.mkdir(parents=True, exist_ok=True)
+                publish(directory / f"fact-sheet-{checksum}.bin", raw)
+            originals.append([*row, checksum])
+            found.extend(rows)
+
+    # The briefing can give the rate and exemptions while the signed instrument sets the date.
+    timing = re.search(
+        r"\b(?:decision|proclamation|order)\b", question, re.IGNORECASE
+    ) and re.search(
+        r"\b(?:when|effective dates?|start dates?|timing)\b", question, re.IGNORECASE
+    )
+    remaining = 2 if timing else 3
+    periods = months(question, end)
+    for month in periods:
+        selected = nominations(question, end, month, http, errors)[: min(2, remaining)]
+        for row in selected:
+            read(row)
+        remaining -= len(selected)
+        if found or remaining == 0:
             break
+    if timing and not any(
+        EFFECTIVE.search(p.text) and CALENDAR_DAY.search(p.text) for p in found
+    ):
+        for month in periods:
+            legal = nominations(question, end, month, http, errors, action=True)
+            if legal:
+                read(legal[0])
+                break
     return list(dict.fromkeys(found)), originals, errors
 
 
 def verify_originals(passages, health, cutoff, directory):
-    actual = {p for p in passages if p.locator == LOCATOR}
+    actual = {p for p in passages if p.locator in {LOCATOR, ACTION_LOCATOR}}
     expected = set()
     for entry in health:
         if entry.get("source") != HEALTH:
@@ -325,7 +391,13 @@ def verify_originals(passages, health, cutoff, directory):
             raw = read_saved_file(directory / f"fact-sheet-{checksum}.bin")
             if digest(raw) != checksum:
                 raise CaseError("Archived fact sheet bytes changed")
-            checked = read_capture(entry["question"], cutoff, row[:3], raw)
+            checked = read_capture(
+                entry["question"],
+                cutoff,
+                row[:3],
+                raw,
+                version=entry.get("reader_version", 1),
+            )
             if not checked:
                 raise CaseError("Archived fact sheet has no eligible excerpts")
             expected.update(checked)
@@ -353,13 +425,18 @@ def operative(passages, question, cutoff, chars):
             continue
         if (
             OPERATIVE.search(p.text)
-            and PROVISION.search(p.text)
+            and has_provision(p.text)
             and in_scope(p.text, subjects(question))
         ):
             rows.append(p)
     ranked = sorted(
         set(rows),
         key=lambda p: (
+            -int(
+                p.locator == ACTION_LOCATOR
+                and EFFECTIVE.search(p.text) is not None
+                and CALENDAR_DAY.search(p.text) is not None
+            ),
             -len(subjects(p.text) & subjects(question)),
             -len(tokens(question) & tokens(p.text)),
             -int(p.available.replace("-", "")),

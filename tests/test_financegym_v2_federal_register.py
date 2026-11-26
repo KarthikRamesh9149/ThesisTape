@@ -50,6 +50,11 @@ class FederalRegisterTests(TestCase):
         self.assertEqual(
             list(find_primary({}, pool, question, "2025-07-31").values()), [original]
         )
+        edition_only = replace(original, url=edition)
+        self.assertEqual(
+            fr.deferred_duty([edition_only], question, day("2025-07-31"), 1000),
+            edition_only,
+        )
         self.assertEqual(
             find_primary({"P1": original}, pool, question, "2025-07-31"), {}
         )

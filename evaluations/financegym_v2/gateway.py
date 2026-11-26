@@ -659,6 +659,7 @@ class PublicGateway:
             self.health.append(
                 {
                     "source": trade_fact_sheets.HEALTH,
+                    "reader_version": trade_fact_sheets.READER_VERSION,
                     "question": self.task.question,
                     "direct_editions": len(originals),
                     "originals": originals,

@@ -9,6 +9,7 @@ from unittest import TestCase
 from unittest.mock import patch
 from urllib.parse import parse_qs, urlsplit
 
+from evaluations.financegym_v2 import federal_register
 from evaluations.financegym_v2 import trade_fact_sheets as sheet
 from evaluations.financegym_v2.evidence import day, digest, find_primary, select
 from evaluations.financegym_v2.gateway import PublicGateway
@@ -22,6 +23,68 @@ CUTOFF = "2025-02-03"
 
 
 class TradeSheetTests(TestCase):
+    def test_signed_schedule_fills_a_missing_date_in_the_same_dated_gateway(self):
+        question = "When would the United States decision on the additional duty for imported automobiles and auto parts take effect?"
+        self.assertIn("auto parts", federal_register.search_term(question))
+        self.assertIsNone(
+            federal_register.search_term(
+                "What additional duties do US steel company directors owe shareholders?"
+            )
+        )
+        origin = (
+            "https://www.whitehouse.gov/presidential-actions/2025/03/"
+            "adjusting-imports-of-automobiles-and-autombile-parts-into-the-united-states/"
+        )
+        row = ["20250327001456", origin, "OW75W6TLP3TZBZIZS5IFXQWDC5WNKC4P"]
+        raw = (FIXTURE / "automobiles-20250327.html.gz").read_bytes()
+        self.assertEqual(
+            digest(raw),
+            "1e6886ed6247bd38073045e585febedf5e8fdc0b05c59c921cf8f9da2aacc6c2",
+        )
+        urls = []
+
+        def fetch(url, *, max_bytes):
+            urls.append(url)
+            if url.startswith(sheet.INDEX):
+                params = parse_qs(urlsplit(url).query)
+                self.assertEqual(params["to"], ["20250331235959"])
+                if params["url"] == [
+                    "www.whitehouse.gov/presidential-actions/2025/03/*"
+                ]:
+                    return json.dumps([sheet.FIELDS, row]).encode()
+                return b"[]"
+            self.assertEqual(
+                url, "https://web.archive.org/web/20250327001456id_/" + origin
+            )
+            return raw
+
+        rows, originals, errors = sheet.search(question, "2025-03-31", fetch, self.root)
+        self.assertFalse(errors)
+        self.assertEqual(len([u for u in urls if "id_/" in u]), 1)
+        self.assertEqual({p.locator for p in rows}, {sheet.ACTION_LOCATOR})
+        selected = find_primary({}, rows, question, "2025-03-31", chars=750)
+        self.assertTrue(
+            any(
+                "April 3, 2025, for automobiles" in p.text
+                and "no later than May 3, 2025" in p.text
+                for p in selected.values()
+            )
+        )
+        health = [
+            {
+                "source": sheet.HEALTH,
+                "reader_version": sheet.READER_VERSION,
+                "question": question,
+                "originals": originals,
+            }
+        ]
+        sheet.verify_originals(rows, health, "2025-03-31", self.root)
+        for version in [1, 3, True]:
+            with self.subTest(version=version), self.assertRaises(ValueError):
+                sheet.read_capture(question, "2025-03-31", row, raw, version=version)
+        with self.assertRaisesRegex(CaseError, "excerpts differ"):
+            sheet.verify_originals(rows[1:], health, "2025-03-31", self.root)
+
     def test_nonnumeric_exemption_keeps_its_product_and_original_scope(self):
         origin = (
             "https://www.whitehouse.gov/fact-sheets/2025/06/fact-sheet-steel-tariffs/"

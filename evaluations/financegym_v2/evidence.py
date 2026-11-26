@@ -554,12 +554,10 @@ def find_primary(initial, candidates, question, cutoff, *, chars=3600):
             if p not in initial.values():
                 history.append(p)
                 chars -= len(p.text)
-        for p in trade_fact_sheets.operative(
-            candidates, question, end, min(chars, 750)
-        ):
-            if p not in initial.values():
-                history.append(p)
-                chars -= len(p.text)
+        unseen = (p for p in candidates if p not in initial.values())
+        for p in trade_fact_sheets.operative(unseen, question, end, min(chars, 750)):
+            history.append(p)
+            chars -= len(p.text)
         pending = federal_register.deferred_duty(candidates, question, end, chars)
         if (
             pending is not None

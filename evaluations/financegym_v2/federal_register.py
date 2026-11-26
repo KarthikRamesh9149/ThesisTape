@@ -20,14 +20,16 @@ from .evidence import clean, day, digest, pdf_passages, tokens
 INDEX = "https://www.federalregister.gov/api/v1/documents.json"
 NUMBER = re.compile(r"(?:\d{4}-\d{4,6}|[A-Z]\d{1,3}-\d+)")
 ACTION = re.compile(
-    r"\btariffs?\b|\bimport dut(?:y|ies)\b|\bexport (?:controls?|restrictions?)\b|\bsanctions?\b",
+    r"\btariffs?\b|\b(?:import|customs|ad valorem) dut(?:y|ies)\b|"
+    r"\bexport (?:controls?|restrictions?)\b|\bsanctions?\b",
     re.IGNORECASE,
 )
+ADDITIONAL_DUTY = re.compile(r"\badditional dut(?:y|ies)\b", re.IGNORECASE)
 US = re.compile(
     r"\b(?:U\.?S|(?i:United States|American|Trump|Biden|Washington|Commerce Department|OFAC))\b",
 )
 SUBJECT = re.compile(
-    r"\b(?:alumini?um|steel|automobiles?|automotive|vehicles?|semiconductors?|chips?|"
+    r"\b(?:alumini?um|steel|automobiles?|automotive|auto parts|vehicles?|semiconductors?|chips?|"
     r"rare earths?|copper|lumber|pharmaceuticals?|solar|oil|energy|"
     r"reciprocal|de minimis|advanced computing|China|Russia|Iran|Canada|Mexico)\b",
     re.IGNORECASE,
@@ -36,13 +38,19 @@ SUBJECT = re.compile(
 
 def search_term(question):
     action = ACTION.search(question)
+    if action is None and re.search(
+        r"\b(?:imports?|imported|importers?|customs)\b", question, re.IGNORECASE
+    ):
+        action = ADDITIONAL_DUTY.search(question)
     if not action or not US.search(question):
         return None
     subjects = list(dict.fromkeys(s.casefold() for s in SUBJECT.findall(question)))
     if not subjects:
         return None
     term = action[0].casefold()
-    if re.fullmatch(r"tariffs?|import dut(?:y|ies)", term):
+    if re.fullmatch(
+        r"tariffs?|(?:additional|ad valorem|customs|import) dut(?:y|ies)", term
+    ):
         term = "tariff" if "reciprocal" in subjects else "imports"
     return " ".join([term, *subjects[:3]])
 
@@ -77,7 +85,10 @@ def deferred_duty(passages, question, cutoff, chars):
             match
             and passage.kind == "wayback"
             and passage.publisher == "www.whitehouse.gov"
-            and passage.url.startswith(passage.edition + "#:~:text=")
+            and (
+                passage.url == passage.edition
+                or passage.url.startswith(passage.edition + "#:~:text=")
+            )
             and len(passage.text) <= chars
         ):
             continue

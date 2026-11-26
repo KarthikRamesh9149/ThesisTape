@@ -183,21 +183,9 @@ def run(directory, fetch=False, *, event_dir=None, pdf_dir=None):
     }
 
 
-def gateway_trial(directory, live):
+def gateway_selection(directory, task, job, live):
     from ..web_session import WebSession
-    from ..workflow import Task, core
 
-    question = next(
-        q
-        for q in json.loads(
-            (ROOT / "evaluator/web_holdout/questions.json").read_bytes()
-        )
-        if q["id"] == "chip-tariff"
-    )
-    task = Task(question["question"], question["cutoff"])
-    job = core.Search(
-        query=task.question.split("?")[0][:240], titles=[], filing_terms=""
-    )
     session = WebSession(task, directory)
     journal = directory / "free-archive-trial.json"
     if live:
@@ -218,6 +206,24 @@ def gateway_trial(directory, live):
         *ranked.values(),
         *find_primary(ranked, rows, task.question, task.cutoff).values(),
     ]
+    return rows, selected, record["web_receipts"]
+
+
+def gateway_trial(directory, live):
+    from ..workflow import Task, core
+
+    question = next(
+        q
+        for q in json.loads(
+            (ROOT / "evaluator/web_holdout/questions.json").read_bytes()
+        )
+        if q["id"] == "chip-tariff"
+    )
+    task = Task(question["question"], question["cutoff"])
+    job = core.Search(
+        query=task.question.split("?")[0][:240], titles=[], filing_terms=""
+    )
+    rows, selected, receipts = gateway_selection(directory, task, job, live)
     return {
         "question": task.question,
         "cutoff": task.cutoff,
@@ -228,7 +234,7 @@ def gateway_trial(directory, live):
             [p for p in selected if p.locator == sheets.LOCATOR],
             [notices.BASELINE.pattern],
         )[0],
-        "search_receipts": record["web_receipts"],
+        "search_receipts": receipts,
         "model_calls": 0,
     }
 
