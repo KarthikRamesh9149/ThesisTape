@@ -13,7 +13,7 @@ DATA = Path(__file__).with_name("consequence_routing")
 PUBLIC_SHA = "1be781afd34abff47c3ebeb452ed9e46a23b94c087c69b9cfbd3a58d21193fac"
 
 
-def samples(path):
+def ordered(path):
     raw = path.read_bytes()
     if hashlib.sha256(raw).hexdigest() != PUBLIC_SHA:
         raise ValueError("Public question bytes changed")
@@ -25,7 +25,11 @@ def samples(path):
         key=lambda r: hashlib.sha256(
             ("thesistape-forward-routing-1/" + r["task_id"]).encode()
         ).hexdigest(),
-    )[:120]
+    )
+
+
+def samples(path):
+    return ordered(path)[:120]
 
 
 def input_needs(task, saved):
