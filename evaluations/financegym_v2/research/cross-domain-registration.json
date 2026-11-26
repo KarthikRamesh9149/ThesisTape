@@ -8,7 +8,7 @@
       "event": "eu-rates-2023",
       "first_request_sha256": "6da6a4138711ef2e1528ed1098b9f50eb1480cfe413c1eaef085f48ac233c779",
       "question": "What did the ECB change at its September 2023 meeting, and how do its inflation projections and the effect of earlier tightening explain the decision? Give your base case for the deposit rate at the October meeting and a development that would change your call.",
-      "registration": "33a733c36c012faeab7b5fad31bb227ee4d1d9e7d439de36c911b9647798947e",
+      "registration": "28e0523bf28265d3677014b7b07bd11c95fc2c2fa0aa4e317e5d84cad5236006",
       "source_mode": "public-web"
     },
     {
@@ -19,7 +19,7 @@
       "event": "eu-rates-2023",
       "first_request_sha256": "d6da3b156feb45f943eabe0297e1a2527412cc2e72fdef665b3bafdd5d994bac",
       "question": "What did the ECB change at its September 2023 meeting, and how do its inflation projections and the effect of earlier tightening explain the decision? Give your base case for the deposit rate at the October meeting and a development that would change your call.",
-      "registration": "33a733c36c012faeab7b5fad31bb227ee4d1d9e7d439de36c911b9647798947e",
+      "registration": "28e0523bf28265d3677014b7b07bd11c95fc2c2fa0aa4e317e5d84cad5236006",
       "source_mode": "public-web"
     },
     {
@@ -30,7 +30,7 @@
       "event": "aircraft-deliveries-2023",
       "first_request_sha256": "ee0724f5a931599ee5c710bbb5bf074117a55dc0eda8781b4e2cf37fef50987c",
       "question": "After Boeing's third-quarter update, what did it expect for 737 deliveries in 2023? Explain the constraint on deliveries and distinguish its production-rate plan from its annual delivery guidance. Do you expect the final 737 delivery count to land below, within or above that guidance, and what evidence could change your view?",
-      "registration": "33a733c36c012faeab7b5fad31bb227ee4d1d9e7d439de36c911b9647798947e",
+      "registration": "28e0523bf28265d3677014b7b07bd11c95fc2c2fa0aa4e317e5d84cad5236006",
       "source_mode": "public-web"
     },
     {
@@ -41,7 +41,7 @@
       "event": "aircraft-deliveries-2023",
       "first_request_sha256": "4b5c5f40eab2d0e9667cbad862f93b560194f2ddfdcd84ae51b6fd187690efc0",
       "question": "After Boeing's third-quarter update, what did it expect for 737 deliveries in 2023? Explain the constraint on deliveries and distinguish its production-rate plan from its annual delivery guidance. Do you expect the final 737 delivery count to land below, within or above that guidance, and what evidence could change your view?",
-      "registration": "33a733c36c012faeab7b5fad31bb227ee4d1d9e7d439de36c911b9647798947e",
+      "registration": "28e0523bf28265d3677014b7b07bd11c95fc2c2fa0aa4e317e5d84cad5236006",
       "source_mode": "public-web"
     },
     {
@@ -52,7 +52,7 @@
       "event": "oil-price-2023",
       "first_request_sha256": "1dc34a5d51acea245cf4acb92e4a15cbca31a739fa6801c625f20f1f6bf45f0c",
       "question": "In the EIA's October outlook, how did its fourth-quarter 2023 Brent price forecast compare with the third-quarter average in dollars per barrel? Explain the supply and inventory assumptions. Give your own call on whether the fourth-quarter average will be higher, lower or unchanged relative to the third quarter and what would change that call.",
-      "registration": "33a733c36c012faeab7b5fad31bb227ee4d1d9e7d439de36c911b9647798947e",
+      "registration": "28e0523bf28265d3677014b7b07bd11c95fc2c2fa0aa4e317e5d84cad5236006",
       "source_mode": "public-web"
     },
     {
@@ -63,7 +63,7 @@
       "event": "oil-price-2023",
       "first_request_sha256": "1199d5695aa3cf4ed3c9fcfa1f9222d7ede31cb2223bfbfd07943e6f31bd4a50",
       "question": "In the EIA's October outlook, how did its fourth-quarter 2023 Brent price forecast compare with the third-quarter average in dollars per barrel? Explain the supply and inventory assumptions. Give your own call on whether the fourth-quarter average will be higher, lower or unchanged relative to the third quarter and what would change that call.",
-      "registration": "33a733c36c012faeab7b5fad31bb227ee4d1d9e7d439de36c911b9647798947e",
+      "registration": "28e0523bf28265d3677014b7b07bd11c95fc2c2fa0aa4e317e5d84cad5236006",
       "source_mode": "public-web"
     },
     {
@@ -74,7 +74,7 @@
       "event": "grocery-competition-2024",
       "first_request_sha256": "e380935b11b68adbdb72b42114e95d1efffd024f507808e7daacbe3bbc4d91ba",
       "question": "What harm did the FTC allege for shoppers and workers in the Kroger–Albertsons deal, and why did it challenge the proposed sale of stores to C&S? Assess whether the federal court is likely to grant the FTC's preliminary injunction by the end of 2024. Distinguish what the agency alleged from what a court had decided, and explain what could change your assessment.",
-      "registration": "33a733c36c012faeab7b5fad31bb227ee4d1d9e7d439de36c911b9647798947e",
+      "registration": "28e0523bf28265d3677014b7b07bd11c95fc2c2fa0aa4e317e5d84cad5236006",
       "source_mode": "public-web"
     },
     {
@@ -85,7 +85,7 @@
       "event": "grocery-competition-2024",
       "first_request_sha256": "ba236cbeb8d556de7a5990b6511d6428917055f8eaf9afa0e516fc5a07e340ce",
       "question": "What harm did the FTC allege for shoppers and workers in the Kroger–Albertsons deal, and why did it challenge the proposed sale of stores to C&S? Assess whether the federal court is likely to grant the FTC's preliminary injunction by the end of 2024. Distinguish what the agency alleged from what a court had decided, and explain what could change your assessment.",
-      "registration": "33a733c36c012faeab7b5fad31bb227ee4d1d9e7d439de36c911b9647798947e",
+      "registration": "28e0523bf28265d3677014b7b07bd11c95fc2c2fa0aa4e317e5d84cad5236006",
       "source_mode": "public-web"
     }
   ],
@@ -105,6 +105,6 @@
   },
   "maximum_usd": "2.00",
   "operator_sha256": "ab636b4f58e84d41667bc55ff00bd5b4602665665de7b403163014834b4ce7b3",
-  "registration": "33a733c36c012faeab7b5fad31bb227ee4d1d9e7d439de36c911b9647798947e",
-  "workflow_sha256": "81aa742ee834c060541cf6f5ee16b1e1b61667710ec9571e8ba7bd9380184ead"
+  "registration": "28e0523bf28265d3677014b7b07bd11c95fc2c2fa0aa4e317e5d84cad5236006",
+  "workflow_sha256": "dfee5ea855b93df25bbc471cf0cd8731e6787a116bf1d5e92a481cbbb898a508"
 }
