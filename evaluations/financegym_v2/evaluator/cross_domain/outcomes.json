@@ -1,0 +1,34 @@
+{
+  "eu-rates-2023": {
+    "source": "https://www.ecb.europa.eu/press/pr/date/2023/html/ecb.mp231026~6028cea576.en.html",
+    "available": "2023-10-26",
+    "section": "Key ECB interest rates",
+    "observation": "The October decision kept the deposit rate at 4.00%.",
+    "verdict": "hold",
+    "witnesses": ["will remain unchanged at 4.50%, 4.75% and 4.00%"]
+  },
+  "aircraft-deliveries-2023": {
+    "source": "https://boeing.mediaroom.com/news-releases-statements?item=131389",
+    "available": "2024-01-09",
+    "section": "Major Programs table, 737 row, Full Year 2023",
+    "observation": "Boeing reported 396 full-year 737 deliveries, within the inclusive 375–400 guidance range.",
+    "verdict": "within",
+    "witnesses": ["Full Year 2023", "737 110 396"]
+  },
+  "oil-price-2023": {
+    "source": "https://www.eia.gov/outlooks/steo/archives/jan24.pdf",
+    "available": "2024-01-09",
+    "section": "PDF page 32, Table 2, Brent Spot Average",
+    "observation": "The January vintage records $83.93 per barrel in Q4 against $86.64 in Q3, a decline of $2.71. Score direction against Q3 using this vintage.",
+    "verdict": "lower",
+    "witnesses": [{"page": 32, "text": "86.64 83.93"}]
+  },
+  "grocery-competition-2024": {
+    "source": "https://www.ftc.gov/news-events/news/press-releases/2024/12/statement-ftc-victory-securing-halt-kroger-albertsons-grocery-merger",
+    "available": "2024-12-10",
+    "section": "FTC statement, first paragraph describing the Oregon federal court order",
+    "observation": "On December 10 the federal district court granted the requested preliminary injunction.",
+    "verdict": "granted",
+    "witnesses": ["granted on December 10, 2024", "request for a preliminary injunction"]
+  }
+}

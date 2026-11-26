@@ -1,0 +1,34 @@
+{
+  "outcomes-aircraft-deliveries-2023.html": {
+    "bytes": 143450,
+    "sha256": "3cfe99cded7c76a716d4ca61781cf26abd87d40469e4f0c589cd3b8dbd913e95"
+  },
+  "outcomes-eu-rates-2023.html": {
+    "bytes": 106898,
+    "sha256": "04133ae4ba8a4860559680641dfb3ae6773cf9e238495494cf6e462ce3ba81b1"
+  },
+  "outcomes-grocery-competition-2024.html": {
+    "bytes": 996448,
+    "sha256": "6f9bc78ab829465c771647c150f5d4ec85db1bd635a01bfcdd0cac5f8fa03261"
+  },
+  "outcomes-oil-price-2023.pdf": {
+    "bytes": 2919658,
+    "sha256": "9e40e79da9b3c9940d016331cfac5e616ead2f6010f932dade7db4fd256070f9"
+  },
+  "rubric-aircraft-deliveries-2023.html": {
+    "bytes": 472706,
+    "sha256": "54fa856ea23056cc60b52227ff656045344ff8a69e3fb37a2734169d9551c961"
+  },
+  "rubric-eu-rates-2023.html": {
+    "bytes": 108182,
+    "sha256": "d1d73ffdf26e4da54948b5750d3c93c361065b26c30b8e21e9b86d34ae6d60c5"
+  },
+  "rubric-grocery-competition-2024.html": {
+    "bytes": 1001744,
+    "sha256": "dd337b0b68a5a99e6c0ef8739bde57e170ae3d3401585842840c38c445a43bab"
+  },
+  "rubric-oil-price-2023.pdf": {
+    "bytes": 1799897,
+    "sha256": "a2890410364124523ca678b117919c451b9c8c754d424bf02117c59c7529ca90"
+  }
+}
