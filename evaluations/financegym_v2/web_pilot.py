@@ -26,6 +26,9 @@ from .evidence import ROOT, digest
 PER_CASE = Decimal("0.25")
 TOTAL = Decimal(1)
 FINAL_CASE_LIMIT = Decimal("0.15")
+# The original public-web engine was paid at commit 5bf224f. Its pre-versioned directory
+# has no engine digest in its name; this binding survives after private checkpoints are archived.
+ORIGINAL_ENGINE = "1041efb63bedb256ac44f4c6b9dbf73ac07162007d10d9769809c8a1856bf5a5"
 
 
 def prepare():
@@ -61,6 +64,41 @@ def prepare():
         ),
     }
     return {**plan, "registration": digest(json_bytes(plan))}
+
+
+def tranche(plan, root, revised):
+    """A public-web engine has just one billing location, independent of launcher-only changes."""
+    engines = {r["registration"] for r in plan["assignments"]}
+    if len(engines) != 1 or not re.fullmatch("[0-9a-f]{64}", engine := engines.pop()):
+        raise CaseError("Inconsistent public-web engine registrations")
+    if revised and engine == ORIGINAL_ENGINE:
+        raise CaseError(
+            "This engine already belongs to the original web-pilot registration"
+        )
+    if not revised and engine != ORIGINAL_ENGINE:
+        raise CaseError(
+            "Use --revised for this engine; the original web-pilot replays from commit 5bf224f"
+        )
+    return root / "nov26" / (f"web-{engine}-pilot" if revised else "web-pilot")
+
+
+def _check_locations(plan, folder, root):
+    # The project lock is held during this check. The cumulative ledger has already authenticated
+    # every live receipt and rejects archived target rows whose original private files are absent.
+    engine = plan["assignments"][0]["registration"]
+    for other in [root / "paired", *sorted((root / "nov26").glob("*-pilot"))]:
+        if other == folder:
+            continue
+        for path in other.glob("*/*/run.json"):
+            ticket = json.loads(read_saved_file(path))["ticket"]
+            if (
+                ticket.get("source_mode") == "public-web"
+                and ticket["arm"] == "team"
+                and ticket["registration"] == engine
+            ):
+                raise CaseError(
+                    f"This public-web engine already has a checkpoint under {other.name}"
+                )
 
 
 def _registration(folder, plan):
@@ -176,9 +214,21 @@ def _admit(folder, ticket, session, started):
             publish(folder / "started.json", json_bytes(started))
 
 
-def status(*, root=test_spend.RUNS):
+def status(*, root=test_spend.RUNS, archive=test_spend.ARCHIVE, revised=False):
     plan = prepare()
-    folder = root / "nov26/web-pilot"
+    folder = tranche(plan, root, revised)
+    relative = folder.relative_to(root).as_posix() + "/"
+    for key, row in test_spend._archived(archive).items():
+        if row["path"].startswith(relative):
+            path = root / row["path"] / "run.json"
+            if (
+                not path.is_file()
+                or digest(json.loads(read_saved_file(path))["checkpoint_id"].encode())
+                != key
+            ):
+                raise CaseError(
+                    "Restore archived test checkpoints before reporting this tranche"
+                )
     if not folder.exists():
         return _summary(plan, _inspection(folder, plan, {})[0])
     with own_run(folder):
@@ -195,6 +245,7 @@ def launch(
     *,
     root=test_spend.RUNS,
     archive=test_spend.ARCHIVE,
+    revised=False,
 ):
     plan = prepare()
     if (
@@ -205,7 +256,7 @@ def launch(
         raise ValueError(
             "Incorrect candidate registration or diagnostic spending authorization"
         )
-    folder = root / "nov26/web-pilot"
+    folder = tranche(plan, root, revised)
     folder.mkdir(parents=True, exist_ok=True)
     with own_run(folder):
         _registration(folder, plan)
@@ -218,6 +269,7 @@ def launch(
         with test_spend.test_budget(
             remaining, tranche=folder, root=root, archive=archive
         ):
+            _check_locations(plan, folder, root)
             previous = [historical(), test_spend.report(root, archive)]
             paid = sum(Decimal(r["settled_estimate_usd"]) for r in previous)
             outstanding = sum(Decimal(r["outstanding_usd"]) for r in previous)
@@ -261,8 +313,14 @@ def main():
     actions = parser.add_subparsers(dest="action", required=True)
     prep = actions.add_parser("prepare")
     prep.add_argument("--output", type=Path)
-    actions.add_parser("status")
+    stat = actions.add_parser("status")
     run = actions.add_parser("run")
+    for mode in (prep, stat, run):
+        mode.add_argument(
+            "--revised",
+            action="store_true",
+            help="use this revised engine’s unique, registration-bound tranche",
+        )
     run.add_argument("--registration", required=True)
     for name in ["authorized-usd", "confirmed-project-cap", "confirmed-credits"]:
         run.add_argument("--" + name, required=True, type=Decimal)
@@ -271,11 +329,17 @@ def main():
         offline()
     if a.action == "prepare":
         result = prepare()
+        folder = tranche(result, test_spend.RUNS, a.revised)
         if a.output:
             a.output.parent.mkdir(parents=True, exist_ok=True)
             publish(a.output, json_bytes(result))
+        if a.revised:
+            result = {
+                **result,
+                "tranche": folder.relative_to(test_spend.RUNS).as_posix(),
+            }
     elif a.action == "status":
-        result = status()
+        result = status(revised=a.revised)
     else:
         from scripts.sol_provider import OpenAIResponses, project_key
 
@@ -285,6 +349,7 @@ def main():
             a.confirmed_project_cap,
             a.confirmed_credits,
             lambda: OpenAIResponses(project_key(ROOT.parents[1] / ".env.local")),
+            revised=a.revised,
         )
     print(json.dumps(result, indent=2))
 

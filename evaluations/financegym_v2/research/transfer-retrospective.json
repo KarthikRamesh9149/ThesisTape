@@ -1,0 +1,72 @@
+{
+  "arm_means": {
+    "single": {
+      "forward_process": 0.2777777777777778,
+      "pre": 0.2916666666666667,
+      "realized": 0.3333333333333333
+    },
+    "team": {
+      "forward_process": 0.6666666666666666,
+      "pre": 0.625,
+      "realized": 0
+    }
+  },
+  "assignments": [
+    {
+      "arm": "single",
+      "case": "airline",
+      "direction": "unclear",
+      "forward_process": 0,
+      "pre": 0,
+      "realized": 0
+    },
+    {
+      "arm": "team",
+      "case": "airline",
+      "direction": "within",
+      "forward_process": 1,
+      "pre": 1,
+      "realized": 0
+    },
+    {
+      "arm": "single",
+      "case": "cpi",
+      "direction": "unclear",
+      "forward_process": 0,
+      "pre": 0,
+      "realized": 0
+    },
+    {
+      "arm": "team",
+      "case": "cpi",
+      "direction": "equal",
+      "forward_process": 1,
+      "pre": 0.875,
+      "realized": 0
+    },
+    {
+      "arm": "single",
+      "case": "retail",
+      "direction": "positive",
+      "forward_process": 0.8333333333333334,
+      "pre": 0.875,
+      "realized": 1
+    },
+    {
+      "arm": "team",
+      "case": "retail",
+      "direction": "unclear",
+      "forward_process": 0,
+      "pre": 0,
+      "realized": 0
+    }
+  ],
+  "eligible": 3,
+  "enrolled": 6,
+  "generation_commit": "478c90b2278b642d4c76e22d227c1f9d1223dad3",
+  "method": "retrospective unchanged-review diagnostic",
+  "official_score": false,
+  "original_registration": "0079df6e9e19f60fec7f209d11ff48415b192231b73c092e61f9d7cb846880cf",
+  "review_candidate": "5bf224f",
+  "sealed_sha256": "f77cca6fb1cd5ff3033a4784f16a1d8916ac2f861fde59eed9855f2c8384fb9e"
+}

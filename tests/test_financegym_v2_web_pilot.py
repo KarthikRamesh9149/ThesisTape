@@ -42,6 +42,9 @@ class WebDiagnosticTests(unittest.TestCase):
             )
         patch.object(web.pilot, "schedule", return_value=rows).start()
         self.plan = web.prepare()
+        patch.object(
+            web, "ORIGINAL_ENGINE", self.plan["assignments"][0]["registration"]
+        ).start()
         self.provider = fixtures.MeteredPilotTests().provider()
         self.factory = Mock(return_value=self.provider)
         self.transport = patch(
@@ -55,7 +58,7 @@ class WebDiagnosticTests(unittest.TestCase):
             return_value={"settled_estimate_usd": "10", "outstanding_usd": "0"},
         ).start()
 
-    def launch(self, registration=None, cap="140"):
+    def launch(self, registration=None, cap="140", revised=False):
         return web.launch(
             registration or self.plan["registration"],
             Decimal(1),
@@ -64,6 +67,7 @@ class WebDiagnosticTests(unittest.TestCase):
             self.factory,
             root=self.root,
             archive=self.archive,
+            revised=revised,
         )
 
     def test_paired_sources_excluded_and_finished_reports_replay_without_network(self):
@@ -72,7 +76,9 @@ class WebDiagnosticTests(unittest.TestCase):
         self.assertTrue(
             all(r["source_mode"] == "public-web" for r in self.plan["assignments"])
         )
-        self.assertEqual(web.status(root=self.root)["attempted"], 0)
+        self.assertEqual(
+            web.status(root=self.root, archive=self.archive)["attempted"], 0
+        )
         with (
             patch(
                 "evaluations.financegym_v2.evidence.local_passages",
@@ -94,7 +100,7 @@ class WebDiagnosticTests(unittest.TestCase):
             )
             self.transport.side_effect = AssertionError("Reopened public web on replay")
             self.assertEqual(self.launch(), summary)
-            self.assertEqual(web.status(root=self.root), summary)
+            self.assertEqual(web.status(root=self.root, archive=self.archive), summary)
 
     def test_stops_on_first_withheld_and_leaves_all_enrolled_rows_visible(self):
         self.transport.return_value.return_value = []
@@ -130,7 +136,7 @@ class WebDiagnosticTests(unittest.TestCase):
         self.transport.side_effect = AssertionError(
             "Touched network to recover the source count"
         )
-        self.assertEqual(web.status(root=self.root), summary)
+        self.assertEqual(web.status(root=self.root, archive=self.archive), summary)
 
     def test_funding_and_registration_checked_before_loading_provider(self):
         with self.assertRaisesRegex(ValueError, "registration"):
@@ -144,6 +150,63 @@ class WebDiagnosticTests(unittest.TestCase):
             self.launch()
         self.factory.assert_not_called()
         self.transport.assert_not_called()
+
+    def test_revised_registration_has_one_location_and_replays_a_persisted_stop(self):
+        with self.assertRaisesRegex(ValueError, "already belongs"):
+            self.launch(revised=True)
+        with patch.object(web, "ORIGINAL_ENGINE", "0" * 64):
+            with self.assertRaisesRegex(ValueError, "Use --revised"):
+                self.launch()
+            with self.assertRaisesRegex(ValueError, "Incorrect candidate"):
+                self.launch("wrong-digest", revised=True)
+            self.factory.assert_not_called()
+            self.transport.return_value.return_value = []
+            first = self.launch(revised=True)
+            folder = web.tranche(self.plan, self.root, True)
+            self.assertEqual(
+                folder.name,
+                "web-" + self.plan["assignments"][0]["registration"] + "-pilot",
+            )
+            self.assertFalse((self.root / "nov26/web-pilot").exists())
+            self.factory.side_effect = AssertionError("Rebilled the revised candidate")
+            self.assertEqual(
+                web.status(root=self.root, archive=self.archive, revised=True), first
+            )
+            self.assertEqual(self.launch(revised=True), first)
+            self.assertEqual(first["attempted"], 1)
+
+    def test_archived_revised_rows_require_original_private_checkpoints(self):
+        with patch.object(web, "ORIGINAL_ENGINE", "0" * 64):
+            self.transport.return_value.return_value = []
+            self.launch(revised=True)
+            web.test_spend.seal(self.root, self.archive)
+            folder = web.tranche(self.plan, self.root, True)
+            folder.rename(self.root / "offline-private-backup")
+            with self.assertRaisesRegex(
+                ValueError, "Restore archived test checkpoints"
+            ):
+                web.status(root=self.root, archive=self.archive, revised=True)
+            self.factory.side_effect = AssertionError(
+                "Rebilled a portable archived charge"
+            )
+            with self.assertRaisesRegex(
+                ValueError, "Restore archived test checkpoints"
+            ):
+                self.launch(revised=True)
+
+    def test_other_live_tranche_with_the_same_engine_blocks_paid_provider(self):
+        self.transport.return_value.return_value = []
+        self.launch()
+        misplaced = self.root / "nov26/copied-pilot"
+        (self.root / "nov26/web-pilot").rename(misplaced)
+        self.factory.side_effect = AssertionError(
+            "Started paid work for an existing engine"
+        )
+        with (
+            patch.object(web, "ORIGINAL_ENGINE", "0" * 64),
+            self.assertRaisesRegex(ValueError, "already has a checkpoint"),
+        ):
+            self.launch(revised=True)
 
     def test_pending_last_assignment_checked_before_first_dispatch(self):
         # Seed an interrupted last case through the same registered meter; the first three stay untouched.

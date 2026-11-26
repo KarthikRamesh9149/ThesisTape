@@ -162,7 +162,7 @@ class TestSpendTests(unittest.TestCase):
         spend.seal(self.root, self.archive)
         shutil.rmtree(self.root / "paired")
         with self.assertRaisesRegex(ValueError, "Restore archived"):
-            spend.check_commitment("paired", Decimal("1"), self.root, self.archive)
+            spend.check_commitment("paired", Decimal(1), self.root, self.archive)
 
     def test_snapshot_survives_clean_checkout_and_repeated_capture_without_private_ids(
         self,
