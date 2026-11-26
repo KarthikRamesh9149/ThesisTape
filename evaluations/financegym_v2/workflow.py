@@ -14,7 +14,7 @@ from scripts.sol_provider import LUNA, MODEL
 from scripts.team_report import typed_prompt
 
 from . import calculations as arithmetic_tools
-from . import coverage, forecasting, table_claims
+from . import coverage, forecasting, ownership, table_claims
 from .evidence import clean, day, digest, find_primary, open_pages, select
 from .filing_context import expand_filing_context
 from .prompt_packet import pack_prompt
@@ -1042,6 +1042,13 @@ def research(task, discover, ask, *, arm="team", allow_repair=True):
             "reasons": {"retrieval": ["No eligible evidence"]},
         }
     base = {**task.public(), "needs": {k: n.model_dump() for k, n in needs.items()}}
+    if ownership.TOPIC.search(task.question):
+        base["form_4_scope"] = (
+            "Form 4 excerpts are individual examples. Period totals and claims of no transactions require "
+            "complete coverage. Joint filers can report the same transaction, and an exercise can appear "
+            "in both tables. Keep sales, awards, gifts and withholding separate. Attribute a trading plan "
+            "to a specific trade only when the filing says so. A reported trade alone does not establish motive."
+        )
     research_model = MODEL if arm == "single" else LUNA
     initial = request(
         "research.evidence",

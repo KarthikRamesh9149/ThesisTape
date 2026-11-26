@@ -10,6 +10,7 @@ from scripts.disney_hulu_case import CaseError, read_saved_file
 from scripts.run_checkpoint import publish
 from scripts.sol_baseline import json_bytes
 
+from . import ownership
 from .evidence import Passage, clean, day, digest
 from .gateway import PublicGateway
 
@@ -52,7 +53,53 @@ def page_witnesses(passages):
     return list(entries.values())
 
 
-def restore_passages(envelope, cutoff):
+def verify_ownership(passages, health, cutoff, directory):
+    rows = [p for p in passages if p.kind == ownership.KIND]
+    if not rows:
+        return
+    if directory is None:
+        raise CaseError("Missing original ownership source directory")
+    sources = {}
+    for entry in health:
+        if entry.get("source") != "SEC Form 4":
+            continue
+        cik = entry["cik"]
+        for original in entry["originals"]:
+            acc, sha, url = (
+                original["accession"],
+                original["sha256"],
+                original["raw_url"],
+            )
+            base = ownership.ARCHIVES + cik + "/" + acc.replace("-", "") + "/"
+            if (
+                not re.fullmatch(r"[1-9]\d{0,9}", cik)
+                or not ownership.ACCESSION.fullmatch(acc)
+                or not re.fullmatch("[0-9a-f]{64}", sha)
+                or not url.startswith(base)
+                or "/" in url[len(base) :]
+                or not ownership.PRIMARY.fullmatch(url[len(base) :])
+                or not day(original["filed"])
+                <= day(original["available"])
+                <= day(cutoff)
+            ):
+                raise CaseError("Invalid SEC ownership receipt")
+            proof = (sha, original["available"])
+            if url in sources and sources[url] != proof:
+                raise CaseError("Conflicting SEC ownership originals")
+            if (
+                url not in sources
+                and digest(read_saved_file(directory / f"sec-ownership-{sha}.xml"))
+                != sha
+            ):
+                raise CaseError("SEC ownership original changed")
+            sources[url] = proof
+    for p in rows:
+        url = re.sub(r"/xslF345X\d{2}/", "/", p.edition)
+        if p.url != p.edition or url not in sources or sources[url][1] != p.available:
+            raise CaseError("SEC ownership citation lacks its dated original")
+
+
+def restore_passages(envelope, cutoff, directory=None):
     """Legacy receipts contain public excerpts only. Never infer a private page for them."""
     rows = envelope["passages"]
     if not isinstance(rows, list) or any(
@@ -61,6 +108,7 @@ def restore_passages(envelope, cutoff):
         raise CaseError("Invalid public passage in web search receipt")
     passages = [Passage(**p) for p in rows]
     validate_passages(passages, cutoff)
+    verify_ownership(passages, envelope.get("search_health", []), cutoff, directory)
     entries = envelope.get("pdf_page_witnesses", [])
     if not isinstance(entries, list):
         raise CaseError("Invalid private PDF page witnesses")
@@ -163,7 +211,7 @@ class WebSession:
                 if private_pages:
                     envelope["pdf_page_witnesses"] = private_pages
                 # Validate before the caller commits the receipt hash to its charge record.
-                restored = restore_passages(envelope, cutoff)
+                restored = restore_passages(envelope, cutoff, self.directory)
                 raw = json_bytes(envelope)
                 if path.is_symlink():
                     raise CaseError("Invalid web search receipt path")
@@ -173,6 +221,6 @@ class WebSession:
                 return restored
             if envelope["request"] != request:
                 raise CaseError("Web search receipt contains a different request")
-            return restore_passages(envelope, cutoff)
+            return restore_passages(envelope, cutoff, self.directory)
 
         return search

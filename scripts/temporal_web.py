@@ -142,6 +142,14 @@ def cutoff_day(value):
     return result
 
 
+def wait_for_service(host):
+    with RATE_LOCK:
+        now = time.monotonic()
+        slot = max(now, NEXT.get(host, now))
+        NEXT[host] = slot + DELAYS[host]
+    time.sleep(max(0, slot - now))
+
+
 class PublicHttp:
     """Only fixed public archive/discovery hosts are fetched. Publisher URLs are archive arguments."""
 
@@ -149,11 +157,7 @@ class PublicHttp:
         host = urlsplit(url).hostname
         if urlsplit(url).scheme != "https" or host not in SERVICE_HOSTS:
             raise CaseError("Unapproved archive service")
-        with RATE_LOCK:
-            now = time.monotonic()
-            slot = max(now, NEXT.get(host, now))
-            NEXT[host] = slot + DELAYS[host]
-        time.sleep(max(0, slot - now))
+        wait_for_service(host)
         req = Request(
             url,
             headers={

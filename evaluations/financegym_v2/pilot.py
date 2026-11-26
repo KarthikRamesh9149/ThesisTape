@@ -53,6 +53,7 @@ def registration():
             "policy_documents.py",
             "publisher_search.py",
             "issuer_releases.py",
+            "ownership.py",
             "web_session.py",
             "gateway.py",
             "pilot.py",

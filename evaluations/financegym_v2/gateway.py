@@ -26,6 +26,7 @@ from . import (
     filing_narrative,
     filing_quarters,
     issuer_releases,
+    ownership,
     policy_documents,
     publisher_search,
 )
@@ -169,6 +170,11 @@ class PublicGateway:
         )
         self.sec_cache = {}
         self.sec_http = lru_cache(maxsize=4)(self.directory_http)
+        self.ownership_registry = None
+        self.ownership_cache = {}
+        self.ownership_xml = http or partial(
+            publisher_bytes, accept="application/xml,text/xml"
+        )
         self.calendar_http = http or partial(publisher_bytes, accept="text/html")
         self.filing_html = lru_cache(maxsize=2)(self.calendar_http)
         self.unavailable_filings = set()
@@ -539,6 +545,39 @@ class PublicGateway:
         if self.library is None:
             self.library = local_passages(cutoff, self.cache)
         passages = list(self.library)
+        if jobs and ownership.TOPIC.search(self.task.question):
+            titles = tuple(dict.fromkeys(t for job in jobs for t in job.titles))
+            try:
+                if self.ownership_registry is None:
+                    self.ownership_registry = json.loads(
+                        self.directory_http(ownership.REGISTRY, max_bytes=3_000_000)
+                    )
+                for cik, hints in ownership.issuers(
+                    self.ownership_registry, titles, self.task.question
+                ):
+                    key = (cik, tuple(hints))
+                    if key not in self.ownership_cache:
+                        self.ownership_cache[key] = ownership.search(
+                            cik,
+                            hints,
+                            self.task.question,
+                            cutoff,
+                            self.sec_http,
+                            self.ownership_xml,
+                            self.directory,
+                        )
+                    found, health = self.ownership_cache[key]
+                    passages.extend(found)
+                    self.health.append(health)
+            except (OSError, HTTPException, ValueError, KeyError) as exc:
+                self.health.append(
+                    {
+                        "source": "SEC Form 4 directory",
+                        "failures": {
+                            "lookup": getattr(exc, "code", type(exc).__name__)
+                        },
+                    }
+                )
         if jobs and federal_register.search_term(self.task.question):
             if self.federal_register_search is None:
                 try:

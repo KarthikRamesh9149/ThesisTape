@@ -19,7 +19,7 @@ from pypdf import PdfReader
 
 from scripts.focused_archive import check_source, terms
 from scripts.run_checkpoint import publish
-from scripts.temporal_web import NoRedirect
+from scripts.temporal_web import NoRedirect, wait_for_service
 
 from . import release_tables
 from .filing_pages import (
@@ -86,7 +86,10 @@ def editions():
 
 
 def publisher_bytes(url, *, max_bytes=18_000_000, accept="application/pdf"):
-    """Read a caller-approved PDF URL without following redirects or reading past the byte cap."""
+    """Read a caller-approved edition without redirection, within its byte limit."""
+    host = urlsplit(url).hostname
+    if host in {"www.sec.gov", "data.sec.gov"}:
+        wait_for_service(host)
     request = Request(
         url,
         headers={
@@ -492,12 +495,25 @@ def financial_angles(question):
 
 def find_primary(initial, candidates, question, cutoff, *, chars=3600):
     """Search within the most relevant original publisher edition for a requested financial distinction."""
-    from . import cma_documents, federal_register, policy_documents
+    from . import cma_documents, federal_register, ownership, policy_documents
 
     candidates = list(candidates)
     budget = chars
     end = day(cutoff)
     history = []
+    if ownership.TOPIC.search(question):
+        # The gateway orders named owners and distinct filing actions first.
+        for p in dict.fromkeys(candidates):
+            if (
+                p.kind == ownership.KIND
+                and day(p.available) <= end
+                and p not in initial.values()
+                and len(p.text) <= chars - budget // 2
+            ):
+                history.append(p)
+                chars -= len(p.text)
+                if len(history) == 3 or chars <= budget // 2:
+                    break
     for passage in cma_documents.operative_passages(
         candidates, question, cutoff, chars
     ):
