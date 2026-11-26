@@ -1,0 +1,1079 @@
+{
+  "additional_model_calls": 0,
+  "assignments_with_reviewed_text": 25,
+  "by_review": [
+    {
+      "assignment": "nov26/final-web-holdout-pilot/event-0d14640891fe/team",
+      "assignment_state": "withheld",
+      "counts": {
+        "current_witness_rejections": 0,
+        "direct": 11,
+        "original_witness_rejections": 0,
+        "verdicts": 11
+      },
+      "exceptions": [],
+      "memo_sha256": "653a84caf2a38f8acf697611d95656ea23a6587c2eb0bc8167d27799740c207a",
+      "original_revision": "8e32a6a2fb528faa0ef9a24b41a0e2a3b3a08969",
+      "review_receipt_sha256": "437b9902773e1a446faf0eaad9c0b46823a15625473323af98c2cd3b31669e12",
+      "review_request_sha256": "bfbef3e9b0749082ac757c163794eb290ce65d3cba7dd2929bce72711c7c2f7c",
+      "stage": "review.initial"
+    },
+    {
+      "assignment": "nov26/final-web-holdout-pilot/event-0d14640891fe/team",
+      "assignment_state": "withheld",
+      "counts": {
+        "current_witness_rejections": 0,
+        "direct": 11,
+        "original_witness_rejections": 0,
+        "verdicts": 11
+      },
+      "exceptions": [],
+      "memo_sha256": "476dff3d5065704e01b3fbf09f78741d0a6b2f7dc848ca160fb56c975375a9d3",
+      "original_revision": "8e32a6a2fb528faa0ef9a24b41a0e2a3b3a08969",
+      "review_receipt_sha256": "f80b149ed81a53f90a2939ef6d0aebd6d5f965e70859619029e815a7ec4a0f51",
+      "review_request_sha256": "b39cabc17847031f10b6f000e7080b9accbb341a3c9428aec0b05203276dadb1",
+      "stage": "review.recheck"
+    },
+    {
+      "assignment": "nov26/gm-confirmation-pilot/gm-ev/team",
+      "assignment_state": "withheld",
+      "counts": {
+        "current_witness_rejections": 0,
+        "direct": 10,
+        "original_witness_rejections": 0,
+        "verdicts": 11
+      },
+      "exceptions": [],
+      "memo_sha256": "59d72a3d8333c3c9dc1b94278f28eb67d64e332f61d70b9b5c9f8837c4c95736",
+      "original_revision": "520cc604d02d4d965a134a1120e677010bfb452f",
+      "review_receipt_sha256": "173d1c053c403e07e7c14ce0b784a2111b054392cfe59937e912d5448bdcbadd",
+      "review_request_sha256": "89a0e6d54b7fa5552212b336130efae864d5c60746ea251e6aca8c007727ad69",
+      "stage": "review.initial"
+    },
+    {
+      "assignment": "nov26/gm-confirmation-pilot/gm-ev/team",
+      "assignment_state": "withheld",
+      "counts": {
+        "current_witness_rejections": 1,
+        "direct": 10,
+        "empty_items_marked_direct": 0,
+        "found_checked_calculation": 0,
+        "found_related_item": 1,
+        "on_initial_review": 0,
+        "original_witness_rejections": 1,
+        "verdicts": 11,
+        "with_source_passage_leads": 1
+      },
+      "exceptions": [
+        {
+          "currently_located": false,
+          "item": "R3",
+          "item_empty": false,
+          "located_in_other_items": [
+            "R5"
+          ],
+          "original_rejected": true,
+          "repair_feedback": "The review quotation does not match the rendered answer under R3. Related wording appears in R5 (P12, P3). Check the dated passages and answer R3 in its own scope. The next review needs exact words from R3.",
+          "witness_sha256": "f2080649c851230c961a61428ae497a6bb082adb831d1219e7da043e12882938"
+        }
+      ],
+      "memo_sha256": "61b784bdbf8ed43038cdccedac96278329e59114ba7916978de54611abcfce2b",
+      "original_revision": "520cc604d02d4d965a134a1120e677010bfb452f",
+      "review_receipt_sha256": "f976a01b959d1c6e875bbbe2cc73c1411e692a319ad5a6f855b7698ee52139db",
+      "review_request_sha256": "a2e1de5dc26d93283d4d60b9c4a9064b61ad16c7786c5c607cb8be321094e898",
+      "stage": "review.recheck"
+    },
+    {
+      "assignment": "nov26/paired-transfer-pilot/coffee-demand-2024-single/single",
+      "assignment_state": "withheld",
+      "counts": {
+        "current_witness_rejections": 3,
+        "direct": 9,
+        "empty_items_marked_direct": 3,
+        "found_checked_calculation": 0,
+        "found_related_item": 3,
+        "old_reasons_confirmed_in_writer_request": 3,
+        "on_initial_review": 3,
+        "original_witness_rejections": 3,
+        "verdicts": 10,
+        "with_source_passage_leads": 3
+      },
+      "exceptions": [
+        {
+          "currently_located": false,
+          "item": "R2",
+          "item_empty": true,
+          "located_in_other_items": [
+            "mechanism"
+          ],
+          "original_reason_passed_to_writer": true,
+          "original_rejected": true,
+          "repair_feedback": "No answer text rendered under R2. Related wording appears in mechanism (P2, P12). Check the dated passages and answer R2 in its own scope. The next review needs exact words from R2.",
+          "witness_sha256": "63f795a2a71c5beffb9645776fa4312940ec16bf3bb75cfb3331552321ebd194"
+        },
+        {
+          "currently_located": false,
+          "item": "R4",
+          "item_empty": true,
+          "located_in_other_items": [
+            "base_case"
+          ],
+          "original_reason_passed_to_writer": true,
+          "original_rejected": true,
+          "repair_feedback": "No answer text rendered under R4. Related wording appears in base_case (P14, P12). Check the dated passages and answer R4 in its own scope. The next review needs exact words from R4.",
+          "witness_sha256": "5b4560104c148407448ba35404675c66e9bac7deddee522427c9c787834e9226"
+        },
+        {
+          "currently_located": false,
+          "item": "horizon",
+          "item_empty": true,
+          "located_in_other_items": [
+            "base_case"
+          ],
+          "original_reason_passed_to_writer": true,
+          "original_rejected": true,
+          "repair_feedback": "No answer text rendered under horizon. Related wording appears in base_case (P14, P12). Check the dated passages and answer horizon in its own scope. The next review needs exact words from horizon.",
+          "witness_sha256": "cf4380f04b6a58e21fecf60b41c39535ab66064b257647d033c830dd50b54753"
+        }
+      ],
+      "memo_sha256": "2ccf13b603eba25f8932be51e7c6bee1b63a366341a11370349c32a61cfd8ece",
+      "original_revision": "bbf88fe65a3c9d64af9716eaa794262bf8f53dcc",
+      "review_receipt_sha256": "d3eaa7029ddb641053ba9432c81fd4ec1ebc69c5ad9d1ecfbaa43e3e5f5e1cf2",
+      "review_request_sha256": "70842ab19e6575b0c9d9aa91d9901143e21540038f6b28983cdd7b63f653bdd8",
+      "stage": "review.initial"
+    },
+    {
+      "assignment": "nov26/paired-transfer-pilot/coffee-demand-2024-single/single",
+      "assignment_state": "withheld",
+      "counts": {
+        "current_witness_rejections": 0,
+        "direct": 10,
+        "original_witness_rejections": 0,
+        "verdicts": 10
+      },
+      "exceptions": [],
+      "memo_sha256": "f3732090624d9c65fac72ff25b6dabcdd7b537133e15e082b86abcd630a4afc8",
+      "original_revision": "bbf88fe65a3c9d64af9716eaa794262bf8f53dcc",
+      "review_receipt_sha256": "a22c96009fe4f26720099312fc69b4405bf74c95a08a7fd9aa8e534a885013d8",
+      "review_request_sha256": "fa55cef5ba1a58785af0883bfeda189a93e99ea4139a3ad8ed65888bd1500f7f",
+      "stage": "review.recheck"
+    },
+    {
+      "assignment": "nov26/paired-transfer-pilot/coffee-demand-2024-team/team",
+      "assignment_state": "complete",
+      "counts": {
+        "current_witness_rejections": 1,
+        "direct": 8,
+        "empty_items_marked_direct": 1,
+        "found_checked_calculation": 0,
+        "found_related_item": 1,
+        "old_reasons_confirmed_in_writer_request": 1,
+        "on_initial_review": 1,
+        "original_witness_rejections": 1,
+        "verdicts": 9,
+        "with_source_passage_leads": 1
+      },
+      "exceptions": [
+        {
+          "currently_located": false,
+          "item": "horizon",
+          "item_empty": true,
+          "located_in_other_items": [
+            "R3"
+          ],
+          "original_reason_passed_to_writer": true,
+          "original_rejected": true,
+          "repair_feedback": "No answer text rendered under horizon. Related wording appears in R3 (P1, P6, P12). Check the dated passages and answer horizon in its own scope. The next review needs exact words from horizon.",
+          "witness_sha256": "019c2606b2fe3d2a795f059bba642cc5bfa69f10473ecfdfdd5341ddbdc54f7e"
+        }
+      ],
+      "memo_sha256": "059a2c2808bb1395a25c1b0f06832f5a1c49f82bdd058427dbdede56e0a8efb0",
+      "original_revision": "bbf88fe65a3c9d64af9716eaa794262bf8f53dcc",
+      "review_receipt_sha256": "4ad28b7d2825f17c905e1f5bd8dfabe7f1a8e872dfba681a7ea7476c4ebc62b1",
+      "review_request_sha256": "670140b840d6cdc6fbbae4417fc2a36558a7d870d3d51d43513cd9d35ef65c30",
+      "stage": "review.initial"
+    },
+    {
+      "assignment": "nov26/paired-transfer-pilot/coffee-demand-2024-team/team",
+      "assignment_state": "complete",
+      "counts": {
+        "current_witness_rejections": 0,
+        "direct": 9,
+        "original_witness_rejections": 0,
+        "verdicts": 9
+      },
+      "exceptions": [],
+      "memo_sha256": "b428d5ecbb471c3b624fd2d4b12bb7ec025595a2eafd0f81cb4a27dd1cdf6314",
+      "original_revision": "bbf88fe65a3c9d64af9716eaa794262bf8f53dcc",
+      "review_receipt_sha256": "7ba50058a0a298b303e0bb5d7b241664fb05d1a8f90498c472f95f65edb30406",
+      "review_request_sha256": "e1fe7dcd8c545e39970ceb0a579db6cb519c866717d4690ba85490014f55d603",
+      "stage": "review.recheck"
+    },
+    {
+      "assignment": "nov26/paired-transfer-pilot/design-merger-2023-single/single",
+      "assignment_state": "complete",
+      "counts": {
+        "current_witness_rejections": 1,
+        "direct": 12,
+        "empty_items_marked_direct": 1,
+        "found_checked_calculation": 0,
+        "found_related_item": 1,
+        "old_reasons_confirmed_in_writer_request": 1,
+        "on_initial_review": 1,
+        "original_witness_rejections": 1,
+        "verdicts": 12,
+        "with_source_passage_leads": 1
+      },
+      "exceptions": [
+        {
+          "currently_located": false,
+          "item": "R6",
+          "item_empty": true,
+          "located_in_other_items": [],
+          "original_reason_passed_to_writer": true,
+          "original_rejected": true,
+          "repair_feedback": "No answer text rendered under R6. Related wording appears in base_case (P7, P6), mechanism (P4, P3, P2). Check the dated passages and answer R6 in its own scope. The next review needs exact words from R6.",
+          "witness_sha256": "fc6491d776b0cf037c484548d7bf82ea5db963a69a43c507412913659cb5746b"
+        }
+      ],
+      "memo_sha256": "b8bf21c4209843be5a7ef96a8dc38ac44865ec9efd17a8a72b028547c6c889f1",
+      "original_revision": "bbf88fe65a3c9d64af9716eaa794262bf8f53dcc",
+      "review_receipt_sha256": "2a7145e2134b4198e0a7ffbc76d3324492e5dc6ecc9f8b6a4b7471f8138de298",
+      "review_request_sha256": "9e8746859339a05f3e3656e33885c1e49f920f9ab0bf1de6417f58bb846c29f6",
+      "stage": "review.initial"
+    },
+    {
+      "assignment": "nov26/paired-transfer-pilot/design-merger-2023-single/single",
+      "assignment_state": "complete",
+      "counts": {
+        "current_witness_rejections": 0,
+        "direct": 12,
+        "original_witness_rejections": 0,
+        "verdicts": 12
+      },
+      "exceptions": [],
+      "memo_sha256": "e0881a0136acaaeb56006229d065cbf726ce5cc62f273625e858262d05a66bad",
+      "original_revision": "bbf88fe65a3c9d64af9716eaa794262bf8f53dcc",
+      "review_receipt_sha256": "964c94d132c692705d46b84bf30623fc01dc7e5343653fc399c8ee630f0a11d6",
+      "review_request_sha256": "a0487b7184e32c9df9577da3ad068abbf10a14ab90acd3eafed0a293a7c3a13a",
+      "stage": "review.recheck"
+    },
+    {
+      "assignment": "nov26/paired-transfer-pilot/design-merger-2023-team/team",
+      "assignment_state": "withheld",
+      "counts": {
+        "current_witness_rejections": 0,
+        "direct": 10,
+        "original_witness_rejections": 0,
+        "verdicts": 11
+      },
+      "exceptions": [],
+      "memo_sha256": "93ec1994641b59fae63282a6dc81e9f3cb45684d772389b494b7a1650d7d6bc2",
+      "original_revision": "bbf88fe65a3c9d64af9716eaa794262bf8f53dcc",
+      "review_receipt_sha256": "d33d07747f7a29be3e979c235ee4f0e8f915be9707662b25dbc50f2ec6a22e3b",
+      "review_request_sha256": "b1397a74819aa73c7654fb3ee82749206b7d29f1720c03e7fdc8f436d12a005e",
+      "stage": "review.initial"
+    },
+    {
+      "assignment": "nov26/paired-transfer-pilot/design-merger-2023-team/team",
+      "assignment_state": "withheld",
+      "counts": {
+        "current_witness_rejections": 0,
+        "direct": 9,
+        "original_witness_rejections": 0,
+        "verdicts": 11
+      },
+      "exceptions": [],
+      "memo_sha256": "a23c52e69b213d921255b2c76a53e4ec65a522fbbf91b9db2f75672890c47702",
+      "original_revision": "bbf88fe65a3c9d64af9716eaa794262bf8f53dcc",
+      "review_receipt_sha256": "2f507db06e631af879a605b8920ac299e2ef52be8f9b327e52280625c7d4f760",
+      "review_request_sha256": "7b18214ac71f3680ba9805540348ba3f0cf132f08557a6bcc57365c114b42741",
+      "stage": "review.recheck"
+    },
+    {
+      "assignment": "nov26/signed-second-confirmation-pilot/event-e37e8e609a5e/team",
+      "assignment_state": "withheld",
+      "counts": {
+        "current_witness_rejections": 0,
+        "direct": 11,
+        "original_witness_rejections": 0,
+        "verdicts": 11
+      },
+      "exceptions": [],
+      "memo_sha256": "df9a7a77e5aef8090c2e0b5dbf26d6e8bd60e1844504a04075a46d7523e1fec5",
+      "original_revision": "f5980f1d131b936ae7c4221799d0bdda26dbbaaf",
+      "review_receipt_sha256": "1791223a222a4f1d5b0a8012efde809ecccb6ea601a9e0b77098bb09f4d1c526",
+      "review_request_sha256": "8a1be593578d7232260ac66aa77bad1c15a557ad9f71cfc1ebac527438c70947",
+      "stage": "review.initial"
+    },
+    {
+      "assignment": "nov26/signed-second-confirmation-pilot/event-e37e8e609a5e/team",
+      "assignment_state": "withheld",
+      "counts": {
+        "current_witness_rejections": 0,
+        "direct": 11,
+        "original_witness_rejections": 0,
+        "verdicts": 11
+      },
+      "exceptions": [],
+      "memo_sha256": "8e323dffa75f41279652330d186e395d869d1a4afdd0272a3ab5a2912d6daf69",
+      "original_revision": "f5980f1d131b936ae7c4221799d0bdda26dbbaaf",
+      "review_receipt_sha256": "8fc5e049a02c82fc44bbc90ccb3a4c6b25f05ccf5c525e20a76b00087a5cf593",
+      "review_request_sha256": "6cf7499f89f6b312c224f515964ead5490c2e247e5d025fa7745b000ae92fa25",
+      "stage": "review.recheck"
+    },
+    {
+      "assignment": "nov26/transfer-pilot/airline/single",
+      "assignment_state": "withheld",
+      "counts": {
+        "current_witness_rejections": 1,
+        "direct": 9,
+        "empty_items_marked_direct": 0,
+        "found_checked_calculation": 0,
+        "found_related_item": 1,
+        "old_reasons_confirmed_in_writer_request": 1,
+        "on_initial_review": 1,
+        "original_witness_rejections": 1,
+        "verdicts": 10,
+        "with_source_passage_leads": 1
+      },
+      "exceptions": [
+        {
+          "currently_located": false,
+          "item": "R4",
+          "item_empty": false,
+          "located_in_other_items": [],
+          "original_reason_passed_to_writer": true,
+          "original_rejected": true,
+          "repair_feedback": "The review quotation does not match the rendered answer under R4. Related wording appears in R3 (P4, P3). Check the dated passages and answer R4 in its own scope. The next review needs exact words from R4.",
+          "witness_sha256": "e9894474d3071bf555727f9ffff4ce4efa7e90a22b0e17642455e4b38c7d34a2"
+        }
+      ],
+      "memo_sha256": "86e2f907c4582e8e950033f39dfb37313e09b38d71be3df0a27b028b07fe660a",
+      "original_revision": "478c90b2278b642d4c76e22d227c1f9d1223dad3",
+      "review_receipt_sha256": "7193e22b514a6983f0b202f9fa9e5c8787faf894a800d948cd4e5fbb7195a2c9",
+      "review_request_sha256": "91b0d8954564dc46391dc275ff8c2464249f4568f7bc78ba948e10560a8adedf",
+      "stage": "review.initial"
+    },
+    {
+      "assignment": "nov26/transfer-pilot/airline/single",
+      "assignment_state": "withheld",
+      "counts": {
+        "current_witness_rejections": 0,
+        "direct": 9,
+        "original_witness_rejections": 0,
+        "verdicts": 10
+      },
+      "exceptions": [],
+      "memo_sha256": "1c27f72ed1f81b3e39a1a602a2e643182b9dfd3f5d72fc255d483650e13e5607",
+      "original_revision": "478c90b2278b642d4c76e22d227c1f9d1223dad3",
+      "review_receipt_sha256": "a62f3f0c5e8a2dd1368506286b2b93466b017d4648764b084e394a8ffc6a8031",
+      "review_request_sha256": "11f4867fe89136304d4bf751b18f4264e85ba12ab36abb9ec7d1da53a2c411ed",
+      "stage": "review.recheck"
+    },
+    {
+      "assignment": "nov26/transfer-pilot/airline/team",
+      "assignment_state": "withheld",
+      "counts": {
+        "current_witness_rejections": 0,
+        "direct": 9,
+        "original_witness_rejections": 1,
+        "verdicts": 9
+      },
+      "exceptions": [
+        {
+          "currently_located": true,
+          "item": "R4",
+          "located_in_other_items": [],
+          "original_rejected": true,
+          "witness_sha256": "caa66dcf7db07bc3222bc6ddcbcb40b434aab8ef3af3ac2cd8c9992c83258ace"
+        }
+      ],
+      "memo_sha256": "2adc0e24602fa98b4d966b362eb1f05a6edef425af6a41a1fbeb1bb7ee716d6c",
+      "original_revision": "478c90b2278b642d4c76e22d227c1f9d1223dad3",
+      "review_receipt_sha256": "30db4e0a574b1e6451b5f03ad25958251fb7eb91d5766139a86ba36c0dc8e855",
+      "review_request_sha256": "12835e10c1dc5f807b2c25ebcde838b2834c51fb6c67f9b5d12209405a9b7c22",
+      "stage": "review.initial"
+    },
+    {
+      "assignment": "nov26/transfer-pilot/airline/team",
+      "assignment_state": "withheld",
+      "counts": {
+        "current_witness_rejections": 0,
+        "direct": 9,
+        "original_witness_rejections": 1,
+        "verdicts": 9
+      },
+      "exceptions": [
+        {
+          "currently_located": true,
+          "item": "R4",
+          "located_in_other_items": [],
+          "original_rejected": true,
+          "witness_sha256": "fc4275152168063284913deaadffd9c93cf8c8b0a66eae8b7f53a48ef030ba08"
+        }
+      ],
+      "memo_sha256": "292b70b736452d6e6981ebe5a170763a41775800be3672c87699d514e3dbf319",
+      "original_revision": "478c90b2278b642d4c76e22d227c1f9d1223dad3",
+      "review_receipt_sha256": "2cb334c42c3e9809303eaca28571fd770ec798effbc2c01f44dc459b6dd31ab9",
+      "review_request_sha256": "fde6c60819b83215084c8a9d84d8a73b4e6e4b9615083cfd20702a9d0a33abdc",
+      "stage": "review.recheck"
+    },
+    {
+      "assignment": "nov26/transfer-pilot/cpi/single",
+      "assignment_state": "withheld",
+      "counts": {
+        "current_witness_rejections": 2,
+        "direct": 9,
+        "empty_items_marked_direct": 2,
+        "found_checked_calculation": 0,
+        "found_related_item": 2,
+        "old_reasons_confirmed_in_writer_request": 2,
+        "on_initial_review": 2,
+        "original_witness_rejections": 3,
+        "verdicts": 10,
+        "with_source_passage_leads": 2
+      },
+      "exceptions": [
+        {
+          "currently_located": true,
+          "item": "R1",
+          "located_in_other_items": [],
+          "original_rejected": true,
+          "witness_sha256": "a0133c97fd3855d095ed4d28341d25bf344ff2edcb38413f4bfd63f904387935"
+        },
+        {
+          "currently_located": false,
+          "item": "R3",
+          "item_empty": true,
+          "located_in_other_items": [
+            "base_case"
+          ],
+          "original_reason_passed_to_writer": true,
+          "original_rejected": true,
+          "repair_feedback": "No answer text rendered under R3. Related wording appears in base_case (P1, P3). Check the dated passages and answer R3 in its own scope. The next review needs exact words from R3.",
+          "witness_sha256": "2d08a85e560d2c16e3ddfa0aab24361f76b7b41089a77d31c10178933d9eb917"
+        },
+        {
+          "currently_located": false,
+          "item": "R4",
+          "item_empty": true,
+          "located_in_other_items": [
+            "mechanism"
+          ],
+          "original_reason_passed_to_writer": true,
+          "original_rejected": true,
+          "repair_feedback": "No answer text rendered under R4. Related wording appears in mechanism (P1, P4). Check the dated passages and answer R4 in its own scope. The next review needs exact words from R4.",
+          "witness_sha256": "ff4c032fc3edbe6f1be1fed8bb5aabe5229d953e8f1ba608e6b0e47b8dd21b3d"
+        }
+      ],
+      "memo_sha256": "88ced8aa7944348149b5dd247e94db1653c0ef051e47ceda1225096732481ec8",
+      "original_revision": "478c90b2278b642d4c76e22d227c1f9d1223dad3",
+      "review_receipt_sha256": "8ce0e83c925d152e92c08a48c9889fb539f40939711488e3b683fa9809d66b5b",
+      "review_request_sha256": "1af9fc36e3fa03f7e7b580d9e93cfde59d6aeb09035dfcad6cd1445bbbf7d296",
+      "stage": "review.initial"
+    },
+    {
+      "assignment": "nov26/transfer-pilot/cpi/single",
+      "assignment_state": "withheld",
+      "counts": {
+        "current_witness_rejections": 0,
+        "direct": 9,
+        "original_witness_rejections": 1,
+        "verdicts": 10
+      },
+      "exceptions": [
+        {
+          "currently_located": true,
+          "item": "R1",
+          "located_in_other_items": [],
+          "original_rejected": true,
+          "witness_sha256": "c5b12b8fadfceecb7a8236d198bc1f00b566d57b7c8b7d1f47786fde880e142f"
+        }
+      ],
+      "memo_sha256": "9fe497d4cbb315852a8274333451e150d2a72a2360c28372f54011a6fd015469",
+      "original_revision": "478c90b2278b642d4c76e22d227c1f9d1223dad3",
+      "review_receipt_sha256": "1da273a36a96d69e9f71caf3ead08a1275704a0d0c67b0c73fc5efc2d77f0a90",
+      "review_request_sha256": "aad8c3a3d98ac74252ac2a67edfdec9058c483649ab0acb3db8cdf513d7b7c55",
+      "stage": "review.recheck"
+    },
+    {
+      "assignment": "nov26/transfer-pilot/cpi/team",
+      "assignment_state": "withheld",
+      "counts": {
+        "current_witness_rejections": 1,
+        "direct": 10,
+        "empty_items_marked_direct": 1,
+        "found_checked_calculation": 0,
+        "found_related_item": 1,
+        "old_reasons_confirmed_in_writer_request": 1,
+        "on_initial_review": 1,
+        "original_witness_rejections": 1,
+        "verdicts": 10,
+        "with_source_passage_leads": 1
+      },
+      "exceptions": [
+        {
+          "currently_located": false,
+          "item": "R3",
+          "item_empty": true,
+          "located_in_other_items": [
+            "base_case"
+          ],
+          "original_reason_passed_to_writer": true,
+          "original_rejected": true,
+          "repair_feedback": "No answer text rendered under R3. Related wording appears in base_case (P1, P3). Check the dated passages and answer R3 in its own scope. The next review needs exact words from R3.",
+          "witness_sha256": "e3b47e7594684285abd4e3d56c2ab4cb83d5c5150ea98b3afaa20bbc96c64766"
+        }
+      ],
+      "memo_sha256": "47eba7543e96e17b0b134c731a50a5a776f968da202a4f9816924191bc8a3372",
+      "original_revision": "478c90b2278b642d4c76e22d227c1f9d1223dad3",
+      "review_receipt_sha256": "391cdfc05140fdc8437226a1fae4a1cf987fdd772369364be2a55a05b67159d3",
+      "review_request_sha256": "2827072d20461f42962dd84f68ed80337a4dbdcf2bc5ef440f591b8cec9fe4fc",
+      "stage": "review.initial"
+    },
+    {
+      "assignment": "nov26/transfer-pilot/cpi/team",
+      "assignment_state": "withheld",
+      "counts": {
+        "current_witness_rejections": 0,
+        "direct": 10,
+        "original_witness_rejections": 1,
+        "verdicts": 10
+      },
+      "exceptions": [
+        {
+          "currently_located": true,
+          "item": "R1",
+          "located_in_other_items": [],
+          "original_rejected": true,
+          "witness_sha256": "6711b696cb81649edd6c77963b5b6214c59ad32bed38e1698e4b1be6cff5ba52"
+        }
+      ],
+      "memo_sha256": "65064a88acad75a3361e9c1f8fae2d9556951e83d16400ceb429aed5093c7e0d",
+      "original_revision": "478c90b2278b642d4c76e22d227c1f9d1223dad3",
+      "review_receipt_sha256": "67229cd2ba58be1650fdffd9ec9bb642f64ed87882e3125fc902b1321708542b",
+      "review_request_sha256": "5dfaea71f36dda06e90e0489e0c06e7ec4d8c2cd279466360bf8986d9b496730",
+      "stage": "review.recheck"
+    },
+    {
+      "assignment": "nov26/transfer-pilot/retail/single",
+      "assignment_state": "withheld",
+      "counts": {
+        "current_witness_rejections": 0,
+        "direct": 11,
+        "original_witness_rejections": 1,
+        "verdicts": 11
+      },
+      "exceptions": [
+        {
+          "currently_located": true,
+          "item": "R2",
+          "located_in_other_items": [],
+          "original_rejected": true,
+          "witness_sha256": "fdfdd507da54f64c253b1bcd74e6b43811aebd0641da8b5aaa99041ee93a2c47"
+        }
+      ],
+      "memo_sha256": "99f98ff8b7a4224a717eb3a189b7fa91e8586977a940910f2fa658a628572bfb",
+      "original_revision": "478c90b2278b642d4c76e22d227c1f9d1223dad3",
+      "review_receipt_sha256": "bfcd73b4d2555b600ebbe1d20716a1c6aaf4291f6c06ca10abb4ffa1d8398a8c",
+      "review_request_sha256": "4ebb5c6008d97a34cdee9463ad9db5f914045383916d34c044712c3b0d8a2cc7",
+      "stage": "review.initial"
+    },
+    {
+      "assignment": "nov26/transfer-pilot/retail/single",
+      "assignment_state": "withheld",
+      "counts": {
+        "current_witness_rejections": 0,
+        "direct": 11,
+        "original_witness_rejections": 0,
+        "verdicts": 11
+      },
+      "exceptions": [],
+      "memo_sha256": "be451c6cb26849ecd8f5431a8e9451f731bedf09fd9700ec1012b580c02e54bd",
+      "original_revision": "478c90b2278b642d4c76e22d227c1f9d1223dad3",
+      "review_receipt_sha256": "2b6f26c606c10fcc464b3cd488fdbcc0f246f5c8963df4a098afea5825c2cb56",
+      "review_request_sha256": "ebca1485aee2503da07a46032020143dd4515227e29a6d83b46f60f3513aa0e4",
+      "stage": "review.recheck"
+    },
+    {
+      "assignment": "nov26/transfer-pilot/retail/team",
+      "assignment_state": "withheld",
+      "counts": {
+        "current_witness_rejections": 0,
+        "direct": 10,
+        "original_witness_rejections": 0,
+        "verdicts": 11
+      },
+      "exceptions": [],
+      "memo_sha256": "da989799ec8bc001a75fd5170dfa51134d1b6200e4589549f65f82ce5c276fc9",
+      "original_revision": "478c90b2278b642d4c76e22d227c1f9d1223dad3",
+      "review_receipt_sha256": "14f7de7de74e4db622bd6c807457d65ae682cc1eb14c04c5d0924b5ac7c0a32a",
+      "review_request_sha256": "66f86f18e4e3402ef18edfa4af017c34f1e18f9bd4a72414549492aacea776e6",
+      "stage": "review.initial"
+    },
+    {
+      "assignment": "nov26/transfer-pilot/retail/team",
+      "assignment_state": "withheld",
+      "counts": {
+        "current_witness_rejections": 0,
+        "direct": 11,
+        "original_witness_rejections": 0,
+        "verdicts": 11
+      },
+      "exceptions": [],
+      "memo_sha256": "b568d85b23ba7e649910abdd7d7f4e53f8875ab63d8d97bb13980f2e1ca49a43",
+      "original_revision": "478c90b2278b642d4c76e22d227c1f9d1223dad3",
+      "review_receipt_sha256": "545a01a4e9551d8e8b2cb9719be13816c9951d2f3d93d3f5248ea8f3bac00c56",
+      "review_request_sha256": "8c1de04581b3073007c31be553f011677f2d09c5ce6d8ee67ee36c60481c9b6b",
+      "stage": "review.recheck"
+    },
+    {
+      "assignment": "nov26/unseeded-pilot/chip-tariff/team",
+      "assignment_state": "withheld",
+      "counts": {
+        "current_witness_rejections": 0,
+        "direct": 8,
+        "original_witness_rejections": 0,
+        "verdicts": 11
+      },
+      "exceptions": [],
+      "memo_sha256": "17ebd6b3d83db89ed7ef82b18a2b745538869f5ff80a8b964c291c6481a7a529",
+      "original_revision": "34c1b8df66a3f745bddb85e14d11688ad452adda",
+      "review_receipt_sha256": "d594c47d111609f8631b59f3af5044fd3c1bfa48659007c5a1b0d9dab5e0528c",
+      "review_request_sha256": "c902394b6821493a6f5abf1ba3e146606cdac5998c820c0544dff72f24e694be",
+      "stage": "review.initial"
+    },
+    {
+      "assignment": "nov26/unseeded-pilot/chip-tariff/team",
+      "assignment_state": "withheld",
+      "counts": {
+        "current_witness_rejections": 0,
+        "direct": 9,
+        "original_witness_rejections": 0,
+        "verdicts": 11
+      },
+      "exceptions": [],
+      "memo_sha256": "8eb11fa0185cec1a34102347a970abd51dd8d449295cc50114a8ecde457d9fc2",
+      "original_revision": "34c1b8df66a3f745bddb85e14d11688ad452adda",
+      "review_receipt_sha256": "0ec46cd78313492a1fbb4aeb81010410d3a568d17e55c1d00f94d02aadd6a7e1",
+      "review_request_sha256": "e560dfa10368003fd99be32a3db824e04f92a25f3010fd5ceebacc015d40e88f",
+      "stage": "review.recheck"
+    },
+    {
+      "assignment": "nov26/web-0e7bc6e54e1a8be44a392c1db5d10bd9b198eeb8d19e084b82a242553e684c23-pilot/bea-advance-2023q3/team",
+      "assignment_state": "complete",
+      "counts": {
+        "current_witness_rejections": 0,
+        "direct": 11,
+        "original_witness_rejections": 0,
+        "verdicts": 11
+      },
+      "exceptions": [],
+      "memo_sha256": "95985f92d6c945a965208c2a161c133a32fbf2c9d636d8402565bc0e148a5bac",
+      "original_revision": "a35280e02955a25d04141a5e0de5cd3f81fcbbe4",
+      "review_receipt_sha256": "2e4233c0e8c411312927622ef820b912db243ac493783c455db50d9480e66739",
+      "review_request_sha256": "3302951aa38e88acb0db12201a0978c0c90b78c923e0eabc62e4c7c83f0445b8",
+      "stage": "review.initial"
+    },
+    {
+      "assignment": "nov26/web-0e7bc6e54e1a8be44a392c1db5d10bd9b198eeb8d19e084b82a242553e684c23-pilot/bea-advance-2023q3/team",
+      "assignment_state": "complete",
+      "counts": {
+        "current_witness_rejections": 0,
+        "direct": 11,
+        "original_witness_rejections": 0,
+        "verdicts": 11
+      },
+      "exceptions": [],
+      "memo_sha256": "4d24728e383045671f050c9f6ef95ed97b9fe85a5457334cdbaf4670a2a5c0a3",
+      "original_revision": "a35280e02955a25d04141a5e0de5cd3f81fcbbe4",
+      "review_receipt_sha256": "58ec5a170d7a86bfe4dc4905139b3d818866dac810126e7d426a11a9f8d5f3e8",
+      "review_request_sha256": "bf91d4b4d442ca942aa282228a6bf77b5e2526c8c676343783db012c214d7bec",
+      "stage": "review.recheck"
+    },
+    {
+      "assignment": "nov26/web-0e7bc6e54e1a8be44a392c1db5d10bd9b198eeb8d19e084b82a242553e684c23-pilot/berkshire-2024q2/team",
+      "assignment_state": "withheld",
+      "counts": {
+        "current_witness_rejections": 0,
+        "direct": 7,
+        "original_witness_rejections": 0,
+        "verdicts": 9
+      },
+      "exceptions": [],
+      "memo_sha256": "1050ca299a3a10a4268eca4e523623ddacbfce676f81a21eb9ae20ae20a9dd19",
+      "original_revision": "a35280e02955a25d04141a5e0de5cd3f81fcbbe4",
+      "review_receipt_sha256": "b221db266e5201b94e6200f5a5f1b5a4799a6c8a29bbd28c579630b8ccb24022",
+      "review_request_sha256": "af3f3aacff1fccffd6cae4a3ccd2044b1a5042bf43610f202a84b5f76eef50d1",
+      "stage": "review.initial"
+    },
+    {
+      "assignment": "nov26/web-0e7bc6e54e1a8be44a392c1db5d10bd9b198eeb8d19e084b82a242553e684c23-pilot/berkshire-2024q2/team",
+      "assignment_state": "withheld",
+      "counts": {
+        "current_witness_rejections": 0,
+        "direct": 8,
+        "original_witness_rejections": 0,
+        "verdicts": 9
+      },
+      "exceptions": [],
+      "memo_sha256": "bb9751eb757bab34c17d87af4729d159f537186dbde7c5accf32e5c46289857b",
+      "original_revision": "a35280e02955a25d04141a5e0de5cd3f81fcbbe4",
+      "review_receipt_sha256": "d524cb9199e9129f6991b03fdd25fbbd8dbff07fd034b57abe01fa3ac3e81ff4",
+      "review_request_sha256": "dad464f88465f7077d696dcaa37745c64fc33149eb588f38fa20e68e4ff85328",
+      "stage": "review.recheck"
+    },
+    {
+      "assignment": "nov26/web-pilot/bea-advance-2023q3/team",
+      "assignment_state": "withheld",
+      "counts": {
+        "current_witness_rejections": 0,
+        "direct": 7,
+        "original_witness_rejections": 0,
+        "verdicts": 11
+      },
+      "exceptions": [],
+      "memo_sha256": "b0f7ad8c9b4985ac0d55d35b5fbd560187d54470abea33e3204b81af5968f026",
+      "original_revision": "5bf224fb74549a519698faa64f03b79e92eb1723",
+      "review_receipt_sha256": "10156f8f373725469c665b2ba1357ad81f4bf3b13cc0085f0316cf79d8cd27d9",
+      "review_request_sha256": "4a78c46b3d460aabfb96f0c8606fcdfe5a64bff87255985307078c9ee2b4f502",
+      "stage": "review.initial"
+    },
+    {
+      "assignment": "nov26/web-pilot/bea-advance-2023q3/team",
+      "assignment_state": "withheld",
+      "counts": {
+        "current_witness_rejections": 0,
+        "direct": 10,
+        "original_witness_rejections": 0,
+        "verdicts": 11
+      },
+      "exceptions": [],
+      "memo_sha256": "4d9bac1bd12d2f1a09e5147bb89c32b1e9551cdda345afbd3848daf512775882",
+      "original_revision": "5bf224fb74549a519698faa64f03b79e92eb1723",
+      "review_receipt_sha256": "18b489b90cf33eb11f9aa99d92f22463007c2c9fb1d61f1210f3b70da8b9c4f0",
+      "review_request_sha256": "c0e53d23b28562e11805d7f3c83fa53ec86329da30f1b75b295a7dc67c47379f",
+      "stage": "review.recheck"
+    },
+    {
+      "assignment": "paired/bea-advance-2023q3/single",
+      "assignment_state": "failed",
+      "counts": {
+        "current_witness_rejections": 1,
+        "direct": 5,
+        "empty_items_marked_direct": 1,
+        "found_checked_calculation": 0,
+        "found_related_item": 1,
+        "on_initial_review": 1,
+        "original_witness_rejections": 1,
+        "verdicts": 12,
+        "with_source_passage_leads": 0
+      },
+      "exceptions": [
+        {
+          "currently_located": false,
+          "item": "mechanism",
+          "item_empty": true,
+          "located_in_other_items": [
+            "R5"
+          ],
+          "original_rejected": true,
+          "repair_feedback": "No answer text rendered under mechanism. Related wording appears in R5. Check the dated passages and answer mechanism in its own scope. The next review needs exact words from mechanism.",
+          "witness_sha256": "d5c1151c646cef062cfc66f9924ef7351ebc23ce8fe82e2f8b2e7b5e68a2afb8"
+        }
+      ],
+      "memo_sha256": "4788f4510cb213081aee0f61311c6c0bb133dfb456a7615091203fcc62eb3959",
+      "original_revision": "9482eec491cb0f42765d5f6a738d2f8fc54978b4",
+      "review_receipt_sha256": "19a7784e9592dcd55d4e4e8eca94ad55986f8bfc9bd4b25657eb8d21a24576aa",
+      "review_request_sha256": "2e6a7be69b13241a61b744aa5677b958faf811f382f81ef0791d68f6060be3a9",
+      "stage": "review.initial"
+    },
+    {
+      "assignment": "paired/bea-advance-2023q3/team",
+      "assignment_state": "withheld",
+      "counts": {
+        "current_witness_rejections": 1,
+        "direct": 9,
+        "empty_items_marked_direct": 1,
+        "found_checked_calculation": 0,
+        "found_related_item": 1,
+        "old_reasons_confirmed_in_writer_request": 1,
+        "on_initial_review": 1,
+        "original_witness_rejections": 1,
+        "verdicts": 10,
+        "with_source_passage_leads": 0
+      },
+      "exceptions": [
+        {
+          "currently_located": false,
+          "item": "R4",
+          "item_empty": true,
+          "located_in_other_items": [
+            "R3"
+          ],
+          "original_reason_passed_to_writer": true,
+          "original_rejected": true,
+          "repair_feedback": "No answer text rendered under R4. Related wording appears in R3. Check the dated passages and answer R4 in its own scope. The next review needs exact words from R4.",
+          "witness_sha256": "2dfcf5ff4ee843cbdeec277e8b61c56bc0f25f098e105e375c0fbd390b091ac1"
+        }
+      ],
+      "memo_sha256": "1a2a6c672247530b7492672ce9a685963f175a2d88bd7217225ffb8f3cd35c05",
+      "original_revision": "9482eec491cb0f42765d5f6a738d2f8fc54978b4",
+      "review_receipt_sha256": "76519cc47d9846037020899ae091ead117f5a34cdf43ab39b53c75e6dec81633",
+      "review_request_sha256": "5e2570ef81b7f1c80721a1abe1cf3c7c3339925f210423a3049960746bb42db9",
+      "stage": "review.initial"
+    },
+    {
+      "assignment": "paired/bea-advance-2023q3/team",
+      "assignment_state": "withheld",
+      "counts": {
+        "current_witness_rejections": 0,
+        "direct": 9,
+        "original_witness_rejections": 0,
+        "verdicts": 11
+      },
+      "exceptions": [],
+      "memo_sha256": "184ed907575b5e7f3fe0ecd4c43821b8b88f9739576735bb1c94b118f5b5940c",
+      "original_revision": "9482eec491cb0f42765d5f6a738d2f8fc54978b4",
+      "review_receipt_sha256": "f498531a92fe472bf1cc4be332cdd4a6d6064311c8dc08ebe9f538c6592eb8cb",
+      "review_request_sha256": "8ffea991c5a4d118777f200119dabc4bd92c6325069ea00cf7f0188b6ea68e26",
+      "stage": "review.recheck"
+    },
+    {
+      "assignment": "paired/berkshire-2024q2/single",
+      "assignment_state": "failed",
+      "counts": {
+        "current_witness_rejections": 1,
+        "direct": 4,
+        "empty_items_marked_direct": 1,
+        "found_checked_calculation": 0,
+        "found_related_item": 1,
+        "on_initial_review": 1,
+        "original_witness_rejections": 1,
+        "verdicts": 11,
+        "with_source_passage_leads": 1
+      },
+      "exceptions": [
+        {
+          "currently_located": false,
+          "item": "horizon",
+          "item_empty": true,
+          "located_in_other_items": [
+            "R5"
+          ],
+          "original_rejected": true,
+          "repair_feedback": "No answer text rendered under horizon. Related wording appears in R5 (P3). Check the dated passages and answer horizon in its own scope. The next review needs exact words from horizon.",
+          "witness_sha256": "6307367e88af451a0cf30d4b7da353e32b77dbc9fe1758237e1cb382d0ce7f98"
+        }
+      ],
+      "memo_sha256": "d3cb9b6c69418ce9e92ebdcae2588688a2cde89a35d1100f7dc06ad920ac8cf8",
+      "original_revision": "9482eec491cb0f42765d5f6a738d2f8fc54978b4",
+      "review_receipt_sha256": "cb689bc706fa215d40c457fe7586ea9064114aa80befc743fff0c81e2e215ce7",
+      "review_request_sha256": "cf482c92a396f24ee24e2a7b2e9631769c7072a865187cb8c47289e92205db4b",
+      "stage": "review.initial"
+    },
+    {
+      "assignment": "paired/berkshire-2024q2/team",
+      "assignment_state": "withheld",
+      "counts": {
+        "current_witness_rejections": 0,
+        "direct": 5,
+        "original_witness_rejections": 0,
+        "verdicts": 9
+      },
+      "exceptions": [],
+      "memo_sha256": "47a28f323e8fa64121f41f49a6befaae2e452279ca648e827fc4bb77159e7f6e",
+      "original_revision": "9482eec491cb0f42765d5f6a738d2f8fc54978b4",
+      "review_receipt_sha256": "671ce3b70090ba1b92a06126d30f21f8c9d7d9b2f4e9a4e07721b1c9bc28515a",
+      "review_request_sha256": "14a49e5dc4ff56f5974099519962b19f5034a33c60264b93f5c724a1c5c0d1c4",
+      "stage": "review.initial"
+    },
+    {
+      "assignment": "paired/berkshire-2024q2/team",
+      "assignment_state": "withheld",
+      "counts": {
+        "current_witness_rejections": 1,
+        "direct": 4,
+        "empty_items_marked_direct": 1,
+        "found_checked_calculation": 0,
+        "found_related_item": 1,
+        "on_initial_review": 0,
+        "original_witness_rejections": 1,
+        "verdicts": 10,
+        "with_source_passage_leads": 1
+      },
+      "exceptions": [
+        {
+          "currently_located": false,
+          "item": "alternative",
+          "item_empty": true,
+          "located_in_other_items": [
+            "R4"
+          ],
+          "original_rejected": true,
+          "repair_feedback": "No answer text rendered under alternative. Related wording appears in R4 (P4). Check the dated passages and answer alternative in its own scope. The next review needs exact words from alternative.",
+          "witness_sha256": "369a3ea42146df7bc838f21ec35412ec4bb5e5f16651cc5afcacca5503658bd6"
+        }
+      ],
+      "memo_sha256": "6e9aad92ac2314a0b68ae23aece9bc476583d9b76b2ef880701b6db26862f6a6",
+      "original_revision": "9482eec491cb0f42765d5f6a738d2f8fc54978b4",
+      "review_receipt_sha256": "8e2de50dfe5326fda1fcaa7f084ef7142f7d8e10a29bbcdc5def99d1e784ca63",
+      "review_request_sha256": "087ee2ca5b41de08cff36d9ad295e8006dae2b0f0ca0ccdbc41417e5b0201b37",
+      "stage": "review.recheck"
+    },
+    {
+      "assignment": "paired/fomc-2024sep/single",
+      "assignment_state": "withheld",
+      "counts": {
+        "current_witness_rejections": 0,
+        "direct": 9,
+        "original_witness_rejections": 0,
+        "verdicts": 12
+      },
+      "exceptions": [],
+      "memo_sha256": "ae650ad8af398b6bf63b5f6f58f8ca70ace9c8622d779e75b5953a3403fc73da",
+      "original_revision": "9482eec491cb0f42765d5f6a738d2f8fc54978b4",
+      "review_receipt_sha256": "f7398b8519a50767756d9c6d81f98a59de31a66b2e76d64e59f928350a98712c",
+      "review_request_sha256": "464549f8db304152679ce9b3701ad2c621c6b5456250b30d715b8e5b3621656d",
+      "stage": "review.initial"
+    },
+    {
+      "assignment": "paired/fomc-2024sep/single",
+      "assignment_state": "withheld",
+      "counts": {
+        "current_witness_rejections": 0,
+        "direct": 9,
+        "original_witness_rejections": 0,
+        "verdicts": 12
+      },
+      "exceptions": [],
+      "memo_sha256": "e9ca834d93742c989bc6ec23d0f92bf94f9483be9bd6c4da1f69fcde4bf4e49f",
+      "original_revision": "9482eec491cb0f42765d5f6a738d2f8fc54978b4",
+      "review_receipt_sha256": "afb9e1f7412401b2c8d8f99c5ab36f42dcedd4e99c1deae6f19c5896e771ce78",
+      "review_request_sha256": "e98e7f1432a1885301156ee8d0a6e68ae29983b33d2dda685d4bf1e2e5c49fab",
+      "stage": "review.recheck"
+    },
+    {
+      "assignment": "paired/fomc-2024sep/team",
+      "assignment_state": "withheld",
+      "counts": {
+        "current_witness_rejections": 0,
+        "direct": 12,
+        "original_witness_rejections": 1,
+        "verdicts": 12
+      },
+      "exceptions": [
+        {
+          "currently_located": true,
+          "item": "R7",
+          "located_in_other_items": [],
+          "original_rejected": true,
+          "witness_sha256": "d5e678b50a99345d7604460d162f425ba6b8e3b8fbd05849da40358e456b3805"
+        }
+      ],
+      "memo_sha256": "02ddf782a470ff5a9ba8b1fae7321db4b5b9c0788d2185ea8b3ca2de36a80381",
+      "original_revision": "9482eec491cb0f42765d5f6a738d2f8fc54978b4",
+      "review_receipt_sha256": "866533bd309760870b786eb6092f0bbed8e2e4f6f2d543fe68f6edaf3df24a3c",
+      "review_request_sha256": "927ff0074b159d1ffd0e805f7372e8265252198516407320ac63d3c4e871e44f",
+      "stage": "review.initial"
+    },
+    {
+      "assignment": "paired/fomc-2024sep/team",
+      "assignment_state": "withheld",
+      "counts": {
+        "current_witness_rejections": 0,
+        "direct": 12,
+        "original_witness_rejections": 0,
+        "verdicts": 12
+      },
+      "exceptions": [],
+      "memo_sha256": "7ebb1384ce64d214d04517e10fabb8c76dee6cb7eebd3a6c170045b206bf703f",
+      "original_revision": "9482eec491cb0f42765d5f6a738d2f8fc54978b4",
+      "review_receipt_sha256": "00706755f9bd6ec9a65290fdd29f1f32b587655cdedd251280a14266faa4651c",
+      "review_request_sha256": "0ec7caa56f3f8d3e3de7a70d41dbf2ec6dc5176820f6bbd59ea0e1cf9b04259d",
+      "stage": "review.recheck"
+    },
+    {
+      "assignment": "paired/nintendo-2024h1/single",
+      "assignment_state": "failed",
+      "counts": {
+        "current_witness_rejections": 1,
+        "direct": 9,
+        "empty_items_marked_direct": 1,
+        "found_checked_calculation": 1,
+        "found_related_item": 0,
+        "on_initial_review": 1,
+        "original_witness_rejections": 1,
+        "verdicts": 11,
+        "with_source_passage_leads": 1
+      },
+      "exceptions": [
+        {
+          "currently_located": false,
+          "item": "R3",
+          "item_empty": true,
+          "located_in_other_items": [],
+          "original_rejected": true,
+          "repair_feedback": "No answer text rendered under R3. The quotation is from checked calculation C4 (P18, P21). Consult its inputs for this answer. Check the dated passages and answer R3 in its own scope. The next review needs exact words from R3.",
+          "witness_sha256": "eef7ecaaf4d734dd2984a126c184161c6ea997c3aac61d20a573a1a951a03a03"
+        }
+      ],
+      "memo_sha256": "5fa62bbd867798517508262ee76562c1dcbd4c5d56f9cda6b31d0a12ecc52629",
+      "original_revision": "9482eec491cb0f42765d5f6a738d2f8fc54978b4",
+      "review_receipt_sha256": "c41de04449463db50bf292680ac791460d4c0047c2289c21b4359eb149db4373",
+      "review_request_sha256": "ea249e1028415fb1c3ff2024849b93d72bca05f7f56234cd37a583626212595f",
+      "stage": "review.initial"
+    },
+    {
+      "assignment": "paired/nintendo-2024h1/team",
+      "assignment_state": "complete",
+      "counts": {
+        "current_witness_rejections": 0,
+        "direct": 8,
+        "original_witness_rejections": 0,
+        "verdicts": 9
+      },
+      "exceptions": [],
+      "memo_sha256": "ba2d22d708b908d406e926ec7bd0221e73bc156c7d89b368cfff16e1f0b0edc1",
+      "original_revision": "9482eec491cb0f42765d5f6a738d2f8fc54978b4",
+      "review_receipt_sha256": "3119a8ff0fb5ab32594a0f5eb3a591b844610fd1a146519d2195f7c436aa5aae",
+      "review_request_sha256": "7c2738ec425a8a7ff90cf32f2904a9130ec578a63f92e009438a7ac16c012911",
+      "stage": "review.initial"
+    },
+    {
+      "assignment": "paired/nintendo-2024h1/team",
+      "assignment_state": "complete",
+      "counts": {
+        "current_witness_rejections": 0,
+        "direct": 10,
+        "original_witness_rejections": 0,
+        "verdicts": 10
+      },
+      "exceptions": [],
+      "memo_sha256": "adeef31df5448de5853e0c422e1a313d80d55dc172451de191cb64eb5a964dbd",
+      "original_revision": "9482eec491cb0f42765d5f6a738d2f8fc54978b4",
+      "review_receipt_sha256": "d7348a6bcce12b3141a708c097841f06e50c3aed136fd61066d7aa44d2f5ba64",
+      "review_request_sha256": "23acfbe4924b4f4539263d13545347c83e716bc2f8127ffd466ced78191f1b3f",
+      "stage": "review.recheck"
+    }
+  ],
+  "counts": {
+    "current_witness_rejections": 15,
+    "direct": 436,
+    "empty_items_marked_direct": 13,
+    "found_checked_calculation": 1,
+    "found_related_item": 14,
+    "old_reasons_confirmed_in_writer_request": 10,
+    "on_initial_review": 13,
+    "original_witness_rejections": 22,
+    "verdicts": 497,
+    "with_source_passage_leads": 13
+  },
+  "ledger_revision": "416ce50f0df3f5916603d1fb940c6923bac559e7",
+  "ledger_sha256": "3d4f7e3a7cbe092bd4265eb43a746403329d33380d1d6b4e98416e88b7322ca5",
+  "official_score": false,
+  "reviews": 47,
+  "scope": "Replays the exact texts and receipts for every completed primary independent review in the sealed campaign, including reviewed drafts from later-failed assignments. New feedback is computed on the original inputs. No draft is regenerated or regraded.",
+  "sealed_assignments": 52
+}

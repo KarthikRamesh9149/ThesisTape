@@ -12,7 +12,7 @@
       "launcher_would_accept": false,
       "pool_usd": "67.50",
       "registered_questions": 400,
-      "registration": "04743d545d25aaf8219ab3b7a520e483a109974c6f71d0958b354931ca74fa69",
+      "registration": "9f432dfebee33111255d627a521a84f3f12d75882b959520ccaf70399dea0ba0",
       "scenario_credits_usd": "0.0136161",
       "scenario_run_authorization_usd": "0"
     },
@@ -22,7 +22,7 @@
       "launcher_would_accept": false,
       "pool_usd": "70",
       "registered_questions": 400,
-      "registration": "6ce55d543b5221537ba9f9c2564e7b7721db10aa63761575d16513156d2ffbf7",
+      "registration": "27fc02a5f31645ae5686b8e52c5932fa7d8e964aae8586b58dae0a3ef99e9184",
       "scenario_credits_usd": "73",
       "scenario_run_authorization_usd": "70"
     },
@@ -32,7 +32,7 @@
       "launcher_would_accept": true,
       "pool_usd": "67.50",
       "registered_questions": 400,
-      "registration": "04743d545d25aaf8219ab3b7a520e483a109974c6f71d0958b354931ca74fa69",
+      "registration": "9f432dfebee33111255d627a521a84f3f12d75882b959520ccaf70399dea0ba0",
       "scenario_credits_usd": "73",
       "scenario_run_authorization_usd": "67.50"
     },
@@ -42,7 +42,7 @@
       "launcher_would_accept": false,
       "pool_usd": "70",
       "registered_questions": 400,
-      "registration": "6ce55d543b5221537ba9f9c2564e7b7721db10aa63761575d16513156d2ffbf7",
+      "registration": "27fc02a5f31645ae5686b8e52c5932fa7d8e964aae8586b58dae0a3ef99e9184",
       "scenario_credits_usd": "75",
       "scenario_run_authorization_usd": "70"
     }
