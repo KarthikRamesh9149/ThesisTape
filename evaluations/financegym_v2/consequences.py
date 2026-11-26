@@ -35,6 +35,15 @@ PROSPECT = re.compile(
     r"(?:buyout|takeover|transaction|recovery|upside|downside) potential|conditional on|whether .{0,40}can)\b",
     re.IGNORECASE,
 )
+CONTINGENT_EVENT = re.compile(
+    r"\b(?:closing|deal|transaction|completion|approval) (?:certainty|chances?|probability)\b"
+    r"|\b(?:depend(?:s)? on|hinge(?:s)? on|contingent on)\b[^?;]{0,100}?"
+    r"\b(?:whether|succeeding|achieving|obtaining|securing|receiving|closing|being approved)\b",
+    re.IGNORECASE,
+)
+DIRECTIONAL_VERB = re.compile(
+    r"^(?:offset|strengthen|threaten|undermine|weaken|improve)", re.IGNORECASE
+)
 FUTURE_YEAR = re.compile(
     r"\b(?:by|through|into|for|in|projected|expected|FY)\s*(?:early |mid[- ]|late |FY\s*)?(20\d{2})\b",
     re.IGNORECASE,
@@ -57,7 +66,10 @@ def _focus(part, cutoff):
     main = CONTEXT.split(part, maxsplit=1)[0].strip()
     ask = POLITE.sub("", main)
     effect = EFFECT.search(ask)
-    target = ask[effect.end() :].strip(" ,") if effect else ask
+    target = ask
+    if effect:
+        start = effect.start() if DIRECTIONAL_VERB.match(effect[0]) else effect.end()
+        target = ask[start:].strip(" ,")
     if not target:
         target = ask
     future_year = any(int(m[1]) > int(cutoff[:4]) for m in FUTURE_YEAR.finditer(target))
@@ -86,7 +98,7 @@ def _focus(part, cutoff):
         return ""
     if ATTRIBUTION.search(ask):
         return ""
-    if forecasting.EXPLICIT.search(ask) or signpost:
+    if forecasting.EXPLICIT.search(ask) or signpost or CONTINGENT_EVENT.search(ask):
         return target
     if re.search(r"\b(?:mean|signal|imply|implies) for\b", ask, re.IGNORECASE):
         return target

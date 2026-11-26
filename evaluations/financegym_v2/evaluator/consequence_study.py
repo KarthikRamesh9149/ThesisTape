@@ -25,7 +25,7 @@ def samples(path):
         key=lambda r: hashlib.sha256(
             ("thesistape-forward-routing-1/" + r["task_id"]).encode()
         ).hexdigest(),
-    )[:72]
+    )[:120]
 
 
 def input_needs(task, saved):
@@ -49,14 +49,22 @@ def covered(phrase, routes):
 
 def study(path, split, saved=None):
     samples_ = samples(path)
-    rows = samples_[:24] if split == "development" else samples_[24:72]
+    selections = {
+        "development": slice(24),
+        "validation": slice(24, 72),
+        "confirmation": slice(72, 120),
+    }
+    rows = samples_[selections[split]]
     if saved is not None:
         rows = rows[:24]
         if split != "validation" or set(saved) != {r["task_id"] for r in rows}:
             raise ValueError("Planner enrolment differs from the registered questions")
+    label_file = (
+        "confirmation-labels.json" if split == "confirmation" else "labels.json"
+    )
     labels = {
         r["task_id"]: r
-        for r in json.loads((DATA / "labels.json").read_text())
+        for r in json.loads((DATA / label_file).read_text())
         if r["split"] == split
     }
     values, counts = [], {"original": Counter(), "candidate": Counter()}
@@ -90,7 +98,7 @@ def study(path, split, saved=None):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("questions", type=Path)
-    parser.add_argument("split", choices=("development", "validation"))
+    parser.add_argument("split", choices=("development", "validation", "confirmation"))
     parser.add_argument("--plans", type=Path)
     args = parser.parse_args()
     plans = json.loads(args.plans.read_text()) if args.plans else None

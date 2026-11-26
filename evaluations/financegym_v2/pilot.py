@@ -38,6 +38,7 @@ def registration():
             "calculations.py",
             "operand_units.py",
             "coverage.py",
+            "consequences.py",
             "__main__.py",
             "evidence.py",
             "filing_pages.py",

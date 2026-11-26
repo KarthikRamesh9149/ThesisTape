@@ -62,6 +62,21 @@ class ConsequenceTests(unittest.TestCase):
         self.assertIn("R1", route(q, q, cutoff="2024-01-01"))
         self.assertEqual(route(q, q, cutoff="2027-01-01"), {})
 
+    def test_uncertain_event_and_directional_verb_keep_their_target(self):
+        q = "Can extra lease revenue offset the margin lost on vacant malls?"
+        self.assertIn("offset the margin", route(q, q)["R1"])
+        q = "To what extent does valuation depend on the company securing approval next spring?"
+        self.assertEqual(
+            set(route(q, "the company securing approval", "valuation")), {"R1"}
+        )
+        q = "How do these flows inform deal closing certainty?"
+        self.assertIn("closing certainty", route(q, q)["R1"])
+        for q in [
+            "What did management report about closing certainty?",
+            "How does valuation depend on the current tax rate?",
+        ]:
+            self.assertEqual(route(q, q), {})
+
     def test_researcher_writer_and_independent_review_receive_the_same_requested_effect(
         self,
     ):
