@@ -456,7 +456,9 @@ class PublicGateway:
         source = job.query if issuer_releases.quarter(job.query) else self.task.question
         period = issuer_releases.quarter(source)
         financial = issuer_releases.METRICS.search(text) or re.search(
-            r"\b(?:assets?|cash|debt|equity|EPS|capital expenditure|R&D)\b", text, re.I
+            r"\b(?:assets?|cash|debt|equity|EPS|capital expenditure|R&D)\b",
+            text,
+            re.IGNORECASE,
         )
         if not period or not financial or not job.titles:
             return []
