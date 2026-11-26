@@ -4,10 +4,10 @@ import re
 
 from scripts.focused_archive import terms
 
-ASK = r"(?:what|which|how|when|where|why|who(?:se)?|whether|can|did|does|do|is|are|will|would|should|compare|contrast|explain|estimate|calculate|quantify|identify|describe|assess|evaluate|discuss|give|state|name|include|provide|analy[sz]e|outline|predict)"
+ASK = r"(?:to what (?:extent|degree)|under what|by how much|what|which|how|when|where|why|who(?:se)?|whether|can|did|does|do|is|are|will|would|should|compare|contrast|explain|estimate|calculate|quantify|identify|describe|assess|evaluate|discuss|give|state|name|include|provide|analy[sz]e|outline|predict)"
 # Actions may occur in either case, including after a numbered or bulleted list.
 BOUNDARY = re.compile(
-    rf"[?;]\s*|(?<!\b[A-Z])(?<!\b[A-Z][a-z])\.\s+(?=[A-Z])|,\s*(?=(?i:(?:and\s+)?{ASK})\b)|\s+(?i:and)\s+(?=(?i:{ASK})\b)"
+    rf"[?;]\s*|(?<!\b[A-Z])(?<!\b[A-Z][a-z])\.\s+(?=[A-Z])|[,:]\s*(?=(?i:(?:and\s+)?{ASK})\b)|[–—]\s*(?=(?i:(?!which\b|who(?:se)?\b){ASK})\b)|\s+(?i:and)\s+(?=(?i:{ASK})\b)"
 )
 START = re.compile(rf"^(?:(?:and|also|please)\s+)*(?:{ASK})\b", re.IGNORECASE)
 INSTRUCTION = re.compile(
@@ -58,12 +58,101 @@ def paired_metrics(clause):
     return [value for pair in PAIRED.findall(clause) for value in pair]
 
 
+# Two outcomes of the same predicate can need different evidence. Only split direct
+# objects. A conjunction in a subject, relational phrase, or company name is ambiguous.
+_EFFECT = re.compile(
+    r"\b(?:affect|impact|influence|alter|shape|threaten|undermine|weaken|strengthen)s?\s+",
+    re.IGNORECASE,
+)
+_CONTEXT = re.compile(
+    r"[,;:?!—–]|\s+(?:given|considering|while|amid(?:st)?|as (?:it|they|the company)|in light of)\b",
+    re.IGNORECASE,
+)
+_RELATION = re.compile(
+    r"\b(?:between|of|for|with|from|in|into|on|to|towards?|across|through|over|versus|including|such as|will|would|could|should)\b",
+    re.IGNORECASE,
+)
+
+
+_OUTCOME = re.compile(
+    r"\b(?:ab(?:ility|ilities)|allocations?|bandwidth|budgets?|capacit(?:y|ies)|capital|cash flows?|"
+    r"competiti(?:ve|on)|confidence|costs?|debt|demands?|dynamics?|earnings|exposures?|"
+    r"financ(?:e|ing|ial)|forecasts?|growth|guidance|income|investments?|leverag(?:e|ing)|"
+    r"liabilit(?:y|ies)|liquidity|margins?|outcomes?|outlooks?|performances?|position(?:s|ing)?|"
+    r"prices?|pricing|profit(?:s|ability)?|projections?|ratings?|recover(?:y|ies)|"
+    r"resilien(?:ce|cy)|returns?|revenues?|risks?|sales|shares?|stabilit(?:y|ies)|"
+    r"standings?|strateg(?:y|ies|ic)|targets?|timelines?|trajector(?:y|ies)|valu(?:e|ation)s?|"
+    r"viabilit(?:y|ies)|volatilit(?:y|ies)|yields?)\b",
+    re.IGNORECASE,
+)
+
+
+_RELATIVE_VERB = re.compile(
+    r"which\s+(?:(?:has|have|had|was|were)\s+(?:\w+ed|been|hit|risen|fallen|grown)"
+    r"|hit|fell|rose|grew|reported|generated)\b",
+    re.IGNORECASE,
+)
+
+
+def question_parts(text):
+    start = 0
+    for separator in BOUNDARY.finditer(text):
+        # A relative clause supplies context inside an existing question. An explicit
+        # "and which" or a question following a preamble still starts its own request.
+        if (
+            separator.group().strip() == ","
+            and START.match(text[start:].lstrip())
+            and _RELATIVE_VERB.match(text, separator.end())
+        ):
+            continue
+        yield text[start : separator.start()]
+        start = separator.end()
+    yield text[start:]
+
+
+def outcome_pair(clause):
+    matches = list(_EFFECT.finditer(clause))
+    if len(matches) != 1 or not re.match(
+        r"(?:how|to what (?:extent|degree))\b", clause, re.IGNORECASE
+    ):
+        return []
+    tail = clause[matches[0].end() :]
+    objects = _CONTEXT.split(tail, maxsplit=1)[0].strip()
+    parts = re.split(r"\s+and\s+", objects, flags=re.IGNORECASE)
+    if (
+        len(parts) != 2
+        or _RELATION.search(parts[0])
+        or parts[0].count("(") != parts[0].count(")")
+    ):
+        return []
+    # Keep qualifying context attached to the question. The locator must be an
+    # original substring so that planner and reviewer contracts remain reproducible.
+    parts[1] = re.split(
+        r"\s+(?:given|relative to|as part of)\b",
+        parts[1],
+        maxsplit=1,
+        flags=re.IGNORECASE,
+    )[0]
+    if any(
+        not _OUTCOME.search(part)
+        or len(terms(part)) < 2
+        or len(part) > 115
+        or re.fullmatch(METRIC, part, re.IGNORECASE)
+        for part in parts
+    ):
+        return []
+    return parts
+
+
 def request_text(clause, question):
     if re.fullmatch(METRIC, clause, re.IGNORECASE):
         return (
             f"Give the reported figure for {clause} requested in the original question.",
             f"{question} {clause}",
         )
+    if not START.search(clause):
+        # Searching for a noun phrase alone loses the company and historical event.
+        return f"Explain the requested effect on {clause}.", f"{clause}. {question}"
     return (clause if len(clause) >= 10 else "Explain " + clause), (
         clause if len(clause) >= 5 else "Explain " + clause
     )
@@ -72,12 +161,12 @@ def request_text(clause, question):
 def clauses(question):
     text = " ".join(question.split())
     found = []
-    for part in BOUNDARY.split(text):
+    for part in question_parts(text):
         part = re.sub(
             r"^(?:(?:and|also|please)\s+)+", "", part.strip(" ,?;"), flags=re.IGNORECASE
         )
         if START.search(part) and not INSTRUCTION.search(part) and len(part) >= 3:
-            found.extend(paired_metrics(part) or [part])
+            found.extend(paired_metrics(part) or outcome_pair(part) or [part])
     return list(dict.fromkeys(found))
 
 
