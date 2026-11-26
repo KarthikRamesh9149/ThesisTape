@@ -226,11 +226,12 @@ def needs_for(task, plan):
     return needs
 
 
-RATE = r"(?:%|percentage points?|percent|basis points?|bps?)"
-UNIT = rf"(?:{CURRENCY}|{SCALE}|{RATE})(?![a-z])"
+RATE = r"(?:%|percentage points?|per[ -]cent|percent|pct\.?|basis points?|bps?)"
+UNIT = rf"(?:{CURRENCY}|{SCALE}|bn|mn|tn|{RATE})(?![a-z])"
 UNITS = re.compile(rf"(?<![a-z]){UNIT}", re.IGNORECASE)
 LEFT_UNIT = re.compile(rf"(?<![a-z]){CURRENCY}\s*$", re.IGNORECASE)
 RIGHT_UNIT = re.compile(rf"^\s*{UNIT}(?:\s+(?:of\s+)?{UNIT})?", re.IGNORECASE)
+LEFT_SIGN = re.compile(rf"[+−-]\s*(?:{CURRENCY}\s*)?$", re.IGNORECASE)
 TABLE_UNITS = re.compile(
     rf"\b(?:amounts?\s+(?:are\s+)?)?in\s+({UNIT}(?:\s+(?:of\s+)?{UNIT})?)"
     rf"|({SCALE}\s+{CURRENCY})\s+unless otherwise stated",
@@ -338,7 +339,23 @@ def table_declaration(pid, passages, literal, quotes, display=""):
     return ref
 
 
-CALENDAR = re.compile(r"(?i)(?:(?:FY\s*|[QH][1-4]\s+)?(?:19|20)\d{2}|[QH][1-4])")
+YEAR = r"(?:19|20)\d{2}"
+PERIOD_CODE = r"(?:Q[1-4]|H[12])"
+CALENDAR = re.compile(
+    rf"(?:(?:FY\s*|{PERIOD_CODE}\s+)?{YEAR}|{PERIOD_CODE})", re.IGNORECASE
+)
+PERIOD_WORD = (
+    r"(?:(?:first|second|third|fourth)[ -](?:(?:fiscal|calendar) )?quarter"
+    r"|(?:first|second)[ -](?:(?:fiscal|calendar) )?half)"
+)
+COMPOUND_PERIOD = re.compile(
+    rf"(?:(?:fiscal|calendar) {PERIOD_CODE} (?:FY\s*)?{YEAR}"
+    rf"|{PERIOD_CODE} FY\s*{YEAR}|(?:the )?{PERIOD_WORD} (?:of )?{YEAR}"
+    rf"|(?:January|February|March|April|May|June|July|August|September|October|November|December) {YEAR} quarter)",
+    re.IGNORECASE,
+)
+PERIOD_TOKEN = re.compile(rf"FY\s*{YEAR}|{PERIOD_CODE}|{YEAR}", re.IGNORECASE)
+SCALES_AND_RATES = {"thousand", "million", "billion", "trillion", "percent", "pp", "bp"}
 CONDITION = re.compile(r"(?i)\b(if|assuming|provided|conditional on|were .+ to)\b")
 PROJECTED = re.compile(
     r"(?i)\b(if|would|could|may|might|expect\w*|likely|project\w*|base case|assuming|should|unless|conditional)\b"
@@ -348,6 +365,12 @@ PROJECTED = re.compile(
 def unit_names(text):
     mapping = {
         "%": "percent",
+        "per cent": "percent",
+        "per-cent": "percent",
+        "pct": "percent",
+        "bn": "billion",
+        "mn": "million",
+        "tn": "trillion",
         "percentage point": "pp",
         "percentage points": "pp",
         "bps": "bp",
@@ -395,12 +418,14 @@ def adjacent_units(before, literal, after):
     )
 
 
-def amount_units(literal, quotes, passage):
+def amount_units(literal, quotes, passage, *, bind_sign=False):
     for quote in quotes:
         for span in re.finditer(re.escape(quote), passage):
             for hit in re.finditer(re.escape(literal), quote):
                 left = passage[: span.start() + hit.start()]
                 right = passage[span.start() + hit.end() :]
+                if bind_sign and LEFT_SIGN.search(left):
+                    continue
                 if literal[0].isdigit() and (
                     re.search(r"(?:\d[.,]?|(?<!\d)[−-])$", left)
                     or left.endswith("(")
@@ -413,6 +438,19 @@ def amount_units(literal, quotes, passage):
                     adjacent_units(quote[: hit.start()], literal, quote[hit.end() :]),
                     adjacent_units(left, literal, right),
                 )
+
+
+def exact_period(literal, text):
+    return core.literal_in(literal, text) and bool(
+        re.search(rf"(?<!\w){re.escape(literal)}(?!\w|[.,]\d)", text)
+    )
+
+
+def question_quantity_matches(claimed, literal, question):
+    return any(
+        claimed <= local and (claimed & SCALES_AND_RATES) == (local & SCALES_AND_RATES)
+        for local, _ in amount_units(literal, [question], question, bind_sign=True)
+    )
 
 
 def fits_units(claimed, local, surrounding, headers):
@@ -494,21 +532,51 @@ def compile_claim(claim, task, passages, calculations):
             wrapped = "(" + literal + ")"
             prose_counts[wrapped] = prose_counts.get(wrapped, 0) + 1
             return "{{" + ident + "|" + wrapped + "}}"
-        if ident == "Q" and re.search(r"\d", literal):
-            for pid, quotes in witnesses.items():
-                if any(core.literal_in(literal, q) for q in quotes):
-                    return "{{" + pid + "|" + literal + "}}"
-        if ident == "Q" and core.literal_in(literal, task.question):
-            period = re.fullmatch(
-                r"((?:the )?(?:first|second|third|fourth) (?:fiscal |calendar )?(?:quarter|half) (?:of )?)((?:19|20)\d{2})",
-                literal,
-                re.IGNORECASE,
-            )
-            if period and not re.search(
-                r"(?:third|fourth) (?:fiscal |calendar )?half", literal, re.IGNORECASE
+        if ident != "Q" or not re.search(r"\d", literal):
+            return match[0]
+        claimed = adjacent_units(
+            paragraph.text[: match.start()], literal, paragraph.text[match.end() :]
+        )
+        qualifier = re.search(
+            r"\b(fiscal|calendar)\s+$", paragraph.text[: match.start()], re.IGNORECASE
+        )
+        if qualifier and re.fullmatch(
+            rf"{PERIOD_CODE}(?: {YEAR})?", literal, re.IGNORECASE
+        ):
+            label = qualifier[0] + literal
+            if not exact_period(label, task.question) and not any(
+                exact_period(label, quote)
+                for quotes in witnesses.values()
+                for quote in quotes
             ):
-                # The period labels the question; the year remains bound to the original question.
-                return period[1] + "{{Q|" + period[2] + "}}"
+                raise ValueError(
+                    "Period qualifier differs from the question and its cited witnesses"
+                )
+        if claimed and LEFT_SIGN.search(paragraph.text[: match.start()]):
+            raise ValueError("Bind the numeric sign inside its question marker")
+        # A year in a quoted filing cannot corroborate a financial premise in the question.
+        match_literal = (
+            exact_period if COMPOUND_PERIOD.fullmatch(literal) else core.literal_in
+        )
+        for pid, quotes in witnesses.items():
+            if any(match_literal(literal, q) for q in quotes) and (
+                not claimed
+                or any(
+                    claimed <= local
+                    and (claimed & SCALES_AND_RATES) == (surrounding & SCALES_AND_RATES)
+                    for local, surrounding in amount_units(
+                        literal, quotes, clean(passages[pid]["text"]), bind_sign=True
+                    )
+                )
+            ):
+                return "{{" + pid + "|" + literal + "}}"
+        if (
+            not claimed
+            and COMPOUND_PERIOD.fullmatch(literal)
+            and exact_period(literal, task.question)
+        ):
+            # Preserve the author's exact spelling while binding each numeric token to the question.
+            return PERIOD_TOKEN.sub(lambda m: "{{Q|" + m[0] + "}}", literal)
         return match[0]
 
     paragraph = paragraph.model_copy(
@@ -586,15 +654,28 @@ def compile_claim(claim, task, passages, calculations):
                     )
                 if ref not in paragraph.citations and ref not in table_refs:
                     table_refs.append(ref)
-        if ident == "Q" and not (
-            CALENDAR.fullmatch(literal) or research_terms.calendar_term(literal)
-        ):
+        if ident == "Q":
+            claimed = adjacent_units(prefix, literal, suffix)
+            if not claimed and (
+                CALENDAR.fullmatch(literal) or research_terms.calendar_term(literal)
+            ):
+                if not exact_period(literal, task.question):
+                    raise ValueError(
+                        "Period is absent from the question or its cited witness"
+                    )
+                continue
             if claim.mode != "conditional" or not CONDITION.search(claim.text):
                 raise ValueError(
                     f"Invalid question marker {literal!r}. Use the exact dated source for a fact. Use a question-only number solely as an explicit conditional premise."
                 )
             if not core.literal_in(literal, task.question):
                 raise ValueError("Conditional premise is absent from question")
+            if claimed and not question_quantity_matches(
+                claimed, literal, task.question
+            ):
+                raise ValueError(
+                    "Conditional amount, scale or rate differs from the question"
+                )
     check_comparable_claim(claim.model_copy(update={"text": paragraph.text}), witnesses)
     conditional_prefix = "The question assumes " if claim.mode == "conditional" else ""
     paragraph = paragraph.model_copy(
