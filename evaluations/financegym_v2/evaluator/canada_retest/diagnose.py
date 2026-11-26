@@ -81,8 +81,18 @@ def capture(questions, folder, witness):
             inputs.update(raw=prompt, before=packed)
         return packed
 
+    original_assemble = workflow.assemble
+
+    def assembled(*args):
+        memo, blocks, issues = original_assemble(*args)
+        inputs["blocks"] = blocks
+        return memo, blocks, issues
+
     try:
-        with patch.object(workflow, "pack_prompt", observe):
+        with (
+            patch.object(workflow, "pack_prompt", observe),
+            patch.object(workflow, "assemble", assembled),
+        ):
             computation = workflow.research(
                 session.task, session.bind(record), ask, arm=ticket["arm"]
             )

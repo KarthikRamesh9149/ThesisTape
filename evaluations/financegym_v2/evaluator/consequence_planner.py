@@ -89,12 +89,47 @@ def launch(
     witness=study.DATA / "admission.json",
     historical_spend=historical,
 ):
-    plan = prepare(questions)
-    if expected != plan["registration"] or approved != MAXIMUM:
-        raise ValueError("Planner test requires the registered scope and ceiling")
-    folder = root / TRANCHE
+    return run_registered(
+        prepare(questions),
+        expected,
+        approved,
+        provider_factory,
+        tranche=TRANCHE,
+        witness=witness,
+        root=root,
+        archive=archive,
+        historical_spend=historical_spend,
+        request_for=lambda task: workflow.first_request(task, "team"),
+        interpret=result_for,
+        result_field="planner_result",
+    )
+
+
+def run_registered(
+    plan,
+    expected,
+    approved,
+    provider_factory,
+    *,
+    tranche,
+    witness,
+    request_for,
+    interpret,
+    result_field,
+    root=test_spend.RUNS,
+    archive=test_spend.ARCHIVE,
+    historical_spend=historical,
+):
+    """Execute one frozen call per ticket, sharing the project budget, journal and replay rules."""
+    if sum(Decimal(t["cap_usd"]) for t in plan["assignments"]) != Decimal(
+        plan["ceiling_usd"]
+    ):
+        raise ValueError("Assignment ceilings do not match the registered maximum")
+    if expected != plan["registration"] or approved != Decimal(plan["ceiling_usd"]):
+        raise ValueError("Test requires the registered scope and ceiling")
+    folder = root / tranche
     if any(p.is_symlink() for p in (root, folder.parent, folder, witness)):
-        raise ValueError("Invalid planner test directory")
+        raise ValueError("Invalid test directory")
     folder.mkdir(parents=True, exist_ok=True)
     with test_spend.project_guard(root), own_run(folder):
         started = web_pilot._started(folder)
@@ -102,12 +137,12 @@ def launch(
         if (folder / "registration.json").exists():
             batch._registered(folder, plan)
         elif started or witness.exists() or list(folder.glob("*/*/run.json")):
-            raise ValueError("Restore the original planner registration")
+            raise ValueError("Restore the original study registration")
         if witness.exists() and (
-            len(started) != COUNT
+            len(started) != len(plan["assignments"])
             or json.loads(witness.read_bytes()) != binding(plan, started)
         ):
-            raise ValueError("Restore the original planner admission")
+            raise ValueError("Restore the original study admission")
         rows = []
         seen = set()
         for t in plan["assignments"]:
@@ -119,10 +154,10 @@ def launch(
             if record:
                 check_configuration(record, config)
                 meter = Meter(target, record, None, continuing=True)
-                if set(record["calls"]) - {STAGE}:
-                    raise ValueError("Unexpected generation in planner-only test")
+                if set(record["calls"]) - {plan["stage"]}:
+                    raise ValueError("Unexpected generation in single-call assignment")
                 if record["calls"] and not witness.exists():
-                    raise ValueError("Restore the paid planner admission")
+                    raise ValueError("Restore the paid study admission")
                 result, spent, error = checkpoint.inspect(meter)
                 if error and result is None:
                     task = workflow.Task(t["question"], t["cutoff"])
@@ -131,9 +166,10 @@ def launch(
             batch._check_started(started, t, meter)
             rows.append((t, meter, result, spent))
         remaining = sum(
-            (CAP - spent for _, _, res, spent in rows if res is None), Decimal(0)
+            (Decimal(t["cap_usd"]) - spent for t, _, res, spent in rows if res is None),
+            Decimal(0),
         )
-        test_spend.check_commitment(TRANCHE, remaining, root, archive)
+        test_spend.check_commitment(tranche, remaining, root, archive)
         if remaining:
             prior = historical_spend()
             campaign = test_spend.report(root, archive)
@@ -151,7 +187,7 @@ def launch(
                 approved=approved,
                 requested=remaining,
             ):
-                raise ValueError("Planner study exceeds project headroom")
+                raise ValueError("Study exceeds project headroom")
         if not (folder / "registration.json").exists():
             batch._registered(folder, plan, create=True)
         enrolled = []
@@ -160,7 +196,9 @@ def launch(
                 target = folder / t["case"] / t["arm"]
                 meter = Meter(
                     target,
-                    new_record(checkpoint.configuration(t, ()), target, CAP),
+                    new_record(
+                        checkpoint.configuration(t, ()), target, Decimal(t["cap_usd"])
+                    ),
                     None,
                 )
             started[t["case"]] = meter.record["checkpoint_id"]
@@ -172,18 +210,18 @@ def launch(
         outputs = {}
         for t, meter, res in enrolled:
             task = workflow.Task(t["question"], t["cutoff"])
-            prompt = workflow.first_request(task, "team")
+            prompt = request_for(task)
             if digest(json_bytes(prompt)) != t["prompt_sha256"]:
-                raise ValueError("Planner request changed after enrolment")
+                raise ValueError("Registered request changed after enrolment")
             if res is None or res["state"] != "failed":
                 if not meter.record["calls"]:
                     if res is not None:
-                        raise ValueError("Planner result has no receipt")
+                        raise ValueError("Test result has no receipt")
                     if provider is None:
                         provider = provider_factory()
                     meter.provider = provider
                 try:
-                    output = meter(STAGE, prompt, LIMIT)
+                    output = meter(plan["stage"], prompt, plan["output_limit"])
                 except BudgetExhausted as error:
                     rebuilt = checkpoint.failed(task, str(error))
                 except CaseError:
@@ -194,14 +232,12 @@ def launch(
                         raise
                     rebuilt = checkpoint.failed(task, failure)
                 else:
-                    rebuilt = result_for(task, output)
+                    rebuilt = interpret(task, output)
                 if res is None:
                     res, _ = checkpoint.finish(meter, rebuilt)
                 elif res != rebuilt:
-                    raise ValueError(
-                        "Planner result differs from its confirmed response"
-                    )
-            outputs[t["case"]] = res.get("planner_result", {"status": "failed"})
+                    raise ValueError("Test result differs from its confirmed response")
+            outputs[t["case"]] = res.get(result_field, {"status": "failed"})
         return outputs
 
 

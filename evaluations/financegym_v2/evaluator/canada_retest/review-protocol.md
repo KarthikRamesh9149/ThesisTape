@@ -1,0 +1,5 @@
+# One independent review of the saved Canada draft
+
+The original report run failed before its independent reviewer could start. Preserve its zero and every original receipt. In this separate experiment send the revised, fingerprinted review request once. Use the same research evidence, ten sentences, model, rubric and reading order. Cap the request at the remaining USD 0.0298191 of the original case allowance, for at most 776 output tokens. Generation, retrieval, report repair, a second review and submission are outside the scope of this test except for the single reviewer generation itself.
+
+Score whether the response parses as a valid production review and whether each required item has a usable verdict and quotation. Report any cutoff, rendering, support or coverage objection and any truncated response. Do not credit an incomplete response as a grade. The result measures whether this packet can be reviewed. It cannot change the earlier report’s release status or assign an official FinanceGym score.
