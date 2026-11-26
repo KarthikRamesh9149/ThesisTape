@@ -1,7 +1,8 @@
-"""Prepare a future eight-report comparison and verify the evaluator's original sources offline."""
+"""Run the four-event matched comparison. Only funded-run can construct a provider."""
 
 import argparse
 import json
+from decimal import Decimal
 from io import BytesIO
 from pathlib import Path
 
@@ -10,12 +11,16 @@ from pypdf import PdfReader
 from scripts.retrieval_archive import VisibleText
 from scripts.sol_baseline import json_bytes
 
-from .. import pilot
+from .. import batch, pilot, test_spend
 from ..__main__ import offline
-from ..evidence import day, digest
+from ..evidence import ROOT, day, digest
 from ..workflow import Task, first_request
+from . import paired_web_grade, paired_web_test
+from .final_web_holdout import isolated
 
 DATA = Path(__file__).with_name("cross_domain")
+RUN = test_spend.RUNS / "nov26/cross-domain-pilot"
+CAP = Decimal("0.25")
 
 
 def load(name):
@@ -37,15 +42,17 @@ def prepare():
             assignments.append(
                 {
                     **item,
+                    "event": item["case"],
+                    "case": item["case"] + "-" + arm,
                     "arm": arm,
-                    "case_cap_usd": "0.25",
+                    "cap_usd": str(CAP),
                     "source_mode": "public-web",
                     "first_request_sha256": digest(
                         json_bytes(first_request(task, arm))
                     ),
                 }
             )
-    if len(assignments) != 8 or len({(a["case"], a["arm"]) for a in assignments}) != 8:
+    if len(assignments) != 8 or len({a["case"] for a in assignments}) != 8:
         raise ValueError("Expected four paired events")
     files = (
         "questions.json",
@@ -59,12 +66,22 @@ def prepare():
         "assignments_sha256": digest(json_bytes(assignments)),
         "files": {name: digest((DATA / name).read_bytes()) for name in files},
         "operator_sha256": digest(Path(__file__).read_bytes()),
-        "maximum_usd": "2.00",
+        "harness_sha256": {
+            module.__name__: digest(Path(module.__file__).read_bytes())
+            for module in (
+                paired_web_test,
+                paired_web_grade,
+                paired_web_grade.transfer_grade,
+                batch,
+            )
+        },
+        "maximum_usd": str(CAP * len(assignments)),
     }
+    registration = digest(json_bytes(summary))
     return {
         **summary,
-        "registration": digest(json_bytes(summary)),
-        "assignments": assignments,
+        "registration": registration,
+        "assignments": [{**a, "registration": registration} for a in assignments],
     }
 
 
@@ -118,12 +135,68 @@ def verify_sources(cache):
     }
 
 
-if __name__ == "__main__":
+def launch(
+    registration, approval, project_cap, provider_factory, *, run=RUN, admission=None
+):
+    if (
+        not isinstance(project_cap, Decimal)
+        or not project_cap.is_finite()
+        or project_cap <= 0
+    ):
+        raise ValueError("A confirmed project lifetime cap is required")
+    # Reuse the paid matched study's accounting, per-assignment journals and resume
+    # behavior. The cumulative test ledger still enforces the current $4 authorization.
+    runner = isolated(paired_web_test)
+    runner.prepare = prepare
+    runner.CAP, runner.MAX = CAP, CAP * 8
+    runner.FUNDED_PROJECT_CAP = project_cap
+    return runner.launch(
+        registration,
+        approval,
+        provider_factory,
+        folder=run,
+        witness=DATA / "admission.json" if admission is None else admission,
+    )
+
+
+def main():
     cli = argparse.ArgumentParser(description=__doc__)
     commands = cli.add_subparsers(dest="action", required=True)
     commands.add_parser("prepare")
     commands.add_parser("verify").add_argument("cache", type=Path)
+    paid = commands.add_parser("funded-run")
+    paid.add_argument("--registration", required=True)
+    paid.add_argument("--authorized-usd", type=Decimal, required=True)
+    paid.add_argument("--confirmed-project-cap", type=Decimal, required=True)
+    for action in ("blind", "seal", "score"):
+        grading = commands.add_parser(action)
+        grading.add_argument("directory", type=Path)
+        if action != "blind":
+            grading.add_argument("--sheet", type=Path, required=True)
     args = cli.parse_args()
-    offline()
-    result = prepare() if args.action == "prepare" else verify_sources(args.cache)
+    if args.action == "funded-run":
+        from scripts.sol_provider import OpenAIResponses, project_key
+
+        result = launch(
+            args.registration,
+            args.authorized_usd,
+            args.confirmed_project_cap,
+            lambda: OpenAIResponses(project_key(ROOT.parents[1] / ".env.local")),
+        )
+    else:
+        offline()
+        if args.action in {"blind", "seal", "score"}:
+            paired_web_grade.grade(
+                args.action,
+                args.directory,
+                getattr(args, "sheet", None),
+                folder=RUN,
+                data=DATA,
+            )
+            return
+        result = prepare() if args.action == "prepare" else verify_sources(args.cache)
     print(json_bytes(result).decode(), end="")
+
+
+if __name__ == "__main__":
+    main()
