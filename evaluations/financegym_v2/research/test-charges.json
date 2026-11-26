@@ -772,6 +772,26 @@
       "settled": "0.1516049",
       "state": "withheld"
     },
+    "b4376aad1c491aa595f53f6e12ad00e1e18972da695e4809a1e4a3f523e3c890": {
+      "calls": 4,
+      "evidence_sha256": "e26f593f3f1e242eeb20463e861ed647a2e2cc8c5fcc880d0f9ef8b0c70eb012",
+      "held": "0",
+      "path": "nov26/canada-retest-pilot/canada-domestic-demand/team",
+      "requests": [
+        "02c2b1978ee666a86225d2b6929306b6d46d11fc04dcd89b3678c75ba47f14ad",
+        "336aa4d4ffd50c46ea4cc17624ac22a6053b8f44d6219aa5d4c2602b049488b7",
+        "632bd46c238b7bb79616f0f420a1f64550fca525eeecb8c67f458bc3c52ea0b5",
+        "d7082ba2394e953044ae4ecdef4bf6bc76c05c7f3b9487011b19728976cf19ca"
+      ],
+      "responses": [
+        "1ad07bb0b88274892f41f37af3137b0aa0c51e6c919107fecb52e8269cf87a27",
+        "3ca9bee9ed390938f8e4ec14c73baebb3d79123ad3c64831c4b30f87000d0646",
+        "5c7d773eba6fb9a93a31bce495ff526e03c987a2396464eb51408dd9579ca0bb",
+        "8d9618fd7266b9ae5183423781defbf7c970dd22f22289a9c176286f62f96964"
+      ],
+      "settled": "0.0641809",
+      "state": "failed"
+    },
     "b574f899c38c29dc972279905cc07ace1b75ccd0a31a2cf331a3cf7958c29e39": {
       "calls": 1,
       "evidence_sha256": "3774a0cc2c15f82cfae4bc141251901080f027917876909503430b37121d4d60",
@@ -1013,12 +1033,12 @@
       "state": "withheld"
     }
   },
-  "sha256": "5cd1b1be38010de6b409f7bf54cc4e7f2424d53212af5888be1d9986da9b7f18",
+  "sha256": "6d9daed0afd72d3c5029d842ed2a670b7669da64bbec95bcd8feca55f9e2c326",
   "totals": {
-    "assignments": 50,
-    "calls": 206,
+    "assignments": 51,
+    "calls": 210,
     "outstanding_usd": "0",
-    "settled_estimate_usd": "3.8968010"
+    "settled_estimate_usd": "3.9609819"
   },
   "version": 1
 }

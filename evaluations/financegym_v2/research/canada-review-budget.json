@@ -1,0 +1,42 @@
+{
+  "paid_revision": "09f3bf89312c446f6498da7c5616724ecc33faaf",
+  "cutoff": "2025-06-17",
+  "state": "failed",
+  "reasons": {
+    "assignment": [
+      "BudgetExhausted"
+    ]
+  },
+  "calls": {
+    "forecast.analyze": "0.027196",
+    "lead.memo": "0.035866",
+    "orchestrator.plan": "0.000336",
+    "research.evidence": "0.0007829"
+  },
+  "settled_usd": "0.0641809",
+  "held_usd": "0",
+  "remaining_assignment_usd": "0.0298191",
+  "released_direct_items": 0,
+  "possible_direct_items": 6,
+  "stage_before_which_paid_run_stopped": "review.initial",
+  "restored_memo_sha256": "98aed592b148f36f9f1a005bb01d7c80c044c50ea70ca9e63c792264f8a627ee",
+  "matched_sentences": 10,
+  "matched_source_passages": 27,
+  "source_editions": 13,
+  "review_reservation": {
+    "before": {
+      "request_sha256": "f8193fac63eae9a97d5bb057ce79f2473fa70e0e4d7100f45f7c2683da14c059",
+      "input_tokens": 10611,
+      "limit_returned_by_meter": 2700,
+      "required_reservation_usd": "0.0535275",
+      "would_fit": false
+    },
+    "after": {
+      "request_sha256": "a0bda45cd8ccab22124f25749e84fd825e496ce7747ebd5805202b15fca355eb",
+      "input_tokens": 8821,
+      "limit_returned_by_meter": 776,
+      "required_reservation_usd": "0.0298125",
+      "would_fit": true
+    }
+  }
+}

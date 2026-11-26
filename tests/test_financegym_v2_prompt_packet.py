@@ -64,3 +64,73 @@ class PromptPacketTests(unittest.TestCase):
             packed = pack_prompt(original)
             self.assertEqual(packed["instructions"], original["instructions"])
             self.assertEqual(json.loads(packed["input"]), json.loads(original["input"]))
+
+
+class ReviewPacketTests(unittest.TestCase):
+    def create(self):
+        rows = {f"P{i}": PromptPacketTests().row(i) for i in range(1, 8)}
+        rows["P3"]["url"] = "https://archive.example.org/quarter?edition=v1#location"
+        claim = "Retail volumes rose in March while domestic investment remained weak."
+        other = "Employment gains partly offset the rise in unemployment."
+        items = {
+            "R1": [claim, other],
+            "base_case": ["If permits stay weak, construction spending could decline."],
+        }
+        memo = "# Memo\n\n" + claim
+        for k, row in rows.items():
+            memo += f" [{k}, {row['locator']}](<{row['url']}>)"
+        memo += "\n\n" + other + "\n\n" + items["base_case"][0]
+        ctx = {
+            "exact_memo": memo,
+            "item_text": items,
+            "passages": rows,
+            "needs": {
+                "R1": {
+                    "anchor": "retail volumes",
+                    "question": "What do the volumes imply?",
+                    "search": {"query": "Retail data"},
+                }
+            },
+        }
+        return ctx
+
+    def pack(self, ctx):
+        prompt = {
+            "model": "fixed",
+            "instructions": "Grade the complete memo.",
+            "input": json_bytes(ctx).decode(),
+        }
+        return json.loads(pack_prompt(prompt)["input"])
+
+    def test_review_reconstructs_every_word_link_and_item_in_order(self):
+        from evaluations.financegym_v2.prompt_packet import review_text
+
+        ctx = self.create()
+        packed = self.pack(ctx)
+        self.assertIn("memo_layout", packed)
+        self.assertIn("⟦R1.2⟧", packed["memo_layout"])
+        self.assertIn("[P3, p. 3][P3]", packed["memo_layout"])
+        self.assertEqual(review_text(packed), ctx["exact_memo"])
+        self.assertEqual(packed["item_text"], ctx["item_text"])
+        self.assertEqual(
+            packed["needs"]["R1"],
+            {k: v for k, v in ctx["needs"]["R1"].items() if k != "search"},
+        )
+        self.assertEqual(
+            {k: v["text"] for k, v in packed["passages"].items()},
+            {k: v["text"] for k, v in ctx["passages"].items()},
+        )
+
+    def test_ambiguous_literals_and_swapped_source_urls_are_never_rewritten(self):
+        from evaluations.financegym_v2.prompt_packet import review_text
+
+        ctx = self.create()
+        ctx["item_text"]["R2"] = ctx["item_text"]["R1"][:1]
+        ctx["exact_memo"] += "\n[P1, p. 2](<https://incorrect.example.org>)"
+        packed = self.pack(ctx)
+        self.assertEqual(review_text(packed), ctx["exact_memo"])
+        self.assertIn(ctx["item_text"]["R1"][0], packed["memo_layout"])
+        self.assertIn("https://incorrect.example.org", packed["memo_layout"])
+        for literal in ("⟦R1.1⟧", "[P1, p. 1][P1]"):
+            c = {**ctx, "exact_memo": ctx["exact_memo"] + literal}
+            self.assertEqual(self.pack(c)["exact_memo"], c["exact_memo"])

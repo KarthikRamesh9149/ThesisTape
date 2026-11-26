@@ -19,6 +19,7 @@ from scripts.team_meter import Meter, recorded_output
 from . import checkpoint
 from . import workflow as w
 from .evidence import Passage, digest
+from .prompt_packet import review_text
 
 POLICY = "localized-patch-independent-full-review-fixed-evidence-v2"
 
@@ -136,7 +137,7 @@ def original_context(session, primary, parent):
         next(stages, None) is not None
         or not reviews
         or json_bytes(replayed) != json_bytes(parent)
-        or reviews[-1][1]["exact_memo"] != parent["memo"]
+        or review_text(reviews[-1][1]) != parent["memo"]
     ):
         raise CaseError(
             "Withheld parent or its last reviewed draft failed evidence replay"

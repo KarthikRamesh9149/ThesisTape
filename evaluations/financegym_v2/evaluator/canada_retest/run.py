@@ -78,20 +78,21 @@ def main():
     p.add_argument("--registration")
     p.add_argument("--authorized-usd", type=Decimal)
     args = p.parse_args()
-    registration = prepare(args.questions)
     if args.action == "prepare":
-        result = registration
+        result = prepare(args.questions)
     elif args.action == "replay":
-        _, restored = paired_web_test.inspect(
-            RUN, registration, HERE / "admission.json"
-        )
-        ((_, _, meter, outcome),) = restored
-        if meter is None or outcome is None:
-            raise ValueError("No terminal Canada assignment to replay")
+        from .diagnose import frozen
+
+        data = frozen(args.questions)
         result = {
-            "outcome": outcome,
-            "settled_usd": str(meter.spent),
-            "calls": len(meter.record["calls"]),
+            k: data[k]
+            for k in (
+                "state",
+                "calls",
+                "held_usd",
+                "settled_usd",
+                "next_unbilled_stage",
+            )
         }
     else:
         from scripts.sol_provider import OpenAIResponses, project_key
