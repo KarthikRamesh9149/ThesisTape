@@ -326,5 +326,5 @@
     "selected_passages": 19
   },
   "scope": "The first looks used questions frozen before source lookup. Both later searches are development retests. All measures record whether primary evidence reached selection. No new memo or forecast was graded.",
-  "workflow_sha256": "873f5513e21043739c7e7fc1422ed933f9d2cea0c1a6b72420719d520f4bbccb"
+  "workflow_sha256": "27426de9832de244050850b2e7c4ea35efe04572859a70badb62abb77d3b3731"
 }

@@ -1,6 +1,6 @@
 {
   "dataset_sha256": "1be781afd34abff47c3ebeb452ed9e46a23b94c087c69b9cfbd3a58d21193fac",
-  "workflow_sha256": "873f5513e21043739c7e7fc1422ed933f9d2cea0c1a6b72420719d520f4bbccb",
+  "workflow_sha256": "27426de9832de244050850b2e7c4ea35efe04572859a70badb62abb77d3b3731",
   "batch_files_sha256": {
     "evaluations/financegym_v2/__init__.py": "58ca0878306f5f17279506b113b8bfcf0ef404bfa5943a3b5e85eee9a4f3010f",
     "evaluations/financegym_v2/__main__.py": "f295092aadf6943f185b6dba17d09ce5af85c9d00f31fec6ec40805b26690c84",
@@ -9,7 +9,7 @@
     "evaluations/financegym_v2/calculations.py": "26f806a498b8ea4f670bbd686ecbf4559b84faeb302ec4cc77c8c0307b87a435",
     "evaluations/financegym_v2/checkpoint.py": "e8e5f6780201c0780979f0ccf216fee38fd93896ae17d2ac540e3c06f28a32bf",
     "evaluations/financegym_v2/cma_documents.py": "ef2a194c1735d627cb7dbed9878d6ef2ed0b331a066aa5e72d955e9ac649d7b9",
-    "evaluations/financegym_v2/consequences.py": "e2a962e492870bc8a0d28d9848424f22de86ac1eab4999a25c588ff5428549e0",
+    "evaluations/financegym_v2/consequences.py": "c01355aa609a05f9e0f27de8fcc4738559a52b7de8907439259c39f1181978db",
     "evaluations/financegym_v2/coverage.py": "3e51c3aa51eca4b98ccda410441a27104c7cdbbd213025d8d5409efe5f011379",
     "evaluations/financegym_v2/evidence.py": "ab5a9f02cf1c74b62e098b646172c5ba44ecbc0e9ba42a1c560ad3ed89aa699a",
     "evaluations/financegym_v2/federal_register.py": "3a0197001b5f4b90dd031950f058189ce6ee88b53197edb2491e77d815fa14d1",
@@ -47,6 +47,6 @@
   "unstarted_floor_usd": "0.15",
   "recovery_policy": "localized-patch-independent-full-review-fixed-evidence-v2",
   "assignments_sha256": "8fdedcea6924e033578845e2656fe3b50c5d6b46785c695c47c14213fa6c0420",
-  "registration": "1619fad58586f69cf574feaf37f883277a5cb0be79ab8d870af008c0dcafa4d5",
+  "registration": "a6f634b2534b7c41be7e98459bd4defc30ae190b5ae1374d7f95135b9309e59f",
   "assignments": 400
 }
