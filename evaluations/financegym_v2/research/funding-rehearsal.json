@@ -1,48 +1,48 @@
 {
   "method": "Real fresh-batch funding path for all 400 public questions. Outbound sockets disabled. Each scenario has its own temporary journal and stops before provider construction. Future balances and lifetime ceilings are planning assumptions.",
   "older_and_current_outstanding_usd": "0.008229375",
-  "project_settled_estimate_usd": "142.8180269",
+  "project_settled_estimate_usd": "142.9165188",
   "provider_calls": 0,
   "registered_contingency_usd": "5",
-  "remaining_test_allowance_usd": "0.1121080",
+  "remaining_test_allowance_usd": "0.0136161",
   "scenarios": {
     "current_test_allowance_only": {
-      "credit_room_after_reserve_and_outstanding_usd": "-4.896121375",
-      "hypothetical_minimum_lifetime_cap_rounded_up_usd": "215.33",
+      "credit_room_after_reserve_and_outstanding_usd": "-4.994613275",
+      "hypothetical_minimum_lifetime_cap_rounded_up_usd": "215.43",
       "launcher_would_accept": false,
       "pool_usd": "67.50",
       "registered_questions": 400,
-      "registration": "d1c967a1144637bd5d64ecefab65426bf9bdb2df09ea5950262b13199e959884",
-      "scenario_credits_usd": "0.1121080",
+      "registration": "99c051421459afddad3be48b1090d51d121f9263abb6cf4eda873423505902bd",
+      "scenario_credits_usd": "0.0136161",
       "scenario_run_authorization_usd": "0"
     },
     "future_75_after_2_test_original_pool": {
       "credit_room_after_reserve_and_outstanding_usd": "67.991770625",
-      "hypothetical_minimum_lifetime_cap_rounded_up_usd": "219.83",
+      "hypothetical_minimum_lifetime_cap_rounded_up_usd": "219.93",
       "launcher_would_accept": false,
       "pool_usd": "70",
       "registered_questions": 400,
-      "registration": "2489fce7c4b39562d99c6322c57d1c240e789a06d946748c750f9c95a370d0b7",
+      "registration": "56de9414aa586ed7a0ecd4e1e163774bb45b10828050a2e0fda3f6fc3e95f380",
       "scenario_credits_usd": "73",
       "scenario_run_authorization_usd": "70"
     },
     "future_75_after_2_test_smaller_pool": {
       "credit_room_after_reserve_and_outstanding_usd": "67.991770625",
-      "hypothetical_minimum_lifetime_cap_rounded_up_usd": "217.33",
+      "hypothetical_minimum_lifetime_cap_rounded_up_usd": "217.43",
       "launcher_would_accept": true,
       "pool_usd": "67.50",
       "registered_questions": 400,
-      "registration": "d1c967a1144637bd5d64ecefab65426bf9bdb2df09ea5950262b13199e959884",
+      "registration": "99c051421459afddad3be48b1090d51d121f9263abb6cf4eda873423505902bd",
       "scenario_credits_usd": "73",
       "scenario_run_authorization_usd": "67.50"
     },
     "future_75_before_another_test": {
       "credit_room_after_reserve_and_outstanding_usd": "69.991770625",
-      "hypothetical_minimum_lifetime_cap_rounded_up_usd": "217.83",
+      "hypothetical_minimum_lifetime_cap_rounded_up_usd": "217.93",
       "launcher_would_accept": false,
       "pool_usd": "70",
       "registered_questions": 400,
-      "registration": "2489fce7c4b39562d99c6322c57d1c240e789a06d946748c750f9c95a370d0b7",
+      "registration": "56de9414aa586ed7a0ecd4e1e163774bb45b10828050a2e0fda3f6fc3e95f380",
       "scenario_credits_usd": "75",
       "scenario_run_authorization_usd": "70"
     }

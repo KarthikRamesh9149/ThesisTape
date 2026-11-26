@@ -20,3 +20,18 @@ With the original private run journal, the previous commit history and the pinne
 .venv/bin/python -B -m evaluations.financegym_v2.evaluator.canada_retest.diagnose "$questions" | cmp - evaluations/financegym_v2/research/canada-review-budget.json
 .venv/bin/python -B -m evaluations.financegym_v2.evaluator.canada_retest.review_outcome "$questions" | cmp - evaluations/financegym_v2/research/canada-review-outcome.json
 ```
+
+## What reached the writer after the source repair
+
+Statistics Canada’s 30 May release gives the comparison the draft missed. Page 1 says final domestic demand did not increase in Q1. On page 11, Table 2 reports 1.3% growth in Q4 2024 and −0.0% in Q1 2025 at the table’s displayed precision. The release dates both figures before the 17 June cutoff. [Original quarterly release, page 1](https://www150.statcan.gc.ca/n1/daily-quotidien/250530/dq250530a-eng.pdf#page=1) · [Quarterly figures, page 11](https://www150.statcan.gc.ca/n1/daily-quotidien/250530/dq250530a-eng.pdf#page=11)
+
+The retrieval test held the original six searches and model decisions fixed. On replay, both the forecast analyst and writer received the quarterly comparison. The packet also retained the February GDP decline, the drop in building permits, March retail volume growth and May unemployment. The writer still received 27 passages, now from 14 editions. A paid writer has yet to use this evidence in a newly graded report. [Original and replayed writer inputs, measured by fact](statcan-accounts.json)
+
+The same discovery rule was tested on ten release dates from 2023 to 2025. It found the quarterly change row, column periods and units for eight. For the other two dates the publisher’s available PDF had been revised after the original issue day. The gateway excluded those copies. The ten checks measure one Statistics Canada series. [Public edition hashes, pages and rejections](statcan-accounts.json)
+
+From a fresh directory, the command below downloads public publisher files and runs those ten checks. To replay the exact Canada writer comparison, add `--questions "$questions"` on a checkout containing the sealed Canada journal. Run again without `--fetch` to reproduce the result with outbound sockets disabled.
+
+```sh
+.venv/bin/python -B -m evaluations.financegym_v2.evaluator.canada_retest.source_check \
+  runs/financegym-v2/statcan-accounts --fetch
+```
