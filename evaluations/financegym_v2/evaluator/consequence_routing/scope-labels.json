@@ -1,0 +1,500 @@
+[
+  {
+    "task_id": "69f904b728538874c086db13",
+    "label": "projected",
+    "targets": [
+      "long-term growth",
+      "capital allocation strategy"
+    ],
+    "historical_spans": [
+      "terminated $30 billion merger with SGS in January 2025",
+      "€200 million share buyback program"
+    ]
+  },
+  {
+    "task_id": "6a03ef0efa21f81d852c0b04",
+    "label": "ambiguous",
+    "targets": [],
+    "historical_spans": [
+      "the JetBlue partnership"
+    ],
+    "note": "An account of the current strategy or a judgment of the path to the target would each answer part of the question."
+  },
+  {
+    "task_id": "6a04cfe2a3882eb36cfc9374",
+    "label": "ambiguous",
+    "targets": [],
+    "historical_spans": [
+      "32.68% surge in MRUS shares",
+      "Needham & Company’s $83.00 price target"
+    ],
+    "note": "The milestone is prospective. The wording asks whether a valuation already allows for it."
+  },
+  {
+    "task_id": "69f904b728538874c086db0e",
+    "label": "projected",
+    "targets": [
+      "operational margins",
+      "long-term capital expenditure strategies"
+    ],
+    "historical_spans": [
+      "62% wage hike",
+      "automation constraints negotiated by Harold Daggett"
+    ]
+  },
+  {
+    "task_id": "69f904b728538874c086daf5",
+    "label": "as_of",
+    "targets": [],
+    "historical_spans": [
+      "surge in institutional accumulation and insider buying in early 2025"
+    ],
+    "note": "The question interprets a position taken in the merger."
+  },
+  {
+    "task_id": "6a03ef0efa21f81d852c0b95",
+    "label": "projected",
+    "targets": [
+      "recovery of Old Navy and Athleta"
+    ],
+    "historical_spans": [
+      "May 2025 analyst downgrades",
+      "significant insider selling at Gap Inc."
+    ]
+  },
+  {
+    "task_id": "69f904b728538874c086dae2",
+    "label": "projected",
+    "targets": [
+      "counter the 'glass ceiling' growth concerns and market pressure",
+      "structural weakness in the Consumer division"
+    ],
+    "historical_spans": [
+      "August guidance reduction to 3%"
+    ]
+  },
+  {
+    "task_id": "6a03ef0efa21f81d852c0b96",
+    "label": "ambiguous",
+    "targets": [],
+    "historical_spans": [
+      "passage of the GENIUS Act"
+    ],
+    "note": "Positioning as a provider can describe today's competitive position or its eventual role."
+  },
+  {
+    "task_id": "6a04cfe2a3882eb36cfc92e9",
+    "label": "as_of",
+    "targets": [],
+    "historical_spans": [
+      "macroeconomic projections regarding tariff-driven price inflation and labor market resilience",
+      "Tourism Economics' sector-specific growth forecasts"
+    ],
+    "note": "Reconcile two published forecasts."
+  },
+  {
+    "task_id": "6a03ef0efa21f81d852c0b25",
+    "label": "projected",
+    "targets": [
+      "ConocoPhillips' valuation outlook"
+    ],
+    "historical_spans": [
+      "integration of Marathon Oil",
+      "sell-side rating downgrades and price target reductions observed in May 2025"
+    ]
+  },
+  {
+    "task_id": "6a03ef0efa21f81d852c0b3b",
+    "label": "as_of",
+    "targets": [],
+    "historical_spans": [
+      "mid-2025 downgrades and EPS cuts",
+      "maintained bullishness on staple and value-oriented leaders"
+    ]
+  },
+  {
+    "task_id": "6a04cfe2a3882eb36cfc92f8",
+    "label": "projected",
+    "targets": [
+      "Klarna’s valuation",
+      "path to profitability"
+    ],
+    "historical_spans": [
+      "13% revenue growth to USD 701 million"
+    ]
+  },
+  {
+    "task_id": "69f904b728538874c086daeb",
+    "label": "as_of",
+    "targets": [],
+    "historical_spans": [
+      "shifting weight of high-growth power producers",
+      "XLU’s price recovery from its February 2025 lows"
+    ]
+  },
+  {
+    "task_id": "6a03ef0efa21f81d852c0b2c",
+    "label": "as_of",
+    "targets": [],
+    "historical_spans": [
+      "institutional accumulation of the Invesco Variable Rate Preferred ETF (VRP) during Q4 2024 and Q1 2025",
+      "professional sentiment regarding interest rate volatility and banking sector credit risk"
+    ]
+  },
+  {
+    "task_id": "6a03ef0efa21f81d852c0b62",
+    "label": "projected",
+    "targets": [
+      "revenue outlook",
+      "strategic positioning for industrial infrastructure providers GE Vernova and Comfort Systems through 2026"
+    ],
+    "historical_spans": [
+      "as projected by the IEA and IDC"
+    ]
+  },
+  {
+    "task_id": "6a03ef0efa21f81d852c0b02",
+    "label": "as_of",
+    "targets": [],
+    "historical_spans": [
+      "June 2025 rating adjustments and price target revisions"
+    ],
+    "note": "The question asks what an analyst's existing calls imply about that analyst's sector outlook."
+  },
+  {
+    "task_id": "6a04cfe2a3882eb36cfc936c",
+    "label": "projected",
+    "targets": [
+      "likelihood of a negotiated settlement",
+      "a price bump to secure board approval"
+    ],
+    "historical_spans": [
+      "adoption of a poison pill",
+      "confirmed Goldman Sachs financing",
+      "recent antitrust clearances"
+    ]
+  },
+  {
+    "task_id": "6a03ef0efa21f81d852c0b6b",
+    "label": "projected",
+    "targets": [
+      "achieve its projected $1.00 non-GAAP EPS",
+      "primary risks to this growth trajectory"
+    ],
+    "historical_spans": [
+      "significant brand awareness gap"
+    ]
+  },
+  {
+    "task_id": "6a03ef0efa21f81d852c0b5a",
+    "label": "projected",
+    "targets": [
+      "turnaround trajectory",
+      "FTSE 100 standing"
+    ],
+    "historical_spans": [
+      "suspension of online orders",
+      "subsequent valuation drop"
+    ]
+  },
+  {
+    "task_id": "6a03ef0efa21f81d852c0b4b",
+    "label": "ambiguous",
+    "targets": [],
+    "historical_spans": [
+      "large-scale GenAI training partnership with S&P Global"
+    ],
+    "note": "Revenue and institutional positioning heading into midyear may be read as current or near-term."
+  },
+  {
+    "task_id": "6a03ef0efa21f81d852c0b57",
+    "label": "ambiguous",
+    "targets": [],
+    "historical_spans": [
+      "recent capital investments in Ludwigshafen"
+    ],
+    "note": "Margin recovery and relative valuation could describe observed progress or an expected recovery."
+  },
+  {
+    "task_id": "69f904b728538874c086db35",
+    "label": "projected",
+    "targets": [
+      "liquidity",
+      "competitive standing against Nvidia",
+      "narrow the gap in the AI data center market"
+    ],
+    "historical_spans": [
+      "51% controlling stake in Altera to Silver Lake"
+    ]
+  },
+  {
+    "task_id": "6a03ef0efa21f81d852c0b75",
+    "label": "as_of",
+    "targets": [],
+    "historical_spans": [
+      "significant Q4 2024 institutional accumulation in XSD",
+      "shift toward its modified equal-weight structure"
+    ]
+  },
+  {
+    "task_id": "6a04cfe2a3882eb36cfc92e1",
+    "label": "projected",
+    "targets": [
+      "aerospace segment earnings",
+      "joint-venture valuation for Lockheed Martin and Boeing through 2026"
+    ],
+    "historical_spans": [
+      "$5.3 billion Space Force contract award in April 2025"
+    ]
+  },
+  {
+    "task_id": "6a03ef0efa21f81d852c0b1a",
+    "label": "projected",
+    "targets": [
+      "Toll Brothers' valuation",
+      "margin sustainability"
+    ],
+    "historical_spans": [
+      "Q4 2024 institutional inflows",
+      "aggressive insider liquidation by CEO Douglas Yearley and CFO Martin Connor"
+    ]
+  },
+  {
+    "task_id": "6a04cfe2a3882eb36cfc937b",
+    "label": "ambiguous",
+    "targets": [],
+    "historical_spans": [
+      "5.9% year-over-year revenue growth in the Experiences segment"
+    ],
+    "note": "The offset could mean reported results to date or the full unfinished fiscal year."
+  },
+  {
+    "task_id": "6a04cfe2a3882eb36cfc92e6",
+    "label": "as_of",
+    "targets": [],
+    "historical_spans": [
+      "totaling over $67 million in the last six months",
+      "reported 'strong active customer growth' metrics"
+    ]
+  },
+  {
+    "task_id": "6a03ef0efa21f81d852c0bae",
+    "label": "projected",
+    "targets": [
+      "meet its 2025 guidance",
+      "sustain operational margins across its commercial and private jet divisions"
+    ],
+    "historical_spans": [
+      "41% year-over-year delivery growth in the Executive Aviation segment"
+    ]
+  },
+  {
+    "task_id": "6a03ef0efa21f81d852c0b87",
+    "label": "projected",
+    "targets": [
+      "risk-reward assessment for Biohaven (BHVN)"
+    ],
+    "historical_spans": [
+      "million-dollar investment",
+      "troriluzole's history of clinical failures"
+    ],
+    "note": "The investment judgment weighs an unresolved regulatory event. Its scheduled date supplies the horizon."
+  },
+  {
+    "task_id": "6a04cfe2a3882eb36cfc9369",
+    "label": "as_of",
+    "targets": [],
+    "historical_spans": [
+      "institutional demand and speculative positioning",
+      "669% surge in call options volume observed in early May 2025"
+    ]
+  },
+  {
+    "task_id": "69f904b728538874c086db20",
+    "label": "projected",
+    "targets": [
+      "RBA’s terminal rate projections",
+      "timeline for achieving its 2-3% inflation target"
+    ],
+    "historical_spans": [
+      "Governor Michele Bullock’s emphasis on 'timing versus direction'"
+    ]
+  },
+  {
+    "task_id": "6a04cfe2a3882eb36cfc9365",
+    "label": "ambiguous",
+    "targets": [],
+    "historical_spans": [
+      "expansion of institutional lending and trading services by JPMorgan Chase"
+    ],
+    "note": "The question allows an account of the current market structure or an assessment of its development."
+  },
+  {
+    "task_id": "6a03ef0efa21f81d852c0b66",
+    "label": "as_of",
+    "targets": [],
+    "historical_spans": [
+      "low P/E ratio of 9.47X",
+      "17% outperformance of the SPY"
+    ]
+  },
+  {
+    "task_id": "6a03ef0efa21f81d852c0baf",
+    "label": "as_of",
+    "targets": [],
+    "historical_spans": [
+      "management's stated tariff risks",
+      "throughout Q4 2024 and Q1 2025"
+    ],
+    "note": "Infer which view the investor expressed through its purchases. The question asks about the bet already placed."
+  },
+  {
+    "task_id": "6a03ef0efa21f81d852c0b03",
+    "label": "projected",
+    "targets": [
+      "achieve its 2028 A350 production target of 12 aircraft per month",
+      "operational risks of integrating distressed supplier facilities"
+    ],
+    "historical_spans": [
+      "$200 million credit facility"
+    ]
+  },
+  {
+    "task_id": "6a04cfe2a3882eb36cfc932f",
+    "label": "projected",
+    "targets": [
+      "overall margin stability",
+      "competitive positioning in the offshore energy transition through the second half of 2025"
+    ],
+    "historical_spans": [
+      "high-margin 'Life Cycle' services with Vår Energi"
+    ]
+  },
+  {
+    "task_id": "69f904b728538874c086db2b",
+    "label": "projected",
+    "targets": [
+      "valuation",
+      "capital structure of Reliance Industries"
+    ],
+    "historical_spans": []
+  },
+  {
+    "task_id": "69f904b728538874c086dafc",
+    "label": "projected",
+    "targets": [
+      "Vaxcyte’s (PCVX) clinical strategy",
+      "resource allocation relative to the VAX-31 program"
+    ],
+    "historical_spans": [
+      "VAX-31's superior valency"
+    ]
+  },
+  {
+    "task_id": "6a03ef0efa21f81d852c0b84",
+    "label": "projected",
+    "targets": [
+      "macroeconomic conditions",
+      "transition to a negative interest rate policy before the end of 2025"
+    ],
+    "historical_spans": [
+      "Chairman Martin Schlegel’s dual focus on curbing Swiss franc strength"
+    ]
+  },
+  {
+    "task_id": "6a03ef0efa21f81d852c0b11",
+    "label": "projected",
+    "targets": [
+      "competitive positioning against Novo Nordisk",
+      "ability to capture the $10 billion annual sales forecasted by analysts"
+    ],
+    "historical_spans": [
+      "12.4% weight loss efficacy",
+      "subsequent share price correction"
+    ]
+  },
+  {
+    "task_id": "6a04cfe2a3882eb36cfc933c",
+    "label": "projected",
+    "targets": [
+      "North American export competition",
+      "global price stability through the first quarter of 2026"
+    ],
+    "historical_spans": [
+      "reported 10.9% increase in soybean inventories",
+      "Chinese purchase commitments (12 MMT this season)"
+    ]
+  },
+  {
+    "task_id": "69f904b728538874c086db36",
+    "label": "projected",
+    "targets": [
+      "AMD's data center growth trajectory",
+      "competitive positioning relative to Nvidia"
+    ],
+    "historical_spans": [
+      "OpenAI’s reported internal silicon ambitions"
+    ]
+  },
+  {
+    "task_id": "6a04cfe2a3882eb36cfc9311",
+    "label": "ambiguous",
+    "targets": [],
+    "historical_spans": [
+      "a Quality score of 97 and a Value score of 6"
+    ],
+    "note": "Performance stability and relative returns can describe a measured period or implied exposure."
+  },
+  {
+    "task_id": "6a03ef0efa21f81d852c0b63",
+    "label": "as_of",
+    "targets": [],
+    "historical_spans": [
+      "major entries by State Street and Raymond James",
+      "liquidation by Johns Hopkins University"
+    ]
+  },
+  {
+    "task_id": "6a03ef0efa21f81d852c0b8c",
+    "label": "projected",
+    "targets": [
+      "terminal rate outlook for year-end 2025"
+    ],
+    "historical_spans": [
+      "near-certainty in October",
+      "declining market conviction for a 25 bp rate cut at the December FOMC meeting"
+    ]
+  },
+  {
+    "task_id": "6a03ef0efa21f81d852c0b41",
+    "label": "projected",
+    "targets": [
+      "risk-adjusted outlook for EIX's 2025 performance"
+    ],
+    "historical_spans": [
+      "receiving multiple analyst upgrades",
+      "recent wildfire liabilities in California"
+    ]
+  },
+  {
+    "task_id": "6a04cfe2a3882eb36cfc9385",
+    "label": "projected",
+    "targets": [
+      "long-term valuation",
+      "risk profiles of PLNT and PTON"
+    ],
+    "historical_spans": [
+      "2025 non-GAAP EPS projection of 3.27",
+      "sustained market outperformance relative to Peloton"
+    ]
+  },
+  {
+    "task_id": "6a04cfe2a3882eb36cfc931a",
+    "label": "as_of",
+    "targets": [],
+    "historical_spans": [
+      "recurring failures in Return on Assets (ROA) and Free Cash Flow (FCF) metrics",
+      "through early 2025"
+    ]
+  }
+]
