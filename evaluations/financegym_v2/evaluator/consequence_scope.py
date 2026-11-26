@@ -16,6 +16,19 @@ BASELINE = study.DATA / "scope-baseline.json"
 LABELS = study.DATA / "scope-labels.json"
 REPLICATION_BASELINE = study.DATA / "scope-replication-baseline.json"
 REPLICATION_LABELS = study.DATA / "scope-replication-labels.json"
+FROZEN = {
+    BASELINE.name: "f228653deb160995c5b6b8f7bcba25ec893724ee88ed8dba22b3da56543fa48c",
+    LABELS.name: "4c182f0b9d91a66296c066b5a7af42e0d2652899dcf161c78a50758fb52b64d0",
+    REPLICATION_BASELINE.name: "78fc456d75f029876fb7735f9125fa0efeafd0f6e4ecf5e65562c57ab9942b8b",
+    REPLICATION_LABELS.name: "e84ef19d86b38bd42530f0e9530285aac6a8d372a66793909759d1ffe6aa44da",
+}
+
+
+def frozen(path):
+    raw = path.read_bytes()
+    if digest(raw) != FROZEN[path.name]:
+        raise ValueError("The sealed forecast study file changed: " + path.name)
+    return json.loads(raw)
 
 
 def enrolled(questions, replication=False):
@@ -50,7 +63,7 @@ def capture(questions, replication=False):
 
 def read_labels(questions, replication=False):
     source = REPLICATION_LABELS if replication else LABELS
-    labels = json.loads(source.read_bytes())
+    labels = frozen(source)
     rows = enrolled(questions, replication)
     if [r["task_id"] for r in rows] != [lab["task_id"] for lab in labels]:
         raise ValueError("Reserved question order changed")
@@ -103,7 +116,7 @@ def measure(labels, routes):
 def score(questions, replication=False):
     comparator = REPLICATION_BASELINE if replication else BASELINE
     label_file = REPLICATION_LABELS if replication else LABELS
-    baseline = json.loads(comparator.read_bytes())
+    baseline = frozen(comparator)
     current = capture(questions, replication)
     if (
         current["public_sha256"] != baseline["public_sha256"]
