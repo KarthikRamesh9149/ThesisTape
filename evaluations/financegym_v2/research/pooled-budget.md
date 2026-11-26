@@ -1,6 +1,8 @@
 # Funding a 400-question run
 
-The optional pooled policy allows the active question to reserve more than the average cost per report. For a $75 available balance, a candidate configuration dedicates $70 to generation and keeps $5 in contingency. A case can use up to $0.25. Every later question retains at least $0.15. This is a planning scenario. Starting a paid run also requires sufficient confirmed project lifetime headroom and explicit authorization for the generation amount.
+The pooled policy lets the active question spend up to $0.25 while retaining at least $0.15 for each later question. For a future $75 balance shared with a $2 pilot, the registered generation pool is $67.50. The launcher also protects a $5 contingency and an older $0.008229375 reservation. About $0.49 would remain beyond those commitments. At the recorded spend, this scenario needs a cumulative project limit of at least $217.33, rounded up to cents. These are hypothetical funding inputs. Actual credits and lifetime headroom must be confirmed before a paid run. [Funding rehearsal](funding-rehearsal.json) · [$67.50 registration](400-team-registration-shared-75.json)
+
+A separate $70 registration is available if there is enough headroom. A $70 pool requires at least $75.008229375 available before generation while that reservation remains open. Charging the next pilot against the same credits reduces what is available for generation. [Separate $70 registration](400-team-registration.json)
 
 ## How the cap works
 
@@ -13,13 +15,13 @@ The funding check uses the historical project ledger, V2 test ledger, confirmed 
 Use the pinned public question file obtained by the repository's FinanceGym verification workflow. Both commands below run with network access disabled.
 
 ```sh
-questions=runs/step6-research/maintainer-intake/benchmark_400_public.jsonl
+questions=runs/financegym-v2/nov26/benchmark_400_public.jsonl
 
 .venv/bin/python -B -m evaluations.financegym_v2.batch prepare "$questions" \
-  --arm team --per-question-usd 0.25 --pool-usd 70 --unstarted-floor-usd 0.15
+  --arm team --per-question-usd 0.25 --pool-usd 67.50 --unstarted-floor-usd 0.15 --recover-withheld
 
 .venv/bin/python -B -m evaluations.financegym_v2.batch replay-pilot-budget "$questions" \
-  --arm team --per-question-usd 0.25 --pool-usd 70 --unstarted-floor-usd 0.15
+  --arm team --per-question-usd 0.25 --pool-usd 67.50 --unstarted-floor-usd 0.15
 ```
 
 The replay uses the published pilot cost audit. Add `--verify-receipts` in the private checkout to recompute that audit from the eight original assignments before comparing the four team sequences. For flat mode, supply only `--per-question-usd`. The eventual `funded-run` and `export` commands take the same budget options as `prepare`. A change to the policy, case order, or candidate changes its registration.

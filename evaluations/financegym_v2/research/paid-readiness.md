@@ -1,15 +1,31 @@
 # From a pilot report to a 400-question run
 
-**Hold the $70 run.** On 26 November 2026 the batch registered all 400 official questions. The strongest recent live release got every historical GDP item right and missed the next revision's direction. The latest live test withheld an independently reviewed Sweden report because the verifier confused two different rate cuts. Offline replay repaired that decision. Reliable release and forecast accuracy across new questions still need live evidence. The organizers' last score for ThesisTape was **15.9 overall** on V1. V2 has no official score. [Paid results by case](public-web-results.json) · [FinanceGym grading rules](https://financegym.github.io/#leaderboard)
+**Hold the 400-question paid run.** The latest paid comparison used the open web to answer the same Starbucks and Adobe/Figma questions with one agent and with the team. Each released one report and correctly anticipated that outcome. Each withheld its other report. The team scored lower on historical coverage across the two events. The organizers gave V1 **15.9 overall**. V2 has no official score. The current leaderboard leader scores **46.0** across 400 questions. [Paid comparison](paired-transfer-results.json) · [FinanceGym leaderboard](https://financegym.github.io/#leaderboard)
 
 | Check | Measured result |
 | --- | --- |
-| Current test budget | 156 provider calls across 22 assignments, estimated at $3.3192888 of $4. Outstanding test reservations were $0, leaving $0.6807112 in this allowance. |
-| Last unseen case | One Swedish monetary policy question, seven calls and $0.1158089. The writer received all three verified specialist notes. The live case released zero reports and scored zero. |
-| Replay of the same final Sweden memo | The corrected verifier accepts the exact reviewed text. It predicted a cut of 25 basis points and described a 50-basis-point alternative. The Riksbank cut by 50. |
-| Planned 400-question run | $70 total ceiling, $0.25 maximum per active question, $0.15 protected for each later question. The registration and offline verification reproduced byte for byte in a separate checkout. |
+| Test spend through 26 November 2026 | 182 confirmed model calls across 26 assignments. Estimated settled cost was $3.887892 of $4. Outstanding reservations were $0, leaving $0.112108. |
+| Latest paid comparison | Four assignments and 26 calls cost $0.5686032 against a $0.67 ceiling. Withheld assignments scored zero. Single historical coverage averaged 50% and team coverage 37.5%. Each arm earned one of two possible forecast-direction points. |
+| Verifier on the four saved final drafts | Three unchanged reports now pass. The original team merger report still fails. Its cited evidence and wording did not establish the remedies and competition claims it made. The grades for the paid comparison remain sealed. |
+| First-party evidence from the public web | The saved searches for the two withheld reports now surface all five checked pieces of evidence in the writer's input. The searches begin with the original planner queries. The evaluator checks for the missing facts after retrieval. |
+| Planned 400-question run | Two registrations share the same research workflow. The $67.50 pool fits a future $75 balance after a $2 pilot and the $5 contingency. The $70 pool needs more confirmed headroom. Both protect $0.15 per later question and cap each active case at $0.25. |
 
-The next useful decision is a blind comparison on fresh questions from several finance domains. Use the same questions, cutoff, retrieval and budget for V1 or a single-agent baseline and the frozen team. Record releases, factual coverage, subsequent outcomes and cost for every enrolled question, with withheld reports counting zero. The earlier pilot's advancement criteria are recorded in the candidate guide. The remaining test balance cannot establish a representative 400-question score. [Pilot decision rules](../README.md#original-pilot-registration-and-decision-rules) · [Frozen batch registration](400-team-registration.json)
+The next four questions are frozen. They cover the ECB's September 2023 rate decision, Boeing 737 deliveries, the EIA's Brent price outlook and the FTC's grocery merger challenge. Eight original releases support the evaluator's facts and outcomes. Both arms receive only the question and cutoff. At $0.25 per answer the trial can cost at most $2. Grade all eight slots with arm labels hidden and seal the grades before checking later outcomes. Apply the existing advancement rule before expanding the pilot. A winning rank requires the organizers' expert evaluation. [Four-event protocol](../evaluator/cross_domain/protocol.md) · [Registered assignments](cross-domain-registration.json) · [Pilot decision rules](../README.md#original-pilot-registration-and-decision-rules)
+
+## What happened on the two matched questions
+
+At generation revision `bbf88fe` the project developer graded the four anonymized slots using the registered local rubric, before revealing arm labels and checking the later outcomes. The research agents received only the question, its cutoff and access to dated public sources. The paid comparison allowed the usual rewrite and independent review within $0.1675 per arm. [Comparison protocol](../evaluator/paired_transfer/protocol.md) · [Sealed grades](../evaluator/paired_transfer/sealed-grades.json)
+
+| Event | Single agent | Team | Later outcome |
+| --- | --- | --- | --- |
+| Starbucks, 3 May 2024 cutoff | Withheld. $0.129274. | Released. Historical 3/4, outlook reasoning 3/3. Forecast negative comparable sales growth. $0.133286. | Global comparable store sales fell 3% in fiscal Q3. [Starbucks release](https://investor.starbucks.com/news/financial-releases/news-details/2024/Starbucks-Reports-Q3-Fiscal-2024-Results/default.aspx) |
+| Adobe/Figma, 30 November 2023 cutoff | Released. Historical 4/4, outlook reasoning 3/3. Forecast abandonment. $0.157844. | Withheld. $0.1481992. | The parties abandoned the transaction and the CMA cancelled its reference. [CMA notice](https://assets.publishing.service.gov.uk/media/65817670ed3c34000d3bfb42/Notice_of_cancellation_of_merger_reference.pdf) |
+
+Replaying all eight draft and review pairs exposed a verifier error. The single Starbucks analyst wrote that growth was “most likely to be negative.” Its independent reviewer accepted the answer, but the software missed that phrasing. The repaired verifier releases that same final text. The Adobe team still described a deadline for responding to proposed remedies too broadly. The original released reports also remain eligible. [Exact draft and review replay](paired-web-replay.json)
+
+In a fresh public search, the writer's selected passages now include the global and North American traffic and ticket changes in Starbucks's original quarterly filing. The dated CMA notice supplies the existing competitive constraint, both structural remedy options and the 12 December deadline to comment on remedies. These same five first-party checks all failed on the original selected evidence. The generic SEC search endpoint returned HTTP 403 during the live probes. The dedicated filing and archived regulator routes supplied the evidence. As a separate control, starting with the Microsoft/Activision case page found two cutoff-eligible original CMA documents. [Live searches](paired-live-source-check.json) · [Offline before-and-after comparison](paired-source-replay.json) · [Separate merger control](cma-attachment-control.json)
+
+On six other issuers, the selected evidence contained 12 of 12 requested EPS and total-asset figures, up from 1 of 12. The revised quarterly reader also found all eight checked passages from management's discussion. For Microsoft, the selected quarter reported 31% Azure growth driven by consumption-based services. The tests use the issuer's name and compare the selected passages and figures with the original filing. A new paid comparison is needed to see which evidence writers actually use. [Figures and filing hashes](filing-quarter-results.json) · [Management explanations](filing-narrative-results.json)
 
 ## What the first two pilots found
 
@@ -43,7 +59,7 @@ A separate recovery test used the same Hermès evidence and shared the original 
 
 The revised recovery writer edits only the disputed items and preserves the rest of the memo, its calculations and its clickable citations. On that same Hermès input, the request including its schema fell from 44,615 to 23,023 bytes. Using the earlier, larger provider input count gives an illustrative $0.0919525 reservation for the localized edit and a full independent review. Actual tokens and release quality for the revised recovery still require a live observation. The corrected verifier also accepted the unchanged prior Hermès final draft. Its independent retrospective grade was 3.5/4 on historical evidence and 3/3 on forecast reasoning. It predicted the wrong direction. [Reversal evidence and grade seals](../evaluator/reversal-replay.json) · [Recovery tests](../../../tests/test_financegym_v2_batch_recovery.py)
 
-## What reached the writer on the final candidate
+## What reached the writer in the earlier forecast tests
 
 The forecast specialist often grouped several question parts in one note. The old handoff discarded all directional notes in five reviewed team reports. Replaying the original model requests and source text with the repaired handoff preserved a verified note for Nintendo, Delta, US inflation and Hermès. The BEA note still failed because its date was outside the quoted passage. Future memos ask which dated observation favors the chosen direction, and what assumption drives the call when the evidence supports either direction. These replays measure delivery of evidence to the writer. [Original and revised inputs by case](forecast-handoff.json) · [Receipt replay](../evaluator/forecast_handoff_replay.py)
 
@@ -57,23 +73,28 @@ In another offline check, all 15 paid calls and five search receipts from the wi
 
 ## Rehearse the official run offline
 
-At generation revision `2030806`, all 490 project tests passed with outbound connections and project-key access blocked. A separate checkout without credentials restored the original publisher PDFs and reproduced the verification JSON and all 400 registered assignments byte for byte under a different Python hash seed. The team registration with localized recovery is `d08d6e041c6c47f9acbe0866a22acd612055e2f524e8837ec2a0a66c12a1588a`. The submission format check accepted the previously submitted 400 reports in their original order. [Verification JSON](../offline-verification.json) · [400-question registration](400-team-registration.json)
+The paid comparison used `bbf88fe`. The subsequent research changes were frozen at `d1a9c8c`. After the next pilot was wired at `6595b8c`, all 511 project tests passed in two checkouts with outbound connections and project-key access blocked. The checkouts used different Python hash seeds and reproduced both 400-question registrations, the offline verification, the upcoming eight assignments and the funding decisions. Both 400-question files matched every official question, cutoff, identifier and initial request hash in order. The submission format check accepted the original V1 reports. The V2 rehearsal generated zero official reports. [Verification JSON](../offline-verification.json) · [$67.50 registration](400-team-registration-shared-75.json) · [$70 registration](400-team-registration.json)
 
-With the three original private study journals restored, the separate checkout also passed all 490 tests with zero skips. Operators retaining the original evidence and receipts can reproduce the forecast handoff and the Riksbank release decision offline.
+With the original study journals and saved source bytes, operators can reproduce the paid grades and subsequent evidence checks offline. The optional `--live-discovery` mode repeats the later public-web check with fresh search caches and zero model calls. Source availability can change between live searches.
 
 ```sh
 .venv/bin/python -B -m evaluations.financegym_v2.evaluator.forecast_handoff_replay | cmp - evaluations/financegym_v2/research/forecast-handoff.json
 .venv/bin/python -B -m evaluations.financegym_v2.evaluator.policy_move_replay | cmp - evaluations/financegym_v2/evaluator/policy-move-replay.json
+.venv/bin/python -B -m evaluations.financegym_v2.evaluator.paired_web_replay | cmp - evaluations/financegym_v2/research/paired-web-replay.json
+.venv/bin/python -B -m evaluations.financegym_v2.evaluator.paired_source_replay runs/financegym-v2/nov26/paired-source-transport | cmp - evaluations/financegym_v2/research/paired-source-replay.json
 ```
 
-The batch accepts the exact public FinanceGym file. It checks its SHA-256, registers the 400 questions in their original order and fingerprints the workflow and model requests. The following commands prepare the team run and replay the first four team cost sequences under a possible $70 generation pool. The example leaves $5 from a future $75 balance. On each new case the launcher reserves $0.15 for every later question and sets the active question's maximum to the smaller of its available balance and $0.25. The optional registered recovery shares that same case limit. [Pool calculation and resume rules](pooled-budget.md)
+The batch accepts the exact public FinanceGym file. It checks its SHA-256, registers the 400 questions in their original order and fingerprints the workflow and model requests. The following commands prepare a $67.50 generation pool and replay four historical team cost sequences. Each fitted this pool in the first four positions. These four sequences include one released report. The $5 contingency, the $2 prospective pilot and an older $0.008229375 reservation leave $67.991770625 from a hypothetical $75 balance. The launcher accepted $67.50 under those assumptions and sufficient lifetime headroom. It refused $70. These rehearsals stopped before constructing a provider. [Funding decisions and assumptions](funding-rehearsal.json) · [Pool calculation and resume rules](pooled-budget.md)
 
 ```sh
 questions=runs/financegym-v2/nov26/benchmark_400_public.jsonl
 .venv/bin/python -B -m evaluations.financegym_v2.batch prepare "$questions" \
-  --arm team --per-question-usd 0.25 --pool-usd 70 --unstarted-floor-usd 0.15 --recover-withheld
+  --arm team --per-question-usd 0.25 --pool-usd 67.50 --unstarted-floor-usd 0.15 --recover-withheld
 .venv/bin/python -B -m evaluations.financegym_v2.batch replay-pilot-budget "$questions" \
-  --arm team --per-question-usd 0.25 --pool-usd 70 --unstarted-floor-usd 0.15
+  --arm team --per-question-usd 0.25 --pool-usd 67.50 --unstarted-floor-usd 0.15
+.venv/bin/python -B -m evaluations.financegym_v2.evaluator.funding_rehearsal "$questions"
+.venv/bin/python -B -m evaluations.financegym_v2.evaluator.cross_domain_check prepare
+.venv/bin/python -B -m evaluations.financegym_v2.evaluator.cross_domain_check verify runs/financegym-v2/nov26/cross-domain-reference-sources
 .venv/bin/python -B -m evaluations.financegym_v2.test_spend
 ```
 
