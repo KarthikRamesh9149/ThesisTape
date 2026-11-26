@@ -15,6 +15,51 @@ def route(text, *anchors, cutoff="2023-11-02", paraphrase="What needs explaining
 
 
 class ConsequenceTests(unittest.TestCase):
+    def test_forecast_after_an_interruption_or_a_comparison_of_two_existing_forecasts(
+        self,
+    ):
+        for q in (
+            "How will a new hub, following last month's approval, influence margins and traffic through 2027?",
+            "How are bookings, as projected by the port, reshaping margins and traffic through 2027?",
+        ):
+            with self.subTest(q=q):
+                self.assertEqual(
+                    route(q, q), {"R1": "margins and traffic through 2027"}
+                )
+        q = "How do the port's tonnage forecasts compare with the railway's freight projections through year-end 2025?"
+        self.assertEqual(route(q, q, cutoff="2025-05-29"), {})
+        q = "What effect could the port's recent strike have on cash flow given the new lease terms?"
+        self.assertEqual(route(q, q), {"R1": "cash flow"})
+        q = "How will a given price change affect operating margins?"
+        self.assertEqual(route(q, q), {"R1": "operating margins"})
+
+    def test_verbatim_benchmark_and_calendar_boundary_survive_partial_anchors(self):
+        q = "How will new ships affect cash flow and competitive positioning relative to coastal rail, given last year's strike?"
+        self.assertEqual(
+            route(q, "cash flow", "competitive positioning", "last year's strike"),
+            {
+                "R1": "cash flow",
+                "R2": "competitive positioning relative to coastal rail",
+            },
+        )
+        q = "How is the investment influencing margins through the first half of 2025?"
+        self.assertEqual(
+            route(q, q, cutoff="2025-06-29"),
+            {"R1": "margins through the first half of 2025"},
+        )
+        self.assertEqual(route(q, q, cutoff="2025-06-30"), {})
+
+    def test_achieving_a_future_target_differs_from_a_previously_reported_target(self):
+        for q in (
+            "Under what economic conditions is the fund likely to suspend redemptions?",
+            "How effectively is the group using its distribution network to achieve its projected earnings?",
+            "Does the loan provide sufficient capital to fund a second factory?",
+        ):
+            with self.subTest(q=q):
+                self.assertTrue(route(q, q))
+        q = "What projected earnings did the group report when it opened the factory?"
+        self.assertEqual(route(q, q), {})
+
     def test_nominal_projection_and_causal_basis_stay_separate(self):
         q = "Given last month's unit sales, what is the projected effect of a possible rail stoppage on inventory turnover and rental income?"
         self.assertEqual(

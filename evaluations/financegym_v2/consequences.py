@@ -22,9 +22,9 @@ REPORT = re.compile(
     re.IGNORECASE,
 )
 EFFECT = re.compile(
-    r"\b(?:affect|alter|change|drive|impact|influence|inform|shape|signal|suggest|"
-    r"strengthen|threaten|undermine|weaken|offset|improve|mitigate|redefine|determine|mean|imply|implies|depend)"
-    r"(?:s|ing)?\b\s*",
+    r"\b(?:(?:affect|alter|impact|inform|signal|suggest|strengthen|threaten|weaken|mean|depend|counter)"
+    r"(?:s|ing)?|(?:chang|driv|influenc|(?:re)?shap|undermin|improv|mitigat|redefin|determin)"
+    r"(?:e|es|ing)|imply|implies|implying|offset|offsets|offsetting)\b\s*",
     re.IGNORECASE,
 )
 PROSPECT = re.compile(
@@ -42,7 +42,7 @@ CONTINGENT_EVENT = re.compile(
     re.IGNORECASE,
 )
 DIRECTIONAL_VERB = re.compile(
-    r"^(?:offset|strengthen|threaten|undermine|weaken|improve|drive|mitigate)",
+    r"^(?:counter|offset|strengthen|threaten|undermin|weaken|improv|driv|mitigat)",
     re.IGNORECASE,
 )
 FUTURE_YEAR = re.compile(
@@ -51,7 +51,7 @@ FUTURE_YEAR = re.compile(
 )
 CONTEXT = re.compile(
     r",\s*(?:(?:particularly|especially)\s+)?(?:given|considering|despite|amid(?:st)?|"
-    r"in light of|following)\b|\s+despite\b",
+    r"in light of|following|specifically contrasting)\b|\s+despite\b|(?<!\ba)(?<!\bif)\s+given\s+(?:its|their|the|last|recent)\b",
     re.IGNORECASE,
 )
 ATTRIBUTION = re.compile(
@@ -90,6 +90,10 @@ PROJECTED_NOUN = re.compile(
     r"possible|potential|likely|expected|anticipated)\s+.+)$",
     re.IGNORECASE,
 )
+MODAL_EFFECT = re.compile(
+    r"^what (?:effect|impact|influence)s? (?:will|would|could|might|may) .+? have on (?P<outcome>.+)$",
+    re.IGNORECASE,
+)
 EFFECT_ON = re.compile(
     r"^(?:\w+\s+){1,4}(?:impact|effect|implication|consequence)s? (?:of|from) .+?\s+"
     r"(?:on|for) (?P<outcome>.+)$",
@@ -121,6 +125,37 @@ YEAR_END = re.compile(
     r"\b(?:for the remainder of|(?:by|through|until|into) (?:the end of|year[- ]end)) (20\d{2})\b",
     re.IGNORECASE,
 )
+CALENDAR_INTERVAL = re.compile(
+    r"\b(?:by|through|until|into|during|for) (?:the )?"
+    r"(?P<period>first half|second half|first quarter|second quarter|third quarter|"
+    r"fourth quarter|H[12]|Q[1-4])(?: of)? (?P<year>20\d{2})\b",
+    re.IGNORECASE,
+)
+CALENDAR_END = {
+    "first half": "06-30",
+    "h1": "06-30",
+    "second half": "12-31",
+    "h2": "12-31",
+    "first quarter": "03-31",
+    "q1": "03-31",
+    "second quarter": "06-30",
+    "q2": "06-30",
+    "third quarter": "09-30",
+    "q3": "09-30",
+    "fourth quarter": "12-31",
+    "q4": "12-31",
+}
+DECISION = re.compile(
+    r"\b(?:terminal rate (?:projections?|path)|timeline (?:for|to) (?:achiev(?:e|ing)|reach(?:ing)?|meet(?:ing)?)|"
+    r"risk[- ]reward (?:assessment|profile|trade[- ]?off)|risks? to (?:this |its |the )?(?:growth |earnings )?trajectory)\b"
+    r"|\bto (?:achieve|attain|meet|deliver|reach) (?:\w+ ){0,3}(?:projected|target|objective)\b"
+    r"|\b(?:sufficient|enough) [^,;?]{1,50}? to (?:narrow|fund|repay|complete|finance|support)\b"
+    r"|^under (?:what|which)\b.{0,45}\bconditions?\b.{0,100}\b(?:likely to|will|would|could|might)\b",
+    re.IGNORECASE,
+)
+BENCHMARK = re.compile(
+    r"\s+(?:relative to|versus|compared (?:with|to)|against)\s+[^,;?]+", re.IGNORECASE
+)
 ATTRIBUTED_OUTLOOK = re.compile(
     r"\b(?:according to|as (?:(?:previously|originally) )?(?:estimated|forecast|projected|guided|reported) by)\b",
     re.IGNORECASE,
@@ -144,9 +179,23 @@ def _nominal_target(ask):
 
 def _focus(part, cutoff):
     """Return the verbatim scope of a prospective ask, or an empty string for an as-of request."""
-    main = CONTEXT.split(part, maxsplit=1)[0].strip()
+    # A parenthetical can interrupt the subject and predicate. A trailing
+    # qualifier can be removed only after the question's main verb resumes.
+    resumed = next(
+        (m.end() for m in re.finditer(r",\s*", part) if EFFECT.match(part, m.end())), 0
+    )
+    trailing = CONTEXT.search(part, resumed)
+    main = (part[: trailing.start()] if trailing else part).strip()
     ask = POLITE.sub("", main)
-    effect = EFFECT.search(ask)
+    effect = EFFECT.search(ask, max(0, resumed - (len(main) - len(ask))))
+    if effect and effect[0].strip().casefold() in {
+        "change",
+        "changes",
+        "impact",
+        "impacts",
+    }:
+        # In "will the price change affect demand?" the second word is the predicate.
+        effect = EFFECT.match(ask, effect.end()) or effect
     target = ask
     forward = FORWARD_ASK.match(ask)
     passive = PASSIVE_EFFECT.search(ask)
@@ -169,7 +218,13 @@ def _focus(part, cutoff):
         target = ask
     future_year = any(int(m[1]) > int(cutoff[:4]) for m in FUTURE_YEAR.finditer(target))
     calendar_end = any(f"{m[1]}-12-31" > cutoff for m in YEAR_END.finditer(target))
-    signpost = bool(PROSPECT.search(target) or future_year or calendar_end)
+    later_period = any(
+        m["year"] + "-" + CALENDAR_END[m["period"].casefold()] > cutoff
+        for m in CALENDAR_INTERVAL.finditer(target)
+    )
+    signpost = bool(
+        PROSPECT.search(target) or future_year or calendar_end or later_period
+    )
     # A past disclosure is observable, but the question can separately ask what
     # that disclosure implied for a future outcome.
     if BACKWARD_ASK.match(ask) and not (
@@ -197,6 +252,8 @@ def _focus(part, cutoff):
         ):
             return ""
         target = ATTRIBUTED_OUTLOOK.split(target, maxsplit=1)[0].rstrip(" ,")
+    if nominal := MODAL_EFFECT.match(ask):
+        return nominal["outcome"]
     if forward:
         return target
     if (
@@ -218,11 +275,16 @@ def _focus(part, cutoff):
         comparison
         and not effect
         and REPORT.search(ask[: comparison.start()])
-        and re.search(r"\b(?:ahead of|heading into)\b", ask, re.IGNORECASE)
+        and (
+            REPORT.search(ask[comparison.end() :])
+            or re.search(r"\b(?:ahead of|heading into)\b", ask, re.IGNORECASE)
+        )
     ):
         return ""
     if nominal := _nominal_target(ask):
         return nominal
+    if DECISION.search(target):
+        return target
     if effect and (
         any(
             not CURRENT.search(target[: m.start()])
@@ -295,7 +357,13 @@ def obligations(question, cutoff, needs):
         for part, focus in scopes:
             target = focus.casefold()
             if anchor in target:
-                matched.append(need.anchor)
+                end = target.index(anchor) + len(anchor)
+                comparator = BENCHMARK.match(focus, end)
+                matched.append(
+                    focus[end - len(anchor) : comparator.end()]
+                    if comparator
+                    else need.anchor
+                )
             elif target in anchor or part in anchor:
                 matched.append(focus)
             elif anchor in part:
