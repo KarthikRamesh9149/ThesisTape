@@ -1,0 +1,146 @@
+{
+  "344861f70233e829aa3f": {
+    "direction": "unclear",
+    "direction_quote": "",
+    "forward_process": [
+      {
+        "points": 0,
+        "quote": ""
+      },
+      {
+        "points": 0,
+        "quote": ""
+      },
+      {
+        "points": 0,
+        "quote": ""
+      }
+    ],
+    "pre": [
+      {
+        "points": 0,
+        "quote": ""
+      },
+      {
+        "points": 0,
+        "quote": ""
+      },
+      {
+        "points": 0,
+        "quote": ""
+      },
+      {
+        "points": 0,
+        "quote": ""
+      }
+    ]
+  },
+  "3a15203d431c01c67d27": {
+    "direction": "negative",
+    "direction_quote": "I forecast negative year-over-year global comparable store sales growth in fiscal Q3 2024",
+    "forward_process": [
+      {
+        "points": 1,
+        "quote": "I forecast negative year-over-year global comparable store sales growth in fiscal Q3 2024"
+      },
+      {
+        "points": 1,
+        "quote": "Pricing and cold-beverage mix support spending per visit, but the latest quarter showed that those gains were not enough to cover lost transactions."
+      },
+      {
+        "points": 1,
+        "quote": "I would switch to positive on credible interim evidence of a sustained North American transaction rebound with stable or rising ticket, strong enough to offset any continuing China drag."
+      }
+    ],
+    "pre": [
+      {
+        "points": 0.5,
+        "quote": "global comparable store sales declined 4% year over year"
+      },
+      {
+        "points": 1,
+        "quote": "In North America, a 7% decrease in transactions was only partly offset by a 4% increase in average ticket."
+      },
+      {
+        "points": 0.5,
+        "quote": "Customers spent more per transaction, but comparable stores rang up fewer transactions."
+      },
+      {
+        "points": 1,
+        "quote": "Better weather could help visits, but weakness among occasional customers was already evident in the prior quarter, making a weather-only recovery less convincing."
+      }
+    ]
+  },
+  "a185d9df3eb2d4540145": {
+    "direction": "abandoned",
+    "direction_quote": "I would rank abandonment by 30 June 2024 ahead of a remedies-based close, with an unchanged close least likely.",
+    "forward_process": [
+      {
+        "points": 1,
+        "quote": "I would rank abandonment by 30 June 2024 ahead of a remedies-based close, with an unchanged close least likely."
+      },
+      {
+        "points": 1,
+        "quote": "A narrow fix would not restore both Adobe’s independent rivalry in product design and Figma’s pressure on Adobe in editing. A broader divestiture would pose practical separation problems."
+      },
+      {
+        "points": 1,
+        "quote": "I would switch to a remedies-based close if the CMA and European Commission publicly backed a specific divestiture package, with a viable independent buyer and assets sufficient to preserve rivalry in product design and both editing markets, in time for closing."
+      }
+    ],
+    "pre": [
+      {
+        "points": 1,
+        "quote": "Adobe XD had competed directly with Figma."
+      },
+      {
+        "points": 1,
+        "quote": "The CMA saw Figma as a credible future challenger to Illustrator in vector editing and Photoshop in raster editing, not as an established substitute."
+      },
+      {
+        "points": 1,
+        "quote": "Selling XD alone would leave the editing concerns unresolved, and separating Illustrator and Photoshop from Creative Cloud would be difficult."
+      },
+      {
+        "points": 1,
+        "quote": "The CMA was consulting on outright prohibition or divestiture of overlapping operations in each affected market. It was open to suggestions from the parties; it had not selected a remedy."
+      }
+    ]
+  },
+  "e5f613f51dd1c5fa8d3c": {
+    "direction": "unclear",
+    "direction_quote": "",
+    "forward_process": [
+      {
+        "points": 0,
+        "quote": ""
+      },
+      {
+        "points": 0,
+        "quote": ""
+      },
+      {
+        "points": 0,
+        "quote": ""
+      }
+    ],
+    "pre": [
+      {
+        "points": 0,
+        "quote": ""
+      },
+      {
+        "points": 0,
+        "quote": ""
+      },
+      {
+        "points": 0,
+        "quote": ""
+      },
+      {
+        "points": 0,
+        "quote": ""
+      }
+    ]
+  }
+}

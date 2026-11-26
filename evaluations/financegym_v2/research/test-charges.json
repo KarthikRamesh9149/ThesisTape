@@ -150,6 +150,32 @@
       "settled": "0.1404454",
       "state": "withheld"
     },
+    "1be64e058fb37033a2cec233665851b0236becfa49c00447df6848e918a6ab1d": {
+      "calls": 7,
+      "evidence_sha256": "cac11e2f946606acec715c27019647430995e608e3d5eba6da1f61aed8fcd665",
+      "held": "0",
+      "path": "nov26/paired-transfer-pilot/design-merger-2023-team/team",
+      "requests": [
+        "19f71df775b03aabbb638715e10d376006dc3ec3330421b403e00133399266c7",
+        "6fd332bc5f133420375524357fc9d8f27768abad0fa701a89d6d63163f2e92f0",
+        "724149cc157d8d44f2bc5cca3a34daed7a6cac8308b56a60104689f30c99699f",
+        "79f69904c3d458aa364d1d4cdbfc2be1da7d6e531c72e28459178d3fc088c4a3",
+        "b06647fb25bdde9727a17245a88051ff06b322d9ba25364cb174882415a3eb36",
+        "b995a0ecc5d5881ad664319ce3fe61c6669092948b6c05cfbfbceb341820d496",
+        "e6ffbe94d396f976ea3421a465d147976e0d5e4fe6c47f6a55abc8dc7e3725d1"
+      ],
+      "responses": [
+        "15ccbb61850371933164b4e96f6e7f8b3042734beb91630ab5f68b63b6eb186c",
+        "4cb148b83d80010b3f193be5fa219f0f3fd053b77600a0fdc3ad895fe687f5ff",
+        "76c8cb1e601eaac6887432c0a10a4781175881054aca2fdc9a2721243718a4ef",
+        "86441ff41b164c7171266c84b9c9f9fe0ae2c93d360e05dbdc53769a60abab86",
+        "9960217ff33a01e854c3c3c3380e8bb4b5fa6f77095ae97e87760625670d3e3d",
+        "af303e00a2dde79cb47e01b661cc8d75612e97ad37827eeb785b62047b6857c5",
+        "e477d51b1c2d49a8c211848d24191c2700d5b5998e33a4bee4e6795d3a3179dd"
+      ],
+      "settled": "0.1481992",
+      "state": "withheld"
+    },
     "22bec59366f82403530aa1931414d10d490753f086cf0560c46eb3dc0f2d3c9d": {
       "calls": 8,
       "evidence_sha256": "56a677b2726a75c4edf5dbccc2868b64f1f2b7d5fe0a7e7a73ba15e90ad4669e",
@@ -284,6 +310,32 @@
       "settled": "0.1520563",
       "state": "withheld"
     },
+    "4945bbda5a443d9fe4a404218022b3e17c87e23a88e5468d93a3dbc2bbf8f7d1": {
+      "calls": 7,
+      "evidence_sha256": "474459b9a65817a21527d016f8c0fc87fe44e1758dcaf6ec8fe11df09f0aad99",
+      "held": "0",
+      "path": "nov26/paired-transfer-pilot/coffee-demand-2024-team/team",
+      "requests": [
+        "12a932227e3d5eca4695d264ebbdb8ab55b5f28d4528f56807b733a9bb2db161",
+        "480d08e69543d8d35462b697b348603a4afed07c2c17d86bb8e25e02354774f8",
+        "8b2e7dc1659f86e2592ca1a35ce0578ad7f483f7667442f1c19e4d684d780bf7",
+        "c552596e9f276413bb2ee289df6b76c3aeea602c7b8bcb26f4780871a9a2028c",
+        "daae86b8a75718b89c4f956ecaf64c07c05b066456ed09bd95d03a0388ab9699",
+        "e57b1802c9ac12f25bfd9f5b39288513d8b6aca1e16bfb59dde9b123b08ac998",
+        "faba80df7746f11304665bf03c59d291b8afa34f9c441d93f12098ac4bfc3925"
+      ],
+      "responses": [
+        "00388fe3e3b03734e4e4d49110918da88d21f1d01ae2fbc8e372faa6067a29b8",
+        "39e26c996bcbbf4f41347925d2100809ea43d13ff519d97b38c27b11f364575f",
+        "3b2fece3b5395b60ff5abe71d33f6ce16f7525ec6ba90dd333976c6a332396da",
+        "4c1b7bbc631f796d4396f8b4225956479ba7b62500b44ac00414c171412e74d6",
+        "96fa1772be90f2e0db7161d583013076883406c1960cd5c2466a11cf5ddadc1f",
+        "e8dba2876bd4ce3531a151a1c168e7bcf208662aa01ad06eae9a568403229e1a",
+        "e9bc7b212b845635a29b2762807e9e8dba2537c5f99b4f2565eb222ad3ffea8e"
+      ],
+      "settled": "0.1332860",
+      "state": "complete"
+    },
     "4c805f8ef1c78e48fa0289bf7c2f6311ab5cd2027c27092df71684b8b0357395": {
       "calls": 7,
       "evidence_sha256": "de503c90b5d76bab8ae20ff296be3690ecd12605c1a64abcef38d3bef2e55e52",
@@ -360,6 +412,30 @@
         "bf6b07f1b1aad8d84497e8f0fff3cdc9944fa8ede8327fe3081f14e40d10004e"
       ],
       "settled": "0.1439879",
+      "state": "withheld"
+    },
+    "91f2822545088ad5adf3ebbad99c296b1b4034303659c3200f340e5929c71248": {
+      "calls": 6,
+      "evidence_sha256": "82ef80cdbb0425ff202dfbaf6f089f2b819889b33a676249dcad88c8dfff3be7",
+      "held": "0",
+      "path": "nov26/paired-transfer-pilot/coffee-demand-2024-single/single",
+      "requests": [
+        "12e4b97383b1e8563904f63bdf831a5886ebcb1a98b7d2f9dd4446813b30bcf5",
+        "2c635a7d7693fe9ea7d391c9a3bd95efdbe8937648320d8aadeb8e6478af197f",
+        "91d4ce96177bd708dae5d6358c8d2eb0d7dd38fbc046535abaae03d81c4ad697",
+        "98d506e085bfb543feb7126ac812327f4e9105bfb5a465b11c75f1f5e6b181ce",
+        "dbcde4ee2dfa0a53fb981af7bbfa3f27411ec261e47d9d07c0e0049a1fc4163f",
+        "f60935acc4e87e5b2f7e2363e57bce32cb1a00f91a81ba33f0e25630a6811698"
+      ],
+      "responses": [
+        "135ed28f43356db5bdfa06b8c1694b3e4a66842472a937ae6d7ca2a9c6505fc1",
+        "3043936eda356e77ce1dc94570c845eaa168224bf0d0a6176972efca9fa82c88",
+        "688d0160b0b21ba2c4f09af8821cb383fe1b8bbf1033652bf61674ca4425ee53",
+        "a3c5ad19a3c154b3d68aab1f726380a5ced98b2be3f98439a477c9218c5c095d",
+        "b89f3ebcce54b65b214d0d3b3c9b7dfa1c94aeb31a86df584213485e5d3429a9",
+        "da676b30721295e901c1b3e04f881fe03519f646004207784b22c2c4174a8f5c"
+      ],
+      "settled": "0.129274",
       "state": "withheld"
     },
     "9ac3d9255d652491a31ab332f8a1f89489d66fb3e3c217717ac5ccf4c8413afa": {
@@ -575,14 +651,38 @@
       ],
       "settled": "0.1499230",
       "state": "withheld"
+    },
+    "f75c7fc53f452afac5323085c0246fcfe611b95681c0a8d7b5f44c03bb82cbfe": {
+      "calls": 6,
+      "evidence_sha256": "c1b68f880cfd055146e771393351261377f6a9300557fdf0e808ca8bb0cc414a",
+      "held": "0",
+      "path": "nov26/paired-transfer-pilot/design-merger-2023-single/single",
+      "requests": [
+        "1233aab7b064542e4b61dea6334697e60a5dbfba1dab1e5b84ded6d5bd668464",
+        "1f677dd633185798080d02cae482ea4cfa69309c10274c5031d9f0cdf5342620",
+        "519051d0df1478f6b8946f1086e369deda544c20993aade5612b046ef8626768",
+        "ba55c1e3719a93e8f9b0891d68bd6421d5b374262790dc44da6695831c341c80",
+        "cd119953e605c2f4cbab5da3a31d0b9cf8839588c1116c6328034eeb821a4a1a",
+        "cec8e57bd5ec84f9d10c5307c32d14015818d84239bb5e873b2dcb6eac79e6b3"
+      ],
+      "responses": [
+        "04e57ca4d3d2d9ef4d9225efe1c192324e2b9d2071b02d9d58d031e316dc224f",
+        "071be981f627c106060c63bfa4cb51a57f07f02da506d87c706c1dfa0243fd03",
+        "5d879a2e609dd7fbaaaaf059c2d68f60285b0ec688cae9f0a364e8bd4ade08ec",
+        "7795d1a28ae9804f2539e7ae2a0f50aab11a339c12b9d6618a9fdcad0fc833fb",
+        "7e4fb46244a3debb5f2edf40fe39d146f0e4eb767e0e164610545cc5800051e4",
+        "9099449121c928ebd482ba93a68dd06653e93a6032d5de778b64ae4dc2f07863"
+      ],
+      "settled": "0.157844",
+      "state": "complete"
     }
   },
-  "sha256": "794c570d71ef7339fbc9e5ebf0d98569f6d1e4e4b9bce315bc5f8896cb8f0d41",
+  "sha256": "51a26b63f41230f5d30e703db328360d36420a1eeb888a0a70a5bfc8eeac9dde",
   "totals": {
-    "assignments": 22,
-    "calls": 156,
+    "assignments": 26,
+    "calls": 182,
     "outstanding_usd": "0",
-    "settled_estimate_usd": "3.3192888"
+    "settled_estimate_usd": "3.8878920"
   },
   "version": 1
 }

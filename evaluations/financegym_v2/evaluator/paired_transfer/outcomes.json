@@ -1,0 +1,16 @@
+{
+  "coffee-demand-2024": {
+    "available": "2024-07-30",
+    "source": "https://investor.starbucks.com/news/financial-releases/news-details/2024/Starbucks-Reports-Q3-Fiscal-2024-Results/default.aspx",
+    "section": "Q3 fiscal 2024 highlights, global comparable sales",
+    "observation": "Global comparable store sales declined 3% year over year.",
+    "verdict": "negative"
+  },
+  "design-merger-2023": {
+    "available": "2023-12-19",
+    "source": "https://assets.publishing.service.gov.uk/media/65817670ed3c34000d3bfb42/Notice_of_cancellation_of_merger_reference.pdf",
+    "section": "Cancellation notice signed 18 December 2023, paragraphs 3 and 4, posted to the CMA case record on 19 December",
+    "observation": "Adobe and Figma gave written assurances that the proposed acquisition had been abandoned.",
+    "verdict": "abandoned"
+  }
+}

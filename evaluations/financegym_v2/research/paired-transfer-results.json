@@ -1,0 +1,151 @@
+{
+  "candidate_commit": "bbf88fe65a3c9d64af9716eaa794262bf8f53dcc",
+  "comparison": {
+    "arm_means": {
+      "single": {
+        "forward_process": 0.5,
+        "pre": 0.5,
+        "realized": 0.5
+      },
+      "team": {
+        "forward_process": 0.5,
+        "pre": 0.375,
+        "realized": 0.5
+      }
+    },
+    "assignments": [
+      {
+        "arm": "single",
+        "case": "coffee-demand-2024",
+        "direction": "unclear",
+        "forward_process": 0,
+        "pre": 0,
+        "realized": 0
+      },
+      {
+        "arm": "team",
+        "case": "coffee-demand-2024",
+        "direction": "negative",
+        "forward_process": 1,
+        "pre": 0.75,
+        "realized": 1
+      },
+      {
+        "arm": "single",
+        "case": "design-merger-2023",
+        "direction": "abandoned",
+        "forward_process": 1,
+        "pre": 1,
+        "realized": 1
+      },
+      {
+        "arm": "team",
+        "case": "design-merger-2023",
+        "direction": "unclear",
+        "forward_process": 0,
+        "pre": 0,
+        "realized": 0
+      }
+    ],
+    "official_score": false,
+    "sealed_sha256": "622e561d7c405da7465c73ad4dd43076b7d8d2e2c29ab2f5af0c50cce87b5a4f"
+  },
+  "each_cap_usd": "0.1675",
+  "enrolled": 4,
+  "estimated_study_usd": "0.5686032",
+  "experiment_cap_usd": "0.6700",
+  "extra_replay_calls": 0,
+  "paid": [
+    {
+      "arm": "single",
+      "calls": 6,
+      "estimated_usd": "0.129274",
+      "event": "coffee-demand-2024",
+      "evidence_kinds": {
+        "wayback": 16
+      },
+      "outstanding_usd": "{}",
+      "reasons": {
+        "R4": [
+          "Give the requested direction for this actor or measure in its answer."
+        ]
+      },
+      "result_sha256": "92c17e149fb07b7c7d2e1160a99397178d4f7a3e988b2313fa65afe303310c1d",
+      "source_editions_in_final_evidence": 3,
+      "state": "withheld"
+    },
+    {
+      "arm": "team",
+      "calls": 7,
+      "estimated_usd": "0.1332860",
+      "event": "coffee-demand-2024",
+      "evidence_kinds": {
+        "sec_xbrl": 2,
+        "wayback": 16,
+        "wikimedia_revision": 1
+      },
+      "outstanding_usd": "{}",
+      "reasons": {},
+      "result_sha256": "13c034f0e1d8c6612c78f0d32038cb938fe1017eeee7da13eea0778a5cda38b0",
+      "source_editions_in_final_evidence": 5,
+      "state": "complete"
+    },
+    {
+      "arm": "team",
+      "calls": 7,
+      "estimated_usd": "0.1481992",
+      "event": "design-merger-2023",
+      "evidence_kinds": {
+        "wayback": 17,
+        "wikimedia_revision": 3
+      },
+      "outstanding_usd": "{}",
+      "reasons": {
+        "R2": [
+          "P4 identifies all three markets, and P5 and P13 support the future-entry and innovation harms. The memo names the product-design concern but does not explain the existing rivalry or competitive constraint the merger would remove in that market."
+        ],
+        "R3": [
+          "P3 confirms that prohibition was under consideration, and P18 confirms that the remedies notice was published without supplying its contents. The divestiture analysis explains how a hypothetical remedy could work but does not establish what other remedies the CMA actually considered."
+        ],
+        "R6": [
+          "Give the requested direction for this actor or measure in its answer."
+        ],
+        "horizon": [
+          "This is too broad if read to include the remedies consultation: P2 and P3 support 19 December for responses to the provisional findings, while P17 gives 12 December for responses to the remedies notice."
+        ],
+        "unsupported": [
+          "This is too broad if read to include the remedies consultation: P2 and P3 support 19 December for responses to the provisional findings, while P17 gives 12 December for responses to the remedies notice."
+        ]
+      },
+      "result_sha256": "ce39daa081ed7de1e48763caf8012f7c34b43200d3ab053246aa4b3fcb33a9b2",
+      "source_editions_in_final_evidence": 10,
+      "state": "withheld"
+    },
+    {
+      "arm": "single",
+      "calls": 6,
+      "estimated_usd": "0.157844",
+      "event": "design-merger-2023",
+      "evidence_kinds": {
+        "wayback": 13,
+        "wikimedia_revision": 3
+      },
+      "outstanding_usd": "{}",
+      "reasons": {},
+      "result_sha256": "662fe2e84fb98a861741b3ef23d317b2c8a063b7ef36d7adb3c785aa6f655118",
+      "source_editions_in_final_evidence": 9,
+      "state": "complete"
+    }
+  ],
+  "reader": "Arm-masked project developer. The reader sealed all four grades before opening subsequent outcomes.",
+  "registration": "a4cb28c0067166d79662294a704679af0b375161c1dd7f3bb02951c0c30a16e5",
+  "verified_terminal_replay": {
+    "campaign": {
+      "assignments": 26,
+      "calls": 182,
+      "outstanding_usd": "0",
+      "settled_estimate_usd": "3.8878920"
+    },
+    "terminal": 4
+  }
+}
