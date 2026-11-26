@@ -45,6 +45,16 @@ def capture(folder, root, view):
         corpus = transfer_study.corpus(case, root / "nov26/transfer-cache/agent")
     else:
         corpus = local_passages(ticket["cutoff"], root / "editions")
+    if view == "witnesses":
+        # This instrument runs against the original checkout, including versions
+        # predating the evaluator. Import only the historical runtime in the child.
+        import runpy
+        from pathlib import Path
+
+        instrument = runpy.run_path(
+            str(Path(__file__).with_name("review_witnesses.py"))
+        )
+        return instrument["capture"](folder, record, corpus)
     if view == "drafts":
         from evaluations.financegym_v2 import test_spend
         from evaluations.financegym_v2.evaluator.review_replay import _capture_case
@@ -74,7 +84,7 @@ def capture(folder, root, view):
 def frozen_capture(folder, root, revision, view):
     from evaluations.financegym_v2.evidence import ROOT
 
-    if view not in {"drafts", "forecast"}:
+    if view not in {"drafts", "forecast", "witnesses"}:
         raise ValueError("Unknown historical trace")
     child = (
         "import json,runpy,sys; from pathlib import Path; sys.path.insert(0,sys.argv[1]); "

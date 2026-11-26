@@ -270,7 +270,7 @@ def recheck(attempt):
     draft = w.Draft.model_validate(attempt["draft"])
     memo, blocks, issues = w.assemble(task, needs, draft, passages, calcs)
     findings = w.assess(
-        memo, blocks, issues, needs, w.Review.model_validate(attempt["review"])
+        memo, blocks, issues, needs, w.Review.model_validate(attempt["review"]), calcs
     )
     for key, reasons in attempt["carried_findings"].items():
         findings.setdefault(key, []).extend(reasons)

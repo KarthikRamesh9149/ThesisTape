@@ -345,7 +345,7 @@ def _run(job, ask):
     review_input = {
         **base,
         "exact_memo": memo,
-        "item_text": {k: [c["text"] for c in v] for k, v in blocks.items()},
+        **w.review_text_fields(needs, blocks),
         "previous_item_text": {
             k: job.original["item_text"].get(k, []) for k in sorted(targets)
         },
@@ -370,7 +370,9 @@ def _run(job, ask):
             task, "Insufficient funding for independent recovery review"
         )
     review = RecoveryReview.model_validate_json(text)
-    failures = w.assess(memo, blocks, issues, needs, review)
+    failures = w.assess(
+        memo, blocks, issues, needs, review, job.original["calculations"]
+    )
     seen = set()
     for res in review.resolutions:
         old = findings.get(res.finding)

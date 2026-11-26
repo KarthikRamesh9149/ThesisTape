@@ -166,7 +166,8 @@ Use up to three distinct hypotheses. Omit a hypothesis you cannot support. """
 REVIEW = """Independently grade the exact final memo against the complete original question and the dated
 original passages. Reconstruct each requested part from scratch to detect a planner omission. For each listed
 item return direct, partial, missing or wrong. A direct grade requires an exact verbatim witness in that item's
-visible text. Check direction, figures, units, periods, actors, estimates versus outcomes, calculations, and the
+visible text. Grade an item in unanswered_items as missing. If useful wording appears elsewhere, quote it as
+a repair lead and explain what the missing answer needs. Check direction, figures, units, periods, actors, estimates versus outcomes, calculations, and the
 scope of caveats. If a requested derived comparison needs arithmetic on dated operands, include “Calculation needed:” in the failed reason and identify the inputs and their passage IDs. Use a directly reported figure when it answers the request. Verify material claims actually follow from each cited passage. A watchlist, heading, empty
 caveat or repetition earns no coverage. A narrowly qualified premise can be answered conditionally. Check
 the original anchor when grading a planner's paraphrase. A missing number matters when the original question requests it or when the interpretation depends on its magnitude. Explain which requested conclusion it prevents. Treat exact figures, dates and additional releases as optional when the named event, documented evidence and requested conclusion already answer the original question. Preserve any explicitly requested timing or magnitude, and insist on a dated basis for the primary forecast. Mark an omitted clause only when no answer addresses the requested substance. Check all
@@ -835,7 +836,76 @@ def witnessed(witness, item, memo_lines):
     return False
 
 
-def assess(memo, blocks, issues, needs, review):
+def review_text_fields(needs, blocks):
+    text = {key: [c["text"] for c in claims] for key, claims in blocks.items()}
+    missing = [key for key in (*needs, *FIELDS) if not text.get(key)]
+    return {"item_text": text, **({"unanswered_items": missing} if missing else {})}
+
+
+def quoted_calculation(witness, lines, calculations):
+    if not calculations or len(witness) < 12 or "## Checked calculations" not in lines:
+        return None
+    appendix = lines[lines.index("## Checked calculations") + 1 :]
+    matches = []
+    for cid, value in calculations.items():
+        formula = verified_arithmetic.formula(cid, value) + "."
+        if witness not in formula:
+            continue
+        ids = value["evidence_ids"]
+        links = " ".join(rf"\[{re.escape(pid)}\]\(<[^<>\s]+>\)" for pid in ids)
+        if ids and any(
+            re.fullmatch(re.escape(formula) + " " + links, line) for line in appendix
+        ):
+            matches.append(f"{cid} ({', '.join(ids)})")
+    return matches[0] if len(matches) == 1 else None
+
+
+def quotation_issue(verdict, blocks, issues, review, lines, calculations):
+    key = verdict.item
+    message = (
+        f"No answer text rendered under {key}."
+        if not blocks.get(key)
+        else f"The review quotation does not match the rendered answer under {key}."
+    )
+    # Locate only words actually printed in the memo. A reviewer's claim, source
+    # identifier or numerical assertion cannot create a new evidence reference.
+    fragments = list(dict.fromkeys(re.split(r"\n{1,2}", verdict.witness.strip())))
+    disputed = set(issues) | {finding.item for finding in review.unsupported_claims}
+    related = []
+    for peer in review.checks:
+        if peer.item == key:
+            continue
+        claims = blocks.get(peer.item, [])
+        matched = [
+            c
+            for c in claims
+            if any(witnessed(fragment, [c], lines) for fragment in fragments)
+        ]
+        if not matched:
+            continue
+        label = peer.item
+        if (
+            peer.item not in disputed
+            and peer.grade == "direct"
+            and witnessed(peer.witness, claims, lines)
+        ):
+            ids = list(dict.fromkeys(pid for c in matched for pid in c["pids"]))[:4]
+            if ids:
+                label += " (" + ", ".join(ids) + ")"
+        related.append(label)
+        if len(related) == 3:
+            break
+    if related:
+        message += " Related wording appears in " + ", ".join(related) + "."
+    elif formula := quoted_calculation(verdict.witness.strip(), lines, calculations):
+        message += f" The quotation is from checked calculation {formula}. Consult its inputs for this answer."
+    return (
+        message
+        + f" Check the dated passages and answer {key} in its own scope. The next review needs exact words from {key}."
+    )
+
+
+def assess(memo, blocks, issues, needs, review, calculations=None):
     expected = set(needs) | set(FIELDS)
     lines = memo.splitlines()
     seen, failed = set(), {k: list(v) for k, v in issues.items()}
@@ -845,10 +915,14 @@ def assess(memo, blocks, issues, needs, review):
             raise ModelContractError("Unknown or duplicate review item")
         seen.add(k)
         witness = verdict.witness.strip()
-        if verdict.grade != "direct" or not witnessed(
-            witness, blocks.get(k, []), lines
-        ):
+        if verdict.grade != "direct":
             failed.setdefault(k, []).append(verdict.reason)
+            if blocks.get(k) or not witness:
+                continue
+        if not witnessed(witness, blocks.get(k, []), lines):
+            failed.setdefault(k, []).append(
+                quotation_issue(verdict, blocks, issues, review, lines, calculations)
+            )
     for k in expected - seen:
         failed.setdefault(k, []).append("Review omitted this item")
     if review.missed_question_parts:
@@ -1224,7 +1298,7 @@ def research(task, discover, ask, *, arm="team", allow_repair=True):
             "passages": packet(evidence),
             "calculations": calculations,
             "exact_memo": memo,
-            "item_text": {k: [c["text"] for c in cs] for k, cs in blocks.items()},
+            **review_text_fields(needs, blocks),
             "compiler_issues": issues,
         }
         review = request(
@@ -1243,7 +1317,7 @@ def research(task, discover, ask, *, arm="team", allow_repair=True):
             2700,
             ask,
         )
-        failures = assess(memo, blocks, issues, needs, review)
+        failures = assess(memo, blocks, issues, needs, review, calculations)
         # A disappeared reviewer objection is not evidence that the writer answered it.
         for clause, previous in omission_repairs.items():
             changed = any(
