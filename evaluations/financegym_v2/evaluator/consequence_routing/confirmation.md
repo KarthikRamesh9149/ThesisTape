@@ -1,0 +1,3 @@
+# Confirmation after the first 48-question validation
+
+Keep the first validation result at candidate f4e0b95. Its errors included a valuation contingent on a product succeeding, uncertainty about a transaction closing, and dropping the verb “offset” from a correctly routed margin consequence. The follow-up patch will address those three issues using the same question-only method. The next 48 IDs in the original ordering (positions 73 through 120, inclusive) form a fresh confirmation set. Use the original labeling rules. Freeze labels before executing either candidate on confirmation. Reuse the original paid plans for measuring routing only. A model-written report and its subsequent forecast accuracy are separate endpoints.
