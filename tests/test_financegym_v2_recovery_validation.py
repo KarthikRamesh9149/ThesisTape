@@ -324,5 +324,5 @@ class RecoveryValidationTests(unittest.TestCase):
         ):
             self.op()
         self.assertEqual(self.op()["state"], "complete")
-        self.assertEqual(self.f.events.count((True, "Draft")), 1)
+        self.assertEqual(self.f.events.count((True, "RecoveryPatch")), 1)
         self.assertEqual(self.f.events.count((True, "RecoveryReview")), 1)

@@ -43,6 +43,7 @@ class BatchRecoveryTests(unittest.TestCase):
         self.arithmetic = None
         self.unchanged = False
         self.bad_amount = False
+        self.extra_edit = False
         self.duplicate = False
         self.events = []
         self.first_case = self.root / self.rows[0]["task_id"]
@@ -64,6 +65,7 @@ class BatchRecoveryTests(unittest.TestCase):
                         "name": {
                             "RepairDraft": "Draft",
                             "RecoveryReview": "Review",
+                            "RecoveryPatch": "Draft",
                         }.get(schema, schema),
                     },
                 },
@@ -110,7 +112,7 @@ class BatchRecoveryTests(unittest.TestCase):
                             "witness": context["item_text"]["R2"][0],
                         }
                     ]
-            if recovery and schema == "Draft" and not self.unchanged:
+            if recovery and schema == "RecoveryPatch" and not self.unchanged:
                 item = next(v for v in obj["answers"] if v["need"] == "R1")
                 item["claims"][0]["text"] = item["claims"][0]["text"].replace(
                     "Disney expected an initial payment",
@@ -144,6 +146,22 @@ class BatchRecoveryTests(unittest.TestCase):
                     )
                 if self.bad_amount:
                     item["claims"][0]["text"] += " The final price was 99 billion."
+            if schema == "RecoveryPatch":
+                ids = set(context["editable_items"])
+                if self.extra_edit:
+                    ids.add("R2")
+                obj = {
+                    "edits": [
+                        {"item": a["need"], "claims": a["claims"]}
+                        for a in obj["answers"]
+                        if a["need"] in ids
+                    ]
+                    + [
+                        {"item": k, "claims": [v]}
+                        for k, v in obj["outlook"].items()
+                        if k in ids
+                    ]
+                }
             if schema == "RecoveryReview":
                 item = "R2" if self.wrong_owner else "R1"
                 obj["resolutions"] = (
@@ -246,7 +264,7 @@ class BatchRecoveryTests(unittest.TestCase):
             cost(first) + cost(child),
             self.options["pool_usd"] - self.options["unstarted_floor_usd"],
         )
-        self.assertEqual(self.events.count((True, "Draft")), 1)
+        self.assertEqual(self.events.count((True, "RecoveryPatch")), 1)
         self.assertEqual(self.events.count((True, "RecoveryReview")), 1)
         self.factory.side_effect = AssertionError("transport while replaying")
         self.assertEqual(self.run_all(approved="0", credits="0"), final)
@@ -273,6 +291,28 @@ class BatchRecoveryTests(unittest.TestCase):
         self.refuse = True
         self.assert_persisted_stop("withheld")
         self.assertEqual(self.events.count((True, "RecoveryReview")), 1)
+
+    def test_writer_cannot_change_an_untouched_item(self):
+        self.extra_edit = True
+        self.assert_persisted_stop("failed")
+        self.assertNotIn((True, "RecoveryReview"), self.events)
+
+    def test_historical_review_usage_controls_preflight_protection(self):
+        from evaluations.financegym_v2 import batch_recovery as recovery
+        from scripts.sol_provider import MODEL, reservation_cost
+
+        writer, reviewer, held = recovery.allowances(
+            {"last_review_input_tokens": 12039, "last_review_output_tokens": 1170}, 1, 1
+        )
+        self.assertEqual((writer, reviewer), (1100, 1591))
+        self.assertEqual(held, reservation_cost(12039 + 1100 + 512, 1591, MODEL))
+        self.assertLess(
+            held + reservation_cost(12366, writer, MODEL), Decimal("0.0997408")
+        )
+        _, _, higher = recovery.allowances(
+            {"last_review_input_tokens": 15000, "last_review_output_tokens": 1700}, 1, 1
+        )
+        self.assertGreater(higher, held)
 
     def test_unrelated_resolution_cannot_clear_original_finding(self):
         self.wrong_owner = True
@@ -334,7 +374,7 @@ class BatchRecoveryTests(unittest.TestCase):
         child = self.load(self.child / "run.json")
         self.assertGreater(Decimal(child["estimated_model_cost_usd"]), 0)
         self.assertEqual(child["events"][-1], ["skip", "review.recheck"])
-        self.assertEqual(self.events.count((True, "Draft")), 1)
+        self.assertEqual(self.events.count((True, "RecoveryPatch")), 1)
         self.assertNotIn((True, "RecoveryReview"), self.events)
 
     def test_edited_parent_or_child_result_does_not_get_accepted_on_export(self):
@@ -364,7 +404,7 @@ class BatchRecoveryTests(unittest.TestCase):
         ):
             self.run_all()
         self.assertEqual(self.run_all()["released"], 2)
-        self.assertEqual(self.events.count((True, "Draft")), 1)
+        self.assertEqual(self.events.count((True, "RecoveryPatch")), 1)
         self.assertEqual(self.events.count((True, "RecoveryReview")), 1)
         self.export()
 
@@ -411,7 +451,7 @@ class BatchRecoveryTests(unittest.TestCase):
             self.assertRaises(OSError),
         ):
             self.run_all()
-        self.assertEqual(self.events.count((True, "Draft")), 1)
+        self.assertEqual(self.events.count((True, "RecoveryPatch")), 1)
         original_generate = self.provider.generate
 
         def timeout(payload):
@@ -424,7 +464,7 @@ class BatchRecoveryTests(unittest.TestCase):
             self.assertRaises(TimeoutError),
         ):
             self.run_all()
-        self.assertEqual(self.events.count((True, "Draft")), 1)
+        self.assertEqual(self.events.count((True, "RecoveryPatch")), 1)
         self.factory.side_effect = AssertionError("rebilled unknown dispatch")
         with self.assertRaisesRegex(ValueError, "Unconfirmed provider dispatch"):
             self.run_all()

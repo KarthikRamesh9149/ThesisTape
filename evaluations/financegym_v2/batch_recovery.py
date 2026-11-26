@@ -1,6 +1,7 @@
 """One independently reviewed second attempt at a verified, withheld final-batch report."""
 
 import json
+import re
 from dataclasses import dataclass
 from decimal import Decimal
 from pathlib import Path
@@ -12,14 +13,68 @@ from scripts.disney_hulu_case import CaseError
 from scripts.research_team import check_configuration, new_record
 from scripts.run_checkpoint import publish
 from scripts.sol_baseline import json_bytes
-from scripts.sol_provider import BudgetExhausted
+from scripts.sol_provider import BudgetExhausted, reservation_cost
 from scripts.team_meter import Meter, recorded_output
 
 from . import checkpoint
 from . import workflow as w
 from .evidence import Passage, digest
 
-POLICY = "one-redraft-one-independent-review-fixed-evidence-v1"
+POLICY = "localized-patch-independent-full-review-fixed-evidence-v2"
+
+
+class ItemEdit(StrictOutput):
+    item: str
+    claims: list[w.Claim] = Field(min_length=1, max_length=4)
+
+
+class RecoveryPatch(StrictOutput):
+    edits: list[ItemEdit] = Field(min_length=1, max_length=21)
+
+
+def claim_groups(draft):
+    groups = {a.need: a.claims for a in draft.answers}
+    if draft.outlook:
+        groups.update({k: [getattr(draft.outlook, k)] for k in w.FIELDS})
+    return groups
+
+
+def replace_items(draft, edits):
+    groups = claim_groups(draft) | edits
+    answers = [
+        w.Answer(need=k, claims=cs) for k, cs in groups.items() if k not in w.FIELDS
+    ]
+    outlook = (
+        w.Outlook(**{k: groups[k][0] for k in w.FIELDS})
+        if all(k in groups for k in w.FIELDS)
+        else None
+    )
+    return w.Draft(answers=answers, outlook=outlook)
+
+
+def previous_draft(writers, parent):
+    payload, output = writers["lead.memo"]
+    draft = w.decode(output, w.Draft, payload)
+    if "lead.revise" not in writers:
+        return draft
+    payload, output = writers["lead.revise"]
+    patch = w.decode(output, w.RepairDraft, payload)
+    affected = set(payload["repair"])
+    edits = {
+        a.need: a.claims
+        for a in patch.answers
+        if a.need in affected and a.need in parent["needs"]
+    }
+    if patch.outlook and affected & (set(w.FIELDS) | {"outlook"}):
+        repairs = {
+            k: [getattr(patch.outlook, k)]
+            for k in w.FIELDS
+            if (not draft.outlook or "outlook" in affected or k in affected)
+            and getattr(patch.outlook, k)
+        }
+        if draft.outlook or len(repairs) == len(w.FIELDS):
+            edits.update(repairs)
+    return replace_items(draft, edits)
 
 
 class Resolution(StrictOutput):
@@ -53,7 +108,7 @@ class Recovery:
 
 def original_context(session, primary, parent):
     """Recover exactly the inputs the last original reviewer actually received."""
-    reviews = []
+    reviews, writers = [], {}
     stages = iter(
         stage for event, stage in primary.record["events"] if event == "reserve"
     )
@@ -63,7 +118,12 @@ def original_context(session, primary, parent):
             raise CaseError("Original recovery evidence has a different dispatch order")
         output = recorded_output(primary.record["calls"][stage], stage, prompt, limit)
         if stage.startswith(("review.initial", "review.recheck")):
-            reviews.append(json.loads(prompt["input"]))
+            reviews.append((stage, json.loads(prompt["input"])))
+        if stage.removesuffix(".format") in {"lead.memo", "lead.revise"}:
+            writers[stage.removesuffix(".format")] = (
+                json.loads(prompt["input"]),
+                output,
+            )
         return output
 
     replayed = w.research(
@@ -76,13 +136,81 @@ def original_context(session, primary, parent):
         next(stages, None) is not None
         or not reviews
         or json_bytes(replayed) != json_bytes(parent)
-        or reviews[-1]["exact_memo"] != parent["memo"]
+        or reviews[-1][1]["exact_memo"] != parent["memo"]
     ):
         raise CaseError(
             "Withheld parent or its last reviewed draft failed evidence replay"
         )
-    original = reviews[-1]
-    return {k: original[k] for k in ("calculations", "item_text")}
+    stage, original = reviews[-1]
+    call = primary.record["calls"][stage]
+    draft = previous_draft(writers, parent)
+    needs = {
+        k: w.Need.model_validate(parent["needs"][k])
+        for k in sorted(parent["needs"], key=lambda k: int(k[1:]))
+    }
+    evidence = {k: Passage(**v) for k, v in parent["evidence"].items()}
+    memo, blocks, _ = w.assemble(
+        session.task, needs, draft, evidence, original["calculations"]
+    )
+    if (
+        memo != parent["memo"]
+        or {k: [c["text"] for c in v] for k, v in blocks.items()}
+        != original["item_text"]
+    ):
+        raise CaseError(
+            "The structured original does not reproduce the previously reviewed memo and claims"
+        )
+    return {
+        **{k: original[k] for k in ("calculations", "item_text")},
+        "draft": draft,
+        "last_review_input_tokens": call["input_tokens_preflight"],
+        "last_review_output_tokens": call["provider"]["usage"]["output_tokens"],
+    }
+
+
+def allowances(original, item_count, finding_count):
+    # A new writer only emits edited items. Reserve a complete review using measured
+    # prior review volume, room for the correction and the additional finding witnesses.
+    writer = min(2600, 600 + 500 * item_count)
+    reviewer = min(
+        3000,
+        max(
+            1200,
+            (5 * original["last_review_output_tokens"] + 3) // 4 + 128 * finding_count,
+        ),
+    )
+    anticipated_input = original["last_review_input_tokens"] + writer + 512
+    protected = reservation_cost(min(anticipated_input, 272000), reviewer, w.MODEL)
+    return writer, reviewer, protected
+
+
+def apply_correction(original, patch, targets):
+    edits, prior = {}, claim_groups(original)
+
+    def calculations(claims):
+        return {
+            cid for c in claims for cid in re.findall(r"\{\{(C[1-9]\d*)\}\}", c.text)
+        }
+
+    origin_ids = {k: calculations(cs) for k, cs in prior.items()}
+    used_anywhere = set().union(*origin_ids.values())
+    for edit in patch.edits:
+        if (
+            edit.item in edits
+            or edit.item not in targets
+            or (edit.item in w.FIELDS and len(edit.claims) != 1)
+        ):
+            raise w.ModelContractError(
+                "Recovery edits must belong to distinct affected items"
+            )
+        original_ids = origin_ids.get(edit.item, set())
+        revised_ids = calculations(edit.claims)
+        if original_ids - revised_ids or (revised_ids & used_anywhere) - original_ids:
+            raise w.ModelContractError(
+                "A recovery cannot remove or reassign a checked calculation from its original item"
+            )
+        edits[edit.item] = edit.claims
+    return replace_items(original, edits)
 
 
 def _run(job, ask):
@@ -160,29 +288,40 @@ def _run(job, ask):
     def prompt(instructions, payload, schema):
         return w.pack_prompt(w.typed_prompt(w.MODEL, instructions, payload, schema))
 
+    targets = {k for finding in findings.values() for k in finding["owners"]}
+    old = claim_groups(job.original["draft"])
     writer = {
         **base,
-        "withheld_memo": parent["memo"],
-        "previous_item_text": job.original["item_text"],
+        "needs": {k: v for k, v in public_needs.items() if k in targets},
+        "editable_items": sorted(targets),
+        "previous_claims": {
+            k: [c.model_dump() for c in old.get(k, ())] for k in sorted(targets)
+        },
     }
+    writer_limit, review_limit, protected = allowances(
+        job.original, len(targets), len(findings)
+    )
     draft_text = ask(
         "lead.revise",
         prompt(
-            w.WRITE
-            + " Produce a complete corrected draft. Preserve supported content and answer each"
-            " prior finding with the dated facts or a defensible conditional. A reviewer's allegation"
-            " is not evidence. Use only the supplied verified calculations.",
+            w.RULES
+            + " Patch only the listed items. Give the complete replacement claims for each"
+            " changed item, preserving its supported facts and checked calculations. Answer the scoped"
+            " question directly, including an explicit forecast for any requested actor and measure."
+            " An outlook item needs exactly one claim. Return no untouched items, memo, headings or"
+            " copied findings. A reviewer allegation is not evidence.",
             writer,
-            w.Draft,
+            RecoveryPatch,
         ),
-        3000,
-        keep_usd=job.cap / 2,
+        writer_limit,
+        keep_usd=protected,
     )
     if draft_text is None:
         return checkpoint.failed(
             task, "Insufficient funding for recovery writer and protected review"
         )
-    draft = w.decode(draft_text, w.Draft, writer)
+    patch = RecoveryPatch.model_validate_json(draft_text)
+    draft = apply_correction(job.original["draft"], patch, targets)
     memo, blocks, issues = w.assemble(
         task, needs, draft, job.passages, job.original["calculations"]
     )
@@ -198,7 +337,9 @@ def _run(job, ask):
         **base,
         "exact_memo": memo,
         "item_text": {k: [c["text"] for c in v] for k, v in blocks.items()},
-        "previous_item_text": job.original["item_text"],
+        "previous_item_text": {
+            k: job.original["item_text"].get(k, []) for k in sorted(targets)
+        },
         "compiler_issues": issues,
     }
     text = ask(
@@ -212,7 +353,7 @@ def _run(job, ask):
             review_input,
             RecoveryReview,
         ),
-        2700,
+        review_limit,
         keep_usd=Decimal(0),
     )
     if text is None:
