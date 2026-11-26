@@ -310,6 +310,32 @@
       "settled": "0.1485392",
       "state": "withheld"
     },
+    "7cdcd91420b17d094d3495a8fa0879dd02c3a7019533adb5f4107302fc4a4711": {
+      "calls": 7,
+      "evidence_sha256": "656ab5196d18486438386656442234f6186360b92638a73a606b04abee014249",
+      "held": "0",
+      "path": "nov26/signed-second-confirmation-pilot/event-e37e8e609a5e/team",
+      "requests": [
+        "0ee5d6afd8cc83a0624d40c3abeacb91881a4111d0cf9747c977a14302397aca",
+        "4eafe2cf8d260886a736da12ea6498e409c589af5739e7702d5581cc78f54278",
+        "587d31190f7d4fe390aa498fb8edf53dab3aaf7a903e8057c9d897235736ae91",
+        "845ce345d8d52332938773a07414936c1f7703238676f2036ceb6415b602aafa",
+        "8b377fde8404fc08e366c708d79c2994be860bf1a9d33f4ffc0b35b0d82771f6",
+        "8dd2145dcc9ecb3ee876c74f5634c8004f695f606dd4dff7de88b2983648e3ea",
+        "97fce890ae9315bc0c45c8e78134e9d133548af038f02594e1a91a69d7ed87ea"
+      ],
+      "responses": [
+        "21c8ce97653bf0b3bf967bf58d8fa4615c11c50b6a59badcb4288fe7e831975b",
+        "34a289049bd270455b632c8ae65c7ccb58f6f900b96a7069ecf8962476fd2209",
+        "5f05ca8af11163b12b8da2abbfcbbca0eeab9828863fad8641a01a6d0cca57cb",
+        "98f069a7dabfade22a56498a312722f292e132aca8fa90105387206e4d179ab7",
+        "9a5d73aaede7ac4b1492c3e0cf337ad895ca62f16f48bc806920914fac5b43c6",
+        "b5168f0ef69968d7a17b5bf1c9932d1cd8c87a8cc09da70c19c4a83effbbce0c",
+        "e2f23acfbd2db1d3a089abf1e6bee8078ff271c16102e2fd2498b1d7dd1b9b1d"
+      ],
+      "settled": "0.1158089",
+      "state": "withheld"
+    },
     "8f7aec8c83a358450c8cdbd87df8aa9f5a10713ec3866b0d4a465c435a1af4c5": {
       "calls": 7,
       "evidence_sha256": "e1bb1932670ce6c89d80a71a584504cdb71445474cf2ff71770a916b44d6dc34",
@@ -551,12 +577,12 @@
       "state": "withheld"
     }
   },
-  "sha256": "1e8c9687ecfed579956e68c0f4ce79f6417862522afa64d0c225c443235b08b2",
+  "sha256": "794c570d71ef7339fbc9e5ebf0d98569f6d1e4e4b9bce315bc5f8896cb8f0d41",
   "totals": {
-    "assignments": 21,
-    "calls": 149,
+    "assignments": 22,
+    "calls": 156,
     "outstanding_usd": "0",
-    "settled_estimate_usd": "3.2034799"
+    "settled_estimate_usd": "3.3192888"
   },
   "version": 1
 }

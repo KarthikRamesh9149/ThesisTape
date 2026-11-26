@@ -2,6 +2,7 @@
 
 import re
 from datetime import date
+from decimal import Decimal
 from itertools import pairwise
 from statistics import median
 from typing import NamedTuple
@@ -112,6 +113,15 @@ def main_directions(text, target=""):
         if not wanted.search(focus) and any(other.search(focus) for other in TARGETS):
             return set()
         focus = next((c for c in clauses if wanted.search(c)), focus)
+    # An explicitly rejected hold at the end of a forecast is not a second prediction.
+    focus = re.sub(
+        r"\s+(?:rather than|instead of)\s+(?:leave|leaving|keep|keeping|hold|holding)\s+"
+        r"(?:it|(?:the |its )?(?:policy |interest )?rates?)\s+(?:unchanged|steady|on hold)"
+        r"(?=\s*[.!?]?\s*$)",
+        "",
+        focus,
+        flags=re.IGNORECASE,
+    )
     # A risk of an action cited to explain a decision is not another call.
     focus = re.sub(
         r"\b(?:risk|benefit|cost|danger)s? (?:of|from) (?:another |a |an |the )?"
@@ -433,6 +443,123 @@ def relative_proof(
     return RelativeCall(direction, source_direction, explicit_reference)
 
 
+POLICY_RATE = re.compile(
+    r"\b(?:policy rates?|interest rates?|bank rate|federal funds rate|target range)\b",
+    re.IGNORECASE,
+)
+STEP_ACTIONS = {
+    "lower": r"cut|reduction|decrease|easing",
+    "higher": r"hike|increase|rise",
+}
+STEP_AMOUNT = (
+    r"(?:(?P<n>\d+(?:\.\d+)?)[\s-]*(?P<unit>basis[ -]points?|bps?|percentage[ -]points?|pp)"
+    r"|(?P<fraction>quarter|half)[ -]point)"
+)
+MEETING_MONTH = r"(?:January|February|March|April|May|June|July|August|September|October|November|December)"
+POLICY_ACTOR = re.compile(
+    r"\b(?:Fed(?:eral Reserve)?|FOMC|ECB|European Central Bank|Riksbank|Bank of England|"
+    r"Bank of Canada|Bank of Japan|Reserve Bank of Australia|SNB|RBNZ)\b",
+    re.IGNORECASE,
+)
+POLICY_ALIASES = {
+    "fomc": "fed",
+    "federal reserve": "fed",
+    "european central bank": "ecb",
+}
+
+
+def policy_actors(text):
+    names = (match.group().casefold() for match in POLICY_ACTOR.finditer(text))
+    return {POLICY_ALIASES.get(name, name) for name in names}
+
+
+def policy_step(text, direction):
+    """Read a decision size in basis points, excluding the conditions and supporting facts."""
+    text = re.sub(r"^\s*as of [^,]+,\s*", "", text, count=1, flags=re.IGNORECASE)
+    if (
+        re.match(r"\s*(?:if|assuming|provided|unless)\b", text, re.IGNORECASE)
+        and "," in text
+    ):
+        text = text.split(",", 1)[1]
+    text = re.split(
+        r"\s+(?:because|if|unless|although|given that)\b",
+        text,
+        maxsplit=1,
+        flags=re.IGNORECASE,
+    )[0]
+    action = r"(?:(?:policy[ -])?rate[ -])?(?:" + STEP_ACTIONS[direction] + r")"
+    after = r"\b" + action + r"\s+(?:of\s+|by\s+)?" + STEP_AMOUNT + r"\b"
+    before = r"(?<![\w.+-])" + STEP_AMOUNT + r"\s+" + action + r"\b"
+    hits = [
+        m
+        for pattern in (after, before)
+        for m in re.finditer(pattern, text, re.IGNORECASE)
+    ]
+    if len(hits) != 1:
+        return None
+    match = hits[0]
+    if NEGATED.search(text[: match.start()]) or re.search(
+        r"\b(?:tax|budget|spending|price|production|pay)\s+$",
+        text[: match.start()],
+        re.IGNORECASE,
+    ):
+        return None
+    if match["fraction"]:
+        size = Decimal(25 if match["fraction"].lower() == "quarter" else 50)
+    else:
+        size = Decimal(match["n"]) * (
+            1 if match["unit"].lower().startswith("b") else 100
+        )
+    if size <= 0:
+        return None
+    months = {
+        m.lower()
+        for m in re.findall(
+            rf"\b({MEETING_MONTH})\b(?:\s+\d{{4}})?\s+(?:meeting|decision|announcement|cut|hike)\b",
+            text,
+            re.IGNORECASE,
+        )
+    }
+    scheduled = re.match(
+        rf"\s+(?:at (?:the )?|in )({MEETING_MONTH})\b",
+        text[match.end() :],
+        re.IGNORECASE,
+    )
+    if scheduled:
+        months.add(scheduled[1].lower())
+    return size, months, policy_actors(text)
+
+
+def distinct_path(base, alternative, direction, question):
+    if POLICY_RATE.search(question) and direction in STEP_ACTIONS:
+        first, other = (policy_step(text, direction) for text in (base, alternative))
+        if first and other:
+            first_size, first_months, first_actors = first
+            other_size, other_months, other_actors = other
+            return (
+                first_size != other_size
+                and (
+                    not first_months or not other_months or first_months == other_months
+                )
+                and (first_actors | other_actors) <= policy_actors(question)
+            )
+        return bool(
+            re.search(
+                r"\b(?:larger|smaller|faster|slower|earlier|later|steeper|shallower)\s+"
+                r"(?:(?:policy[ -])?rate[ -])?(?:" + STEP_ACTIONS[direction] + r")\b",
+                alternative,
+                re.IGNORECASE,
+            )
+        )
+    return bool(
+        re.search(
+            r"\b(?:larger|smaller|faster|slower|earlier|later|steeper|shallower|twice|half)\b",
+            alternative,
+            re.IGNORECASE,
+        )
+    )
+
+
 def diagnostic(task, needs, blocks):
     problems = {}
     frame = relative_frame(needs, task.question)
@@ -534,16 +661,16 @@ def diagnostic(task, needs, blocks):
             problems["alternative"] = [
                 "Give one affirmative alternative outcome for the requested measure."
             ]
-        if len(base) == len(alternative) == 1 and base == alternative:
+        if (
+            len(base) == len(alternative) == 1
+            and base == alternative
+            and not distinct_path(
+                text("base_case"), text("alternative"), next(iter(base)), task.question
+            )
+        ):
             problems["alternative"] = [
                 "The alternative repeats the same direction. State a different result or clearly describe a different magnitude or path."
             ]
-            if re.search(
-                r"\b(?:larger|smaller|faster|slower|earlier|later|steeper|shallower|twice|half)\b",
-                text("alternative"),
-                re.IGNORECASE,
-            ):
-                del problems["alternative"]
     for key in ("mechanism", "horizon", "reversal"):
         if VAGUE.search(text(key)) and len(text(key).split()) < 16:
             problems[key] = [

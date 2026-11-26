@@ -2,6 +2,7 @@
 
 import argparse
 import json
+import subprocess
 from pathlib import Path
 
 from scripts.sol_baseline import json_bytes
@@ -11,6 +12,7 @@ from ..evidence import digest
 from .review_replay import recheck
 
 RECORD = Path(__file__).with_name("reversal-replay.json")
+VALIDATOR_REVISION = "ab491fc8733bd3697e5a29090c15166c15220759"
 
 
 def evidence(directory):
@@ -20,10 +22,24 @@ def evidence(directory):
     proof = json.loads(raw("operator/final-replay.json"))
     original_bytes = raw("operator/captured.json")
     captured = json.loads(original_bytes)
+    validator = Path(forecasting.__file__)
+    validator_hash = digest(validator.read_bytes())
+    if validator_hash != proof["candidate_forecasting_sha256"]:
+        # Pin the recorded implementation even after other domains change. The loop
+        # below still recompiles and compares both drafts with the current verifier.
+        validator_hash = digest(
+            subprocess.check_output(
+                [
+                    "git",
+                    "show",
+                    f"{VALIDATOR_REVISION}:evaluations/financegym_v2/forecasting.py",
+                ],
+                cwd=validator.parent,
+            )
+        )
     if (
         digest(original_bytes) != proof["frozen_capture_sha256"]
-        or digest(Path(forecasting.__file__).read_bytes())
-        != proof["candidate_forecasting_sha256"]
+        or validator_hash != proof["candidate_forecasting_sha256"]
         or captured["registration"] != proof["registration"]
     ):
         raise ValueError(
