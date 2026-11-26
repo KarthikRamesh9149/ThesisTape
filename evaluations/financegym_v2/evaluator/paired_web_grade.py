@@ -1,11 +1,11 @@
-"""Blind the four registered reports, seal the reader's marks, then reveal later outcomes."""
+"""Blind the registered reports, seal the reader's marks, then reveal later outcomes."""
 
 import argparse
 import json
 from pathlib import Path
 from types import SimpleNamespace
 
-from scripts.run_checkpoint import own_run
+from scripts.run_checkpoint import own_run, publish
 from scripts.sol_baseline import json_bytes
 
 from .. import checkpoint, test_spend
@@ -68,7 +68,7 @@ def grading_material(reveal, data=None):
     return grading
 
 
-def reports(folder=None, data=None):
+def terminal_reports(folder=None, data=None):
     folder = study.FOLDER if folder is None else folder
     data = study.DATA if data is None else data
     with own_run(folder):
@@ -117,14 +117,20 @@ def reports(folder=None, data=None):
             if archived.get(key) != charge:
                 raise ValueError("Terminal report lacks its archived charge evidence")
             result = checkpoint.terminal_result(target, record)
-            material[(t["event"], t["arm"])] = (
+            memo = (
                 release(result) if result["state"] in {"complete", "qualified"} else ""
             )
+            material[(t["event"], t["arm"])] = (result["state"], memo)
         return material
 
 
-def grade(action, directory, sheet, *, folder=None, data=None):
-    result = reports(folder, data)
+def reports(folder=None, data=None):
+    return {key: memo for key, (_, memo) in terminal_reports(folder, data).items()}
+
+
+def grade(action, directory, sheet, *, folder=None, data=None, decision=None):
+    terminal = terminal_reports(folder, data)
+    result = {key: memo for key, (_, memo) in terminal.items()}
     grader = grading_material(action == "score", data)
     if action == "blind":
         grader.prepare(directory, result)
@@ -133,17 +139,24 @@ def grade(action, directory, sheet, *, folder=None, data=None):
         if sheet is None:
             raise ValueError("A completed grade sheet is required")
         raw = sheet.read_bytes()
-        if (
-            action == "score"
-            and (directory / "operator/signed-grades.json").read_bytes() != raw
-        ):
+        sealed = directory / "operator/signed-grades.json"
+        if action == "score" and (not sealed.is_file() or sealed.read_bytes() != raw):
             raise ValueError("Seal the original sheet before inspecting outcomes")
         try:
             scored = grader.score(directory, raw, result)
         except GradesSealed:
             print("Sealed grade SHA-256", digest(raw))
         else:
+            if decision is not None:
+                advancement = decision(
+                    scored, {key: state for key, (state, _) in terminal.items()}
+                )
+                publish(
+                    directory / "operator/advancement.json", json_bytes(advancement)
+                )
+                scored = {**scored, "advancement": advancement}
             print(json_bytes(scored).decode(), end="")
+            return scored
 
 
 def main():

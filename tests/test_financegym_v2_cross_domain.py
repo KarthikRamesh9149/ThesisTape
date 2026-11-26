@@ -4,7 +4,9 @@ import json
 import shutil
 import tempfile
 import unittest
+from contextlib import redirect_stdout
 from decimal import Decimal
+from io import StringIO
 from pathlib import Path
 from unittest.mock import Mock, patch
 
@@ -16,6 +18,42 @@ from scripts.sol_baseline import json_bytes
 
 
 class CrossDomainRegistration(unittest.TestCase):
+    def test_advancement_requires_complete_pairs_and_forecast_gains_on_two_events(self):
+        events = [q["case"] for q in study.load("questions.json")]
+        rows = [
+            {
+                "case": event,
+                "arm": arm,
+                "pre": 0.75,
+                "forward_process": 2 / 3,
+                "realized": 0,
+            }
+            for event in events
+            for arm in ("single", "team")
+        ]
+        comparison = {"assignments": rows, "sealed_sha256": "sealed"}
+        states = {(r["case"], r["arm"]): "complete" for r in rows}
+        self.assertEqual(study.advancement(comparison, states)["decision"], "hold")
+        rows[1]["realized"] = 1
+        result = study.advancement(comparison, states)
+        self.assertTrue(result["requirements"]["team_forward_above_single"])
+        self.assertFalse(result["requirements"]["forward_gain_on_at_least_two_events"])
+        rows[3]["realized"] = 1
+        result = study.advancement(comparison, states)
+        self.assertEqual(result["decision"], "advance_to_broader_pilot")
+        self.assertEqual(result["forward_gain_events"], events[:2])
+        self.assertAlmostEqual(result["forward_percent"]["team"], 100 * (1 / 3 + 1 / 4))
+        states[(events[0], "single")] = "qualified"
+        self.assertEqual(study.advancement(comparison, states)["decision"], "hold")
+        states[(events[0], "single")] = "complete"
+        rows[1]["pre"] = 0.25
+        result = study.advancement(comparison, states)
+        self.assertFalse(result["requirements"]["team_historical_at_least_68_percent"])
+        self.assertFalse(result["requirements"]["team_historical_at_least_single"])
+        rows[-1] = rows[0]
+        with self.assertRaisesRegex(ValueError, "both arms"):
+            study.advancement(comparison, states)
+
     def test_all_eight_bounded_requests_exclude_evaluator_material(self):
         plan = study.prepare()
         rows = plan["assignments"]
@@ -121,3 +159,43 @@ class CrossDomainRegistration(unittest.TestCase):
             self.assertNotIn(b'"arm"', reader)
             for entry in study.load("outcomes.json").values():
                 self.assertNotIn(entry["source"].encode(), reader)
+            directory = root / "grading"
+            sheet = directory / "reader/sheet.json"
+            zeros = json.loads(sheet.read_bytes())
+            for entry in zeros.values():
+                for group in ("pre", "forward_process"):
+                    for mark in entry[group]:
+                        mark["points"] = 0
+            marked = root / "marks.json"
+            marked.write_bytes(json_bytes(zeros))
+            gate = directory / "operator/advancement.json"
+
+            def grade(action):
+                return study.paired_web_grade.grade(
+                    action,
+                    directory,
+                    marked,
+                    folder=folder,
+                    data=data,
+                    decision=study.advancement,
+                )
+
+            with (
+                patch.object(study.test_spend, "ARCHIVE", archive),
+                redirect_stdout(StringIO()),
+            ):
+                with self.assertRaisesRegex(ValueError, "Seal the original sheet"):
+                    grade("score")
+                grade("seal")
+                self.assertFalse(gate.exists())
+                scored = grade("score")
+                self.assertEqual(scored, grade("score"))
+            result = json.loads(gate.read_bytes())
+            self.assertEqual(result, scored["advancement"])
+            self.assertEqual(result["complete"], 0)
+            self.assertEqual(result["enrolled"], 8)
+            self.assertEqual(result["decision"], "hold")
+            self.assertFalse(result["requirements"]["team_forward_at_least_22_percent"])
+            self.assertEqual(
+                result["sealed_grade_sha256"], study.digest(marked.read_bytes())
+            )

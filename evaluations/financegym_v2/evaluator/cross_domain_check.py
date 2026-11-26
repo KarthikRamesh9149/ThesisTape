@@ -3,8 +3,10 @@
 import argparse
 import json
 from decimal import Decimal
+from fractions import Fraction
 from io import BytesIO
 from pathlib import Path
+from statistics import mean
 
 from pypdf import PdfReader
 
@@ -159,6 +161,59 @@ def launch(
     )
 
 
+def advancement(comparison, states):
+    """Apply the registered four-event thresholds after the reader's grades have been sealed."""
+    events = [q["case"] for q in load("questions.json")]
+    arms = ("single", "team")
+    expected = {(event, arm) for event in events for arm in arms}
+    rows = comparison["assignments"]
+    by_case = {(r["case"], r["arm"]): r for r in rows}
+    if (
+        len(rows) != len(expected)
+        or by_case.keys() != expected
+        or states.keys() != expected
+    ):
+        raise ValueError(
+            "The advancement decision requires both arms for every registered event"
+        )
+    # Four historical and three reasoning criteria allow half marks. Recover
+    # their exact rational means so that a tie stays a tie across event orders.
+    historical = {
+        k: Fraction(r["pre"]).limit_denominator(8) for k, r in by_case.items()
+    }
+    forward = {
+        k: (Fraction(r["forward_process"]).limit_denominator(6) + r["realized"]) / 2
+        for k, r in by_case.items()
+    }
+    pre = {arm: mean(historical[event, arm] for event in events) for arm in arms}
+    outlook = {arm: mean(forward[event, arm] for event in events) for arm in arms}
+    gains = [
+        event for event in events if forward[event, "team"] > forward[event, "single"]
+    ]
+    complete = sum(state == "complete" for state in states.values())
+    requirements = {
+        "all_assignments_complete": complete == len(expected),
+        "team_historical_at_least_68_percent": pre["team"] >= Fraction(68, 100),
+        "team_forward_at_least_22_percent": outlook["team"] >= Fraction(22, 100),
+        "team_historical_at_least_single": pre["team"] >= pre["single"],
+        "team_forward_above_single": outlook["team"] > outlook["single"],
+        "forward_gain_on_at_least_two_events": len(gains) >= 2,
+    }
+    return {
+        "decision": "advance_to_broader_pilot"
+        if all(requirements.values())
+        else "hold",
+        "requirements": requirements,
+        "enrolled": len(expected),
+        "complete": complete,
+        "forward_gain_events": gains,
+        "historical_percent": {arm: float(100 * pre[arm]) for arm in arms},
+        "forward_percent": {arm: float(100 * outlook[arm]) for arm in arms},
+        "sealed_grade_sha256": comparison["sealed_sha256"],
+        "official_score": False,
+    }
+
+
 def main():
     cli = argparse.ArgumentParser(description=__doc__)
     commands = cli.add_subparsers(dest="action", required=True)
@@ -192,6 +247,7 @@ def main():
                 getattr(args, "sheet", None),
                 folder=RUN,
                 data=DATA,
+                decision=advancement,
             )
             return
         result = prepare() if args.action == "prepare" else verify_sources(args.cache)

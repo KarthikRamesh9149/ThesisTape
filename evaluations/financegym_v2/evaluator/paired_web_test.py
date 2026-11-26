@@ -85,9 +85,7 @@ def inspect(folder, plan, witness):
         if len(started) != len(tickets) or json.loads(witness.read_bytes()) != binding(
             plan, started
         ):
-            raise ValueError(
-                "Restore the four original checkpoints and admission journal"
-            )
+            raise ValueError("Restore the original checkpoints and admission journal")
     elif any(m and m.record["calls"] for _, _, m, _ in restored):
         raise ValueError("Restore the paid test admission witness")
     return started, restored
@@ -113,7 +111,7 @@ def launch(
     plan = prepare()
     if expected != plan["registration"] or approved != MAX:
         raise ValueError(
-            "Funding requires the registered four reports and their exact ceiling"
+            "Funding requires the registered reports and their exact ceiling"
         )
     root = folder.parents[1]
     folder.mkdir(parents=True, exist_ok=True)
@@ -149,11 +147,11 @@ def launch(
                 requested=remaining,
             ):
                 raise ValueError(
-                    "Four registered assignments exceed the funded test headroom"
+                    "The registered assignments exceed the funded test headroom"
                 )
             if not (folder / "registration.json").exists():
                 batch._registered(folder, plan, create=True)
-            # Reserve all four private identities before any provider request. A missing paid
+            # Reserve every private identity before any provider request. A missing paid
             # checkpoint or a second checkout cannot silently allocate fresh identities.
             for t, session, meter, _ in restored:
                 if meter is None:
