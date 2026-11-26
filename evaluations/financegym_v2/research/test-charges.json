@@ -164,6 +164,36 @@
       "settled": "0.1913078",
       "state": "withheld"
     },
+    "376864284ca2b85d6aa8f30ec087cbc80542cc97ec9e0bc7d14995b6b4207072": {
+      "calls": 9,
+      "evidence_sha256": "8c4a89e2c3b0c92400421d4ee3f2d8ad483f71fd3dc4f85cb3f0df0ef7c66a7b",
+      "held": "0",
+      "path": "nov26/gm-confirmation-pilot/gm-ev/team",
+      "requests": [
+        "284f6f822379b7f38ee190f5f76307a54a1a49fcf65a7a044d3c74629f7ab2c2",
+        "68fa8ce174b4cd0fc8ff6b9cc93ecc865a03c91436074054aeb05e49dfc13d09",
+        "6bb7d94534ce54eb3278f5276e79ea6827ec49cef1e8a9d68479ab1284e6bb9a",
+        "79116d80b4d6d2a69a0caaafab425cf80f35741cba60e316058583b22486a17b",
+        "8a673ff96f8135731bb7d06fb0e884b1173bc7d6d5d7970b30d03c9c456b0b71",
+        "a7077c6ff9c65fab3711a8c87ab753f468d6131ccf1f75ac64e2dff2ac8deb4a",
+        "ae3f0a1ab1da9a850a6210fbb8d3a520fadc95aa643659d5b5810af431be1b2a",
+        "b46fbfeba6b4986d9ad68ae71c31f42e53050e2ce2b6329f4e8da8a4618419f0",
+        "f63fa968151c7a916eb3590e0de99abb2ae0f88fdf58fc3d0023bdef485f1962"
+      ],
+      "responses": [
+        "2aa0d72aa4756786f4aca4bae5064dbbf3e2424b38ac0ecd4d6fbdb78a33eea2",
+        "4a6d3e0093ab8115fdcb9e75d471047989d14117495e8fd923bd8ee0b1b7970d",
+        "804db3b788fdf41ef235f273d0e6c727984d84adb09ce740a80c5ab336e32403",
+        "90a1546dc6d5a409a6511464c9d3a521bdb556460a47a3b2001b1b34f94fd51a",
+        "9b60d815cf71167fa264693d13f0b9986f8d88f595c1119d9f0a9c0b47ff4d50",
+        "c49240392ebecdacb3188ac419c0c0dfd391b8d20d8b8ee26d32cbe41765cf26",
+        "d530287e027e5237fd4d5b0e56f18b95bb554b554d5dbd9a3c9d535bce3f8757",
+        "d6d45a6f76c3d83445bfc398d30c420e8c1fad7f057f25aa644bff2564f7adc2",
+        "f9cea9e2841e1022f6a266e8060f46ca3f47b3f9cfbbc8cff2f863b80f22aeb1"
+      ],
+      "settled": "0.1521404",
+      "state": "withheld"
+    },
     "3d7fdf170f521dd181debda193f801806439e446c2e44b037636d49d0eabbec3": {
       "calls": 7,
       "evidence_sha256": "467e2bd1b524e0802e8def8cbd311bd79f4abb6fa4fcf2e300aa629f2ac1222c",
@@ -481,12 +511,12 @@
       "state": "withheld"
     }
   },
-  "sha256": "e1a1fb14d837f7a7bff0753de3e5b27ad017caee3ef36bf41dfaddca8c558328",
+  "sha256": "d07198d466c721d8f4267f36a9a900f2ebf914404f06b52c55fae3e1cd013e77",
   "totals": {
-    "assignments": 18,
-    "calls": 132,
+    "assignments": 19,
+    "calls": 141,
     "outstanding_usd": "0",
-    "settled_estimate_usd": "2.8573983"
+    "settled_estimate_usd": "3.0095387"
   },
   "version": 1
 }
