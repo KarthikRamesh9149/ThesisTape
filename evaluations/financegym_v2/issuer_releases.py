@@ -24,7 +24,7 @@ METRICS = re.compile(
 QUARTER = re.compile(
     r"\b(?:Q([1-4])|("
     + "|".join(ORDINALS)
-    + r")[ -]quarter)\s+(?:of\s+|FY\s*)?(20\d\d)\b",
+    + r")[ -](?:fiscal[ -])?quarter)\s+(?:of\s+)?(?:(?:fiscal(?: year)?\s+)|FY\s*)?(20\d\d)\b",
     re.IGNORECASE,
 )
 EDITION = re.compile(
@@ -46,17 +46,44 @@ def issuer(text):
     return None
 
 
+MONTHS = "|".join(calendar.month_name[1:])
+ENDING = re.compile(
+    rf"\bquarter (?:ended|ending)\s+(?:on\s+)?(?:(20\d\d-\d{{2}}-\d{{2}})|"
+    rf"({MONTHS})(?:\s+(\d{{1,2}}),?)?\s+(20\d\d)|(\d{{1,2}})\s+({MONTHS})\s+(20\d\d))\b",
+    re.IGNORECASE,
+)
+
+
+def specified_ending(text):
+    m = ENDING.search(text)
+    if not m:
+        return None
+    if m[1]:
+        return date.fromisoformat(m[1]).isoformat()
+    year = int(m[4] or m[7])
+    month = datetime.strptime((m[2] or m[6]).title(), "%B").month
+    day_of_month = m[3] or m[5]
+    return (
+        date(year, month, int(day_of_month)).isoformat()
+        if day_of_month
+        else f"{year:04d}-{month:02d}"
+    )
+
+
 def quarter(text):
     m = QUARTER.search(text)
     if m:
         return int(m[3]), int(m[1]) if m[1] else ORDINALS.index(m[2].lower()) + 1
     m = re.search(
-        r"\bquarter ended (March|June|September|December)(?: \d{1,2},?)? (20\d\d)\b",
+        r"\b(?:FY\s*|fiscal (?:year )?)(20\d\d)[ ,/-]+(?:Q([1-4])|(first|second|third|fourth)[ -]quarter)\b",
         text,
         re.IGNORECASE,
     )
     if m:
-        return int(m[2]), datetime.strptime(m[1].title(), "%B").month // 3
+        return int(m[1]), int(m[2]) if m[2] else ORDINALS.index(m[3].lower()) + 1
+    end = specified_ending(text)
+    if end:
+        return int(end[:4]), (int(end[5:7]) - 1) // 3 + 1
     return None
 
 
@@ -211,6 +238,8 @@ def edition(url, cutoff, raw):
 
 
 def company_name(name):
+    # EDGAR sometimes appends a legal domicile or /NEW to the registry name.
+    name = re.sub(r"\s*/(?:new|[a-z]{2})/?\s*$", "", name, flags=re.IGNORECASE)
     name = re.sub(r"\s*\([^)]*\)", "", name).casefold()
     return " ".join(
         w

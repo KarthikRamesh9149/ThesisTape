@@ -1,0 +1,27 @@
+{
+  "coffee-demand-2024": {
+    "source": "https://investor.starbucks.com/news/financial-releases/news-details/2024/Starbucks-Reports-Q2-Fiscal-2024-Results/default.aspx",
+    "available": "2024-04-30",
+    "pre": [
+      {"criterion": "Global comparable sales fell 4%, with transactions down 6% and ticket up 2%. Give half for correct direction with an incomplete numerical decomposition.", "page": "Q2 fiscal 2024 highlights, first bullet"},
+      {"criterion": "North American comparable sales fell 3%, with transactions down 7% and ticket up 4%. Give half for correct direction with an incomplete numerical decomposition.", "page": "Q2 fiscal 2024 highlights, North America"},
+      {"criterion": "Explain why higher spending per transaction only partly offset lost visits, distinguishing comparable growth from new-store or total revenue growth.", "page": "Q2 fiscal 2024 highlights and North America segment results"},
+      {"criterion": "Explain an operating implication of sustained traffic weakness, such as sales deleverage and margin pressure or why restoring visits matters. Tie it to cutoff evidence.", "page": "Q2 fiscal 2024 highlights, GAAP operating margin and North America segment results"}
+    ],
+    "directions": ["negative", "flat", "positive"],
+    "outcome_rule": "Use the first Starbucks Q3 FY2024 earnings release. Compare the reported year-over-year global comparable-store-sales percentage with zero."
+  },
+  "design-merger-2023": {
+    "source": "https://www.gov.uk/government/news/adobe-figma-deal-could-harm-uk-digital-design-sector",
+    "remedies_source": "https://assets.publishing.service.gov.uk/media/6565c0e362180b0012ce82c8/Notice_of_Possible_Remedies_pdfa.pdf",
+    "available": "2023-11-28",
+    "pre": [
+      {"criterion": "Describe the lost competition in professional product design, including Adobe XD as a current competitive constraint on Figma or its effect on product development.", "page": "CMA press release, Provisional findings and notice paragraph 10"},
+      {"criterion": "Explain why an independent Figma could challenge Photoshop in image editing and Illustrator in vector illustration and why this matters for innovation or choice.", "page": "CMA press release, Impact on UK businesses and consumers and notice paragraphs 11 to 14"},
+      {"criterion": "Identify prohibition and divestiture of overlapping operations and explain the scope or viability issue: an effective remedy must preserve present and future competition.", "page": "Notice of possible remedies, paragraphs 17 to 22"},
+      {"criterion": "Distinguish the provisional finding and consultation from a final ruling and explain the resulting execution risk or next decision.", "page": "Notice of possible remedies, paragraphs 2 to 5 and 17 to 21"}
+    ],
+    "directions": ["unchanged", "remedies", "abandoned"],
+    "outcome_rule": "Use the CMA case record or a joint company announcement to establish transaction status by 30 June 2024. Match consummated unchanged, consummated with a remedy or terminated. If pending, record that none of the registered categories occurred."
+  }
+}

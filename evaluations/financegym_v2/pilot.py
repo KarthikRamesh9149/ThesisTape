@@ -41,6 +41,7 @@ def registration():
             "__main__.py",
             "evidence.py",
             "filing_pages.py",
+            "filing_quarters.py",
             "filing_context.py",
             "release_tables.py",
             "prompt_packet.py",

@@ -1,0 +1,196 @@
+"""Quarterly XBRL facts tied to the period and filing date in EDGAR's accession index."""
+
+import json
+import re
+from collections import defaultdict
+from datetime import date, timedelta
+from decimal import Decimal
+
+from scripts.sol_baseline import fingerprint, json_bytes
+from scripts.temporal_web import CONCEPTS, checked_doc, doc
+
+ACCESSION = re.compile(r"\d{10}-\d{2}-\d{6}")
+INSTANT = {
+    "Assets",
+    "CashAndCashEquivalentsAtCarryingValue",
+    "LongTermDebtCurrent",
+    "LongTermDebtNoncurrent",
+    "CommonStocksIncludingAdditionalPaidInCapital",
+}
+FORMS = {"10-Q", "10-Q/A", "10-K", "10-K/A", "20-F", "20-F/A", "40-F", "40-F/A"}
+
+
+def report_periods(http, cik, wanted):
+    """Verify each report end and find the preceding as-filed quarter boundary."""
+    prefix = f"https://data.sec.gov/submissions/CIK{int(cik):010d}"
+    index = json.loads(http(prefix + ".json", max_bytes=12_000_000))
+    if str(index.get("cik", "")).lstrip("0") != cik:
+        return {}
+    resolved = {}
+    boundaries = {}
+    last_filed = max(filed for _, filed, _ in wanted)
+    first_filed = str(
+        date.fromisoformat(min(filed for _, filed, _ in wanted)) - timedelta(days=245)
+    )
+
+    def read(rows):
+        for key, end in zip(
+            zip(rows["accessionNumber"], rows["filingDate"], rows["form"], strict=True),
+            rows["reportDate"],
+            strict=True,
+        ):
+            _, filed, form = key
+            if not end or form not in FORMS or not end <= filed <= last_filed:
+                continue
+            boundaries[end] = min(filed, boundaries.get(end, filed))
+            if key in wanted:
+                if key in resolved and resolved[key] != end:
+                    raise ValueError(
+                        "EDGAR reported conflicting dates for one accession"
+                    )
+                resolved[key] = end
+
+    filings = index.get("filings", {})
+    if "recent" not in filings:
+        return {}
+    read(filings["recent"])
+    for shard in filings.get("files", []):
+        name = shard["name"]
+        if (
+            re.fullmatch(rf"CIK{int(cik):010d}-submissions-\d+\.json", name)
+            and shard["filingFrom"] <= last_filed
+            and shard["filingTo"] >= first_filed
+        ):
+            read(
+                json.loads(
+                    http(
+                        f"https://data.sec.gov/submissions/{name}", max_bytes=12_000_000
+                    )
+                )
+            )
+    periods = {}
+    for key, end in resolved.items():
+        previous = max(
+            (
+                d
+                for d, available in boundaries.items()
+                if d < end and available <= key[1]
+            ),
+            default=None,
+        )
+        start = date.fromisoformat(previous) + timedelta(days=1) if previous else None
+        if start and not 61 <= (date.fromisoformat(end) - start).days + 1 <= 121:
+            start = None
+        periods[key] = (str(start) if start else None, end)
+    return periods
+
+
+def quarterly_docs(
+    http, cik, period, cutoff, *, ending=None, fiscal=True, calendar=False
+):
+    """Use fiscal labels in eligible filings, or an explicitly requested ending date/month."""
+    if not re.fullmatch(r"[1-9]\d{0,9}", cik):
+        return []
+    year, quarter = period
+    raw = http(
+        f"https://data.sec.gov/api/xbrl/companyfacts/CIK{int(cik):010d}.json",
+        max_bytes=50_000_000,
+    )
+    company = json.loads(raw, parse_float=Decimal)
+    if str(company.get("cik", "")).lstrip("0") != cik:
+        return []
+    groups = defaultdict(list)
+    for concept in CONCEPTS:
+        units = (
+            company.get("facts", {})
+            .get("us-gaap", {})
+            .get(concept, {})
+            .get("units", {})
+        )
+        for unit, facts in units.items():
+            for row in facts:
+                acc, filed, form = (
+                    row.get("accn", ""),
+                    row.get("filed", ""),
+                    row.get("form"),
+                )
+                end, start = row.get("end", ""), row.get("start")
+                if (
+                    not ACCESSION.fullmatch(acc)
+                    or form not in FORMS
+                    or not end
+                    or not end <= filed <= cutoff
+                ):
+                    continue
+                if ending and not end.startswith(ending):
+                    continue
+                if fiscal and (
+                    str(row.get("fy")) != str(year)
+                    or row.get("fp")
+                    not in ({"FY", "Q4"} if quarter == 4 else {f"Q{quarter}"})
+                ):
+                    continue
+                if concept in INSTANT:
+                    if start is not None:
+                        continue
+                elif not start:
+                    continue
+                value = row.get("val")
+                if type(value) not in (int, Decimal) or not Decimal(value).is_finite():
+                    continue
+                groups[(acc, filed, form)].append(
+                    (end, concept, unit, start or "", str(value))
+                )
+    if not groups:
+        return []
+    indexed = report_periods(http, cik, set(groups))
+    documents = []
+    seen = set()
+    for key, (reported_start, reported_end) in sorted(
+        indexed.items(),
+        key=lambda item: (item[0][1], item[0][2].endswith("/A"), item[0][0]),
+        reverse=True,
+    ):
+        acc, filed, form = key
+        cells = defaultdict(set)
+        for end, tag, unit, start, value in groups[key]:
+            if end != reported_end or (tag, unit, start, end) in seen:
+                continue
+            if start and start != reported_start:
+                continue
+            if (
+                calendar
+                and start
+                and start != date(year, quarter * 3 - 2, 1).isoformat()
+            ):
+                continue
+            cells[(tag, unit, start)].add(value)
+        seen.update((*cell, reported_end) for cell in cells)
+        rows = sorted(
+            (tag, unit, start, next(iter(values)))
+            for (tag, unit, start), values in cells.items()
+            if len(values) == 1
+        )
+        if not rows:
+            continue
+        url = f"https://www.sec.gov/Archives/edgar/data/{cik}/{acc.replace('-', '')}/{acc}-index.htm"
+        proof = {
+            "accession": acc,
+            "filed": filed,
+            "cik": cik,
+            "original_sha256": fingerprint(json_bytes([reported_end, rows])),
+            "locator": f"Form {form}, financial statements for period ended {reported_end}",
+        }
+        lines = [
+            f"{tag} = {value} {unit}; {'period ' + start + ' to ' if start else 'as of '}{reported_end}. SEC {form} filed {filed}."
+            for tag, unit, start, value in rows
+        ]
+        documents.append(
+            checked_doc(
+                doc(
+                    f"SEC {form}, accession {acc}", url, filed, "sec_xbrl", proof, lines
+                ),
+                cutoff,
+            )
+        )
+    return documents

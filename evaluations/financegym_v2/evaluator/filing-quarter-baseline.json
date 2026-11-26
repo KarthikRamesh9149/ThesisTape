@@ -1,0 +1,19 @@
+{
+  "apple": [],
+  "costco": [],
+  "home-depot": [],
+  "microsoft": [
+    {
+      "available": "2024-04-25",
+      "edition": "https://www.sec.gov/Archives/edgar/data/789019/000095017024048288/0000950170-24-048288-index.htm",
+      "kind": "sec_xbrl",
+      "locator": "archived passage",
+      "publisher": "Microsoft",
+      "text": "EarningsPerShareDiluted = 2.94 USD/shares; period 2024-01-01 to 2024-03-31. SEC 10-Q filed 2024-04-25.",
+      "title": "Microsoft — SEC 10-Q, accession 0000950170-24-048288",
+      "url": "https://www.sec.gov/Archives/edgar/data/789019/000095017024048288/0000950170-24-048288-index.htm"
+    }
+  ],
+  "nvidia": [],
+  "walmart": []
+}

@@ -1,0 +1,173 @@
+{
+  "after": 12,
+  "baseline_commit": "19b1f24",
+  "before": 1,
+  "companies": [
+    {
+      "after": [
+        "Assets",
+        "EarningsPerShareDiluted"
+      ],
+      "before": [],
+      "case": "apple",
+      "cutoff": "2024-02-05",
+      "facts": {
+        "Assets": {
+          "start": null,
+          "unit": "USD",
+          "value": "353514000000"
+        },
+        "EarningsPerShareDiluted": {
+          "start": "2023-10-01",
+          "unit": "USD/shares",
+          "value": "2.18"
+        }
+      },
+      "filed": "2024-02-02",
+      "issuer": "Apple",
+      "original_sha256": "46851a7ad00647c0197fd75b7420cdc35668b24fa2ccedf11be26a40a517b778",
+      "original_url": "https://www.sec.gov/Archives/edgar/data/320193/000032019324000006/aapl-20231230.htm",
+      "period_end": "2023-12-30",
+      "question": "What did Apple report for diluted earnings per share in Q1 FY2024 and total assets at the end of that quarter?"
+    },
+    {
+      "after": [
+        "Assets",
+        "EarningsPerShareDiluted"
+      ],
+      "before": [
+        "EarningsPerShareDiluted"
+      ],
+      "case": "microsoft",
+      "cutoff": "2024-04-29",
+      "facts": {
+        "Assets": {
+          "start": null,
+          "unit": "USD",
+          "value": "484275000000"
+        },
+        "EarningsPerShareDiluted": {
+          "start": "2024-01-01",
+          "unit": "USD/shares",
+          "value": "2.94"
+        }
+      },
+      "filed": "2024-04-25",
+      "issuer": "Microsoft",
+      "original_sha256": "7870f5b194bbaa3ab383dbe516dabd032e62d28746b3548335737d84863a231d",
+      "original_url": "https://www.sec.gov/Archives/edgar/data/789019/000095017024048288/msft-20240331.htm",
+      "period_end": "2024-03-31",
+      "question": "What did Microsoft report for diluted earnings per share in Q3 FY2024 and total assets at the end of that quarter?"
+    },
+    {
+      "after": [
+        "Assets",
+        "EarningsPerShareDiluted"
+      ],
+      "before": [],
+      "case": "nvidia",
+      "cutoff": "2024-09-05",
+      "facts": {
+        "Assets": {
+          "start": null,
+          "unit": "USD",
+          "value": "85227000000"
+        },
+        "EarningsPerShareDiluted": {
+          "start": "2024-04-29",
+          "unit": "USD/shares",
+          "value": "0.67"
+        }
+      },
+      "filed": "2024-08-28",
+      "issuer": "NVIDIA",
+      "original_sha256": "b5d6bf9293072a20067dbaecbd280c7f349474f19e8a28e3c550a53442f3afac",
+      "original_url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581024000264/nvda-20240728.htm",
+      "period_end": "2024-07-28",
+      "question": "What did NVIDIA report for diluted earnings per share in Q2 FY2025 and total assets at the end of that quarter?"
+    },
+    {
+      "after": [
+        "Assets",
+        "EarningsPerShareDiluted"
+      ],
+      "before": [],
+      "case": "costco",
+      "cutoff": "2024-06-10",
+      "facts": {
+        "Assets": {
+          "start": null,
+          "unit": "USD",
+          "value": "67911000000"
+        },
+        "EarningsPerShareDiluted": {
+          "start": "2024-02-19",
+          "unit": "USD/shares",
+          "value": "3.78"
+        }
+      },
+      "filed": "2024-06-06",
+      "issuer": "Costco Wholesale",
+      "original_sha256": "bbd339fa29d7fb6132e8ed56b4ee4697bf196142fc22ef2b0ddf99fa57636f61",
+      "original_url": "https://www.sec.gov/Archives/edgar/data/909832/000090983224000029/cost-20240512.htm",
+      "period_end": "2024-05-12",
+      "question": "What did Costco Wholesale report for diluted earnings per share in Q3 FY2024 and total assets at the end of that quarter?"
+    },
+    {
+      "after": [
+        "Assets",
+        "EarningsPerShareDiluted"
+      ],
+      "before": [],
+      "case": "walmart",
+      "cutoff": "2024-06-10",
+      "facts": {
+        "Assets": {
+          "start": null,
+          "unit": "USD",
+          "value": "254054000000"
+        },
+        "EarningsPerShareDiluted": {
+          "start": "2024-02-01",
+          "unit": "USD/shares",
+          "value": "0.63"
+        }
+      },
+      "filed": "2024-06-07",
+      "issuer": "Walmart",
+      "original_sha256": "7de04f0373db418f62e3c24d5cb1ccb815e0a46cdca308802c48b8d5372e1120",
+      "original_url": "https://www.sec.gov/Archives/edgar/data/104169/000010416924000105/wmt-20240430.htm",
+      "period_end": "2024-04-30",
+      "question": "What did Walmart report for diluted earnings per share in Q1 FY2025 and total assets at the end of that quarter?"
+    },
+    {
+      "after": [
+        "Assets",
+        "EarningsPerShareDiluted"
+      ],
+      "before": [],
+      "case": "home-depot",
+      "cutoff": "2024-08-27",
+      "facts": {
+        "Assets": {
+          "start": null,
+          "unit": "USD",
+          "value": "96846000000"
+        },
+        "EarningsPerShareDiluted": {
+          "start": "2024-04-29",
+          "unit": "USD/shares",
+          "value": "4.60"
+        }
+      },
+      "filed": "2024-08-20",
+      "issuer": "The Home Depot",
+      "original_sha256": "a24250dc496f43d9b3de988a2aac4482bd6b5be44140008550e74c47b3386c8f",
+      "original_url": "https://www.sec.gov/Archives/edgar/data/354950/000035495024000201/hd-20240728.htm",
+      "period_end": "2024-07-28",
+      "question": "What did The Home Depot report for diluted earnings per share in Q2 FY2024 and total assets at the end of that quarter?"
+    }
+  ],
+  "requested": 12,
+  "unit": "Requested, correct fact in writer evidence, verified against original inline XBRL"
+}

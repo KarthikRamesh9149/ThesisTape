@@ -4,7 +4,7 @@ import json
 import re
 from dataclasses import replace
 from datetime import datetime
-from functools import partial
+from functools import lru_cache, partial
 from http.client import HTTPException
 from io import BytesIO
 from pathlib import Path
@@ -18,9 +18,15 @@ from scripts.disney_hulu_case import CaseError
 from scripts.focused_archive import FocusedArchive
 from scripts.run_checkpoint import publish
 from scripts.sol_baseline import json_bytes
-from scripts.temporal_web import PublicHttp, candidates, sec_facts
+from scripts.temporal_web import PublicHttp, candidates
 
-from . import federal_register, issuer_releases, policy_documents, publisher_search
+from . import (
+    federal_register,
+    filing_quarters,
+    issuer_releases,
+    policy_documents,
+    publisher_search,
+)
 from .evidence import (
     archived_passages,
     day,
@@ -160,6 +166,7 @@ class PublicGateway:
             publisher_bytes, accept="application/json"
         )
         self.sec_cache = {}
+        self.sec_http = lru_cache(maxsize=4)(self.directory_http)
         self.calendar_http = http or partial(publisher_bytes, accept="text/html")
         self.policy_cache = {}
         self.federal_register_search = None
@@ -445,43 +452,48 @@ class PublicGateway:
     def _quarterly_filing(self, job, cutoff):
         text = self.task.question + " " + job.query
         end = day(cutoff)
-        period = issuer_releases.quarter(text)
-        if not period or not issuer_releases.METRICS.search(text) or not job.titles:
+        # A follow-up can request a comparison quarter different from the opening question.
+        source = job.query if issuer_releases.quarter(job.query) else self.task.question
+        period = issuer_releases.quarter(source)
+        financial = issuer_releases.METRICS.search(text) or re.search(
+            r"\b(?:assets?|cash|debt|equity|EPS|capital expenditure|R&D)\b", text, re.I
+        )
+        if not period or not financial or not job.titles:
             return []
-        key = (period, tuple(job.titles), cutoff)
+        ending = issuer_releases.specified_ending(source)
+        calendar = bool(
+            re.search(r"\bcalendar\s+(?:year|quarter|Q[1-4])\b", source, re.IGNORECASE)
+        )
+        if calendar and not ending:
+            ending = str(issuer_releases.quarter_end(*period))
+        fiscal = not calendar and (
+            not ending
+            or bool(re.search(r"\b(?:fiscal|FY\s*20\d\d)\b", source, re.IGNORECASE))
+        )
+        key = (period, ending, fiscal, calendar, tuple(job.titles), cutoff)
         if key not in self.sec_cache:
             identity = issuer_releases.frame_issuer(
-                self.directory_http, period, job.titles, end
+                self.sec_http, period, job.titles, end
             )
             passages = []
             if identity:
                 cik, title = identity
-                actual_period = issuer_releases.fiscal_period(
-                    self.directory_http, cik, period, text
-                )
-                if (
-                    not actual_period
-                    or issuer_releases.quarter_end(*actual_period) >= end
+                for doc in filing_quarters.quarterly_docs(
+                    self.sec_http,
+                    cik,
+                    period,
+                    cutoff,
+                    ending=ending,
+                    fiscal=fiscal,
+                    calendar=calendar,
                 ):
-                    self.sec_cache[key] = []
-                    return []
-                expected_end = str(issuer_releases.quarter_end(*actual_period))
-                first = (
-                    day(expected_end)
-                    .replace(month=actual_period[1] * 3 - 2, day=1)
-                    .isoformat()
-                )
-                for doc in sec_facts(self.directory_http, cik, cutoff):
                     docs = archived_passages(
                         {"request": {"max_date": cutoff}, "sources": [doc]}, cutoff
                     )
                     for p in docs:
-                        if f"period {first} to {expected_end}" in p.text:
-                            passages.append(
-                                replace(
-                                    p, title=f"{title} — {p.title}", publisher=title
-                                )
-                            )
+                        passages.append(
+                            replace(p, title=f"{title} — {p.title}", publisher=title)
+                        )
             self.sec_cache[key] = passages
         return self.sec_cache[key]
 
