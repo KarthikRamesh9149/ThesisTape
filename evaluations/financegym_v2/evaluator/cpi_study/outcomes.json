@@ -1,0 +1,722 @@
+[
+  {
+    "created_utc": "2013-03-14T14:26:10+00:00",
+    "embargo_utc": "2013-03-15T12:30:00+00:00",
+    "modified_utc": "2013-03-14T16:30:03+00:00",
+    "pdf": "https://www.bls.gov/news.release/archives/cpi_03152013.pdf",
+    "pdf_entire_table_row_crosscheck": "not machine-readable from this layout",
+    "pdf_monthly_prose_crosscheck": "matched",
+    "reference_month": "2013-02",
+    "sha256": "4b660113a3fb2fcff2875a2fd4476be829a0c7dc17910a412dc851ec093217f6",
+    "table_a": [
+      ".1",
+      ".2",
+      ".2",
+      ".1",
+      ".1",
+      ".3",
+      ".2",
+      "2.0"
+    ]
+  },
+  {
+    "created_utc": "2013-06-17T16:56:03+00:00",
+    "embargo_utc": "2013-06-18T12:30:00+00:00",
+    "modified_utc": "2013-06-17T16:56:52+00:00",
+    "pdf": "https://www.bls.gov/news.release/archives/cpi_06182013.pdf",
+    "pdf_entire_table_row_crosscheck": "not machine-readable from this layout",
+    "pdf_monthly_prose_crosscheck": "matched",
+    "reference_month": "2013-05",
+    "sha256": "df93a6983cbbd0213bfd68ddee87b1a3491cc92a28deefadf4291642ae5aa818",
+    "table_a": [
+      ".1",
+      ".1",
+      ".3",
+      ".2",
+      ".1",
+      ".1",
+      ".2",
+      "1.7"
+    ]
+  },
+  {
+    "created_utc": "2013-09-16T14:12:57+00:00",
+    "embargo_utc": "2013-09-17T12:30:00+00:00",
+    "modified_utc": "2013-09-16T14:13:34+00:00",
+    "pdf": "https://www.bls.gov/news.release/archives/cpi_09172013.pdf",
+    "pdf_entire_table_row_crosscheck": "not machine-readable from this layout",
+    "pdf_monthly_prose_crosscheck": "matched",
+    "reference_month": "2013-08",
+    "sha256": "c99a9b65f49b696eeb37d01e1b39fec6ce25f3e648a23d11a4de38f9a7862fc0",
+    "table_a": [
+      ".2",
+      ".1",
+      ".1",
+      ".2",
+      ".2",
+      ".2",
+      ".1",
+      "1.8"
+    ]
+  },
+  {
+    "created_utc": "2013-12-16T15:34:57+00:00",
+    "embargo_utc": "2013-12-17T13:30:00+00:00",
+    "modified_utc": "2013-12-16T15:39:14+00:00",
+    "pdf": "https://www.bls.gov/news.release/archives/cpi_12172013.pdf",
+    "pdf_entire_table_row_crosscheck": "not machine-readable from this layout",
+    "pdf_monthly_prose_crosscheck": "matched",
+    "reference_month": "2013-11",
+    "sha256": "61c7a56bb84a86f595eee8e194dddd638ac38948ba0fa9dead25bc97f32b762c",
+    "table_a": [
+      ".2",
+      ".2",
+      ".2",
+      ".1",
+      ".1",
+      ".1",
+      ".2",
+      "1.7"
+    ]
+  },
+  {
+    "created_utc": "2014-03-14T20:34:30+00:00",
+    "embargo_utc": "2014-03-18T12:30:00+00:00",
+    "modified_utc": "2014-03-14T20:34:55+00:00",
+    "pdf": "https://www.bls.gov/news.release/archives/cpi_03182014.pdf",
+    "pdf_entire_table_row_crosscheck": "not machine-readable from this layout",
+    "pdf_monthly_prose_crosscheck": "matched",
+    "reference_month": "2014-02",
+    "sha256": "e1bf69fdb9214288cdbcc88c0d351f298cdfbc04820a4e60ff62b5b3991d533c",
+    "table_a": [
+      ".1",
+      ".1",
+      ".1",
+      ".2",
+      ".1",
+      ".1",
+      ".1",
+      "1.6"
+    ]
+  },
+  {
+    "created_utc": "2014-06-16T14:26:04+00:00",
+    "embargo_utc": "2014-06-17T12:30:00+00:00",
+    "modified_utc": "2014-06-16T14:29:40+00:00",
+    "pdf": "https://www.bls.gov/news.release/archives/cpi_06172014.pdf",
+    "pdf_entire_table_row_crosscheck": "not machine-readable from this layout",
+    "pdf_monthly_prose_crosscheck": "matched",
+    "reference_month": "2014-05",
+    "sha256": "24b917a91319d64cb2cda35058a3a6b562a5031e2d40c077493e1e1dfb5583e4",
+    "table_a": [
+      ".2",
+      ".1",
+      ".1",
+      ".1",
+      ".2",
+      ".2",
+      ".3",
+      "2.0"
+    ]
+  },
+  {
+    "created_utc": "2014-09-16T13:39:15+00:00",
+    "embargo_utc": "2014-09-17T12:30:00+00:00",
+    "modified_utc": "2014-09-16T13:40:24+00:00",
+    "pdf": "https://www.bls.gov/news.release/archives/cpi_09172014.pdf",
+    "pdf_entire_table_row_crosscheck": "not machine-readable from this layout",
+    "pdf_monthly_prose_crosscheck": "matched",
+    "reference_month": "2014-08",
+    "sha256": "528e15df2dd61f7490ec205ca670063b97b3a00a620d1b3ea02c897ef6e6c080",
+    "table_a": [
+      ".1",
+      ".2",
+      ".2",
+      ".3",
+      ".1",
+      ".1",
+      ".0",
+      "1.7"
+    ]
+  },
+  {
+    "created_utc": "2014-12-16T15:42:33+00:00",
+    "embargo_utc": "2014-12-17T13:30:00+00:00",
+    "modified_utc": "2014-12-16T15:43:00+00:00",
+    "pdf": "https://www.bls.gov/news.release/archives/cpi_12172014.pdf",
+    "pdf_entire_table_row_crosscheck": "not machine-readable from this layout",
+    "pdf_monthly_prose_crosscheck": "matched",
+    "reference_month": "2014-11",
+    "sha256": "6c003cb5e46283526be5b6620cd0d864f22081665e43a1e954f72a0a751752e4",
+    "table_a": [
+      ".3",
+      ".1",
+      ".1",
+      ".0",
+      ".1",
+      ".2",
+      ".1",
+      "1.7"
+    ]
+  },
+  {
+    "created_utc": "2015-03-23T14:19:42+00:00",
+    "embargo_utc": "2015-03-24T12:30:00+00:00",
+    "modified_utc": "2015-03-23T14:22:17+00:00",
+    "pdf": "https://www.bls.gov/news.release/archives/cpi_03242015.pdf",
+    "pdf_entire_table_row_crosscheck": "not machine-readable from this layout",
+    "pdf_monthly_prose_crosscheck": "matched",
+    "reference_month": "2015-02",
+    "sha256": "616e0d7ac1cf8ec8aa1d13a2626617ac95b42bfaa715c53648ac6d9cdc57dbb4",
+    "table_a": [
+      ".1",
+      ".1",
+      ".2",
+      ".1",
+      ".1",
+      ".2",
+      ".2",
+      "1.7"
+    ]
+  },
+  {
+    "created_utc": "2015-06-17T14:31:31+00:00",
+    "embargo_utc": "2015-06-18T12:30:00+00:00",
+    "modified_utc": "2015-06-17T14:32:11+00:00",
+    "pdf": "https://www.bls.gov/news.release/archives/cpi_06182015.pdf",
+    "pdf_entire_table_row_crosscheck": "not machine-readable from this layout",
+    "pdf_monthly_prose_crosscheck": "matched",
+    "reference_month": "2015-05",
+    "sha256": "de899aa00c150b890a14de17c6119a2fbbb8bcb27a7de65392c5613212519715",
+    "table_a": [
+      ".1",
+      ".1",
+      ".2",
+      ".2",
+      ".2",
+      ".3",
+      ".1",
+      "1.7"
+    ]
+  },
+  {
+    "created_utc": "2015-09-15T14:38:16+00:00",
+    "embargo_utc": "2015-09-16T12:30:00+00:00",
+    "modified_utc": "2015-09-15T14:38:57+00:00",
+    "pdf": "https://www.bls.gov/news.release/archives/cpi_09162015.pdf",
+    "pdf_entire_table_row_crosscheck": "not machine-readable from this layout",
+    "pdf_monthly_prose_crosscheck": "matched",
+    "reference_month": "2015-08",
+    "sha256": "83f6f326552da975a9d8a73ad333e50656d8db406ca352209c47903587d68e6f",
+    "table_a": [
+      ".2",
+      ".2",
+      ".3",
+      ".1",
+      ".2",
+      ".1",
+      ".1",
+      "1.8"
+    ]
+  },
+  {
+    "created_utc": "2015-12-14T15:53:05+00:00",
+    "embargo_utc": "2015-12-15T13:30:00+00:00",
+    "modified_utc": "2015-12-14T15:54:45+00:00",
+    "pdf": "https://www.bls.gov/news.release/archives/cpi_12152015.pdf",
+    "pdf_entire_table_row_crosscheck": "not machine-readable from this layout",
+    "pdf_monthly_prose_crosscheck": "matched",
+    "reference_month": "2015-11",
+    "sha256": "3c227823115a23948dd7db4f4f957d34071011bc8d8828fae59d681974bd6cce",
+    "table_a": [
+      ".1",
+      ".2",
+      ".1",
+      ".1",
+      ".2",
+      ".2",
+      ".2",
+      "2.0"
+    ]
+  },
+  {
+    "created_utc": "2017-03-13T20:25:13+00:00",
+    "embargo_utc": "2017-03-15T12:30:00+00:00",
+    "modified_utc": "2017-03-13T20:28:06+00:00",
+    "pdf": "https://www.bls.gov/news.release/archives/cpi_03152017.pdf",
+    "pdf_entire_table_row_crosscheck": "not machine-readable from this layout",
+    "pdf_monthly_prose_crosscheck": "matched",
+    "reference_month": "2017-02",
+    "sha256": "378c845749dd76c937343c745c51285953ad1a2e0791c9eff039d44fb863e2f8",
+    "table_a": [
+      ".3",
+      ".1",
+      ".1",
+      ".2",
+      ".2",
+      ".3",
+      ".2",
+      "2.2"
+    ]
+  },
+  {
+    "created_utc": "2017-06-13T17:07:38+00:00",
+    "embargo_utc": "2017-06-14T12:30:00+00:00",
+    "modified_utc": "2017-06-13T17:15:19+00:00",
+    "pdf": "https://www.bls.gov/news.release/archives/cpi_06142017.pdf",
+    "pdf_entire_table_row_crosscheck": "matched",
+    "pdf_monthly_prose_crosscheck": "matched",
+    "reference_month": "2017-05",
+    "sha256": "f701b629715950c8434f63647dea6c43daa76083fe3c724b250099f413e66140",
+    "table_a": [
+      ".2",
+      ".2",
+      ".3",
+      ".2",
+      "-.1",
+      ".1",
+      ".1",
+      "1.7"
+    ]
+  },
+  {
+    "created_utc": "2017-09-13T16:36:54+00:00",
+    "embargo_utc": "2017-09-14T12:30:00+00:00",
+    "modified_utc": "2017-09-13T16:41:18+00:00",
+    "pdf": "https://www.bls.gov/news.release/archives/cpi_09142017.pdf",
+    "pdf_entire_table_row_crosscheck": "not machine-readable from this layout",
+    "pdf_monthly_prose_crosscheck": "matched",
+    "reference_month": "2017-08",
+    "sha256": "c479850b91f0e1654c49b684da1eabcbf70d7f2c5bbd49310a2035a835b5471f",
+    "table_a": [
+      ".2",
+      "-.1",
+      ".1",
+      ".1",
+      ".1",
+      ".1",
+      ".2",
+      "1.7"
+    ]
+  },
+  {
+    "created_utc": "2017-12-12T16:32:22+00:00",
+    "embargo_utc": "2017-12-13T13:30:00+00:00",
+    "modified_utc": "2017-12-12T16:33:05+00:00",
+    "pdf": "https://www.bls.gov/news.release/archives/cpi_12132017.pdf",
+    "pdf_entire_table_row_crosscheck": "matched",
+    "pdf_monthly_prose_crosscheck": "matched",
+    "reference_month": "2017-11",
+    "sha256": "d12bef1d0f498a7dbcd42326dcc1df560cf831f47cc6783ebd44cdd567ac8ea7",
+    "table_a": [
+      ".1",
+      ".1",
+      ".1",
+      ".2",
+      ".1",
+      ".2",
+      ".1",
+      "1.7"
+    ]
+  },
+  {
+    "created_utc": "2018-03-12T17:54:16+00:00",
+    "embargo_utc": "2018-03-13T12:30:00+00:00",
+    "modified_utc": "2018-03-12T17:55:09+00:00",
+    "pdf": "https://www.bls.gov/news.release/archives/cpi_03132018.pdf",
+    "pdf_entire_table_row_crosscheck": "matched",
+    "pdf_monthly_prose_crosscheck": "matched",
+    "reference_month": "2018-02",
+    "sha256": "4b6a02925409b2a426164d4e6f19b45db78a361502a977567ebf85aa8b08958b",
+    "table_a": [
+      ".2",
+      ".1",
+      ".2",
+      ".1",
+      ".2",
+      ".3",
+      ".2",
+      "1.8"
+    ]
+  },
+  {
+    "created_utc": "2018-06-11T16:05:46+00:00",
+    "embargo_utc": "2018-06-12T12:30:00+00:00",
+    "modified_utc": "2018-06-11T16:15:48+00:00",
+    "pdf": "https://www.bls.gov/news.release/archives/cpi_06122018.pdf",
+    "pdf_entire_table_row_crosscheck": "not machine-readable from this layout",
+    "pdf_monthly_prose_crosscheck": "matched",
+    "reference_month": "2018-05",
+    "sha256": "1bb0f7057641929dd44918e2e1eec6dbed1c0a4009291c068730b4f537e27fd7",
+    "table_a": [
+      ".1",
+      ".2",
+      ".3",
+      ".2",
+      ".2",
+      ".1",
+      ".2",
+      "2.2"
+    ]
+  },
+  {
+    "created_utc": "2018-09-12T16:12:32+00:00",
+    "embargo_utc": "2018-09-13T12:30:00+00:00",
+    "modified_utc": "2018-09-12T17:33:35+00:00",
+    "pdf": "https://www.bls.gov/news.release/archives/cpi_09132018.pdf",
+    "pdf_entire_table_row_crosscheck": "matched",
+    "pdf_monthly_prose_crosscheck": "matched",
+    "reference_month": "2018-08",
+    "sha256": "86381f50c9edefad19ecfe178b301b8bcca1ffce8e3c9ae6736b81cfe9a80d22",
+    "table_a": [
+      ".2",
+      ".2",
+      ".1",
+      ".2",
+      ".2",
+      ".2",
+      ".1",
+      "2.2"
+    ]
+  },
+  {
+    "created_utc": "2018-12-11T14:53:13+00:00",
+    "embargo_utc": "2018-12-12T13:30:00+00:00",
+    "modified_utc": "2018-12-11T16:36:41+00:00",
+    "pdf": "https://www.bls.gov/news.release/archives/cpi_12122018.pdf",
+    "pdf_entire_table_row_crosscheck": "matched",
+    "pdf_monthly_prose_crosscheck": "matched",
+    "reference_month": "2018-11",
+    "sha256": "b7397d56e339ec5f8b2a0c71a3cfe34501cfb908a7e2f7566b06579c18ccbc53",
+    "table_a": [
+      ".2",
+      ".2",
+      ".2",
+      ".1",
+      ".1",
+      ".2",
+      ".2",
+      "2.2"
+    ]
+  },
+  {
+    "created_utc": "2019-03-11T15:25:54+00:00",
+    "embargo_utc": "2019-03-12T12:30:00+00:00",
+    "modified_utc": "2019-03-11T16:06:46+00:00",
+    "pdf": "https://www.bls.gov/news.release/archives/cpi_03122019.pdf",
+    "pdf_entire_table_row_crosscheck": "matched",
+    "pdf_monthly_prose_crosscheck": "matched",
+    "reference_month": "2019-02",
+    "sha256": "61fbb8609e4f799191eb4119cb93acf841807bd8ac4254d8f47138bfcbf43544",
+    "table_a": [
+      ".1",
+      ".2",
+      ".2",
+      ".2",
+      ".2",
+      ".2",
+      ".1",
+      "2.1"
+    ]
+  },
+  {
+    "created_utc": "2019-06-11T14:56:10+00:00",
+    "embargo_utc": "2019-06-12T12:30:00+00:00",
+    "modified_utc": "2019-06-11T16:35:13+00:00",
+    "pdf": "https://www.bls.gov/news.release/archives/cpi_06122019.pdf",
+    "pdf_entire_table_row_crosscheck": "not machine-readable from this layout",
+    "pdf_monthly_prose_crosscheck": "matched",
+    "reference_month": "2019-05",
+    "sha256": "abbfa62e1d718a98dda566ef5657fb6e696e40186300d849b5a14c23c9a37086",
+    "table_a": [
+      ".2",
+      ".2",
+      ".2",
+      ".1",
+      ".1",
+      ".1",
+      ".1",
+      "2.0"
+    ]
+  },
+  {
+    "created_utc": "2019-09-11T15:39:25+00:00",
+    "embargo_utc": "2019-09-12T12:30:00+00:00",
+    "modified_utc": "2019-09-11T17:17:22+00:00",
+    "pdf": "https://www.bls.gov/news.release/archives/cpi_09122019.pdf",
+    "pdf_entire_table_row_crosscheck": "matched",
+    "pdf_monthly_prose_crosscheck": "matched",
+    "reference_month": "2019-08",
+    "sha256": "d7aee96bfd94c1a7889c607866794b961ee089f2b5d50b18dd06b739ff539529",
+    "table_a": [
+      ".1",
+      ".1",
+      ".1",
+      ".1",
+      ".3",
+      ".3",
+      ".3",
+      "2.4"
+    ]
+  },
+  {
+    "created_utc": "2019-12-10T15:12:29+00:00",
+    "embargo_utc": "2019-12-11T13:30:00+00:00",
+    "modified_utc": "2019-12-10T17:00:39+00:00",
+    "pdf": "https://www.bls.gov/news.release/archives/cpi_12112019.pdf",
+    "pdf_entire_table_row_crosscheck": "not machine-readable from this layout",
+    "pdf_monthly_prose_crosscheck": "matched",
+    "reference_month": "2019-11",
+    "sha256": "745c32fcc8eb85d9c67504425aa6d9c930dae454e88b00117b068fa4af674ef9",
+    "table_a": [
+      ".1",
+      ".3",
+      ".3",
+      ".3",
+      ".1",
+      ".2",
+      ".2",
+      "2.3"
+    ]
+  },
+  {
+    "created_utc": "2021-03-09T15:59:24+00:00",
+    "embargo_utc": "2021-03-10T13:30:00+00:00",
+    "modified_utc": "2021-03-09T16:04:22+00:00",
+    "pdf": "https://www.bls.gov/news.release/archives/cpi_03102021.pdf",
+    "pdf_entire_table_row_crosscheck": "not machine-readable from this layout",
+    "pdf_monthly_prose_crosscheck": "matched",
+    "reference_month": "2021-02",
+    "sha256": "16b2d5cf6e7aeeb7e79512f07b086ea37f62823b0cdb21658b9ef570fbd45a9d",
+    "table_a": [
+      ".3",
+      ".2",
+      ".1",
+      ".2",
+      ".0",
+      ".0",
+      ".1",
+      "1.3"
+    ]
+  },
+  {
+    "created_utc": "2021-06-09T15:32:05+00:00",
+    "embargo_utc": "2021-06-10T12:30:00+00:00",
+    "modified_utc": "2021-06-09T17:33:55+00:00",
+    "pdf": "https://www.bls.gov/news.release/archives/cpi_06102021.pdf",
+    "pdf_entire_table_row_crosscheck": "not machine-readable from this layout",
+    "pdf_monthly_prose_crosscheck": "matched",
+    "reference_month": "2021-05",
+    "sha256": "62f93afabaefcb82ea5e0695ab6dc3852b7bba4bf5ece380a144ea809178539c",
+    "table_a": [
+      ".2",
+      ".0",
+      ".0",
+      ".1",
+      ".3",
+      ".9",
+      ".7",
+      "3.8"
+    ]
+  },
+  {
+    "created_utc": "2021-09-13T13:32:05+00:00",
+    "embargo_utc": "2021-09-14T12:30:00+00:00",
+    "modified_utc": "2021-09-13T17:20:36+00:00",
+    "pdf": "https://www.bls.gov/news.release/archives/cpi_09142021.pdf",
+    "pdf_entire_table_row_crosscheck": "not machine-readable from this layout",
+    "pdf_monthly_prose_crosscheck": "matched",
+    "reference_month": "2021-08",
+    "sha256": "f7cfc3a444ab5a5f438918f2878b7ef03b5864dcf597ea573fd3a868fc3cc6a2",
+    "table_a": [
+      ".1",
+      ".3",
+      ".9",
+      ".7",
+      ".9",
+      ".3",
+      ".1",
+      "4.0"
+    ]
+  },
+  {
+    "created_utc": "2021-12-10T19:15:06+00:00",
+    "embargo_utc": "2021-12-10T13:30:00+00:00",
+    "modified_utc": "2021-12-10T19:28:41+00:00",
+    "pdf": "https://www.bls.gov/news.release/archives/cpi_12102021.pdf",
+    "pdf_entire_table_row_crosscheck": "not machine-readable from this layout",
+    "pdf_monthly_prose_crosscheck": "matched",
+    "reference_month": "2021-11",
+    "sha256": "6ae2d5dcaa7fe81551589d7a8629a42de449ee4c62e4ad9d1217c8d5739ea3d2",
+    "table_a": [
+      ".7",
+      ".9",
+      ".3",
+      ".1",
+      ".2",
+      ".6",
+      ".5",
+      "4.9"
+    ]
+  },
+  {
+    "created_utc": "2022-03-09T16:16:28+00:00",
+    "embargo_utc": "2022-03-10T13:30:00+00:00",
+    "modified_utc": "2022-03-09T16:19:46+00:00",
+    "pdf": "https://www.bls.gov/news.release/archives/cpi_03102022.pdf",
+    "pdf_entire_table_row_crosscheck": "not machine-readable from this layout",
+    "pdf_monthly_prose_crosscheck": "matched",
+    "reference_month": "2022-02",
+    "sha256": "fda7128b5b41de01031337aead07249b886247fc350ad7d34b41b81e57cd34c9",
+    "table_a": [
+      ".2",
+      ".3",
+      ".6",
+      ".5",
+      ".6",
+      ".6",
+      ".5",
+      "6.4"
+    ]
+  },
+  {
+    "created_utc": "2022-06-09T14:13:03+00:00",
+    "embargo_utc": "2022-06-10T12:30:00+00:00",
+    "modified_utc": "2022-06-09T14:23:07+00:00",
+    "pdf": "https://www.bls.gov/news.release/archives/cpi_06102022.pdf",
+    "pdf_entire_table_row_crosscheck": "not machine-readable from this layout",
+    "pdf_monthly_prose_crosscheck": "matched",
+    "reference_month": "2022-05",
+    "sha256": "9b0ed1f67b41dbfd91bac8cf3aa51d5c30dae38e44f4e048a9f37acbb35db19b",
+    "table_a": [
+      "0.5",
+      "0.6",
+      "0.6",
+      "0.5",
+      "0.3",
+      "0.6",
+      "0.6",
+      "6.0"
+    ]
+  },
+  {
+    "created_utc": "2022-09-12T13:46:04+00:00",
+    "embargo_utc": "2022-09-13T12:30:00+00:00",
+    "modified_utc": "2022-09-12T19:29:23+00:00",
+    "pdf": "https://www.bls.gov/news.release/archives/cpi_09132022.pdf",
+    "pdf_entire_table_row_crosscheck": "not machine-readable from this layout",
+    "pdf_monthly_prose_crosscheck": "matched",
+    "reference_month": "2022-08",
+    "sha256": "2d4216c35a19addc4c648f25ad335e75a8d3e0a78fb77e0e122d01e2b3bc11b1",
+    "table_a": [
+      "0.5",
+      "0.3",
+      "0.6",
+      "0.6",
+      "0.7",
+      "0.3",
+      "0.6",
+      "6.3"
+    ]
+  },
+  {
+    "created_utc": "2022-12-12T14:30:34+00:00",
+    "embargo_utc": "2022-12-13T13:30:00+00:00",
+    "modified_utc": "2022-12-12T14:34:05+00:00",
+    "pdf": "https://www.bls.gov/news.release/archives/cpi_12132022.pdf",
+    "pdf_entire_table_row_crosscheck": "not machine-readable from this layout",
+    "pdf_monthly_prose_crosscheck": "matched",
+    "reference_month": "2022-11",
+    "sha256": "df4d812bf1f5fecd9c2c543e6e1b3ad9c28c42c8a43f677f4e8471b293a21319",
+    "table_a": [
+      "0.6",
+      "0.7",
+      "0.3",
+      "0.6",
+      "0.6",
+      "0.3",
+      "0.2",
+      "6.0"
+    ]
+  },
+  {
+    "created_utc": "2023-03-13T13:38:16+00:00",
+    "embargo_utc": "2023-03-14T12:30:00+00:00",
+    "modified_utc": "2023-03-13T13:42:30+00:00",
+    "pdf": "https://www.bls.gov/news.release/archives/cpi_03142023.pdf",
+    "pdf_entire_table_row_crosscheck": "not machine-readable from this layout",
+    "pdf_monthly_prose_crosscheck": "matched",
+    "reference_month": "2023-02",
+    "sha256": "6310668fe62d6f8dd51f06d37346835683095265584af59b622a4a0f8be35edb",
+    "table_a": [
+      "0.6",
+      "0.6",
+      "0.3",
+      "0.3",
+      "0.4",
+      "0.4",
+      "0.5",
+      "5.5"
+    ]
+  },
+  {
+    "created_utc": "2023-06-12T14:41:39+00:00",
+    "embargo_utc": "2023-06-13T12:30:00+00:00",
+    "modified_utc": "2023-06-12T14:46:35+00:00",
+    "pdf": "https://www.bls.gov/news.release/archives/cpi_06132023.pdf",
+    "pdf_entire_table_row_crosscheck": "not machine-readable from this layout",
+    "pdf_monthly_prose_crosscheck": "matched",
+    "reference_month": "2023-05",
+    "sha256": "e02373bac4efeba014942538963a46d8c472076900f9e4afac57d3d205861dda",
+    "table_a": [
+      "0.3",
+      "0.4",
+      "0.4",
+      "0.5",
+      "0.4",
+      "0.4",
+      "0.4",
+      "5.3"
+    ]
+  },
+  {
+    "created_utc": "2023-09-12T14:28:45+00:00",
+    "embargo_utc": "2023-09-13T12:30:00+00:00",
+    "modified_utc": "2023-09-12T14:35:06+00:00",
+    "pdf": "https://www.bls.gov/news.release/archives/cpi_09132023.pdf",
+    "pdf_entire_table_row_crosscheck": "not machine-readable from this layout",
+    "pdf_monthly_prose_crosscheck": "matched",
+    "reference_month": "2023-08",
+    "sha256": "bba78634be224988ca9a7fea6a746945e3c8d7009973fae03d842fd431b3d7f5",
+    "table_a": [
+      "0.5",
+      "0.4",
+      "0.4",
+      "0.4",
+      "0.2",
+      "0.2",
+      "0.3",
+      "4.3"
+    ]
+  },
+  {
+    "created_utc": "2023-12-11T16:34:23+00:00",
+    "embargo_utc": "2023-12-12T13:30:00+00:00",
+    "modified_utc": "2023-12-11T16:39:00+00:00",
+    "pdf": "https://www.bls.gov/news.release/archives/cpi_12122023.pdf",
+    "pdf_entire_table_row_crosscheck": "not machine-readable from this layout",
+    "pdf_monthly_prose_crosscheck": "matched",
+    "reference_month": "2023-11",
+    "sha256": "671c67fbc9dc7a7203f20e62d1d45c8f98a4e112fe89cda946eb5820ac919db5",
+    "table_a": [
+      "0.4",
+      "0.2",
+      "0.2",
+      "0.3",
+      "0.3",
+      "0.2",
+      "0.3",
+      "4.0"
+    ]
+  }
+]

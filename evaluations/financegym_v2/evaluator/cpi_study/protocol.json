@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "scope": "US core CPI-U (all items less food and energy), seasonally adjusted month-on-month change, published at one decimal place. One release ahead.",
+  "periods_by_anchor_reference_year": [[2013,2015],[2017,2019],[2021,2023]],
+  "anchor_reference_months": [1,4,7,10],
+  "source": "Official BLS archived releases and the dated embargo dateline. Use only the previous seven monthly rates printed in Table A in the anchor edition. Evaluate on the next month's separate first-release edition. No PDFs or values from organizer pilot cases.",
+  "candidate": "Forecast the median of all seven printed monthly rates, including the latest; classify the direction relative to the latest printed rate.",
+  "baseline": "Forecast the latest printed monthly rate; predict unchanged.",
+  "metrics": ["direction accuracy (decelerate, unchanged, accelerate)", "absolute error in percentage points", "paired wins, ties and losses on each metric", "95% paired bootstrap intervals resampling whole calendar years within eras, 10000 draws, seed 2419"],
+  "decision_rule": "Consider a domain-specific comparator only if the aggregate accuracy improvement has a positive lower 95% bound, aggregate mean absolute error decreases and neither metric worsens in any era. One subtype never validates a finance-wide forecast rule.",
+  "isolation": "Fetch source links from the archive index. Seal predictions and their dates, source SHA-256s and literal original rows before downloading outcome documents. Forecast engine gets only one verified anchor document. Target is next reference month, verified from its own release. Exclude no failures silently."
+}

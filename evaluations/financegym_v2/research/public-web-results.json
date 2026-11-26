@@ -1,0 +1,284 @@
+{
+  "original_open_web": {
+    "blind_grades": {
+      "enrolled": 4,
+      "means": {
+        "forecast_quality": 0.0,
+        "outcome_hit": 0,
+        "post": 0.0,
+        "pre": 0.0
+      },
+      "official_score": false,
+      "paired": false,
+      "registration": "96f1390ed63110b2ed6cf8476e26b244db4160c1bd725cfc4b54798ecab6bc20",
+      "rows": [
+        {
+          "arm": "team",
+          "case": "bea-advance-2023q3",
+          "cost_usd": "0.1485392",
+          "direction": "undetermined",
+          "forecast_quality": 0.0,
+          "outcome_hit": 0,
+          "post": 0.0,
+          "pre": 0.0,
+          "status": "withheld"
+        },
+        {
+          "arm": "team",
+          "case": "berkshire-2024q2",
+          "cost_usd": "0",
+          "direction": "undetermined",
+          "forecast_quality": 0.0,
+          "outcome_hit": 0,
+          "post": 0.0,
+          "pre": 0.0,
+          "status": "unattempted"
+        },
+        {
+          "arm": "team",
+          "case": "fomc-2024sep",
+          "cost_usd": "0",
+          "direction": "undetermined",
+          "forecast_quality": 0.0,
+          "outcome_hit": 0,
+          "post": 0.0,
+          "pre": 0.0,
+          "status": "unattempted"
+        },
+        {
+          "arm": "team",
+          "case": "nintendo-2024h1",
+          "cost_usd": "0",
+          "direction": "undetermined",
+          "forecast_quality": 0.0,
+          "outcome_hit": 0,
+          "post": 0.0,
+          "pre": 0.0,
+          "status": "unattempted"
+        }
+      ],
+      "sealed_sha256": "5a46cf47fcb98f41adb57f39f412dec5a1b4ed33c777eb663987bd3d5e7e0cad",
+      "source_mode": "public-web"
+    },
+    "code_commit": "5bf224f",
+    "registered_run": {
+      "above_final_case_limit": [],
+      "assignments": [
+        {
+          "case": "bea-advance-2023q3",
+          "estimated_cost_usd": "0.1485392",
+          "provider_generations": 7,
+          "retrieved_editions": 2,
+          "state": "withheld",
+          "web_search_receipts": 3
+        },
+        {
+          "case": "berkshire-2024q2",
+          "estimated_cost_usd": "0",
+          "provider_generations": 0,
+          "retrieved_editions": 0,
+          "state": "unattempted",
+          "web_search_receipts": 0
+        },
+        {
+          "case": "fomc-2024sep",
+          "estimated_cost_usd": "0",
+          "provider_generations": 0,
+          "retrieved_editions": 0,
+          "state": "unattempted",
+          "web_search_receipts": 0
+        },
+        {
+          "case": "nintendo-2024h1",
+          "estimated_cost_usd": "0",
+          "provider_generations": 0,
+          "retrieved_editions": 0,
+          "state": "unattempted",
+          "web_search_receipts": 0
+        }
+      ],
+      "attempted": 1,
+      "enrolled": 4,
+      "estimated_cost_usd": "0.1485392",
+      "interpretation": "Team-only discovery and writing on four known questions. The fixed-source pairs measure writing given documents. Differences across source modes cannot isolate the benefit of orchestration.",
+      "qualified": 0,
+      "registration": "96f1390ed63110b2ed6cf8476e26b244db4160c1bd725cfc4b54798ecab6bc20",
+      "released": 0,
+      "source_mode": "public-web",
+      "stopped_on": "bea-advance-2023q3"
+    },
+    "sources_supplied": 0
+  },
+  "revised_open_web": {
+    "blind_grades": {
+      "enrolled": 4,
+      "means": {
+        "forecast_quality": 0.225,
+        "outcome_hit": 0,
+        "post": 0.1125,
+        "pre": 0.25
+      },
+      "official_score": false,
+      "paired": false,
+      "registration": "4e028d6fc9604af7f3aa20e1de1ea9ea019da1ad798dd305ad0d40c240d6662f",
+      "rows": [
+        {
+          "arm": "team",
+          "case": "bea-advance-2023q3",
+          "cost_usd": "0.1517169",
+          "direction": "lower",
+          "forecast_quality": 0.9,
+          "outcome_hit": 0,
+          "post": 0.45,
+          "pre": 1.0,
+          "status": "complete"
+        },
+        {
+          "arm": "team",
+          "case": "berkshire-2024q2",
+          "cost_usd": "0.1500364",
+          "direction": "undetermined",
+          "forecast_quality": 0.0,
+          "outcome_hit": 0,
+          "post": 0.0,
+          "pre": 0.0,
+          "status": "withheld"
+        },
+        {
+          "arm": "team",
+          "case": "fomc-2024sep",
+          "cost_usd": "0",
+          "direction": "undetermined",
+          "forecast_quality": 0.0,
+          "outcome_hit": 0,
+          "post": 0.0,
+          "pre": 0.0,
+          "status": "unattempted"
+        },
+        {
+          "arm": "team",
+          "case": "nintendo-2024h1",
+          "cost_usd": "0",
+          "direction": "undetermined",
+          "forecast_quality": 0.0,
+          "outcome_hit": 0,
+          "post": 0.0,
+          "pre": 0.0,
+          "status": "unattempted"
+        }
+      ],
+      "sealed_sha256": "1ed196eb8c74d3c3f866191e791dd6b7a1ff5399b054adc2b16632c52cf2ac6f",
+      "source_mode": "public-web"
+    },
+    "code_commit": "a35280e",
+    "registered_run": {
+      "above_final_case_limit": [
+        "bea-advance-2023q3",
+        "berkshire-2024q2"
+      ],
+      "assignments": [
+        {
+          "case": "bea-advance-2023q3",
+          "estimated_cost_usd": "0.1517169",
+          "provider_generations": 7,
+          "retrieved_editions": 13,
+          "state": "complete",
+          "web_search_receipts": 2
+        },
+        {
+          "case": "berkshire-2024q2",
+          "estimated_cost_usd": "0.1500364",
+          "provider_generations": 7,
+          "retrieved_editions": 8,
+          "state": "withheld",
+          "web_search_receipts": 2
+        },
+        {
+          "case": "fomc-2024sep",
+          "estimated_cost_usd": "0",
+          "provider_generations": 0,
+          "retrieved_editions": 0,
+          "state": "unattempted",
+          "web_search_receipts": 0
+        },
+        {
+          "case": "nintendo-2024h1",
+          "estimated_cost_usd": "0",
+          "provider_generations": 0,
+          "retrieved_editions": 0,
+          "state": "unattempted",
+          "web_search_receipts": 0
+        }
+      ],
+      "attempted": 2,
+      "enrolled": 4,
+      "estimated_cost_usd": "0.3017533",
+      "interpretation": "Team-only discovery and writing on four known questions. The fixed-source pairs measure writing given documents. Differences across source modes cannot isolate the benefit of orchestration.",
+      "qualified": 0,
+      "registration": "4e028d6fc9604af7f3aa20e1de1ea9ea019da1ad798dd305ad0d40c240d6662f",
+      "released": 1,
+      "source_mode": "public-web",
+      "stopped_on": "berkshire-2024q2"
+    },
+    "sources_supplied": 0
+  },
+  "unseeded_open_web": {
+    "blind_grades": {
+      "cases": {
+        "chip-tariff": {
+          "direction": "unclear",
+          "forward_process": 0,
+          "pre": 0,
+          "realized": 0
+        },
+        "gm-ev": {
+          "direction": "unclear",
+          "forward_process": 0,
+          "pre": 0,
+          "realized": 0
+        }
+      },
+      "mean": {
+        "forward_process": 0,
+        "pre": 0,
+        "realized": 0
+      },
+      "official_score": false,
+      "sealed_sha256": "a15bb78c1c1e48a4c17824886db7d2c27b4fbca5375e730333f035ceb46f16c5"
+    },
+    "code_commit": "34c1b8d",
+    "registered_run": {
+      "above_final_case_limit": [
+        "chip-tariff"
+      ],
+      "assignments": [
+        {
+          "case": "chip-tariff",
+          "estimated_cost_usd": "0.1913078",
+          "provider_generations": 8,
+          "retrieved_editions": 13,
+          "state": "withheld",
+          "web_search_receipts": 3
+        },
+        {
+          "case": "gm-ev",
+          "estimated_cost_usd": "0",
+          "provider_generations": 0,
+          "retrieved_editions": 0,
+          "state": "unattempted",
+          "web_search_receipts": 0
+        }
+      ],
+      "attempted": 1,
+      "enrolled": 2,
+      "estimated_cost_usd": "0.1913078",
+      "interpretation": "Two unrelated questions require live source discovery. Team-only descriptive diagnostic. An unreleased report halts further paid work.",
+      "qualified": 0,
+      "registration": "e61870ba23c39a00c18c422f060c5b4bfead6e97fcd68b094abccd19fc3937bc",
+      "released": 0,
+      "source_mode": "public-web",
+      "stopped_on": "chip-tariff"
+    },
+    "sources_supplied": 0
+  }
+}
