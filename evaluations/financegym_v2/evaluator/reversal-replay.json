@@ -1,0 +1,59 @@
+{
+  "additional_model_api_calls": 0,
+  "candidate_forecasting_sha256": "74e898c3cafc42bf4ca85c9797eac50334ade49214e6347186daea0a18c89ad4",
+  "cases": [
+    {
+      "attempts": [
+        {
+          "decision": "withheld",
+          "memo_sha256": "653a84caf2a38f8acf697611d95656ea23a6587c2eb0bc8167d27799740c207a",
+          "reviewer_receipt_sha256": "437b9902773e1a446faf0eaad9c0b46823a15625473323af98c2cd3b31669e12",
+          "stage": "review.initial"
+        },
+        {
+          "decision": "eligible_unchanged",
+          "memo_sha256": "476dff3d5065704e01b3fbf09f78741d0a6b2f7dc848ca160fb56c975375a9d3",
+          "reviewer_receipt_sha256": "f80b149ed81a53f90a2939ef6d0aebd6d5f965e70859619029e815a7ec4a0f51",
+          "stage": "review.recheck"
+        }
+      ],
+      "case": "event-0d14640891fe",
+      "original_state": "withheld",
+      "reader_grade": {
+        "direction": "above",
+        "forward_process": 1,
+        "pre": 0.875,
+        "realized": 0
+      },
+      "retrospective_eligible": true
+    },
+    {
+      "attempts": [],
+      "case": "event-e37e8e609a5e",
+      "original_state": "unattempted",
+      "reader_grade": {
+        "direction": "unclear",
+        "forward_process": 0,
+        "pre": 0,
+        "realized": 0
+      },
+      "retrospective_eligible": false
+    }
+  ],
+  "enrolled": 2,
+  "experiment": "retrospective release check and independent read of previously generated reports",
+  "mean_across_enrolled": {
+    "forward_process": 0.5,
+    "pre": 0.4375,
+    "realized": 0
+  },
+  "official_financegym_score": false,
+  "private_capture_sha256": "f31833cacd9b9cf22abf0c0238fff83fecb48fcf7f03d7f1428a01b16bf22d13",
+  "reader_reports_sha256": "b6072f955b880f84090142e07a153c4a539690a452591b9192f12562b409372a",
+  "registered_engine": "8e32a6a2fb528faa0ef9a24b41a0e2a3b3a08969",
+  "registration": "188d763ff641ad3b5e28a0daa0c7e1d0949892ea037bae84a53a7c887c86f50b",
+  "replay_manifest_sha256": "6604e05052c89e8f0d33c295e596ae5e64cb0a1fdb83a3a5623320400cc8c06f",
+  "retrospective_eligible": 1,
+  "scored_comparison_sha256": "af5da9deafa73fd4b47b5585fcae306806ff99d768573c2cb0dd4998175f2e79",
+  "sealed_grades_sha256": "59c394a4f09bdc70b2dfd3684176fdf452cc452f7f989f5a7db44757837340d8"
+}
