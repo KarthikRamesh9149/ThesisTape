@@ -8,7 +8,7 @@ from scripts.paired_tools import NUMBER, numeric_text
 
 SCALE = r"(?:trillions?|billions?|millions?|thousands?|tn|bn|mn)"
 MONEY = r"(?:US\$|C\$|A\$|[€£¥$]|USD|CAD|AUD|EUR|GBP|JPY|CNY|euros?|yen|dollars?|yuan|pounds?)"
-COUNT = r"(?:shares?|units?)"
+COUNT = r"(?:shares?|units?|vehicles?|(?:(?:EV|vehicle) )?deliver(?:y|ies))"
 RATE = r"(?:percentage points?|percent(?:age)?|%|basis points?|bps?)"
 TOKEN = re.compile(
     rf"(?<![A-Za-z])(?:{SCALE}|{MONEY}|{COUNT}|{RATE})(?![A-Za-z])", re.IGNORECASE
@@ -72,13 +72,22 @@ def unit(text):
             "basis point",
         }:
             return Unit("rate", -2 if word in {"bp", "basis point"} else 0)
-        elif word in {"share", "unit"}:
+        elif word == "share":
+            kind = "shares"
+        elif word == "vehicle" or word.startswith(("ev deliver", "vehicle deliver")):
+            kind = "vehicles"
+        elif word == "unit" or word.startswith("deliver"):
             kind = "count"
     return Unit(kind, power)
 
 
 def compatible(a, b):
-    return not a or not b or a == b
+    return (
+        not a
+        or not b
+        or a == b
+        or ("count" in {a, b} and {a, b} <= {"count", "shares", "vehicles"})
+    )
 
 
 def page_key(p):
@@ -86,6 +95,52 @@ def page_key(p):
         p.get("edition") or p.get("url", "").split("#")[0],
         p.get("locator") or p.get("proof", {}).get("locator", ""),
     )
+
+
+_DETACHED_SIGN = re.compile(rf"(?P<sign>[-+(])\s*(?:{MONEY}\s*)?$", re.IGNORECASE)
+_ACCOUNTING_END = re.compile(rf"^\s*(?:{MONEY}\s*)?\)", re.IGNORECASE)
+
+
+def printed_operands(op, opened):
+    """Resolve optional thousands separators in a complete numeric token in its named passage."""
+    updates = {}
+    for field in ("left", "right"):
+        spec = getattr(op, field)
+        if spec is None:
+            continue
+        pid, separator, literal = spec.partition(":")
+        number = numeric_text(literal)
+        if (
+            not separator
+            or pid not in opened
+            or not 1 <= len(literal) <= 40
+            or "/" in number
+            or not NUMBER.fullmatch(number)
+        ):
+            continue
+        raw = numeric_text(opened[pid].text)
+        key = number.replace(",", "")
+        forms = set()
+        for match in NUMBER.finditer(raw):
+            if match[0].replace(",", "") != key:
+                continue
+            # A currency symbol can separate a sign or accounting parenthesis from
+            # the digits. An unsigned operand cannot take the magnitude of that loss.
+            sign = _DETACHED_SIGN.search(raw, max(0, match.start() - 30), match.start())
+            if sign and (
+                sign["sign"] != "(" or _ACCOUNTING_END.match(raw[match.end() :])
+            ):
+                raise ValueError(
+                    "The operand omits a printed sign or accounting parentheses"
+                )
+            forms.add(match[0])
+        if forms:
+            # Comma grouping and ungrouped integers are the only aliases. Prefer the
+            # literal the caller named; input_unit still checks all equivalent occurrences.
+            printed = number if number in forms else forms.pop()
+            if printed != literal:
+                updates[field] = f"{pid}:{printed}"
+    return op.model_copy(update=updates) if updates else op
 
 
 def input_unit(spec, passages, computed):
@@ -103,8 +158,9 @@ def input_unit(spec, passages, computed):
         if p is passage or (page[0] and page_key(p) == page)
         for m in HEADER.finditer(p["text"])
     }
+    numeric_key = numeric_text(num).replace(",", "")
     for m in NUMBER.finditer(text):
-        if m[0] != numeric_text(num):
+        if m[0].replace(",", "") != numeric_key:
             continue
         left, right = text[: m.start()], text[m.end() :]
         prefix, suffix = BEFORE.search(left), AFTER.match(right)
@@ -139,7 +195,12 @@ def input_unit(spec, passages, computed):
             row_prefix,
             re.IGNORECASE,
         )
-        explicit_base = bool(u.kind and narrative and not neighboring_cells)
+        explicit_count = (
+            u.kind in {"count", "shares", "vehicles"} and suffix is not None
+        )
+        explicit_base = explicit_count or bool(
+            u.kind and narrative and not neighboring_cells
+        )
         power = 0 if per_share or (head.power is None and explicit_base) else head.power
         seen.add(Unit(head.kind or u.kind, power))
     if len(seen) != 1:

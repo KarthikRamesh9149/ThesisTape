@@ -44,6 +44,8 @@ earlier C identifiers in inputs. Use the same unit for every period. The calcula
 
 
 def evaluate(op, passages, opened, calculated, rule):
+    if not isinstance(op, Mean):
+        op = operand_units.printed_operands(op, opened)
     if isinstance(op, Magnitude):
         return operand_units.magnitude(op, passages, opened, calculated)
     if not isinstance(op, Mean):
