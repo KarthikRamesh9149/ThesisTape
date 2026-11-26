@@ -163,6 +163,7 @@ def original_context(session, primary, parent):
     return {
         **{k: original[k] for k in ("calculations", "item_text")},
         "draft": draft,
+        "rendered": {k: [c["rendered"] for c in group] for k, group in blocks.items()},
         "last_review_input_tokens": call["input_tokens_preflight"],
         "last_review_output_tokens": call["provider"]["usage"]["output_tokens"],
     }
@@ -325,6 +326,13 @@ def _run(job, ask):
     memo, blocks, issues = w.assemble(
         task, needs, draft, job.passages, job.original["calculations"]
     )
+    edited = {e.item for e in patch.edits}
+    for key in (job.original["rendered"].keys() | blocks.keys()) - edited:
+        current_lines = [c["rendered"] for c in blocks.get(key, ())]
+        if current_lines != job.original["rendered"].get(key, []):
+            raise w.ModelContractError(
+                "A localized recovery changed an untouched rendered item"
+            )
     if memo == parent["memo"] or issues:
         return {
             **task.public(),

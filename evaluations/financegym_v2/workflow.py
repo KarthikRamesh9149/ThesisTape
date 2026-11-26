@@ -140,17 +140,19 @@ Answer explicit forecast questions in their own obligation. Name the affected ac
 being compared, the most likely change by the requested event, and how the evidence leads there. Trace material
 second-order effects when relevant to the question. Describe a credible countercase and what observation would
 make it more likely. Use an actionable reference only in light of its quoted signal and contrary evidence. A no-change comparator alone supplies no forecast evidence. Weigh contrary evidence and explain any departure.
+Treat forecast notes as hypotheses. A note shared by several obligations still needs evidence for each conclusion. Identify the dated observation that favors the base case over its strongest alternative. If the evidence establishes only a starting level or the size of past changes, explain the assumption behind the directional lean and its uncertainty.
 If evidence is missing, use a precisely scoped condition and answer the rest. Never invent details. """
     + RULES
 )
 FORECAST = (
-    """For each material decision, identify its R-number, or 'outlook' for a cross-cutting implication.
+    """Prefer one exact R-number for each material decision. If a single hypothesis directly addresses multiple obligations, list their R-numbers separated by commas. Use 'outlook' alone for a cross-cutting implication.
 Supply a conditional call for a named actor and measure against a clear baseline at the next relevant event.
 Explain how a dated leading indicator reaches that outcome. Use a genuine contrary signal, scenario or historic
 comparison in the countercase and give an observable reason to switch. Do not equate maintaining guidance with
 maintaining actual results. Prefer a dated indicator that could change the forecast before the target event.
 If the outcome release itself is the first reliable observation, distinguish how it will settle the question
 from any earlier signal. Name a specific interim publication or schedule only when the dated evidence identifies it.
+Identify the strongest dated fact favoring your direction over the countercase. A measure of absolute variability alone cannot establish a sign. Where the dated record cannot distinguish the directions, state the assumption behind your lean.
 Use up to three distinct hypotheses. Omit a hypothesis you cannot support. """
     + RULES
 )
@@ -967,6 +969,27 @@ def first_request(task, arm):
     return typed_prompt(MODEL if arm == "single" else LUNA, PLAN, task.public(), Plan)
 
 
+def verified_forecasts(notes, needs, task, sources, calculations):
+    """Forward each hypothesis once, only when its entire scope and both claims verify."""
+    verified = []
+    for idea in notes.hypotheses:
+        scope = idea.need.strip()
+        if scope != "outlook":
+            ids = re.split(r"\s*,\s*(?:and\s+)?|\s+and\s+", scope)
+            if any(key not in needs for key in ids) or len(set(ids)) != len(ids):
+                continue
+            scope = ", ".join(ids)
+        try:
+            for claim in (idea.call, idea.countercase):
+                if claim.mode != "conditional" or not PROJECTED.search(claim.text):
+                    raise ValueError("Forecast must be conditional")
+                compile_claim(claim, task, sources, calculations)
+        except ValueError:
+            continue
+        verified.append({**idea.model_dump(), "need": scope})
+    return verified
+
+
 def research(task, discover, ask, *, arm="team", allow_repair=True):
     """The caller supplies a cutoff-bound gateway and a metered or recorded response adapter."""
     first = first_request(task, arm)
@@ -1067,33 +1090,20 @@ def research(task, discover, ask, *, arm="team", allow_repair=True):
     policy = forecasting.policy_reference(task.question, task.cutoff, evidence)
     if policy:
         ctx["policy_comparator"] = policy
+    handoff = {}
     if arm == "team":
         notes = request(
             "forecast.analyze", MODEL, FORECAST, ctx, OutlookNotes, 1450, ask
         )
-        verified = []
         sources = {
             k: {**p.public(), "proof": {"locator": p.locator}}
             for k, p in evidence.items()
         }
-        for idea in notes.hypotheses:
-            if idea.need not in {*needs, "outlook"}:
-                continue
-            try:
-                for hypothesis in (idea.call, idea.countercase):
-                    if hypothesis.mode != "conditional" or not PROJECTED.search(
-                        hypothesis.text
-                    ):
-                        raise ValueError("Forecast must be conditional")
-                    compile_claim(
-                        hypothesis,
-                        task,
-                        sources,
-                        calculations,
-                    )
-            except ValueError:
-                continue
-            verified.append(idea.model_dump())
+        verified = verified_forecasts(notes, needs, task, sources, calculations)
+        handoff["forecast_handoff"] = {
+            "proposed": len(notes.hypotheses),
+            "forwarded": len(verified),
+        }
         ctx = {**ctx, "forecast_notes_to_verify": verified}
     draft = request("lead.memo", MODEL, WRITE, ctx, Draft, 4000, ask)
     history = []
@@ -1337,6 +1347,7 @@ def research(task, discover, ask, *, arm="team", allow_repair=True):
         "history": history,
         "reasons": failures,
         "memo_sha256": digest(memo.encode()),
+        **handoff,
     }
 
 

@@ -297,6 +297,63 @@ class BatchRecoveryTests(unittest.TestCase):
         self.assert_persisted_stop("failed")
         self.assertNotIn((True, "RecoveryReview"), self.events)
 
+    def test_existing_calculation_cannot_be_removed_or_reassigned(self):
+        from evaluations.financegym_v2 import batch_recovery as repair
+        from evaluations.financegym_v2 import workflow as w
+
+        quote = {"passage": "P1", "quote": "observed source value"}
+        original = w.Draft(
+            answers=[
+                w.Answer(
+                    need="R1",
+                    claims=[
+                        w.Claim(
+                            mode="fact",
+                            text="Computed margin is {{C1}} percent.",
+                            citations=[quote],
+                        )
+                    ],
+                ),
+                w.Answer(
+                    need="R2",
+                    claims=[
+                        w.Claim(
+                            mode="fact",
+                            text="The operating outlook is conditional.",
+                            citations=[quote],
+                        )
+                    ],
+                ),
+            ],
+            outlook=None,
+        )
+        plain = original.answers[1].claims[0]
+        calculated = original.answers[0].claims[0]
+        for item, replacement in [("R1", plain), ("R2", calculated)]:
+            edit = repair.RecoveryPatch(
+                edits=[repair.ItemEdit(item=item, claims=[replacement])]
+            )
+            with self.assertRaisesRegex(w.ModelContractError, "remove or reassign"):
+                repair.apply_correction(original, edit, {item})
+        keep = repair.RecoveryPatch(
+            edits=[
+                repair.ItemEdit(
+                    item="R1",
+                    claims=[
+                        calculated.model_copy(
+                            update={
+                                "text": "The revised computed margin is {{C1}} percent."
+                            }
+                        )
+                    ],
+                )
+            ]
+        )
+        self.assertEqual(
+            repair.apply_correction(original, keep, {"R1"}).answers[1],
+            original.answers[1],
+        )
+
     def test_historical_review_usage_controls_preflight_protection(self):
         from evaluations.financegym_v2 import batch_recovery as recovery
         from scripts.sol_provider import MODEL, reservation_cost

@@ -4,6 +4,7 @@ import re
 from datetime import date
 from itertools import pairwise
 from statistics import median
+from typing import NamedTuple
 
 from . import policy_documents
 
@@ -149,9 +150,362 @@ def main_directions(text, target=""):
     return directions
 
 
+# A trigger is a separate obligation when that is all the original question asks.
+# Planner paraphrases can repeat "direction" even for this narrower request.
+REVERSAL_ANCHOR = re.compile(
+    r"\b(?:development|signal|trigger|event|evidence|condition|observation)\b"
+    r"[^?.;]{0,85}\b(?:change|reverse|invalidate|overturn|alter|switch)\b"
+    r"[^?.;]{0,35}\b(?:view|call|forecast|base case|outlook)\b",
+    re.IGNORECASE,
+)
+CHOICES = re.compile(
+    r"\b(?:above|below)\b[^.;?]{0,40}\bor\s+(?:above|below)\b", re.IGNORECASE
+)
+CHOICE = re.compile(
+    r"\b(?:above|below|level with|in line with|equal to|unchanged from)\b",
+    re.IGNORECASE,
+)
+QUARTER = re.compile(r"\bQ[1-4]\b", re.IGNORECASE)
+BASIS = re.compile(
+    r"\b(constant|current)[ -](?:currency|exchange rates?)\b", re.IGNORECASE
+)
+POSSESSIVE = re.compile(
+    r"\b([A-Z][\w.-]*(?:\s+(?:excluding|including|and|of|the|[A-Z][\w.-]*)){0,6})(?:['’]s\b|(?<=s)['’](?=\s))"
+)
+SWITCH = re.compile(
+    r"\b(?:would|will|could)\s+(?:switch|shift|revise|move|change|flip)\s+"
+    r"(?:(?:my|our|the)\s+(?:forecast|call|view|base case|outlook)\s+)?"
+    r"(?:from\s+(above|below|level with)\s+)?to\s+(above|below|level with)\b",
+    re.IGNORECASE,
+)
+OBSERVATION = re.compile(
+    r"\b(?:traffic|footfall|volumes?|orders?|shipments?|deliveries|inventories|"
+    r"sales|demand|spending|revenue|costs?|margins?|prices?|inflation|payrolls?|"
+    r"employment|permits?|rates?|earnings|production|capacity|backlog|guidance)\b",
+    re.IGNORECASE,
+)
+CHANGE = re.compile(
+    r"\b(?:weak(?:en\w*|er)|wors(?:e|en\w*)|further decline|declin\w*|fall\w*|fell|"
+    r"contract\w*|below|miss\w*|cut\w*|drop\w*|recover\w*|rebound\w*|"
+    r"ris(?:e|es|ing)|rose|improv\w*|increas\w*|strengthen\w*|"
+    r"stronger|above|exceed\w*|accelerat\w*|slow\w*|stall\w*)\b",
+    re.IGNORECASE,
+)
+
+
+class RelativeFrame(NamedTuple):
+    item: str
+    horizon: str
+    prior: str
+    actor: str
+    basis: str
+    measure: str
+    horizon_year: str
+
+
+class RelativeCall(NamedTuple):
+    direction: str
+    origin: str | None
+    reference: str | None
+
+
+def measured_subject(text):
+    matches = {
+        label
+        for label, pattern in (
+            ("revenue", r"revenues?|sales"),
+            ("margin", r"margins?|profitability"),
+            ("earnings", r"earnings|profit|net income"),
+            ("volume", r"deliveries|shipments|units"),
+        )
+        if re.search(r"\b(?:" + pattern + r")\b", text, re.IGNORECASE)
+    }
+    return matches.pop() if len(matches) == 1 else ""
+
+
+def relative_frame(needs, question=""):
+    """Identify a single explicit forward-quarter comparison and its source benchmark."""
+    if not any(
+        REVERSAL_ANCHOR.search(getattr(n, "anchor", "")) for n in needs.values()
+    ):
+        return None
+    frames = []
+    for key, need in needs.items():
+        choice = CHOICES.search(getattr(need, "anchor", ""))
+        if not choice or not EXPLICIT.search(need.anchor):
+            continue
+        forecast = QUARTER.findall(need.anchor[: choice.start()])
+        comparator = QUARTER.findall(need.anchor[choice.end() :])
+        if (
+            not forecast
+            or not comparator
+            or forecast[-1].upper() == comparator[0].upper()
+        ):
+            continue
+        actor = POSSESSIVE.search(need.question) or POSSESSIVE.search(need.anchor)
+        if not actor:
+            continue
+        basis = {s.lower() for s in BASIS.findall(need.anchor)}
+        measure = (
+            measured_subject(need.anchor)
+            or measured_subject(need.question)
+            or measured_subject(question)
+        )
+        subject = re.sub(r"^(?:Is|Are|Will|Should|Would|Could|The)\s+", "", actor[1])
+        dated_horizon = re.search(
+            r"\b" + forecast[-1] + r"\s+((?:19|20)\d{2})\b",
+            need.anchor + " " + need.question,
+            re.IGNORECASE,
+        )
+        frames.append(
+            RelativeFrame(
+                key,
+                forecast[-1].upper(),
+                comparator[0].upper(),
+                subject,
+                basis.pop() if len(basis) == 1 else "",
+                measure,
+                dated_horizon[1] if dated_horizon else "",
+            )
+        )
+    return frames[0] if len(frames) == 1 else None
+
+
+def relative_choice(text):
+    word = text.casefold()
+    return "higher" if word == "above" else "lower" if word == "below" else "within"
+
+
+def relative_proof(
+    text, frame, *, reversal=False, numeric_reference=None, relaxed=False
+):
+    """Read one actual consequence. A trigger or a different claim cannot supply its direction."""
+    _, horizon, prior, actor, basis, measure, year = frame
+    text = re.sub(r"^As of \d{4}-\d{2}-\d{2},?\s*", "", text, flags=re.IGNORECASE)
+    source_direction = None
+    if reversal:
+        transition = list(SWITCH.finditer(text))
+        if len(transition) != 1:
+            return None
+        move = transition[0]
+        trigger = re.sub(
+            r",\s*(?:I|we)\s*$", "", text[: move.start()], flags=re.IGNORECASE
+        )
+        if (
+            not (
+                re.match(r"^(?:if|should|provided|assuming)\b", trigger, re.IGNORECASE)
+                or re.search(
+                    r"\b(?:report|confirmation|evidence|disclosure) of\b",
+                    trigger,
+                    re.IGNORECASE,
+                )
+            )
+            or not OBSERVATION.search(trigger)
+            or not CHANGE.search(trigger)
+            or VAGUE.search(trigger)
+            or re.search(
+                r"\b(?:watch|monitor|track)\b|\b(?:does|did|would|will) not\b",
+                trigger,
+                re.IGNORECASE,
+            )
+        ):
+            return None
+        if (
+            measured_subject(trigger) == measure
+            and measure
+            and CHOICE.search(trigger)
+            and prior in QUARTER.findall(trigger)
+        ):
+            return None
+        source_direction = relative_choice(move[1]) if move[1] else None
+        start = move.start(2)
+        head = re.split(
+            r"\s*(?:[:;]|\bbecause\b)\s*", text[start:], maxsplit=1, flags=re.IGNORECASE
+        )[0]
+    else:
+        if SWITCH.search(text) or re.match(
+            r"^(?:if|assuming|provided)\b[^,]*$", text, re.IGNORECASE
+        ):
+            return None
+        head = re.split(
+            r"\s+(?:if|unless|provided|because|although)\s+",
+            text,
+            maxsplit=1,
+            flags=re.IGNORECASE,
+        )[0]
+        head = re.sub(
+            r"^(?:if|assuming|provided)\b[^,]*,\s*", "", head, flags=re.IGNORECASE
+        )
+        if not re.search(
+            r"\b(?:lean|expect\w*|project\w*|base case|forecast|call|likely|could|would|will|should|might|may)\b",
+            head,
+            re.IGNORECASE,
+        ):
+            return None
+    actor_scope = head
+    choices = list(CHOICE.finditer(head))
+    if len(choices) != 1 or VAGUE.search(head):
+        return None
+    choice = choices[0]
+    if NEGATED.search(head[: choice.start()]) or re.search(
+        r"\b(?:unclear|uncertain|no view|no call|cannot tell|watch|monitor)\b",
+        head,
+        re.IGNORECASE,
+    ):
+        return None
+    direction = relative_choice(choice[0])
+    if source_direction == direction:
+        return None
+    suffix = head[choice.end() :].lstrip(" ,")
+    quarter = re.match(
+        r"(?:(?:the|its|our|my|reported|prior)\s+){0,3}(Q[1-4])\b",
+        suffix,
+        re.IGNORECASE,
+    )
+    numeric = re.match(
+        r"(?:the\s+)?(\d+(?:\.\d+)?\s*(?:%|percent))", suffix, re.IGNORECASE
+    )
+    if not quarter or quarter[1].upper() != prior:
+        same_numeric = (
+            numeric and numeric_reference and numeric[1].casefold() == numeric_reference
+        )
+        reported = re.match(
+            r"(?:(?:the|its) )?(?:reported|prior|previous) quarter\b",
+            suffix,
+            re.IGNORECASE,
+        )
+        if quarter or not relaxed or not (same_numeric or reported):
+            return None
+    if quarter:
+        checked_suffix = suffix[: quarter.start(1)] + suffix[quarter.end(1) :]
+        if any(
+            q.upper() != horizon
+            for q in QUARTER.findall(head[: choice.start()] + " " + checked_suffix)
+        ):
+            return None
+    # Check the actor on the consequence side. A different company or region in
+    # the "if" clause may legitimately explain the driver.
+    missing_actor = actor.casefold() not in actor_scope.casefold()
+    if missing_actor and (
+        not relaxed
+        or re.search(
+            r"(?:\bfor\s+(?:the\s+)?[A-Z][a-z]|[A-Za-z]['’]s\s+Q[1-4])", actor_scope
+        )
+    ):
+        return None
+    explicit_region = re.search(
+        r"(?i:\bfor|\bin)\s+(?:(?i:the)\s+)?(?!Q[1-4]\b)([A-Z][\w-]*(?:\s+(?:including|excluding|and|[A-Z][\w-]*)){0,5})",
+        actor_scope,
+    )
+    if (
+        actor
+        and explicit_region
+        and not actor.casefold().startswith(explicit_region[1].casefold())
+    ):
+        return None
+    if basis and any(b.lower() != basis for b in BASIS.findall(actor_scope)):
+        return None
+    named_measure = measured_subject(actor_scope)
+    if measure and named_measure and measure != named_measure:
+        return None
+    quarters = [m.group().upper() for m in QUARTER.finditer(text)]
+    if any(q not in {horizon, prior} for q in quarters):
+        return None
+    stated_years = re.findall(
+        r"\b" + horizon + r"\s+((?:19|20)\d{2})\b", text, re.IGNORECASE
+    )
+    if year and any(y != year for y in stated_years):
+        return None
+    if horizon not in quarters and not relaxed:
+        return None
+    percent = re.search(
+        r"(?:benchmark|rate|level)(?: of| at)?\s+(\d+(?:\.\d+)?\s*(?:%|percent))",
+        suffix,
+        re.IGNORECASE,
+    )
+    explicit_reference = percent[1].casefold() if percent else None
+    if (
+        numeric_reference
+        and explicit_reference
+        and numeric_reference != explicit_reference
+    ):
+        return None
+    return RelativeCall(direction, source_direction, explicit_reference)
+
+
 def diagnostic(task, needs, blocks):
     problems = {}
+    frame = relative_frame(needs, task.question)
+    base_call = None
+    if frame:
+        key = frame.item
+        calls = [
+            relative_proof(c["text"], frame)
+            for c in blocks.get(key, [])
+            if CHOICE.search(c["text"])
+        ]
+        if len(calls) != 1 or not calls[0]:
+            problems[key] = [
+                "Give one explicit forward-quarter call for the named measure and its requested benchmark."
+            ]
+        else:
+            base_call = calls[0]
+        for item, requested in needs.items():
+            if not REVERSAL_ANCHOR.search(
+                getattr(requested, "anchor", "")
+            ) or CHOICES.search(requested.anchor):
+                continue
+            calls = [
+                relative_proof(
+                    c["text"],
+                    frame,
+                    reversal=True,
+                    numeric_reference=base_call.reference if base_call else None,
+                )
+                for c in blocks.get(item, [])
+                if CHOICE.search(c["text"]) or SWITCH.search(c["text"])
+            ]
+            if (
+                len(calls) != 1
+                or not calls[0]
+                or not base_call
+                or calls[0].direction == base_call.direction
+                or (
+                    calls[0].origin is not None
+                    and calls[0].origin != base_call.direction
+                )
+            ):
+                problems[item] = [
+                    "Tie one observable development to a changed outcome for the requested horizon, actor and benchmark."
+                ]
+        for field in ("base_case", "alternative"):
+            listed = [
+                relative_proof(
+                    c["text"],
+                    frame,
+                    relaxed=True,
+                    numeric_reference=base_call.reference if base_call else None,
+                )
+                for c in blocks.get(field, [])
+            ]
+            if (
+                len(listed) != 1
+                or not listed[0]
+                or (
+                    base_call
+                    and (listed[0].direction == base_call.direction)
+                    != (field == "base_case")
+                )
+            ):
+                problems[field] = [
+                    "Give one scoped outcome for the requested benchmark in this forecast field."
+                ]
     for key, need in targets(needs).items():
+        if frame and (
+            key == frame.item
+            or (REVERSAL_ANCHOR.search(need.anchor) and not CHOICES.search(need.anchor))
+        ):
+            continue
         parts = blocks.get(key, [])
         if DIRECTIONAL.search(need.anchor + " " + need.question) and not any(
             main_directions(c["text"], need.question) for c in parts
@@ -163,7 +517,11 @@ def diagnostic(task, needs, blocks):
     def text(key):
         return " ".join(c["text"] for c in blocks.get(key, []))
 
-    if EXPLICIT.search(task.question) and DIRECTIONAL.search(task.question):
+    if (
+        not frame
+        and EXPLICIT.search(task.question)
+        and DIRECTIONAL.search(task.question)
+    ):
         base, alternative = (
             main_directions(text("base_case"), task.question),
             main_directions(text("alternative"), task.question),
