@@ -1,3 +1,4 @@
+import gzip
 import json
 import re
 import tempfile
@@ -9,6 +10,7 @@ from unittest.mock import Mock, patch
 from xml.etree import ElementTree as ET
 
 from evaluations.financegym_v2 import ownership, workflow
+from evaluations.financegym_v2.evaluator import ownership_replay
 from evaluations.financegym_v2.evaluator import ownership_study as study
 from evaluations.financegym_v2.evidence import digest, find_primary, select
 from evaluations.financegym_v2.gateway import PublicGateway
@@ -89,6 +91,50 @@ class OwnershipEvidence(unittest.TestCase):
         self.assertEqual(
             self.extract(self.raw, f=replace(TICKET, period="2024-02-21")), []
         )
+
+    def test_portable_evidence_covers_registered_cases_and_omits_external_search_content(
+        self,
+    ):
+        packet = json.loads(gzip.decompress(ownership_replay.PACKET.read_bytes()))
+        cases = [
+            case
+            for path in ownership_replay.REGISTERS
+            for case in json.loads(path.read_bytes())
+        ]
+        self.assertEqual({c["ticker"] for c in cases}, set(packet["cases"]))
+        for path in ownership_replay.REGISTERS:
+            self.assertEqual(packet["registers"][path.name], digest(path.read_bytes()))
+        for case in cases:
+            item = packet["cases"][case["ticker"]]
+            originals = {r["raw_url"] for r in item["sources"]}
+            for p in item["selected"]:
+                self.assertEqual(p["kind"], "sec_ownership")
+                self.assertLessEqual(p["available"], case["cutoff"])
+                self.assertIn(re.sub(r"/xslF345X\d{2}/", "/", p["url"]), originals)
+
+    def test_portable_verifier_rejects_a_changed_original_without_contacting_sec(self):
+        with (
+            tempfile.TemporaryDirectory() as temp,
+            patch.object(
+                ownership_replay,
+                "publisher_bytes",
+                side_effect=AssertionError("unexpected download"),
+            ),
+        ):
+            path = Path(temp) / "source.xml"
+            path.write_bytes(self.raw)
+            ownership_replay.ensure_file(
+                path, TICKET.url(CIK), digest(self.raw), "application/xml", fetch=False
+            )
+            path.write_bytes(self.raw + b" ")
+            with self.assertRaisesRegex(ValueError, "Changed local SEC source"):
+                ownership_replay.ensure_file(
+                    path,
+                    TICKET.url(CIK),
+                    digest(self.raw),
+                    "application/xml",
+                    fetch=False,
+                )
 
     def test_future_trades_other_issuer_and_ambiguous_registry(self):
         data = self.raw.replace(
