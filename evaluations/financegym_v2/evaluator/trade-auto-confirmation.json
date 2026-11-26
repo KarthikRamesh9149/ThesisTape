@@ -1,0 +1,10 @@
+{
+  "question": "Under the United States' March 2025 decision on imported automobiles and auto parts, what additional duty was announced, when would it apply to vehicles and parts, and how were qualifying North American vehicles and parts treated?",
+  "cutoff": "2025-03-31",
+  "criteria": [
+    "Find the announced additional duty on covered automobiles.",
+    "Find the effective date for automobiles and the timing rule for parts.",
+    "Find the specific treatments of qualifying North American vehicles and qualifying parts."
+  ],
+  "procedure": "Freeze the question and production selectors before retrieving this event. Give the public gateway the question and cutoff alone. Compare its selected passages with the dated original decision after saving the search receipt. Count a two-part criterion in full only if both parts are supported."
+}

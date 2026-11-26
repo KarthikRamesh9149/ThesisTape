@@ -560,6 +560,14 @@ def find_primary(initial, candidates, question, cutoff, *, chars=3600):
             if p not in initial.values():
                 history.append(p)
                 chars -= len(p.text)
+        pending = federal_register.deferred_duty(candidates, question, end, chars)
+        if (
+            pending is not None
+            and pending not in initial.values()
+            and pending not in history
+        ):
+            history.append(pending)
+            chars -= len(pending.text)
     angles = financial_angles(question)
     publishers = [
         p

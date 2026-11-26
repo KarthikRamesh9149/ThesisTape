@@ -5,7 +5,13 @@ from tempfile import TemporaryDirectory
 from unittest import TestCase
 
 from evaluations.financegym_v2 import federal_register as fr
-from evaluations.financegym_v2.evidence import day, digest, select
+from evaluations.financegym_v2.evidence import (
+    Passage,
+    day,
+    digest,
+    find_primary,
+    select,
+)
 from scripts.disney_hulu_case import CaseError
 
 QUESTION = "How will the U.S. aluminum tariff affect imports of aluminum articles?"
@@ -16,6 +22,65 @@ FIXTURE = Path(__file__).with_name("fixtures") / "federal_register/2025-03596.pd
 
 
 class FederalRegisterTests(TestCase):
+    def test_contingent_product_duty_keeps_the_decision_clause_within_budget(self):
+        question = "How did the US tariff decision treat steel imports?"
+        edition = (
+            "https://web.archive.org/web/20250730140000/https://www.whitehouse.gov/"
+            "presidential-actions/2025/07/imports-of-steel/"
+        )
+        text = "After receiving the review, the President may determine whether a higher duty on steel is warranted."
+        original = Passage(
+            "Steel proclamation",
+            edition + "#:~:text=After",
+            edition,
+            "www.whitehouse.gov",
+            "2025-07-30",
+            "wayback",
+            "archived passage",
+            text,
+        )
+        recommendation = replace(
+            original, text="The Secretary recommended a duty on steel."
+        )
+        other_sector = replace(
+            original,
+            text="Steel will remain unchanged. The President will decide whether to impose duties on oil.",
+        )
+        pool = [recommendation, other_sector, original]
+        self.assertEqual(
+            list(find_primary({}, pool, question, "2025-07-31").values()), [original]
+        )
+        self.assertEqual(
+            find_primary({"P1": original}, pool, question, "2025-07-31"), {}
+        )
+        self.assertIsNone(fr.deferred_duty(pool, question, day("2025-07-29"), 1000))
+        self.assertIsNone(
+            fr.deferred_duty(pool, question, day("2025-07-31"), len(text) - 1)
+        )
+        for bad in (
+            replace(original, available="2025-07-29"),
+            replace(original, publisher="other.example"),
+            replace(original, kind="wikimedia_revision"),
+            replace(original, url=edition + "?link=another-page"),
+            replace(original, edition=edition.replace("2025/07/", "2025/08/")),
+            replace(
+                original, edition=edition.replace("presidential-actions", "fact-sheets")
+            ),
+            replace(
+                original, edition=edition.replace("20250730140000", "20250730990000")
+            ),
+            other_sector,
+            replace(
+                original,
+                text="Steel imports remain eligible, but the President will decide whether to impose a duty on oil.",
+            ),
+            recommendation,
+        ):
+            with self.subTest(bad=bad):
+                self.assertIsNone(
+                    fr.deferred_duty([bad], question, day("2025-07-31"), 1000)
+                )
+
     def test_original_issue_returns_decision_figures_and_effective_date(self):
         raw = FIXTURE.read_bytes()
         self.assertEqual(

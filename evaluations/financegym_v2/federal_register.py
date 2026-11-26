@@ -3,7 +3,7 @@
 import json
 import re
 from dataclasses import replace
-from datetime import timedelta
+from datetime import datetime, timedelta
 from http.client import HTTPException
 from io import BytesIO
 from urllib.parse import urlencode
@@ -52,6 +52,62 @@ def edition_url(published, number):
     if not isinstance(number, str) or not NUMBER.fullmatch(number):
         raise ValueError("Invalid Federal Register document number")
     return f"https://www.govinfo.gov/content/pkg/FR-{published}/pdf/{number}.pdf"
+
+
+PRESIDENTIAL_ACTION = re.compile(
+    r"https://web\.archive\.org/web/(\d{14})/https://www\.whitehouse\.gov/"
+    r"(?:briefing-room/)?presidential-actions/(20\d\d/\d\d)(?:/(\d\d))?/[a-z0-9-]+/?"
+)
+REVIEW_DECISION = re.compile(
+    r"\b(?:determine|decide|consider|assess|evaluate) whether\b", re.IGNORECASE
+)
+
+
+def deferred_duty(passages, question, cutoff, chars):
+    """Retain one original decision clause when a duty on the requested product is contingent."""
+    from .trade_fact_sheets import COUNTRIES, OPERATIVE, subjects
+
+    products = subjects(question) - COUNTRIES - {"reciprocal", "de minimis"}
+    if not products:
+        return None
+    ranked = []
+    for passage in passages:
+        match = PRESIDENTIAL_ACTION.fullmatch(passage.edition)
+        if not (
+            match
+            and passage.kind == "wayback"
+            and passage.publisher == "www.whitehouse.gov"
+            and passage.url.startswith(passage.edition + "#:~:text=")
+            and len(passage.text) <= chars
+        ):
+            continue
+        try:
+            stamp = datetime.strptime(match[1], "%Y%m%d%H%M%S").date()
+            earliest = day(match[2].replace("/", "-") + "-" + (match[3] or "01"))
+            if not (earliest <= stamp == day(passage.available) <= cutoff):
+                continue
+        except ValueError:
+            continue
+        for sentence in re.split(
+            r"(?<!\b[A-Z]\.)(?<=[.!?])\s+(?=[A-Z(])", passage.text
+        ):
+            decision = REVIEW_DECISION.search(sentence)
+            if decision is None:
+                continue
+            clause = sentence[decision.end() :].split(";")[0]
+            if OPERATIVE.search(clause) and subjects(clause) & products:
+                ranked.append((len(tokens(question) & tokens(sentence)), passage))
+    if ranked:
+        return min(
+            ranked,
+            key=lambda pair: (
+                -pair[0],
+                -day(pair[1].available).toordinal(),
+                pair[1].url,
+                pair[1].text,
+            ),
+        )[1]
+    return None
 
 
 def passages(raw, published, number, cutoff):
