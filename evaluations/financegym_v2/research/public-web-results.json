@@ -44,6 +44,33 @@
     },
     "sources_supplied": 0
   },
+  "hermes_identical_draft_retrospective": {
+    "blind_grades": {
+      "cases": {
+        "event-0d14640891fe": {
+          "direction": "above",
+          "forward_process": 1,
+          "pre": 0.875,
+          "realized": 0
+        },
+        "event-e37e8e609a5e": {
+          "direction": "unclear",
+          "forward_process": 0,
+          "pre": 0,
+          "realized": 0
+        }
+      },
+      "mean": {
+        "forward_process": 0.5,
+        "pre": 0.4375,
+        "realized": 0
+      },
+      "official_score": false,
+      "sealed_sha256": "59c394a4f09bdc70b2dfd3684176fdf452cc452f7f989f5a7db44757837340d8"
+    },
+    "official_score": false,
+    "scope": "Counterfactual release of the unchanged, previously paid and independently reviewed Hermès draft. Original cohort grades and the second unattempted row are preserved."
+  },
   "original_open_web": {
     "blind_grades": {
       "enrolled": 4,
@@ -324,6 +351,77 @@
       "source_mode": "public-web",
       "stopped_on": "berkshire-2024q2"
     },
+    "sources_supplied": 0
+  },
+  "riksbank_identical_draft_retrospective": {
+    "additional_provider_calls": 0,
+    "alternative_move_basis_points": -50,
+    "base_move_basis_points": -25,
+    "forecast_reasoning_points": 3,
+    "forecast_reasoning_possible": 3,
+    "grader": "Project developer scored the unchanged reviewed memo against the original criteria before comparison with the sealed outcome. This is a retrospective local read.",
+    "grades": {
+      "cases": {
+        "event-e37e8e609a5e": {
+          "direction": "lower",
+          "forward_process": 1,
+          "pre": 0.875,
+          "realized": 1
+        }
+      },
+      "mean": {
+        "forward_process": 1,
+        "pre": 0.875,
+        "realized": 1
+      },
+      "official_score": false,
+      "sealed_sha256": "f5a53f4d27e8a69d9ee07d181b0e45779b7e8fe7a14a2eefa3c5134e4f2cb109"
+    },
+    "historical_points": 3.5,
+    "historical_possible": 4,
+    "memo_sha256": "8e323dffa75f41279652330d186e395d869d1a4afdd0272a3ab5a2912d6daf69",
+    "realized_move_basis_points": -50,
+    "replay": "../evaluator/policy-move-replay.json"
+  },
+  "riksbank_independent_confirmation": {
+    "blind_grades": {
+      "cases": {
+        "event-e37e8e609a5e": {
+          "direction": "unclear",
+          "forward_process": 0,
+          "pre": 0,
+          "realized": 0
+        }
+      },
+      "mean": {
+        "forward_process": 0,
+        "pre": 0,
+        "realized": 0
+      },
+      "official_score": false,
+      "sealed_sha256": "61e38a2e0a92c048db20749d14c09405da003a4796415693491510d81aa51963"
+    },
+    "code_commit": "f5980f1d131b936ae7c4221799d0bdda26dbbaaf",
+    "final_findings": {
+      "alternative": [
+        "The alternative repeats the same direction. State a different result or clearly describe a different magnitude or path."
+      ]
+    },
+    "forecast_handoff": {
+      "forwarded": 3,
+      "proposed": 3
+    },
+    "provider_generations": 7,
+    "registered_run": {
+      "attempted": 1,
+      "enrolled": 1,
+      "estimated_cost_usd": "0.1158089",
+      "registration": "3f673f923c7d99a8cf4569e5512cae02fecc0a9d415c38ca9815ae7641e0a01a",
+      "released": 0,
+      "state": "withheld"
+    },
+    "retrieved_editions_in_writer_evidence": 9,
+    "selected_passages": 16,
     "sources_supplied": 0
   },
   "separate_recovery_validation": {
