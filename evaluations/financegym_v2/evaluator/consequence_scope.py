@@ -14,15 +14,21 @@ from . import consequence_transfer as previous
 
 BASELINE = study.DATA / "scope-baseline.json"
 LABELS = study.DATA / "scope-labels.json"
+REPLICATION_BASELINE = study.DATA / "scope-replication-baseline.json"
+REPLICATION_LABELS = study.DATA / "scope-replication-labels.json"
 
 
-def enrolled(questions):
-    return study.ordered(questions)[184:232]
+def enrolled(questions, replication=False):
+    return (
+        study.ordered(questions)[232:280]
+        if replication
+        else study.ordered(questions)[184:232]
+    )
 
 
-def capture(questions):
+def capture(questions, replication=False):
     routes = {}
-    for row in enrolled(questions):
+    for row in enrolled(questions, replication):
         task = workflow.Task(row["question"], row["cutoff"])
         needs = study.input_needs(task, None)
         chosen = consequences.obligations(task.question, task.cutoff, needs)
@@ -42,9 +48,10 @@ def capture(questions):
     }
 
 
-def read_labels(questions):
-    labels = json.loads(LABELS.read_bytes())
-    rows = enrolled(questions)
+def read_labels(questions, replication=False):
+    source = REPLICATION_LABELS if replication else LABELS
+    labels = json.loads(source.read_bytes())
+    rows = enrolled(questions, replication)
     if [r["task_id"] for r in rows] != [lab["task_id"] for lab in labels]:
         raise ValueError("Reserved question order changed")
     for row, lab in zip(rows, labels, strict=True):
@@ -93,25 +100,27 @@ def measure(labels, routes):
     }
 
 
-def score(questions):
-    baseline = json.loads(BASELINE.read_bytes())
-    current = capture(questions)
+def score(questions, replication=False):
+    comparator = REPLICATION_BASELINE if replication else BASELINE
+    label_file = REPLICATION_LABELS if replication else LABELS
+    baseline = json.loads(comparator.read_bytes())
+    current = capture(questions, replication)
     if (
         current["public_sha256"] != baseline["public_sha256"]
         or current["clauses_sha256"] != baseline["clauses_sha256"]
     ):
         raise ValueError("Frozen inputs differ between methods")
-    labels = read_labels(questions)
+    labels = read_labels(questions, replication)
     old_rows, before = measure(labels, baseline["routes"])
     new_rows, after = measure(labels, current["routes"])
     previous_run = json.loads(
         (previous.ROOT / "research/consequence-transfer.json").read_bytes()
     )
     plans = json.loads((study.DATA / "plans.json").read_bytes())
-    return {
+    result = {
         "scope": "Question-only routing on 48 reserved public prompts. The developer labeled the questions. The earlier 64 cases and 24 saved production plans are development checks. No finished report was generated or graded.",
-        "labels_sha256": digest(LABELS.read_bytes()),
-        "comparator_sha256": digest(BASELINE.read_bytes()),
+        "labels_sha256": digest(label_file.read_bytes()),
+        "comparator_sha256": digest(comparator.read_bytes()),
         "candidate_routes_sha256": digest(json_bytes(current)),
         "before": before,
         "after": after,
@@ -137,11 +146,21 @@ def score(questions):
         },
         "new_provider_calls": 0,
     }
+    if replication:
+        result["scope"] = (
+            "Question-only confirmation on 48 separately reserved public prompts. "
+            "The developer labeled the prompts before opening either set of routes. "
+            "The first 48 and earlier studies are development data. No report was generated or graded."
+        )
+        result["router_sha256"] = current["routing_sha256"]
+        result["development"]["previous_48"] = score(questions)["after"]
+    return result
 
 
 if __name__ == "__main__":
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("questions", type=Path)
+    cli.add_argument("--replication", action="store_true")
     cli.add_argument(
         "--capture",
         action="store_true",
@@ -151,7 +170,7 @@ if __name__ == "__main__":
     offline()
     print(
         json_bytes(
-            capture(args.questions) if args.capture else score(args.questions)
+            (capture if args.capture else score)(args.questions, args.replication)
         ).decode(),
         end="",
     )
