@@ -1,0 +1,330 @@
+{
+  "confirmation_events": {
+    "automobiles": {
+      "current_question_only_search": {
+        "case": "automobiles",
+        "checked": [
+          {
+            "complete": true,
+            "criterion": "additional automobile duty",
+            "witnesses": [
+              {
+                "passage_sha256": "754c917ca67994fdb13f932a620c1964cf6cccbfb3933545e4d5ea34d0dfdab8",
+                "url": "https://web.archive.org/web/20250327000709/https://www.whitehouse.gov/fact-sheets/2025/03/fact-sheet-president-donald-j-trump-adjusts-imports-of-automobiles-and-automobile-parts-into-the-united-states/#:~:text=The%2025%25%20tariff%20will%20be%20applied%20to%20imported%20passenger,processes%20to%20expand%20tariffs%20on%20additional%20parts%20if%20necessary."
+              }
+            ]
+          },
+          {
+            "complete": true,
+            "criterion": "vehicle date and parts timing",
+            "witnesses": [
+              {
+                "passage_sha256": "9a60eb374cfe8c4590bb1df4ccc5dffe6fa90f5f8d6a0c71200184043f92e259",
+                "url": "https://web.archive.org/web/20250327001456/https://www.whitehouse.gov/presidential-actions/2025/03/adjusting-imports-of-automobiles-and-autombile-parts-into-the-united-states/#:~:text=%281%29%20Except%20as%20otherwise%20provided%20in%20this%20proclamation%2C%20all,unless%20such%20actions%20are%20expressly%20reduced%2C%20modified%2C%20or%20terminated."
+              },
+              {
+                "passage_sha256": "9a60eb374cfe8c4590bb1df4ccc5dffe6fa90f5f8d6a0c71200184043f92e259",
+                "url": "https://web.archive.org/web/20250327001456/https://www.whitehouse.gov/presidential-actions/2025/03/adjusting-imports-of-automobiles-and-autombile-parts-into-the-united-states/#:~:text=%281%29%20Except%20as%20otherwise%20provided%20in%20this%20proclamation%2C%20all,unless%20such%20actions%20are%20expressly%20reduced%2C%20modified%2C%20or%20terminated."
+              }
+            ]
+          },
+          {
+            "complete": true,
+            "criterion": "treatment of qualifying vehicles and parts",
+            "witnesses": [
+              {
+                "passage_sha256": "6fc5dc6ae3dfc7f40361d7abbb2ceee2f803eb58ec83c5cc6d62c5f82bef60b3",
+                "url": "https://web.archive.org/web/20250327000709/https://www.whitehouse.gov/fact-sheets/2025/03/fact-sheet-president-donald-j-trump-adjusts-imports-of-automobiles-and-automobile-parts-into-the-united-states/"
+              },
+              {
+                "passage_sha256": "3a07853e3e73a8546c3731e6bd4c329f2b75f9b37a83d2a71d567b1e9b7d4631",
+                "url": "https://web.archive.org/web/20250327000709/https://www.whitehouse.gov/fact-sheets/2025/03/fact-sheet-president-donald-j-trump-adjusts-imports-of-automobiles-and-automobile-parts-into-the-united-states/#:~:text=USMCA-compliant%20automobile%20parts%20will%20remain%20tariff-free%20until%20the%20Secretary,a%20process%20to%20apply%20tariffs%20to%20their%20non-U.S.%20content."
+              }
+            ]
+          }
+        ],
+        "cutoff": "2025-03-31",
+        "mode": "question-only public web gateway",
+        "model_calls": 0,
+        "pool_size": 767,
+        "protocol_sha256": "3311a0ce9ddc4da659efd1a94911cbfdda8ffc17fc7d24db094b8bb1e064f2a0",
+        "question": "Under the United States' March 2025 decision on imported automobiles and auto parts, what additional duty was announced, when would it apply to vehicles and parts, and how were qualifying North American vehicles and parts treated?",
+        "search_receipts": {
+          "28cd1ee05f2d90a8fe89ad3cbe166a12911124242d6240a4b65ceb4dddb0b382": "2c2d172e311be8a06f8e07230f5d62605888e3670a561d087b5677373cd5c664"
+        },
+        "selected_sha256": "790076ddcddb4258a229e9a8a89deb5c55947a1d7c04a614db1679a89ee26084",
+        "selected_size": 24
+      },
+      "first_question_only_search": {
+        "case": "automobiles",
+        "checked": [
+          {
+            "complete": true,
+            "criterion": "additional automobile duty",
+            "witnesses": [
+              {
+                "passage_sha256": "84307d8d3247b16b834a7026b5937fd677dec70486a9ec8690718b414cbb6431",
+                "url": "https://web.archive.org/web/20250327000709/https://www.whitehouse.gov/fact-sheets/2025/03/fact-sheet-president-donald-j-trump-adjusts-imports-of-automobiles-and-automobile-parts-into-the-united-states/#:~:text=Fact%20Sheet%3A%20President%20Donald%20J.%20Trump%20Adjusts%20Imports%20of,parts%2C%20addressing%20a%20critical%20threat%20to%20U.S.%20national%20security."
+              }
+            ]
+          },
+          {
+            "complete": false,
+            "criterion": "vehicle date and parts timing",
+            "witnesses": [
+              null,
+              null
+            ]
+          },
+          {
+            "complete": true,
+            "criterion": "treatment of qualifying vehicles and parts",
+            "witnesses": [
+              {
+                "passage_sha256": "3cb5ca7323253b9a4cc9f905c1e0c27cf43fd7b6de6055744bcb8abecd1bd263",
+                "url": "https://web.archive.org/web/20250327000709/https://www.whitehouse.gov/fact-sheets/2025/03/fact-sheet-president-donald-j-trump-adjusts-imports-of-automobiles-and-automobile-parts-into-the-united-states/#:~:text=President%20Trump%20is%20taking%20action%20to%20protect%20America%E2%80%99s%20automobile,only%20apply%20to%20the%20value%20of%20their%20non-U.S.%20content."
+              },
+              {
+                "passage_sha256": "5c08c88d85cb54a2ba76ac9a107cb5f023e0933b9cd137f98247c671b7ede438",
+                "url": "https://web.archive.org/web/20250327000709/https://www.whitehouse.gov/fact-sheets/2025/03/fact-sheet-president-donald-j-trump-adjusts-imports-of-automobiles-and-automobile-parts-into-the-united-states/#:~:text=USMCA-compliant%20automobile%20parts%20will%20remain%20tariff-free%20until%20the%20Secretary,1962%20to%20adjust%20imports%20to%20protect%20our%20national%20security."
+              }
+            ]
+          }
+        ],
+        "cutoff": "2025-03-31",
+        "mode": "question-only public web gateway",
+        "model_calls": 0,
+        "pool_size": 6,
+        "protocol_sha256": "3311a0ce9ddc4da659efd1a94911cbfdda8ffc17fc7d24db094b8bb1e064f2a0",
+        "question": "Under the United States' March 2025 decision on imported automobiles and auto parts, what additional duty was announced, when would it apply to vehicles and parts, and how were qualifying North American vehicles and parts treated?",
+        "search_receipts": {
+          "28cd1ee05f2d90a8fe89ad3cbe166a12911124242d6240a4b65ceb4dddb0b382": "2727f12923971621bba34916b1c669cf2a53f8ed09fa5dc71cfdb977e5c81a69"
+        },
+        "selected_sha256": "4898ee8eca702996b5d37127fec1d74e81cdcc0181c80a1d54e0754c0aa430f7",
+        "selected_size": 6
+      },
+      "first_reader_commit": "8c7585e"
+    },
+    "copper": {
+      "current_question_only_search": {
+        "case": "copper",
+        "checked": [
+          {
+            "complete": true,
+            "criterion": "covered products and rate",
+            "witnesses": [
+              {
+                "passage_sha256": "4337f8a00613276cf88cd5ec7c19f800ca570c59bca598eeda18d7f09b13c96b",
+                "url": "https://web.archive.org/web/20250730183850/https://www.whitehouse.gov/fact-sheets/2025/07/fact-sheet-president-donald-j-trump-takes-action-to-address-the-threat-to-national-security-from-imports-of-copper/#:~:text=The%20Proclamation%20imposes%20universal%2050%25%20tariffs%20on%20imports%20of,fittings%2C%20cables%2C%20connectors%2C%20and%20electrical%20components%29%2C%20effective%20August%201."
+              }
+            ]
+          },
+          {
+            "complete": true,
+            "criterion": "effective date",
+            "witnesses": [
+              {
+                "passage_sha256": "4337f8a00613276cf88cd5ec7c19f800ca570c59bca598eeda18d7f09b13c96b",
+                "url": "https://web.archive.org/web/20250730183850/https://www.whitehouse.gov/fact-sheets/2025/07/fact-sheet-president-donald-j-trump-takes-action-to-address-the-threat-to-national-security-from-imports-of-copper/#:~:text=The%20Proclamation%20imposes%20universal%2050%25%20tariffs%20on%20imports%20of,fittings%2C%20cables%2C%20connectors%2C%20and%20electrical%20components%29%2C%20effective%20August%201."
+              }
+            ]
+          },
+          {
+            "complete": true,
+            "criterion": "raw inputs and decision on refined copper",
+            "witnesses": [
+              {
+                "passage_sha256": "20761b982f4e0c6ff75321b2525980714bac948cc70d8ea7335920657fca0b47",
+                "url": "https://web.archive.org/web/20250730183850/https://www.whitehouse.gov/fact-sheets/2025/07/fact-sheet-president-donald-j-trump-takes-action-to-address-the-threat-to-national-security-from-imports-of-copper/#:~:text=Copper%20input%20materials%20%28such%20as%20copper%20ores%2C%20concentrates%2C%20mattes%2C,scrap%20are%20not%20subject%20to%20232%20or%20reciprocal%20tariffs."
+              },
+              {
+                "passage_sha256": "423e3da65630039563378968fb579d19254eed6eff3b6c72ce2d4a417a8524cb",
+                "url": "https://web.archive.org/web/20250731130051/https://www.whitehouse.gov/presidential-actions/2025/07/adjusting-imports-of-copper-into-the-united-states/"
+              }
+            ]
+          }
+        ],
+        "cutoff": "2025-07-31",
+        "mode": "question-only public web gateway",
+        "model_calls": 0,
+        "pool_size": 47,
+        "protocol_sha256": "f1d119036c42a16aa6397501c1063cdba400e275a962f0c94ba404f2b6322a70",
+        "question": "Under the United States' July 2025 copper import tariff decision, which products would bear the new rate, when would it take effect, and how were refined copper and raw inputs treated?",
+        "search_receipts": {
+          "fff1c28e3cbdceed2de7c60bc9abafa284e2d62c8bb471fa952202178dad6c1e": "ae8cf24c3d37c7975c2aecca95c5ad8a85353a92129980cf05886fcfb796b25d"
+        },
+        "selected_sha256": "79603aa18fcd05a921589b928da923396edf8f04da2f81ea2f90ce161e721a30",
+        "selected_size": 18
+      },
+      "first_question_only_search": {
+        "case": "copper",
+        "checked": [
+          {
+            "complete": true,
+            "criterion": "covered products and rate",
+            "witnesses": [
+              {
+                "passage_sha256": "4337f8a00613276cf88cd5ec7c19f800ca570c59bca598eeda18d7f09b13c96b",
+                "url": "https://web.archive.org/web/20250730183850/https://www.whitehouse.gov/fact-sheets/2025/07/fact-sheet-president-donald-j-trump-takes-action-to-address-the-threat-to-national-security-from-imports-of-copper/#:~:text=The%20Proclamation%20imposes%20universal%2050%25%20tariffs%20on%20imports%20of,fittings%2C%20cables%2C%20connectors%2C%20and%20electrical%20components%29%2C%20effective%20August%201."
+              }
+            ]
+          },
+          {
+            "complete": true,
+            "criterion": "effective date",
+            "witnesses": [
+              {
+                "passage_sha256": "4337f8a00613276cf88cd5ec7c19f800ca570c59bca598eeda18d7f09b13c96b",
+                "url": "https://web.archive.org/web/20250730183850/https://www.whitehouse.gov/fact-sheets/2025/07/fact-sheet-president-donald-j-trump-takes-action-to-address-the-threat-to-national-security-from-imports-of-copper/#:~:text=The%20Proclamation%20imposes%20universal%2050%25%20tariffs%20on%20imports%20of,fittings%2C%20cables%2C%20connectors%2C%20and%20electrical%20components%29%2C%20effective%20August%201."
+              }
+            ]
+          },
+          {
+            "complete": false,
+            "criterion": "raw inputs and decision on refined copper",
+            "witnesses": [
+              {
+                "passage_sha256": "20761b982f4e0c6ff75321b2525980714bac948cc70d8ea7335920657fca0b47",
+                "url": "https://web.archive.org/web/20250730183850/https://www.whitehouse.gov/fact-sheets/2025/07/fact-sheet-president-donald-j-trump-takes-action-to-address-the-threat-to-national-security-from-imports-of-copper/#:~:text=Copper%20input%20materials%20%28such%20as%20copper%20ores%2C%20concentrates%2C%20mattes%2C,scrap%20are%20not%20subject%20to%20232%20or%20reciprocal%20tariffs."
+              },
+              null
+            ]
+          }
+        ],
+        "cutoff": "2025-07-31",
+        "mode": "question-only public web gateway",
+        "model_calls": 0,
+        "pool_size": 47,
+        "protocol_sha256": "f1d119036c42a16aa6397501c1063cdba400e275a962f0c94ba404f2b6322a70",
+        "question": "Under the United States' July 2025 copper import tariff decision, which products would bear the new rate, when would it take effect, and how were refined copper and raw inputs treated?",
+        "search_receipts": {
+          "fff1c28e3cbdceed2de7c60bc9abafa284e2d62c8bb471fa952202178dad6c1e": "260122e33886bc4d159c21e151aaed8650ae0c09a34f942b6e7f0d4ad76ef30f"
+        },
+        "selected_sha256": "88fde2dc532578c292e2aa924fa25650745f683aceeb8417fd114279d0c78a64",
+        "selected_size": 17
+      },
+      "first_reader_commit": "d0ea2a5"
+    }
+  },
+  "historical_assignment_and_controls": {
+    "chip": {
+      "assignment_sha256": "22bec59366f82403530aa1931414d10d490753f086cf0560c46eb3dc0f2d3c9d",
+      "new_packet_sha256": "991f09c575e84b40c5bbfc3558edda369fe3c838eda0762bd6f7cc0ecd3a8c83",
+      "new_source_capture_days": [
+        "2024-05-14"
+      ],
+      "original_state": "withheld",
+      "previous_government_witnesses_in_new_packet": {
+        "annex_classification": "P22",
+        "applicable_calendar": "P3",
+        "classification_scope": "P3",
+        "economic_effect": "P3",
+        "effectiveness": "P3",
+        "higher_rates_qualification": "P3",
+        "proposed_semiconductor_rate": "P21"
+      },
+      "prior_and_proposed_rates_in_new_packet": {
+        "id": "P23",
+        "url": "https://web.archive.org/web/20240514100950/https://www.whitehouse.gov/briefing-room/statements-releases/2024/05/14/fact-sheet-president-biden-takes-action-to-protect-american-workers-and-businesses-from-chinas-unfair-trade-practices/#:~:text=Semiconductors%20The%20tariff%20rate%20on%20semiconductors%20will%20increase%20from%2025%25%20to%2050%25%20by%202025.",
+        "witness": "Semiconductors The tariff rate on semiconductors will increase from 25% to 50%"
+      },
+      "prior_rate_pair_in_previous_packet": false,
+      "search_receipts": {
+        "6cd5d5a0688947a5b1709713b835a63b960597a58782c137b8d89019ac646b9d": "d00345acb651b465ea9cb6f7ef16d005c41ee48edfdcac263be4d989631e15d9",
+        "ada19ebb933ae58b7fa5a028b305d93b8b1d6eee7a6c92c9e928bf1de03b21b9": "98f78ca427441917a1cede32a959fbdd89f9a0bff76c4c372b405313d335446c"
+      }
+    },
+    "controls": [
+      {
+        "capture_days": [
+          "2024-04-17"
+        ],
+        "case": "steel-review",
+        "cutoff": "2024-04-21",
+        "question": "What US changes to tariffs on Chinese steel and aluminum did the administration request in April 2024, and what was the existing average tariff?",
+        "witnesses": [
+          {
+            "url": "https://web.archive.org/web/20240417103655/https://www.whitehouse.gov/briefing-room/statements-releases/2024/04/17/fact-sheet-biden-harris-administration-announces-new-actions-to-protect-u-s-steel-and-shipbuilding-industry-from-chinas-unfair-practices/#:~:text=President%20Biden%20is%20calling%20on%20the%20USTR%20to%20consider,existing%20301%20tariff%20rate%20on%20Chinese%20steel%20and%20aluminum.",
+            "witness": "consider tripling the existing 301 tariff rate on Chinese steel and aluminum"
+          },
+          {
+            "url": "https://web.archive.org/web/20240417103655/https://www.whitehouse.gov/briefing-room/statements-releases/2024/04/17/fact-sheet-biden-harris-administration-announces-new-actions-to-protect-u-s-steel-and-shipbuilding-industry-from-chinas-unfair-practices/#:~:text=The%20current%20average%20tariff%20on%20certain%20steel%20and%20aluminum%20products%20is%207.5%25%20under%20Section%20301.",
+            "witness": "current average tariff on certain steel and aluminum products is 7.5%"
+          }
+        ]
+      },
+      {
+        "capture_days": [
+          "2025-02-02"
+        ],
+        "case": "north-america",
+        "cutoff": "2025-02-03",
+        "question": "Under the US February 2025 tariff announcement, what additional rates were announced for imports from Canada, Mexico and China, and what rate was specified for Canadian energy?",
+        "witnesses": [
+          {
+            "url": "https://web.archive.org/web/20250202011935/https://www.whitehouse.gov/fact-sheets/2025/02/fact-sheet-president-donald-j-trump-imposes-tariffs-on-imports-from-canada-mexico-and-china/#:~:text=Until%20the%20crisis%20is%20alleviated%2C%20President%20Donald%20J.%20Trump,and%20a%2010%25%20additional%20tariff%20on%20imports%20from%20China.",
+            "witness": "25% additional tariff on imports from Canada and Mexico and a 10% additional tariff on imports from China"
+          },
+          {
+            "url": "https://web.archive.org/web/20250202011935/https://www.whitehouse.gov/fact-sheets/2025/02/fact-sheet-president-donald-j-trump-imposes-tariffs-on-imports-from-canada-mexico-and-china/#:~:text=Energy%20resources%20from%20Canada%20will%20have%20a%20lower%2010%25%20tariff.",
+            "witness": "Energy resources from Canada will have a lower 10% tariff"
+          }
+        ]
+      },
+      {
+        "capture_days": [
+          "2025-06-03"
+        ],
+        "case": "steel-effective-date",
+        "cutoff": "2025-06-05",
+        "question": "Under the US June 2025 steel and aluminum tariffs, what change in rate took effect when, and how were imports from the United Kingdom treated?",
+        "witnesses": [
+          {
+            "url": "https://web.archive.org/web/20250603213623/https://www.whitehouse.gov/fact-sheets/2025/06/fact-sheet-president-donald-j-trump-increases-section-232-tariffs-on-steel-and-aluminum/#:~:text=President%20Trump%20is%20raising%20the%20tariff%20on%20steel%20and,set%20to%20go%20into%20effect%20on%20June%204%2C%202025.",
+            "witness": "steel and aluminum imports from 25% to 50%, with the higher tariff set to go into effect on June 4, 2025"
+          },
+          {
+            "url": "https://web.archive.org/web/20250603213623/https://www.whitehouse.gov/fact-sheets/2025/06/fact-sheet-president-donald-j-trump-increases-section-232-tariffs-on-steel-and-aluminum/#:~:text=Tariffs%20on%20steel%20and%20aluminum%20imports%20from%20the%20United,on%20the%20status%20of%20the%20U.S.-UK%20Economic%20Prosperity%20Deal.",
+            "witness": "steel and aluminum imports from the United Kingdom will remain at 25%"
+          }
+        ]
+      }
+    ],
+    "model_calls": 0,
+    "official_score": false,
+    "scope": "Original withheld semiconductor assignment with its two recorded worklists, plus three targeted policy-source controls. The controls exercise date-bounded discovery and selection. All findings are checked after selection. No reports are generated or graded.",
+    "transport_responses": {
+      "https://web.archive.org/cdx/search/cdx?url=www.whitehouse.gov%2Fbriefing-room%2Fstatements-releases%2F2024%2F04%2F%2A&from=20240401&to=20240421235959&fl=timestamp%2Coriginal%2Cdigest&filter=statuscode%3A200&filter=mimetype%3Atext%2Fhtml&collapse=urlkey&limit=750&output=json": "a8a8ef8a42122e76c717ab97f87fc257b688058eb5d50ed4fb3e5a65e6eed7e0",
+      "https://web.archive.org/cdx/search/cdx?url=www.whitehouse.gov%2Fbriefing-room%2Fstatements-releases%2F2024%2F05%2F%2A&from=20240501&to=20240530235959&fl=timestamp%2Coriginal%2Cdigest&filter=statuscode%3A200&filter=mimetype%3Atext%2Fhtml&collapse=urlkey&limit=750&output=json": "00604f10bbbc254aa528f42d644b063897521e1adb3ba64b1720163c33644217",
+      "https://web.archive.org/cdx/search/cdx?url=www.whitehouse.gov%2Ffact-sheets%2F2025%2F02%2F%2A&from=20250201&to=20250203235959&fl=timestamp%2Coriginal%2Cdigest&filter=statuscode%3A200&filter=mimetype%3Atext%2Fhtml&collapse=urlkey&limit=750&output=json": "839ae92be5825495071b5b06dec6aeb4d39d775e21241e48db14058bbe0c085c",
+      "https://web.archive.org/cdx/search/cdx?url=www.whitehouse.gov%2Ffact-sheets%2F2025%2F06%2F%2A&from=20250601&to=20250605235959&fl=timestamp%2Coriginal%2Cdigest&filter=statuscode%3A200&filter=mimetype%3Atext%2Fhtml&collapse=urlkey&limit=750&output=json": "01b9550ff735868d44251836000ae1d809f2cee0e97b379485da652ff99df80e",
+      "https://web.archive.org/web/20240417103655id_/https://www.whitehouse.gov/briefing-room/statements-releases/2024/04/17/fact-sheet-biden-harris-administration-announces-new-actions-to-protect-u-s-steel-and-shipbuilding-industry-from-chinas-unfair-practices/": "13aae0b726a50c5a8346a1ff87194014d06928da584dc815f80e08aca9310859",
+      "https://web.archive.org/web/20240514100950id_/https://www.whitehouse.gov/briefing-room/statements-releases/2024/05/14/fact-sheet-president-biden-takes-action-to-protect-american-workers-and-businesses-from-chinas-unfair-trade-practices/": "97c51e2afd86a07225d9dac99db29fa24261e49039c800bb56fc52c5645cb585",
+      "https://web.archive.org/web/20240516115714id_/https://www.whitehouse.gov/briefing-room/statements-releases/2024/05/16/fact-sheet-biden-harris-administration-takes-action-to-strengthen-american-solar-manufacturing-and-protect-manufacturers-and-workers-from-chinas-unfair-trade-practices/": "068039d39ccac20a1ec90d41e31bf74a7e0b7e697df0c9b5fada4c1ba6c42acd",
+      "https://web.archive.org/web/20250202011935id_/https://www.whitehouse.gov/fact-sheets/2025/02/fact-sheet-president-donald-j-trump-imposes-tariffs-on-imports-from-canada-mexico-and-china/": "d12166152121134757162d9c35189365dab388cd80caacde9fa5362b91931ec5",
+      "https://web.archive.org/web/20250603213623id_/https://www.whitehouse.gov/fact-sheets/2025/06/fact-sheet-president-donald-j-trump-increases-section-232-tariffs-on-steel-and-aluminum/": "832807bfef207705097be67acc707a0c19221e06df18c2281c66ff5d34d76f6f"
+    }
+  },
+  "model_calls": 0,
+  "question_only_semiconductors": {
+    "cutoff": "2024-05-30",
+    "model_calls": 0,
+    "pool_passages": 99,
+    "question": "Under the United States’ May 2024 Section 301 proposal, how would tariffs on covered semiconductor imports from China change, when would the change take effect, and what remained open for public comment? For a US importer, forecast whether the final notice will retain the proposed semiconductor rate and start date, or change at least one. Explain the commercial mechanism and one development that would reverse your base case.",
+    "rate_pair": {
+      "url": "https://web.archive.org/web/20240514100950/https://www.whitehouse.gov/briefing-room/statements-releases/2024/05/14/fact-sheet-president-biden-takes-action-to-protect-american-workers-and-businesses-from-chinas-unfair-trade-practices/#:~:text=Semiconductors%20The%20tariff%20rate%20on%20semiconductors%20will%20increase%20from%2025%25%20to%2050%25%20by%202025.",
+      "witness": "Semiconductors The tariff rate on semiconductors will increase from 25% to 50%"
+    },
+    "search": {
+      "filing_terms": "",
+      "query": "Under the United States’ May 2024 Section 301 proposal, how would tariffs on covered semiconductor imports from China change, when would the change take effect, and what remained open for public comment",
+      "titles": []
+    },
+    "search_receipts": {
+      "58f736e172c83bc55bacedf3fdc6ba3f84632371bac58d0aeb707ae0b3506077": "6004a1b89751996b82a7e706c95c7da0e2a7ddcb41609ff7ce410a77bb789a18"
+    },
+    "selected_passages": 19
+  },
+  "scope": "The first looks used questions frozen before source lookup. Both later searches are development retests. All measures record whether primary evidence reached selection. No new memo or forecast was graded.",
+  "workflow_sha256": "873f5513e21043739c7e7fc1422ed933f9d2cea0c1a6b72420719d520f4bbccb"
+}

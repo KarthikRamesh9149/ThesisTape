@@ -150,7 +150,7 @@ def audit(root):
             "first_reader_commit": revision,
             "first_question_only_search": check(case, root / directory, baseline=True),
             "current_question_only_search": check(
-                case, root / f"trade-release-{name}-web"
+                case, root / f"trade-final-{name}-web"
             ),
         }
     return {
@@ -162,7 +162,7 @@ def audit(root):
             pdf_dir=root / "notice-originals",
         ),
         "question_only_semiconductors": gateway_trial(
-            root / "trade-release-chip-web", False
+            root / "trade-final-chip-web", False
         ),
         "confirmation_events": cases,
         "model_calls": 0,
