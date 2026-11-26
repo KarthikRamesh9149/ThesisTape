@@ -132,3 +132,37 @@ def quantitative_issue(anchor, body, citations=()):
         ):
             return f"Give a sourced amount or an explicit sourced qualification for {anchor}."
     return None
+
+
+def repeated_recap(question, target, siblings):
+    """Drop a whole-question recap only after narrower anchors account for every substantive word."""
+    text = " ".join(question.casefold().split()).strip(" ?.!")
+    anchor = " ".join(target.anchor.casefold().split()).strip(" ?.!")
+    if (
+        anchor != text
+        or not re.match(
+            r"(?:synthesi[sz]e|summari[sz]e|recap|bring together|integrate)\b",
+            target.question,
+            re.IGNORECASE,
+        )
+        or re.search(
+            r"\b(?:synthesi[sz]e|summari[sz]e|recap|in summary|overall assessment)\b",
+            text,
+        )
+    ):
+        return False
+    covered = [False] * len(text)
+    distinct = set()
+    for other in siblings:
+        part = " ".join(other.anchor.casefold().split()).strip(" ?.!")
+        if not part or part == text:
+            continue
+        for span in re.finditer(re.escape(part), text):
+            covered[span.start() : span.end()] = [True] * len(part)
+            distinct.add(part)
+    remainder = "".join(
+        " " if used else char for used, char in zip(covered, text, strict=True)
+    )
+    return len(distinct) >= 2 and not (
+        set(re.findall(r"\w+", remainder)) - {"and", "then", "also", "please"}
+    )

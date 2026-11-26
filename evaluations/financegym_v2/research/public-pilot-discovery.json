@@ -1,0 +1,42 @@
+[
+  {
+    "all_passages_within_cutoff": true,
+    "case": "bea-advance-2023q3",
+    "cutoff": "2023-10-27",
+    "dated_documents": 7,
+    "initial_search_jobs": 5,
+    "mode": "Public-web discovery using the original paid planner queries; no seeded editions or additional model calls",
+    "verified_writer_witnesses": {
+      "1.32": {
+        "edition": "https://www.bea.gov/sites/default/files/2023-10/gdp3q23_adv.pdf",
+        "page": "p. 8"
+      },
+      "2.69": {
+        "edition": "https://www.bea.gov/sites/default/files/2023-10/gdp3q23_adv.pdf",
+        "page": "p. 8"
+      }
+    }
+  },
+  {
+    "all_passages_within_cutoff": true,
+    "case": "berkshire-2024q2",
+    "cutoff": "2024-08-05",
+    "dated_documents": 8,
+    "initial_search_jobs": 4,
+    "mode": "Public-web discovery using the original paid planner queries; no seeded editions or additional model calls",
+    "verified_writer_witnesses": {
+      "11,598": {
+        "edition": "https://www.berkshirehathaway.com/news/aug0324.pdf",
+        "page": "p. 1"
+      },
+      "2,263": {
+        "edition": "https://www.berkshirehathaway.com/news/aug0324.pdf",
+        "page": "p. 2"
+      },
+      "30,348": {
+        "edition": "https://www.berkshirehathaway.com/news/aug0324.pdf",
+        "page": "p. 1"
+      }
+    }
+  }
+]
