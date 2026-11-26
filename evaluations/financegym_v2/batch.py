@@ -5,6 +5,7 @@ import json
 import math
 import re
 import tempfile
+from dataclasses import dataclass
 from decimal import Decimal, DecimalException, Inexact, localcontext
 from pathlib import Path
 
@@ -18,7 +19,7 @@ from scripts.sol_baseline import json_bytes
 from scripts.sol_provider import BudgetExhausted
 from scripts.team_meter import Meter
 
-from . import checkpoint, pilot
+from . import batch_recovery, checkpoint, pilot
 from .__main__ import offline
 from .evidence import ROOT, digest
 from .web_session import WebSession
@@ -27,7 +28,15 @@ from .workflow import ModelContractError, Task, first_request, release, research
 RUN = ROOT.parents[1] / "runs/financegym-v2/final-400"
 
 
-def prepare(questions, arm, case_cap, *, pool_usd=None, unstarted_floor_usd=None):
+def prepare(
+    questions,
+    arm,
+    case_cap,
+    *,
+    pool_usd=None,
+    unstarted_floor_usd=None,
+    recover_withheld=False,
+):
     originals = runner.tasks(questions)
     if arm not in {"single", "team"} or not case_cap.is_finite() or case_cap <= 0:
         raise ValueError(
@@ -78,6 +87,8 @@ def prepare(questions, arm, case_cap, *, pool_usd=None, unstarted_floor_usd=None
             raise ValueError(
                 "Pooled USD amounts cannot be represented exactly"
             ) from exc
+    if recover_withheld:
+        plan["recovery_policy"] = batch_recovery.POLICY
     tickets = []
     for row in originals:
         task = Task(row["question"], row["cutoff"])
@@ -258,6 +269,86 @@ def _check_started(started, row, meter):
         )
 
 
+@dataclass
+class CaseAttempts:
+    primary: Meter | None
+    primary_result: dict | None
+    recovery: batch_recovery.Recovery | None = None
+
+    @property
+    def result(self):
+        return self.recovery.result if self.recovery else self.primary_result
+
+    def meters(self):
+        if self.primary:
+            yield "primary", self.primary
+        if self.recovery and self.recovery.meter:
+            yield "recovery", self.recovery.meter
+
+    @property
+    def spent(self):
+        return sum((m.spent for _, m in self.meters()), Decimal(0))
+
+
+def _inspect_recovery(root, row, session, case, started, enabled):
+    case_dir = root / row["case"]
+    if (
+        enabled
+        and case_dir.exists()
+        and (
+            case_dir.is_symlink()
+            or {p.name for p in case_dir.iterdir()}
+            - {row["arm"], "web-" + row["arm"], "recovery"}
+        )
+    ):
+        raise CaseError("Unexpected attempt or file in registered case directory")
+    area = case_dir / "recovery"
+    key = row["case"] + "/recovery"
+    if (
+        area.is_symlink()
+        or area.exists()
+        and {p.name for p in area.iterdir()} - {row["arm"]}
+    ):
+        raise CaseError("Unregistered recovery attempt on disk")
+    if enabled and case.primary_result and case.primary_result["state"] == "withheld":
+        case.recovery = batch_recovery.inspect_job(
+            area / row["arm"],
+            row,
+            session,
+            case.primary,
+            case.primary_result,
+            started.get(key),
+        )
+    elif area.exists() or key in started:
+        raise CaseError("Recovery has no eligible verified primary")
+
+
+def _restore_case(root, row, session, started, enabled):
+    meter, result = _restore(root, row, session)
+    _check_started(started, row, meter)
+    if result is None and meter is not None and meter.spent == Decimal(row["cap_usd"]):
+        result, _ = checkpoint.finish(
+            meter, checkpoint.failed(session.task, "BudgetExhausted")
+        )
+    case = CaseAttempts(meter, result)
+    _inspect_recovery(root, row, session, case, started, enabled)
+    if case.spent > Decimal(row["cap_usd"]):
+        raise CaseError("Combined verified charges exceed the registered case ceiling")
+    return case
+
+
+def _validate_journal(started, tickets, enabled):
+    allowed = {row["case"] for row in tickets}
+    if enabled:
+        allowed |= {k + "/recovery" for k in allowed}
+    if (
+        not isinstance(started, dict)
+        or set(started) - allowed
+        or not all(isinstance(v, str) and v for v in started.values())
+    ):
+        raise CaseError("Unregistered checkpoint in the batch journal")
+
+
 def funded_run(
     questions,
     arm,
@@ -272,6 +363,7 @@ def funded_run(
     prior_exposure=_prior_exposure,
     pool_usd=None,
     unstarted_floor_usd=None,
+    recover_withheld=False,
 ):
     from .test_spend import project_guard
 
@@ -281,6 +373,7 @@ def funded_run(
         case_cap,
         pool_usd=pool_usd,
         unstarted_floor_usd=unstarted_floor_usd,
+        recover_withheld=recover_withheld,
     )
     if plan["registration"] != expected:
         raise ValueError(
@@ -301,6 +394,7 @@ def funded_run(
             raise ValueError("Existing run has no registration")
         journal = root / "started.json"
         started = json.loads(read_saved_file(journal)) if journal.exists() else {}
+        _validate_journal(started, tickets, recover_withheld)
         remaining, spent, ids, unfinished = Decimal(0), Decimal(0), set(), []
         known_prefix = Decimal(0)
         for index, template in enumerate(tickets):
@@ -318,26 +412,19 @@ def funded_run(
                     "A pooled checkpoint is missing a completed predecessor"
                 )
             session = _session(root, row)
-            meter, result = _restore(root, row, session)
-            _check_started(started, row, meter)
-            if (
-                result is None
-                and meter is not None
-                and meter.spent == Decimal(row["cap_usd"])
-            ):
-                result, _ = checkpoint.finish(
-                    meter, checkpoint.failed(session.task, "BudgetExhausted")
-                )
-            if meter is not None:
-                spent += meter.spent
+            case = _restore_case(root, row, session, started, recover_withheld)
+            for _, meter in case.meters():
                 _track_ids(meter, ids)
-            if result is None:
-                remaining += case_cap - (meter.spent if meter else 0)
-                unfinished.append((template, following, session, meter))
-            elif result["state"] not in {"complete", "qualified"}:
-                raise CaseError(f"Batch stopped at {row['case']}: {result['state']}")
+            spent += case.spent
+            if case.result is None:
+                remaining += case_cap - case.spent
+                unfinished.append((template, following, session, case))
+            elif case.result["state"] not in {"complete", "qualified"}:
+                raise CaseError(
+                    f"Batch stopped at {row['case']}: {case.result['state']}"
+                )
             else:
-                known_prefix += meter.spent
+                known_prefix += case.spent
         if not unfinished:
             return {"released": len(tickets), "settled_usd": str(spent)}
         if pool_usd is not None:
@@ -364,25 +451,40 @@ def funded_run(
             _registered(root, plan, create=True)
         provider = make_provider()
         with pause_on_signal() as pause:
-            for template, following, session, meter in unfinished:
+            for template, following, session, case in unfinished:
                 row = allocated_ticket(plan, template, following, known_prefix)
-                previous = set(meter.ids) if meter else set()
-                paid = meter.spent if meter else Decimal(0)
-                result, meter = _generate(
-                    root, row, session, meter, provider, pause, started
-                )
-                _track_ids(meter, ids, previous)
-                spent += meter.spent - paid
-                known_prefix += meter.spent
-                if meter.spent > Decimal(row["cap_usd"]) or spent > Decimal(
+                before = case.spent
+                if case.primary_result is None:
+                    previous = set(case.primary.ids) if case.primary else set()
+                    case.primary_result, case.primary = _generate(
+                        root, row, session, case.primary, provider, pause, started
+                    )
+                    _track_ids(case.primary, ids, previous)
+                    if case.primary_result["state"] == "withheld" and recover_withheld:
+                        _inspect_recovery(root, row, session, case, started, True)
+                if case.recovery and case.recovery.result is None:
+                    child = case.recovery
+                    previous = set(child.meter.ids) if child.meter else set()
+                    batch_recovery.generate(
+                        child,
+                        provider,
+                        pause,
+                        journal,
+                        started,
+                        row["case"] + "/recovery",
+                    )
+                    _track_ids(child.meter, ids, previous)
+                spent += case.spent - before
+                known_prefix += case.spent
+                if case.spent > Decimal(row["cap_usd"]) or spent > Decimal(
                     plan["maximum_usd"]
                 ):
                     raise CaseError(
                         "Verified provider spend exceeds the registered allocation"
                     )
-                if result["state"] not in {"complete", "qualified"}:
+                if case.result["state"] not in {"complete", "qualified"}:
                     raise CaseError(
-                        f"Generation stopped at {row['case']}: {result['state']}. See its saved result and receipts."
+                        f"Generation stopped at {row['case']}: {case.result['state']}. See its saved result and receipts."
                     )
         return {"released": len(tickets), "settled_usd": str(spent)}
 
@@ -419,7 +521,15 @@ def validate_file(questions, answers):
 
 
 def export(
-    questions, arm, case_cap, dest, *, root=RUN, pool_usd=None, unstarted_floor_usd=None
+    questions,
+    arm,
+    case_cap,
+    dest,
+    *,
+    root=RUN,
+    pool_usd=None,
+    unstarted_floor_usd=None,
+    recover_withheld=False,
 ):
     """Publish both files atomically after offline prompt, evidence and cost replay on all 400."""
     plan = prepare(
@@ -428,12 +538,14 @@ def export(
         case_cap,
         pool_usd=pool_usd,
         unstarted_floor_usd=unstarted_floor_usd,
+        recover_withheld=recover_withheld,
     )
     if not root.is_dir():
         raise ValueError("No batch checkpoints to export")
     with own_run(root):
         _registered(root, plan)
         started = json.loads(read_saved_file(root / "started.json"))
+        _validate_journal(started, plan["assignments"], recover_withheld)
         dest.parent.mkdir(parents=True, exist_ok=True)
         with tempfile.TemporaryDirectory(dir=dest.parent) as tmp:
             area = Path(tmp) / "verified"
@@ -445,16 +557,28 @@ def export(
                         plan, template, len(plan["assignments"]) - index - 1, total
                     )
                     session = _session(root, row, ExportSession)
-                    meter, result = _restore(root, row, session)
-                    _check_started(started, row, meter)
-                    if meter is None or result is None:
+                    case = _restore_case(root, row, session, started, recover_withheld)
+                    result = case.result
+                    if case.primary is None or result is None:
                         raise CaseError(f"Incomplete batch assignment: {row['case']}")
                     memo = release(result)
-                    if not meter.ids:
-                        raise CaseError(
-                            "A full-run report requires verified provider receipts"
+                    attempts = []
+                    for label, meter in case.meters():
+                        if not meter.ids:
+                            raise CaseError(
+                                "A full-run report requires verified provider receipts"
+                            )
+                        _track_ids(meter, seen)
+                        attempts.append(
+                            {
+                                "attempt": label,
+                                "state": meter.record["state"],
+                                "checkpoint_id": meter.record["checkpoint_id"],
+                                "result_sha256": meter.record["result_sha256"],
+                                "estimated_cost_usd": str(meter.spent),
+                                "provider_generations": len(meter.ids),
+                            }
                         )
-                    _track_ids(meter, seen)
                     documents = len(session.editions)
                     if not documents:
                         raise CaseError("Report has no verified dated search results")
@@ -463,12 +587,15 @@ def export(
                         "cutoff": row["cutoff"],
                         "report": memo,
                         "num_docs_retrieved": documents,
-                        "elapsed_s": meter.record["elapsed_ms"] / 1000,
+                        "elapsed_s": sum(
+                            m.record["elapsed_ms"] for _, m in case.meters()
+                        )
+                        / 1000,
                     }
                     stream.write(
                         (json.dumps(answer, ensure_ascii=False) + "\n").encode()
                     )
-                    total += meter.spent
+                    total += case.spent
                     audits.append(
                         {
                             "task_id": row["case"],
@@ -486,8 +613,18 @@ def export(
                             ),
                             "state": result["state"],
                             "report_sha256": digest(memo.encode()),
-                            "estimated_cost_usd": str(meter.spent),
-                            "provider_generations": len(meter.ids),
+                            "estimated_cost_usd": str(case.spent),
+                            "provider_generations": sum(
+                                a["provider_generations"] for a in attempts
+                            ),
+                            **(
+                                {
+                                    "attempts": attempts,
+                                    "selected_attempt": attempts[-1]["attempt"],
+                                }
+                                if recover_withheld
+                                else {}
+                            ),
                         }
                     )
             summary = {
@@ -620,6 +757,12 @@ def main():
             type=Decimal,
             help="funding protected for every later question; requires --pool-usd",
         )
+    for p in (prep, launch, dump):
+        p.add_argument(
+            "--recover-withheld",
+            action="store_true",
+            help="register one independently reviewed recovery within the same ticket budget",
+        )
     verify = parsers.add_parser(
         "validate", help="check FinanceGym JSONL format and exact public question order"
     )
@@ -633,6 +776,8 @@ def main():
         if a.action != "validate"
         else {}
     )
+    if a.action in {"prepare", "funded-run", "export"}:
+        pooled["recover_withheld"] = a.recover_withheld
     if a.action == "prepare":
         plan = prepare(a.questions, a.arm, a.per_question_usd, **pooled)
         if a.output:

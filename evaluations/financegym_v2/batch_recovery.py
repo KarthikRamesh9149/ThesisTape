@@ -1,0 +1,404 @@
+"""One independently reviewed second attempt at a verified, withheld final-batch report."""
+
+import json
+from dataclasses import dataclass
+from decimal import Decimal
+from pathlib import Path
+
+from pydantic import Field, ValidationError
+
+from scripts.baseline_evidence import StrictOutput
+from scripts.disney_hulu_case import CaseError
+from scripts.research_team import check_configuration, new_record
+from scripts.run_checkpoint import publish
+from scripts.sol_baseline import json_bytes
+from scripts.sol_provider import BudgetExhausted
+from scripts.team_meter import Meter, recorded_output
+
+from . import checkpoint
+from . import workflow as w
+from .evidence import Passage, digest
+
+POLICY = "one-redraft-one-independent-review-fixed-evidence-v1"
+
+
+class Resolution(StrictOutput):
+    finding: str
+    item: str
+    witness: str = Field(min_length=1, max_length=800)
+
+
+class RecoveryReview(w.Review):
+    resolutions: list[Resolution]
+
+
+@dataclass
+class Recovery:
+    folder: Path
+    ticket: dict
+    parent: dict
+    original: dict
+    passages: dict
+    meter: Meter | None = None
+    result: dict | None = None
+
+    @property
+    def cap(self):
+        return Decimal(self.ticket["cap_usd"])
+
+    @property
+    def configuration(self):
+        return checkpoint.configuration(self.ticket, list(self.passages.values()))
+
+
+def original_context(session, primary, parent):
+    """Recover exactly the inputs the last original reviewer actually received."""
+    reviews = []
+    stages = iter(
+        stage for event, stage in primary.record["events"] if event == "reserve"
+    )
+
+    def recorded(stage, prompt, limit):
+        if next(stages, None) != stage:
+            raise CaseError("Original recovery evidence has a different dispatch order")
+        output = recorded_output(primary.record["calls"][stage], stage, prompt, limit)
+        if stage.startswith(("review.initial", "review.recheck")):
+            reviews.append(json.loads(prompt["input"]))
+        return output
+
+    replayed = w.research(
+        session.task,
+        session.bind(primary.record),
+        recorded,
+        arm=primary.record["ticket"]["arm"],
+    )
+    if (
+        next(stages, None) is not None
+        or not reviews
+        or json_bytes(replayed) != json_bytes(parent)
+        or reviews[-1]["exact_memo"] != parent["memo"]
+    ):
+        raise CaseError(
+            "Withheld parent or its last reviewed draft failed evidence replay"
+        )
+    original = reviews[-1]
+    return {k: original[k] for k in ("calculations", "item_text")}
+
+
+def _run(job, ask):
+    parent = job.parent
+    task = w.Task(parent["question"], parent["cutoff"])
+    needs = {
+        k: w.Need.model_validate(parent["needs"][k])
+        for k in sorted(parent["needs"], key=lambda k: int(k[1:]))
+    }
+    # Sort reason keys so this binds identically before and after saving the original result.
+    findings = {
+        f"F{i}": {"item": key, "reason": reason}
+        for i, (key, reason) in enumerate(
+            (
+                (k, reason)
+                for k in sorted(parent["reasons"])
+                for reason in parent["reasons"][k]
+            ),
+            1,
+        )
+    }
+    for finding in findings.values():
+        owner = finding["item"]
+        if owner == "unsupported":
+            finding["owners"] = sorted(
+                {
+                    c["item"]
+                    for c in parent["history"][-1]["review"]["unsupported_claims"]
+                    if c["reason"] == finding["reason"]
+                    and c["item"] in {*needs, *w.FIELDS}
+                }
+            )
+        elif owner == "outlook":
+            finding["owners"] = list(w.FIELDS)
+        elif owner == "omitted":
+            clause = w.clean(finding["reason"])
+            if not clause or clause not in w.clean(task.question):
+                return {
+                    **task.public(),
+                    "state": "withheld",
+                    "reasons": {"omitted": [clause]},
+                }
+            owners = [k for k, n in needs.items() if w.clean(n.anchor) == clause]
+            if not owners and len(needs) < 16:
+                obligation, query = w.coverage.request_text(clause, task.question)
+                key = f"R{len(needs) + 1}"
+                needs[key] = w.Need(
+                    anchor=clause,
+                    question=obligation[:340],
+                    search=w.core.Search(query=query[:240], titles=[], filing_terms=""),
+                )
+                owners = [key]
+            finding["owners"] = owners
+        else:
+            finding["owners"] = [owner] if owner in {*needs, *w.FIELDS} else []
+        if not finding["owners"]:
+            return {
+                **task.public(),
+                "state": "withheld",
+                "reasons": {
+                    "recovery": [
+                        "Original finding has no verifiable question or item owner"
+                    ]
+                },
+            }
+    public_needs = {k: n.model_dump() for k, n in needs.items()}
+    base = {
+        **task.public(),
+        "needs": public_needs,
+        "passages": parent["evidence"],
+        "calculations": job.original["calculations"],
+        "prior_findings": findings,
+    }
+
+    def prompt(instructions, payload, schema):
+        return w.pack_prompt(w.typed_prompt(w.MODEL, instructions, payload, schema))
+
+    writer = {
+        **base,
+        "withheld_memo": parent["memo"],
+        "previous_item_text": job.original["item_text"],
+    }
+    draft_text = ask(
+        "lead.revise",
+        prompt(
+            w.WRITE
+            + " Produce a complete corrected draft. Preserve supported content and answer each"
+            " prior finding with the dated facts or a defensible conditional. A reviewer's allegation"
+            " is not evidence. Use only the supplied verified calculations.",
+            writer,
+            w.Draft,
+        ),
+        3000,
+        keep_usd=job.cap / 2,
+    )
+    if draft_text is None:
+        return checkpoint.failed(
+            task, "Insufficient funding for recovery writer and protected review"
+        )
+    draft = w.decode(draft_text, w.Draft, writer)
+    memo, blocks, issues = w.assemble(
+        task, needs, draft, job.passages, job.original["calculations"]
+    )
+    if memo == parent["memo"] or issues:
+        return {
+            **task.public(),
+            "state": "withheld",
+            "memo": memo,
+            "memo_sha256": digest(memo.encode()),
+            "reasons": issues or {"recovery": ["Original withheld memo was unchanged"]},
+        }
+    review_input = {
+        **base,
+        "exact_memo": memo,
+        "item_text": {k: [c["text"] for c in v] for k, v in blocks.items()},
+        "previous_item_text": job.original["item_text"],
+        "compiler_issues": issues,
+    }
+    text = ask(
+        "review.recheck",
+        prompt(
+            w.REVIEW
+            + " Independently inspect each prior finding. For each resolved finding, identify"
+            " its ID, the corrected item, and verbatim new wording addressing it. Assign unresolved"
+            " findings a missing, partial or wrong verdict as warranted and omit their resolutions."
+            " The prior finding itself is never a source.",
+            review_input,
+            RecoveryReview,
+        ),
+        2700,
+        keep_usd=Decimal(0),
+    )
+    if text is None:
+        return checkpoint.failed(
+            task, "Insufficient funding for independent recovery review"
+        )
+    review = RecoveryReview.model_validate_json(text)
+    failures = w.assess(memo, blocks, issues, needs, review)
+    seen = set()
+    for res in review.resolutions:
+        old = findings.get(res.finding)
+        if old is None or res.finding in seen:
+            raise w.ModelContractError("Duplicate or unregistered recovery finding")
+        seen.add(res.finding)
+        witness = res.witness.strip()
+        if not (
+            res.item in old["owners"]
+            and res.item in blocks
+            and w.witnessed(witness, blocks[res.item], memo.splitlines())
+            and w.clean(witness)
+            not in w.clean(" ".join(job.original["item_text"].get(res.item, ())))
+        ):
+            failures.setdefault("recovery", []).append(
+                f"{res.finding} lacks a changed, located answer"
+            )
+    for problem in parent["history"][-1]["review"]["unsupported_claims"]:
+        item, criticized = problem["item"], w.clean(problem["witness"])
+        for original_line in job.original["item_text"].get(item, ()):
+            if criticized in w.clean(original_line) and any(
+                w.clean(original_line) == w.clean(c["text"])
+                for c in blocks.get(item, ())
+            ):
+                failures.setdefault("unsupported", []).append(
+                    "A previously unsupported claim is still present verbatim: "
+                    + original_line
+                )
+    for missing in sorted(findings.keys() - seen):
+        failures.setdefault("recovery", []).append(
+            f"No witnessed resolution for {missing}"
+        )
+    state = "withheld" if failures else "complete"
+    memo_sha = digest(memo.encode())
+    return {
+        **task.public(),
+        "state": state,
+        "memo": memo,
+        "memo_sha256": memo_sha,
+        "evidence": parent["evidence"],
+        "needs": public_needs,
+        "reasons": failures,
+        "history": [
+            {
+                "inputs_sha256": digest(
+                    json_bytes([task.public(), public_needs, parent["evidence"]])
+                ),
+                "reviewed_sha256": memo_sha,
+                "review": review.model_dump(),
+                "failures": failures,
+                "release_state": state,
+            }
+        ],
+    }
+
+
+def _replay(job):
+    record = job.meter.record
+    stages = iter(
+        (event, stage)
+        for event, stage in record["events"]
+        if event in {"reserve", "skip"}
+    )
+
+    class Pending(Exception):
+        pass
+
+    def recorded(stage, prompt, limit, *, keep_usd):
+        nxt = next(stages, None)
+        if nxt is None:
+            raise Pending
+        event, name = nxt
+        if name != stage:
+            raise CaseError("Recovery request order changed")
+        calls = record["skipped_calls"] if event == "skip" else record["calls"]
+        return recorded_output(calls[name], stage, prompt, limit, keep_usd)
+
+    try:
+        rebuilt = _run(job, recorded)
+    except Pending:
+        if job.result is not None:
+            raise CaseError("Recovery decision lacks a recorded stage") from None
+        return
+    except (ValidationError, w.ModelContractError) as exc:
+        rebuilt = checkpoint.failed(
+            w.Task(job.ticket["question"], job.ticket["cutoff"]), type(exc).__name__
+        )
+    if (
+        next(stages, None) is not None
+        or job.result is not None
+        and json_bytes(job.result) != json_bytes(rebuilt)
+    ):
+        raise CaseError("Recovery result differs from receipt replay")
+    return rebuilt
+
+
+def inspect_job(folder, row, session, primary, parent, started_id):
+    """An absent child is eligible only after its primary independently reproduces."""
+    cap = Decimal(row["cap_usd"]) - primary.spent
+    if cap <= 0 or not all(
+        parent.get(k) for k in ("memo", "needs", "evidence", "history", "reasons")
+    ):
+        if folder.exists() or started_id:
+            raise CaseError("Ineligible recovery checkpoint")
+        return None
+    original = original_context(session, primary, parent)
+    ticket = {
+        **row,
+        "cap_usd": str(cap),
+        "source_mode": "original-verified-passages",
+        "policy": POLICY,
+        "parent_checkpoint": primary.record["checkpoint_id"],
+        "parent_result_sha256": digest(json_bytes(parent)),
+        "parent_settled_usd": str(primary.spent),
+    }
+    job = Recovery(
+        folder,
+        ticket,
+        parent,
+        original,
+        {
+            k: Passage(**parent["evidence"][k])
+            for k in sorted(parent["evidence"], key=lambda k: int(k[1:]))
+        },
+    )
+    record = checkpoint.saved_record(folder, ticket)
+    if record is None:
+        if started_id:
+            raise CaseError(
+                "Restore the original recovery checkpoint before continuing"
+            )
+        return job
+    check_configuration(record, job.configuration)
+    if started_id != record["checkpoint_id"] and (
+        started_id or record["calls"] or record.get("skipped_calls")
+    ):
+        raise CaseError("Recovery checkpoint differs from started journal")
+    job.meter = Meter(folder, record, None, continuing=True)
+    job.result, _, error = checkpoint.inspect(job.meter)
+    # Fully reconciled unusable output cannot authorize another attempt.
+    if error:
+        failed = checkpoint.failed(session.task, error)
+        if job.result is None:
+            job.result, _ = checkpoint.finish(job.meter, failed)
+        if job.result != failed:
+            raise CaseError(
+                "Recovery billed-output failure conflicts with its terminal result"
+            )
+        return job
+    rebuilt = _replay(job)
+    if job.result is None and rebuilt is not None:
+        job.result, _ = checkpoint.finish(job.meter, rebuilt)
+    elif job.result is None and (
+        record.get("finishing") or (folder / "result.json").exists()
+    ):
+        raise CaseError("Incomplete recovery decision cannot be verified")
+    return job
+
+
+def generate(job, provider, pause, journal, started, key):
+    if job.meter is None:
+        if job.folder.exists():
+            job.folder.rmdir()
+        record = new_record(job.configuration, job.folder, job.cap)
+        job.meter = Meter(job.folder, record, provider, pause=pause)
+    else:
+        job.meter.provider, job.meter.pause = provider, pause
+    if key not in started:
+        started[key] = job.meter.record["checkpoint_id"]
+        publish(journal, json_bytes(started))
+    task = w.Task(job.ticket["question"], job.ticket["cutoff"])
+    try:
+        result = _run(job, job.meter)
+    except (ValidationError, w.ModelContractError, BudgetExhausted) as exc:
+        result = checkpoint.failed(task, type(exc).__name__)
+    except CaseError:
+        reason = checkpoint.billed_output_failure(job.folder, job.meter.record)
+        if reason is None:
+            raise
+        result = checkpoint.failed(task, reason)
+    job.result, _ = checkpoint.finish(job.meter, result)
