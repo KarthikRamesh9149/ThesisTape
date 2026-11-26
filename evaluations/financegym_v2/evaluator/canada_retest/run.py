@@ -14,7 +14,7 @@ from scripts.sol_baseline import json_bytes
 
 HERE = Path(__file__).parent
 CASE = "6a03ef0efa21f81d852c0b27"
-CAP = Decimal("0.10")
+CAP = Decimal("0.094")
 RUN = test_spend.RUNS / "nov26/canada-retest-pilot"
 
 
