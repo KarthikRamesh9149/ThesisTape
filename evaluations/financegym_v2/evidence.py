@@ -506,7 +506,13 @@ def financial_angles(question):
 
 def find_primary(initial, candidates, question, cutoff, *, chars=3600):
     """Search within the most relevant original publisher edition for a requested financial distinction."""
-    from . import cma_documents, federal_register, ownership, policy_documents
+    from . import (
+        cma_documents,
+        federal_register,
+        ownership,
+        policy_documents,
+        trade_fact_sheets,
+    )
 
     candidates = list(candidates)
     budget = chars
@@ -545,6 +551,12 @@ def find_primary(initial, candidates, question, cutoff, *, chars=3600):
                 chars -= len(p.text)
     if federal_register.search_term(question):
         for p in federal_register.scoped_duties(candidates, question, end, chars):
+            if p not in initial.values():
+                history.append(p)
+                chars -= len(p.text)
+        for p in trade_fact_sheets.operative(
+            candidates, question, end, min(chars, 750)
+        ):
             if p not in initial.values():
                 history.append(p)
                 chars -= len(p.text)

@@ -50,6 +50,7 @@ def registration():
             "review_budget.py",
             "test_spend.py",
             "federal_register.py",
+            "trade_fact_sheets.py",
             "cma_documents.py",
             "forecasting.py",
             "policy_documents.py",

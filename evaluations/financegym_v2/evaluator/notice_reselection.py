@@ -39,7 +39,7 @@ class PacketReady(Exception):
         self.context = context
 
 
-def compare(event_dir, pdf_dir):
+def research_packet(event_dir, pdf_dir, *, search_supplement=None):
     event_dir, pdf_dir = Path(event_dir), Path(pdf_dir)
     team = event_dir / "team"
     run = json.loads((team / "run.json").read_bytes())
@@ -120,7 +120,8 @@ def compare(event_dir, pdf_dir):
                 originals[edition].setdefault("archive_lead", nominated[0][1])
                 originals[edition].setdefault("capture_date", nominated[0][0])
             known = set(passages)
-            return [*passages, *(p for p in extra if p not in known)]
+            supplement = search_supplement(task.question, cutoff) if search_supplement else ()
+            return [*passages, *(p for p in extra if p not in known), *supplement]
 
         try:
             workflow.research(task, discover, ask, arm="team")
@@ -139,6 +140,12 @@ def compare(event_dir, pdf_dir):
             if "url_suffix" in entry:
                 entry["url"] = entry["edition"] + entry.pop("url_suffix")
         packet[pid] = entry
+    return run, result, used, originals, packet
+
+
+def compare(event_dir, pdf_dir):
+    run, result, used, originals, packet = research_packet(event_dir, pdf_dir)
+    ticket = run["ticket"]
     witnesses = {}
     for name, pattern in WITNESSES.items():
         matches = [
@@ -153,7 +160,7 @@ def compare(event_dir, pdf_dir):
         witnesses[name] = {"passage": pid, "url": url, "quote": quote}
 
     return {
-        "case": ticket["case"], "cutoff": task.cutoff, "question": task.question,
+        "case": ticket["case"], "cutoff": ticket["cutoff"], "question": ticket["question"],
         "method": "Replay the two dated searches and the original planner and researcher worklists through the current selector. Open only official editions nominated by the archived leads. Stop before the forecast call. No later repair receipt, grader input, new model judgment, or external baseline source enters the packet. Original page-open IDs are replayed against the newly ranked initial packet.",
         "original": {
             "state": result["state"], "result_sha256": run["result_sha256"],

@@ -1,0 +1,10 @@
+{
+  "question": "Under the United States' July 2025 copper import tariff decision, which products would bear the new rate, when would it take effect, and how were refined copper and raw inputs treated?",
+  "cutoff": "2025-07-31",
+  "criteria": [
+    "Find the covered products and the announced rate in the selected primary-source passages.",
+    "Find the effective date for that rate.",
+    "Find the stated treatment of refined copper and raw copper inputs."
+  ],
+  "procedure": "Freeze the source reader and this question before looking up the July release. Pass the question and cutoff to the reader and select passages under the normal limits. Compare each selected passage with the original dated release. Report omissions, including facts present elsewhere in the release. This tests source coverage on a new policy event."
+}

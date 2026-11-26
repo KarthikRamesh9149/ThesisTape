@@ -30,6 +30,7 @@ from . import (
     policy_documents,
     publisher_search,
     statcan_accounts,
+    trade_fact_sheets,
 )
 from .evidence import (
     archived_passages,
@@ -182,6 +183,8 @@ class PublicGateway:
         self.cma_cache = {}
         self.policy_cache = {}
         self.federal_register_search = None
+        self.trade_fact_sheets = None
+        self.trade_sheet_http = http or trade_fact_sheets.fetch
         self.archive = FocusedArchive(
             task.cutoff, self.directory, question=task.question, http=self.http
         )
@@ -647,6 +650,21 @@ class PublicGateway:
                     }
                 )
         if jobs and federal_register.search_term(self.task.question):
+            if self.trade_fact_sheets is None:
+                self.trade_fact_sheets = trade_fact_sheets.search(
+                    self.task.question, cutoff, self.trade_sheet_http, self.directory
+                )
+            sheets, originals, problems = self.trade_fact_sheets
+            passages.extend(sheets)
+            self.health.append(
+                {
+                    "source": trade_fact_sheets.HEALTH,
+                    "question": self.task.question,
+                    "direct_editions": len(originals),
+                    "originals": originals,
+                    "failures": problems,
+                }
+            )
             if self.federal_register_search is None:
                 try:
                     self.federal_register_search = federal_register.search(
