@@ -27,7 +27,7 @@ def schedule():
 def prediction(issuer, target, history):
     """Only the three named fiscal periods may supply an input to the forecast."""
     periods = [label(target - n) for n in (1, 4, 5)]
-    if any(p not in history for p in periods):
+    if any(p not in history or not history[p].get("actual_usd_bn") for p in periods):
         return {"missing": "A required earlier quarterly release is missing"}
     latest, seasonal, prior = (history[p] for p in periods)
     cutoff = latest["available"]
@@ -116,7 +116,7 @@ def evaluate(forecasts, actuals):
     cases = []
     for f, key in zip(forecasts, keys, strict=True):
         r = observed.get(key)
-        if "missing" in f or not r:
+        if "missing" in f or not r or not r.get("actual_usd_bn"):
             cases.append(
                 {**f, "missing": f.get("missing", "Original outcome release missing")}
             )
