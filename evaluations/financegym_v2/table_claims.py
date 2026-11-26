@@ -12,6 +12,109 @@ CURRENCY = r"(?:(?:U\.?S\.?|United States|Canadian|Australian)\s+dollars?|US\$|C
 SCALE = r"(?:billions?|millions?|trillions?|thousands?)"
 NUMBER_CELL = r"[+−-]?\d+(?:,\d{3})*(?:\.\d+)?"
 
+COUNT_UNIT = r"(?:EVs?|vehicles?|trucks?|cars?|aircraft|airplanes?|machines?|devices?|handsets?|bus(?:es)?|ships?)"
+PRODUCT_COUNT = re.compile(rf"\b(?P<model>[A-Z][\w-]*)\s+(?P<unit>{COUNT_UNIT})\b")
+POSITIVE_ENUMERATION = re.compile(
+    r"\b(?:(?:this|that|the) (?:number|count|volume|total) (?:includes?|included|"
+    r"comprises?|comprised)|(?:we|they|the company) (?:delivered|shipped|sold))\b",
+    re.IGNORECASE,
+)
+ACCOUNTING_CONTEXT = re.compile(
+    r"[$€£¥%|]|\b(?:table|loss(?:es)?|deficit|net (?:income|loss)|"
+    r"decreas\w*|declin\w*|fell|fewer|negative|minus|shortfall|adjustment|returns?|"
+    r"cancellations?|dollars?|revenue|expenses?|costs?|charges?|impairments?|"
+    r"earnings|profits?|USD|CAD|AUD|EUR|GBP|JPY|CNY|percent\w*|millions?|billions?|"
+    r"thousands?|bps|basis points?)\b",
+    re.IGNORECASE,
+)
+
+
+def cites_only_parenthesized_rates(literal, source, quotes):
+    """A shortened quote must not detach a signed rate from its sign or percent sign."""
+    if not re.fullmatch(r"\d[\d,.]*", literal):
+        return False
+    pattern = r"\(\s*(" + re.escape(literal) + r")\s*(?:%|percent)\s*\)"
+    enclosed = {m.start(1) for m in re.finditer(pattern, source, re.IGNORECASE)}
+    if not enclosed:
+        return False
+    token = r"(?<![\d,.])" + re.escape(literal) + r"(?!\d|[.,]\d)"
+    covered = {
+        span.start() + hit.start()
+        for quote in quotes
+        for span in re.finditer(re.escape(quote), source)
+        for hit in re.finditer(token, quote)
+    }
+    return bool(covered) and covered <= enclosed
+
+
+def product_count_in_prose(literal, source, quotes, before, after):
+    """Distinguish a named product's parenthetical delivery count from an accounting sign."""
+    if not re.fullmatch(r"(?:[1-9]\d{0,2}(?:,\d{3})+|[1-9]\d*)", literal):
+        return False
+    # Multiple occurrences leave the original sign or the product identity ambiguous.
+    hits = list(
+        re.finditer(r"(?<![\d,.])" + re.escape(literal) + r"(?!\d|[,.]\d)", source)
+    )
+    if len(hits) != 1:
+        return False
+    lo, hi = hits[0].span()
+    if source[lo - 1 : lo] != "(" or source[hi : hi + 1] != ")":
+        return False
+    sentence = re.split(r"[.!?;:\n]\s*", source[: lo - 1])[-1]
+    products = list(PRODUCT_COUNT.finditer(sentence))
+    cue = POSITIVE_ENUMERATION.search(sentence)
+    if not products or not cue:
+        return False
+    product = products[-1]
+    if sentence[product.end() :].strip() or cue.end() >= product.start():
+        return False
+    if not re.search(
+        r"\b(?:number of|delivered|shipped|sold)\b",
+        sentence[: product.start()],
+        re.IGNORECASE,
+    ):
+        return False
+    if ACCOUNTING_CONTEXT.search(sentence[cue.end() :]) or re.match(
+        r"\s*(?:%|[$€£¥]|percent|million|billion|thousand|bps|basis points?)",
+        source[hi + 1 :],
+        re.IGNORECASE,
+    ):
+        return False
+    product_quote = source[lo - 1 - len(sentence) + product.start() : hi + 1]
+    if not any(product_quote in q for q in quotes):
+        return False
+    # Bind the named model in the same claim clause as this marker. A nearby value
+    # belonging to another product cannot assign the count to that product.
+    split = r"[.;:!?]|,\s|\b(?:while|whereas|but|and)\b|\{\{[^{}]+\}\}"
+    left = re.split(split, before, flags=re.IGNORECASE)[-1]
+    right = re.split(split, after, maxsplit=1, flags=re.IGNORECASE)[0]
+    display = (left[-110:] + " " + right[:65]).strip()
+
+    def singular_unit(m):
+        return m["unit"].lower().replace("buses", "bus").removesuffix("s")
+
+    local_names = list(PRODUCT_COUNT.finditer(display))
+    if len(local_names) != 1:
+        return False
+    named = local_names[0]
+    maker = re.search(r"\b([A-Z][\w-]*)\s+$", display[: named.start()])
+    prose_lead = {"if", "unless", "the", "each", "new", "assuming"}
+    if (
+        maker
+        and maker[1].casefold() not in prose_lead
+        and not re.search(
+            r"\b" + re.escape(maker[1]) + r"\s+$", sentence[: product.start()]
+        )
+    ):
+        return False
+    return (
+        product["model"].casefold() == named["model"].casefold()
+        and singular_unit(product) == singular_unit(named)
+        and not ACCOUNTING_CONTEXT.search(display)
+        and not (before.rstrip().endswith("(") and after.lstrip().startswith(")"))
+    )
+
+
 FLAT_MONEY_HEADER = re.compile(
     rf"\(\s*(?P<basis>{CURRENCY}\s+in\s+{SCALE})\b[^()]{{0,75}}\)", re.IGNORECASE
 )

@@ -470,9 +470,18 @@ def compile_claim(claim, task, passages, calculations):
         witnesses.setdefault(ref.passage, []).append(clean(ref.quote))
 
     table_refs = []
+    prose_counts = {}
 
     def corroborate(match):
         ident, literal, _ = match.groups()
+        if ident in witnesses and table_claims.product_count_in_prose(
+            literal, clean(passages[ident]["text"]), witnesses[ident],
+            paragraph.text[:match.start()], paragraph.text[match.end():],
+        ):
+            # Keep the *whole printed token* for the existing source and unit checks.
+            wrapped = "(" + literal + ")"
+            prose_counts[wrapped] = prose_counts.get(wrapped, 0) + 1
+            return "{{" + ident + "|" + wrapped + "}}"
         if ident == "Q" and re.search(r"\d", literal):
             for pid, quotes in witnesses.items():
                 if any(core.literal_in(literal, q) for q in quotes):
@@ -505,6 +514,11 @@ def compile_claim(claim, task, passages, calculations):
             if not shown <= unit_names(calculations[_special]["unit"]):
                 raise ValueError("Displayed units differ from the checked calculation")
         if ident and ident != "Q":
+            source_text = clean(passages.get(ident, {}).get("text", ""))
+            if table_claims.cites_only_parenthesized_rates(
+                literal, source_text, witnesses.get(ident, [])
+            ):
+                raise ValueError("Preserve the full parenthesized rate and sign")
             if not any(
                 core.literal_in(literal, quote) for quote in witnesses.get(ident, [])
             ):
@@ -519,7 +533,7 @@ def compile_claim(claim, task, passages, calculations):
                 witnesses[ident].append(ref.quote)
             claimed = adjacent_units(prefix, literal, suffix)
             page = passages[ident]["url"].split("#:~:text=")[0]
-            table_text = clean(passages[ident]["text"])
+            table_text = source_text
             # On a structured table, use its matched row and enclosing declaration.
             # An author's quote of another section, or the per-share exception,
             # cannot assign units to an unrelated figure.
@@ -577,6 +591,10 @@ def compile_claim(claim, task, passages, calculations):
     checked = research_terms.compile_paragraph(
         paragraph, task.question, task.cutoff, passages, calculations, task.rule
     )
+    for wrapped, approved in prose_counts.items():
+        if checked["text"].count(wrapped) != approved:
+            raise ValueError("Ambiguous parenthetical count in the rendered claim")
+        checked["text"] = checked["text"].replace(wrapped, wrapped[1:-1])
     for ref in table_refs:
         checked["citations"].append(ref.model_dump())
         if ref.passage not in checked["pids"]:
