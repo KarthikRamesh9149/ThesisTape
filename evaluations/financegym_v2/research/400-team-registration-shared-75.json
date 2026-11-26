@@ -1,6 +1,6 @@
 {
   "dataset_sha256": "1be781afd34abff47c3ebeb452ed9e46a23b94c087c69b9cfbd3a58d21193fac",
-  "workflow_sha256": "9ccbb38b329ac114cf7f6cc8d5e87bff5b1262aac335880b1a3fb7413ea510b8",
+  "workflow_sha256": "0488ff77226d31d53127dac6cfb0804b806d5ce56f181e59648cb5ffb731a57e",
   "batch_files_sha256": {
     "evaluations/financegym_v2/__init__.py": "58ca0878306f5f17279506b113b8bfcf0ef404bfa5943a3b5e85eee9a4f3010f",
     "evaluations/financegym_v2/__main__.py": "f295092aadf6943f185b6dba17d09ce5af85c9d00f31fec6ec40805b26690c84",
@@ -9,7 +9,7 @@
     "evaluations/financegym_v2/calculations.py": "26f806a498b8ea4f670bbd686ecbf4559b84faeb302ec4cc77c8c0307b87a435",
     "evaluations/financegym_v2/checkpoint.py": "e8e5f6780201c0780979f0ccf216fee38fd93896ae17d2ac540e3c06f28a32bf",
     "evaluations/financegym_v2/cma_documents.py": "ef2a194c1735d627cb7dbed9878d6ef2ed0b331a066aa5e72d955e9ac649d7b9",
-    "evaluations/financegym_v2/consequences.py": "344563c9c24afe334b0267bb41ad27afa4c4e5663798fd4755390dffde2c7302",
+    "evaluations/financegym_v2/consequences.py": "e2a962e492870bc8a0d28d9848424f22de86ac1eab4999a25c588ff5428549e0",
     "evaluations/financegym_v2/coverage.py": "3e51c3aa51eca4b98ccda410441a27104c7cdbbd213025d8d5409efe5f011379",
     "evaluations/financegym_v2/evidence.py": "0d2e851e9e3dad44a7c0cbfe6ef3365e533a70ad4eee9072a8fd9d3d154ca102",
     "evaluations/financegym_v2/federal_register.py": "92417ab471cba9aafc76240ffcc6fdcd4d56cb2ea6d677ac91b70e356a9e268a",
@@ -34,7 +34,7 @@
     "evaluations/financegym_v2/test_spend.py": "6c81b5c13f91cc353de278cadd0e8fad226ba04f745f020c1e39e81d5d1b9db9",
     "evaluations/financegym_v2/web_pilot.py": "1bf309111ec51bcb3df8e2e2586c1d8e358ad17bdc11071030f1801407969989",
     "evaluations/financegym_v2/web_session.py": "ad49525ec9cf1bff4b1595942c645346ebd3305d51ff43c1d7a3033b1dd5e4f6",
-    "evaluations/financegym_v2/workflow.py": "cdaf9381c409a8c73b166fc7479aab979ed6cdeb1165c6fe47fe0022f12ce2b7",
+    "evaluations/financegym_v2/workflow.py": "fe205d4043a785467c1da25cad024af73a298254b49bc85e5a343839590d4552",
     "evaluations/financegym/runner.py": "857da315e6dfc43cf2ea06bffaafe5c49478fb622c3af70b09b6b84929cbbdc8",
     "evaluations/financegym/spend.py": "4588d43e7cffcb984f066bb299663c3dbb4ffc6d66387f5bef9db33bd3217115"
   },
@@ -46,6 +46,6 @@
   "unstarted_floor_usd": "0.15",
   "recovery_policy": "localized-patch-independent-full-review-fixed-evidence-v2",
   "assignments_sha256": "8fdedcea6924e033578845e2656fe3b50c5d6b46785c695c47c14213fa6c0420",
-  "registration": "99c051421459afddad3be48b1090d51d121f9263abb6cf4eda873423505902bd",
+  "registration": "04743d545d25aaf8219ab3b7a520e483a109974c6f71d0958b354931ca74fa69",
   "assignments": 400
 }

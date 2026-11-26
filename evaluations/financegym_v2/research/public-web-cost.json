@@ -1,0 +1,298 @@
+{
+  "attempts": [
+    {
+      "arm": "team",
+      "assignment": "nov26/canada-retest-pilot/canada-domestic-demand/team",
+      "first_stage_above": {
+        "0.15": null,
+        "0.16875": null,
+        "0.25": null
+      },
+      "peak_required_usd": "0.0914349",
+      "peak_stage": "lead.memo",
+      "question_sha256": "62460af26d91326eb0cc6be93f34dfc1c8605e36e86d74e344e2c41c0624f144",
+      "recorded_reviews": [],
+      "sealed_charge": "b4376aad1c491aa595f53f6e12ad00e1e18972da695e4809a1e4a3f523e3c890",
+      "settled_usd": "0.0641809",
+      "state": "failed"
+    },
+    {
+      "arm": "team",
+      "assignment": "nov26/final-web-holdout-pilot/event-0d14640891fe/team",
+      "first_stage_above": {
+        "0.15": "review.recheck",
+        "0.16875": "review.recheck",
+        "0.25": null
+      },
+      "peak_required_usd": "0.1715787",
+      "peak_stage": "review.recheck",
+      "question_sha256": "c5df4bf71583feedd6faf92eb6d0c9fc309480d34e56e37f6c490d1e9d7e2f36",
+      "recorded_reviews": [
+        "review.initial",
+        "review.recheck"
+      ],
+      "sealed_charge": "b6b713cb5335e9b694e2554c0993e1e1510cf46ad03618452c1f03376b4afa07",
+      "settled_usd": "0.1502592",
+      "state": "withheld"
+    },
+    {
+      "arm": "team",
+      "assignment": "nov26/gm-confirmation-pilot/gm-ev/team",
+      "first_stage_above": {
+        "0.15": "review.recheck",
+        "0.16875": "review.recheck",
+        "0.25": null
+      },
+      "peak_required_usd": "0.1710914",
+      "peak_stage": "review.recheck",
+      "question_sha256": "2870f0057798e0a72f4b03f264b8d0ddd230e29e70944d741ce89498a5a804a2",
+      "recorded_reviews": [
+        "review.initial",
+        "review.recheck"
+      ],
+      "sealed_charge": "376864284ca2b85d6aa8f30ec087cbc80542cc97ec9e0bc7d14995b6b4207072",
+      "settled_usd": "0.1521404",
+      "state": "withheld"
+    },
+    {
+      "arm": "single",
+      "assignment": "nov26/paired-transfer-pilot/coffee-demand-2024-single/single",
+      "first_stage_above": {
+        "0.15": null,
+        "0.16875": null,
+        "0.25": null
+      },
+      "peak_required_usd": "0.1495785",
+      "peak_stage": "review.recheck",
+      "question_sha256": "bbdb92052154efbc5bb9d47927095349df7cb22626f3fb41c8c1761a5b22fb5f",
+      "recorded_reviews": [
+        "review.initial",
+        "review.recheck"
+      ],
+      "sealed_charge": "91f2822545088ad5adf3ebbad99c296b1b4034303659c3200f340e5929c71248",
+      "settled_usd": "0.129274",
+      "state": "withheld"
+    },
+    {
+      "arm": "team",
+      "assignment": "nov26/paired-transfer-pilot/coffee-demand-2024-team/team",
+      "first_stage_above": {
+        "0.15": "review.recheck",
+        "0.16875": null,
+        "0.25": null
+      },
+      "peak_required_usd": "0.1555740",
+      "peak_stage": "review.recheck",
+      "question_sha256": "bbdb92052154efbc5bb9d47927095349df7cb22626f3fb41c8c1761a5b22fb5f",
+      "recorded_reviews": [
+        "review.initial",
+        "review.recheck"
+      ],
+      "sealed_charge": "4945bbda5a443d9fe4a404218022b3e17c87e23a88e5468d93a3dbc2bbf8f7d1",
+      "settled_usd": "0.1332860",
+      "state": "complete"
+    },
+    {
+      "arm": "single",
+      "assignment": "nov26/paired-transfer-pilot/design-merger-2023-single/single",
+      "first_stage_above": {
+        "0.15": "lead.revise",
+        "0.16875": null,
+        "0.25": null
+      },
+      "peak_required_usd": "0.1674935",
+      "peak_stage": "review.recheck",
+      "question_sha256": "6d57861f294abeefb57af91cc1f5f04dc611a6b8e087e763b0229c30c4b9fedf",
+      "recorded_reviews": [
+        "review.initial",
+        "review.recheck"
+      ],
+      "sealed_charge": "f75c7fc53f452afac5323085c0246fcfe611b95681c0a8d7b5f44c03bb82cbfe",
+      "settled_usd": "0.157844",
+      "state": "complete"
+    },
+    {
+      "arm": "team",
+      "assignment": "nov26/paired-transfer-pilot/design-merger-2023-team/team",
+      "first_stage_above": {
+        "0.15": "review.recheck",
+        "0.16875": null,
+        "0.25": null
+      },
+      "peak_required_usd": "0.1666852",
+      "peak_stage": "review.recheck",
+      "question_sha256": "6d57861f294abeefb57af91cc1f5f04dc611a6b8e087e763b0229c30c4b9fedf",
+      "recorded_reviews": [
+        "review.initial",
+        "review.recheck"
+      ],
+      "sealed_charge": "1be64e058fb37033a2cec233665851b0236becfa49c00447df6848e918a6ab1d",
+      "settled_usd": "0.1481992",
+      "state": "withheld"
+    },
+    {
+      "arm": "team",
+      "assignment": "nov26/signed-second-confirmation-pilot/event-e37e8e609a5e/team",
+      "first_stage_above": {
+        "0.15": null,
+        "0.16875": null,
+        "0.25": null
+      },
+      "peak_required_usd": "0.1350609",
+      "peak_stage": "review.recheck",
+      "question_sha256": "006ab6d72fcba7580efa3fafa79b845fe41aeb25cda24410e27289c8731e5111",
+      "recorded_reviews": [
+        "review.initial",
+        "review.recheck"
+      ],
+      "sealed_charge": "7cdcd91420b17d094d3495a8fa0879dd02c3a7019533adb5f4107302fc4a4711",
+      "settled_usd": "0.1158089",
+      "state": "withheld"
+    },
+    {
+      "arm": "team",
+      "assignment": "nov26/unseeded-pilot/chip-tariff/team",
+      "first_stage_above": {
+        "0.15": "lead.revise",
+        "0.16875": "lead.revise",
+        "0.25": null
+      },
+      "peak_required_usd": "0.2105813",
+      "peak_stage": "review.recheck",
+      "question_sha256": "0453273f649e562c80106ebb9fe8c2d61cf2eb7255c40519a56a4dd3366694c0",
+      "recorded_reviews": [
+        "review.initial",
+        "review.recheck"
+      ],
+      "sealed_charge": "22bec59366f82403530aa1931414d10d490753f086cf0560c46eb3dc0f2d3c9d",
+      "settled_usd": "0.1913078",
+      "state": "withheld"
+    },
+    {
+      "arm": "team",
+      "assignment": "nov26/web-0e7bc6e54e1a8be44a392c1db5d10bd9b198eeb8d19e084b82a242553e684c23-pilot/bea-advance-2023q3/team",
+      "first_stage_above": {
+        "0.15": "lead.revise",
+        "0.16875": "review.recheck",
+        "0.25": null
+      },
+      "peak_required_usd": "0.1733169",
+      "peak_stage": "review.recheck",
+      "question_sha256": "8d036f46757f8655034641b24ff1c1f44a8fe4e56449da1250adfaff2349847f",
+      "recorded_reviews": [
+        "review.initial",
+        "review.recheck"
+      ],
+      "sealed_charge": "a33149a213e14e2c4a4803c9598fee16496599c7f16296767afc6c98635c498e",
+      "settled_usd": "0.1517169",
+      "state": "complete"
+    },
+    {
+      "arm": "team",
+      "assignment": "nov26/web-0e7bc6e54e1a8be44a392c1db5d10bd9b198eeb8d19e084b82a242553e684c23-pilot/berkshire-2024q2/team",
+      "first_stage_above": {
+        "0.15": "review.recheck",
+        "0.16875": "review.recheck",
+        "0.25": null
+      },
+      "peak_required_usd": "0.1720099",
+      "peak_stage": "review.recheck",
+      "question_sha256": "8108da3634b50e934860fcc54f2bef8d47557ff1dfa744ac36b023e283ec8af8",
+      "recorded_reviews": [
+        "review.initial",
+        "review.recheck"
+      ],
+      "sealed_charge": "a73451bcfc38a30f165781c5f50c8d1fdb9914d4e1eea121734a28aba907fa55",
+      "settled_usd": "0.1500364",
+      "state": "withheld"
+    },
+    {
+      "arm": "team",
+      "assignment": "nov26/web-pilot/bea-advance-2023q3/team",
+      "first_stage_above": {
+        "0.15": "review.recheck",
+        "0.16875": null,
+        "0.25": null
+      },
+      "peak_required_usd": "0.1679922",
+      "peak_stage": "review.recheck",
+      "question_sha256": "8d036f46757f8655034641b24ff1c1f44a8fe4e56449da1250adfaff2349847f",
+      "recorded_reviews": [
+        "review.initial",
+        "review.recheck"
+      ],
+      "sealed_charge": "4c805f8ef1c78e48fa0289bf7c2f6311ab5cd2027c27092df71684b8b0357395",
+      "settled_usd": "0.1485392",
+      "state": "withheld"
+    }
+  ],
+  "by_arm": {
+    "single": {
+      "at_case_cap": {
+        "0.15": {
+          "recorded_calls_fit": 1,
+          "released_sequences_fit": 0,
+          "reviewed_sequences_fit": 1
+        },
+        "0.16875": {
+          "recorded_calls_fit": 2,
+          "released_sequences_fit": 1,
+          "reviewed_sequences_fit": 2
+        },
+        "0.25": {
+          "recorded_calls_fit": 2,
+          "released_sequences_fit": 1,
+          "reviewed_sequences_fit": 2
+        }
+      },
+      "attempts": 2,
+      "distinct_questions": 2,
+      "states": {
+        "complete": 1,
+        "withheld": 1
+      },
+      "with_completed_independent_review": 2
+    },
+    "team": {
+      "at_case_cap": {
+        "0.15": {
+          "recorded_calls_fit": 2,
+          "released_sequences_fit": 0,
+          "reviewed_sequences_fit": 1
+        },
+        "0.16875": {
+          "recorded_calls_fit": 5,
+          "released_sequences_fit": 1,
+          "reviewed_sequences_fit": 4
+        },
+        "0.25": {
+          "recorded_calls_fit": 10,
+          "released_sequences_fit": 2,
+          "reviewed_sequences_fit": 9
+        }
+      },
+      "attempts": 10,
+      "distinct_questions": 9,
+      "states": {
+        "complete": 2,
+        "failed": 1,
+        "withheld": 7
+      },
+      "with_completed_independent_review": 9
+    }
+  },
+  "campaign": {
+    "assignments": 52,
+    "calls": 211,
+    "outstanding_usd": "0",
+    "settled_estimate_usd": "3.9863839"
+  },
+  "groups": {
+    "fixed_documents": 14,
+    "isolated_review_or_recovery": 2,
+    "planner_only": 24,
+    "public_web_primary": 12
+  },
+  "new_provider_calls": 0,
+  "scope": "Exact paid reservations and settled costs across historical candidates. A budget can accommodate the recorded calls of an unfinished report; release is counted separately. Different output limits can change model responses. The middle amount is the nominal pool average, not an individual ticket entitlement."
+}
