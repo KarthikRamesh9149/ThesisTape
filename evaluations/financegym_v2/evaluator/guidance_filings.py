@@ -9,8 +9,8 @@ from zoneinfo import ZoneInfo
 
 from scripts.retrieval_archive import VisibleText
 
-from .evidence import clean, day, digest
-from .filing_quarters import ACCESSION
+from ..evidence import clean, day, digest
+from ..filing_quarters import ACCESSION
 
 DIRECTORY = "https://data.sec.gov/submissions/"
 ARCHIVES = "https://www.sec.gov/Archives/edgar/data/"
@@ -125,7 +125,7 @@ def original(row, cutoff, get):
         raw.decode("utf-8", errors="replace"),
         re.IGNORECASE | re.DOTALL,
     ):
-        if not re.search(r">\s*EX-99(?:\.0?1)?\s*<", tr, re.IGNORECASE):
+        if not re.search(r">\s*EX-99\.0?1\s*<", tr, re.IGNORECASE):
             continue
         for href in re.findall(
             r'<a\b[^>]*?\bhref=["\']([^"\']+)["\']', tr, re.IGNORECASE

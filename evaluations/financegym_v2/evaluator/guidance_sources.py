@@ -6,8 +6,8 @@ from pathlib import Path
 from scripts.run_checkpoint import publish
 from scripts.sol_baseline import json_bytes
 
-from .. import guidance_filings, issuer_guidance
 from ..evidence import digest, publisher_bytes
+from . import guidance_filings, issuer_guidance
 from .guidance_study import ISSUERS
 
 
@@ -33,8 +33,7 @@ def transport(directory, live):
     return get
 
 
-def discover(directory, live):
-    get = transport(directory / "raw", live)
+def discover(get):
     results, failures = [], []
     for issuer, cik in ISSUERS.items():
         # Includes the three earlier periods required for the very first forecast.
@@ -63,8 +62,7 @@ def discover(directory, live):
     return {"originals": results, "failures": failures}
 
 
-def extract(directory, index):
-    get = transport(directory / "raw", False)
+def extract(get, index):
     periods = {}
     for entry in sorted(
         index["originals"], key=lambda r: (r["accepted_utc"], r["accession"])
@@ -91,8 +89,9 @@ if __name__ == "__main__":
         from ..__main__ import offline
 
         offline()
-    index = discover(args.directory, args.live)
+    get = transport(args.directory / "raw", args.live)
+    index = discover(get)
     print(
-        json_bytes(extract(args.directory, index) if args.extract else index).decode(),
+        json_bytes(extract(get, index) if args.extract else index).decode(),
         end="",
     )

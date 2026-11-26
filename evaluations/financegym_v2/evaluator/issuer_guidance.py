@@ -5,7 +5,7 @@ from decimal import Decimal
 
 from scripts.retrieval_archive import VisibleText
 
-from .evidence import clean
+from ..evidence import clean
 
 ISSUERS = {
     "Amazon": ("1018724", r"Amazon(?:\.com)?|AMZN"),
@@ -146,14 +146,17 @@ def table_guidance(raw, target):
             if any("guidance" in v.casefold() for v in cells.values()):
                 # A later heading replaces earlier column labels, even when the
                 # later heading presents only an annual or a different quarter.
-                column = None
-                for position, v in cells.items():
+                found = [
+                    (position, v)
+                    for position, v in cells.items()
                     if (
                         header := re.fullmatch(
                             PERIOD + r"\s+guidance", v, re.IGNORECASE
                         )
-                    ) and target_period(header) == target:
-                        column = (position, v)
+                    )
+                    and target_period(header) == target
+                ]
+                column = found[0] if len(found) == 1 else None
                 continue
             if column and cells:
                 position, heading = column

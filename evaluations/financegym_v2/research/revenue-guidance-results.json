@@ -1,0 +1,1295 @@
+{
+  "by_issuer": {
+    "Amazon": {
+      "correct_sequential_directions": {
+        "issuer_midpoint": 12,
+        "last_quarter": 0,
+        "seasonal_growth": 12
+      },
+      "enrolled": 12,
+      "inside_guidance": 3,
+      "matched": 12,
+      "mean_absolute_percentage_error": {
+        "issuer_midpoint": "2.244987117860218547367831078",
+        "last_quarter": "11.54548793010917479930398523",
+        "seasonal_growth": "1.303104965833425160918922093"
+      }
+    },
+    "NVIDIA": {
+      "correct_sequential_directions": {
+        "issuer_midpoint": 12,
+        "last_quarter": 0,
+        "seasonal_growth": 8
+      },
+      "enrolled": 12,
+      "inside_guidance": 2,
+      "matched": 12,
+      "mean_absolute_percentage_error": {
+        "issuer_midpoint": "8.353654791025649674216023683",
+        "last_quarter": "17.18139570414815365041078783",
+        "seasonal_growth": "23.23378705340995183040207238"
+      }
+    },
+    "Salesforce": {
+      "correct_sequential_directions": {
+        "issuer_midpoint": 12,
+        "last_quarter": 0,
+        "seasonal_growth": 11
+      },
+      "enrolled": 12,
+      "inside_guidance": 3,
+      "matched": 12,
+      "mean_absolute_percentage_error": {
+        "issuer_midpoint": "0.9223710921911839686065200169",
+        "last_quarter": "3.074027948206467760477879879",
+        "seasonal_growth": "1.348129367185017275964709606"
+      }
+    }
+  },
+  "cases": [
+    {
+      "absolute_percentage_error": {
+        "issuer_midpoint": "3.061224489795918367346938776",
+        "last_quarter": "17.11145996860282574568288854",
+        "seasonal_growth": "0.7876714676465144337882952904"
+      },
+      "actual_usd_bn": "127.4",
+      "correct_sequential_direction": {
+        "issuer_midpoint": true,
+        "last_quarter": false,
+        "seasonal_growth": true
+      },
+      "cutoff": "2023-02-02",
+      "estimates_usd_bn": {
+        "issuer_midpoint": "123.5",
+        "last_quarter": "149.2",
+        "seasonal_growth": "126.3965065502183406113537118"
+      },
+      "guidance_usd_bn": [
+        "121.0",
+        "126.0"
+      ],
+      "inside_guidance": false,
+      "issuer": "Amazon",
+      "latest_actual_usd_bn": "149.2",
+      "outcome_available": "2023-04-27",
+      "outcome_url": "https://www.sec.gov/Archives/edgar/data/1018724/000101872423000006/amzn-20230331xex991.htm",
+      "sources": [
+        "https://www.sec.gov/Archives/edgar/data/1018724/000101872423000002/amzn-20221231xex991.htm",
+        "https://www.sec.gov/Archives/edgar/data/1018724/000101872422000011/amzn-20220331xex991.htm",
+        "https://www.sec.gov/Archives/edgar/data/1018724/000101872422000002/amzn-20211231xex991.htm"
+      ],
+      "target": "FY2023Q1"
+    },
+    {
+      "absolute_percentage_error": {
+        "issuer_midpoint": "3.273809523809523809523809524",
+        "last_quarter": "5.208333333333333333333333333",
+        "seasonal_growth": "1.299398625429553264604811012"
+      },
+      "actual_usd_bn": "134.4",
+      "correct_sequential_direction": {
+        "issuer_midpoint": true,
+        "last_quarter": false,
+        "seasonal_growth": true
+      },
+      "cutoff": "2023-04-27",
+      "estimates_usd_bn": {
+        "issuer_midpoint": "130.0",
+        "last_quarter": "127.4",
+        "seasonal_growth": "132.6536082474226804123711340"
+      },
+      "guidance_usd_bn": [
+        "127.0",
+        "133.0"
+      ],
+      "inside_guidance": false,
+      "issuer": "Amazon",
+      "latest_actual_usd_bn": "127.4",
+      "outcome_available": "2023-08-03",
+      "outcome_url": "https://www.sec.gov/Archives/edgar/data/1018724/000101872423000010/amzn-20230630xex991.htm",
+      "sources": [
+        "https://www.sec.gov/Archives/edgar/data/1018724/000101872423000006/amzn-20230331xex991.htm",
+        "https://www.sec.gov/Archives/edgar/data/1018724/000101872422000017/amzn-20220630xex991.htm",
+        "https://www.sec.gov/Archives/edgar/data/1018724/000101872422000011/amzn-20220331xex991.htm"
+      ],
+      "target": "FY2023Q2"
+    },
+    {
+      "absolute_percentage_error": {
+        "issuer_midpoint": "1.816911250873515024458420685",
+        "last_quarter": "6.079664570230607966457023061",
+        "seasonal_growth": "1.507635040233583106738346820"
+      },
+      "actual_usd_bn": "143.1",
+      "correct_sequential_direction": {
+        "issuer_midpoint": true,
+        "last_quarter": false,
+        "seasonal_growth": true
+      },
+      "cutoff": "2023-08-03",
+      "estimates_usd_bn": {
+        "issuer_midpoint": "140.5",
+        "last_quarter": "134.4",
+        "seasonal_growth": "140.9425742574257425742574257"
+      },
+      "guidance_usd_bn": [
+        "138.0",
+        "143.0"
+      ],
+      "inside_guidance": false,
+      "issuer": "Amazon",
+      "latest_actual_usd_bn": "134.4",
+      "outcome_available": "2023-10-26",
+      "outcome_url": "https://www.sec.gov/Archives/edgar/data/1018724/000101872423000016/amzn-20230930xex991.htm",
+      "sources": [
+        "https://www.sec.gov/Archives/edgar/data/1018724/000101872423000010/amzn-20230630xex991.htm",
+        "https://www.sec.gov/Archives/edgar/data/1018724/000101872422000021/amzn-20220930xex991.htm",
+        "https://www.sec.gov/Archives/edgar/data/1018724/000101872422000017/amzn-20220630xex991.htm"
+      ],
+      "target": "FY2023Q3"
+    },
+    {
+      "absolute_percentage_error": {
+        "issuer_midpoint": "3.823529411764705882352941176",
+        "last_quarter": "15.82352941176470588235294118",
+        "seasonal_growth": "1.187022724117184245846253529"
+      },
+      "actual_usd_bn": "170.0",
+      "correct_sequential_direction": {
+        "issuer_midpoint": true,
+        "last_quarter": false,
+        "seasonal_growth": true
+      },
+      "cutoff": "2023-10-26",
+      "estimates_usd_bn": {
+        "issuer_midpoint": "163.5",
+        "last_quarter": "143.1",
+        "seasonal_growth": "167.9820613690007867820613690"
+      },
+      "guidance_usd_bn": [
+        "160.0",
+        "167.0"
+      ],
+      "inside_guidance": false,
+      "issuer": "Amazon",
+      "latest_actual_usd_bn": "143.1",
+      "outcome_available": "2024-02-01",
+      "outcome_url": "https://www.sec.gov/Archives/edgar/data/1018724/000101872424000006/amzn-20231231xex991.htm",
+      "sources": [
+        "https://www.sec.gov/Archives/edgar/data/1018724/000101872423000016/amzn-20230930xex991.htm",
+        "https://www.sec.gov/Archives/edgar/data/1018724/000101872423000002/amzn-20221231xex991.htm",
+        "https://www.sec.gov/Archives/edgar/data/1018724/000101872422000021/amzn-20220930xex991.htm"
+      ],
+      "target": "FY2023Q4"
+    },
+    {
+      "absolute_percentage_error": {
+        "issuer_midpoint": "1.779483600837404047452896022",
+        "last_quarter": "18.63224005582693649685973482",
+        "seasonal_growth": "1.298574953836137464476744103"
+      },
+      "actual_usd_bn": "143.3",
+      "correct_sequential_direction": {
+        "issuer_midpoint": true,
+        "last_quarter": false,
+        "seasonal_growth": true
+      },
+      "cutoff": "2024-02-01",
+      "estimates_usd_bn": {
+        "issuer_midpoint": "140.75",
+        "last_quarter": "170.0",
+        "seasonal_growth": "145.1608579088471849865951743"
+      },
+      "guidance_usd_bn": [
+        "138.0",
+        "143.5"
+      ],
+      "inside_guidance": true,
+      "issuer": "Amazon",
+      "latest_actual_usd_bn": "170.0",
+      "outcome_available": "2024-04-30",
+      "outcome_url": "https://www.sec.gov/Archives/edgar/data/1018724/000101872424000081/amzn-20240331xex991.htm",
+      "sources": [
+        "https://www.sec.gov/Archives/edgar/data/1018724/000101872424000006/amzn-20231231xex991.htm",
+        "https://www.sec.gov/Archives/edgar/data/1018724/000101872423000006/amzn-20230331xex991.htm",
+        "https://www.sec.gov/Archives/edgar/data/1018724/000101872423000002/amzn-20221231xex991.htm"
+      ],
+      "target": "FY2024Q1"
+    },
+    {
+      "absolute_percentage_error": {
+        "issuer_midpoint": "1.013513513513513513513513514",
+        "last_quarter": "3.175675675675675675675675676",
+        "seasonal_growth": "2.144342144342144342144342162"
+      },
+      "actual_usd_bn": "148.0",
+      "correct_sequential_direction": {
+        "issuer_midpoint": true,
+        "last_quarter": false,
+        "seasonal_growth": true
+      },
+      "cutoff": "2024-04-30",
+      "estimates_usd_bn": {
+        "issuer_midpoint": "146.5",
+        "last_quarter": "143.3",
+        "seasonal_growth": "151.1736263736263736263736264"
+      },
+      "guidance_usd_bn": [
+        "144.0",
+        "149.0"
+      ],
+      "inside_guidance": true,
+      "issuer": "Amazon",
+      "latest_actual_usd_bn": "143.3",
+      "outcome_available": "2024-08-01",
+      "outcome_url": "https://www.sec.gov/Archives/edgar/data/1018724/000101872424000128/amzn-20240630xex991.htm",
+      "sources": [
+        "https://www.sec.gov/Archives/edgar/data/1018724/000101872424000081/amzn-20240331xex991.htm",
+        "https://www.sec.gov/Archives/edgar/data/1018724/000101872423000010/amzn-20230630xex991.htm",
+        "https://www.sec.gov/Archives/edgar/data/1018724/000101872423000006/amzn-20230331xex991.htm"
+      ],
+      "target": "FY2024Q2"
+    },
+    {
+      "absolute_percentage_error": {
+        "issuer_midpoint": "1.667715544367526746381371932",
+        "last_quarter": "6.859660163624921334172435494",
+        "seasonal_growth": "0.8304863795738559741077047829"
+      },
+      "actual_usd_bn": "158.9",
+      "correct_sequential_direction": {
+        "issuer_midpoint": true,
+        "last_quarter": false,
+        "seasonal_growth": true
+      },
+      "cutoff": "2024-08-01",
+      "estimates_usd_bn": {
+        "issuer_midpoint": "156.25",
+        "last_quarter": "148.0",
+        "seasonal_growth": "157.5803571428571428571428571"
+      },
+      "guidance_usd_bn": [
+        "154.0",
+        "158.5"
+      ],
+      "inside_guidance": false,
+      "issuer": "Amazon",
+      "latest_actual_usd_bn": "148.0",
+      "outcome_available": "2024-10-31",
+      "outcome_url": "https://www.sec.gov/Archives/edgar/data/1018724/000101872424000158/amzn-20240930xex991.htm",
+      "sources": [
+        "https://www.sec.gov/Archives/edgar/data/1018724/000101872424000128/amzn-20240630xex991.htm",
+        "https://www.sec.gov/Archives/edgar/data/1018724/000101872423000016/amzn-20230930xex991.htm",
+        "https://www.sec.gov/Archives/edgar/data/1018724/000101872423000010/amzn-20230630xex991.htm"
+      ],
+      "target": "FY2024Q3"
+    },
+    {
+      "absolute_percentage_error": {
+        "issuer_midpoint": "1.490947816826411075612353568",
+        "last_quarter": "15.38871139510117145899893504",
+        "seasonal_growth": "0.5165552958267005728174775825"
+      },
+      "actual_usd_bn": "187.8",
+      "correct_sequential_direction": {
+        "issuer_midpoint": true,
+        "last_quarter": false,
+        "seasonal_growth": true
+      },
+      "cutoff": "2024-10-31",
+      "estimates_usd_bn": {
+        "issuer_midpoint": "185.0",
+        "last_quarter": "158.9",
+        "seasonal_growth": "188.7700908455625436757512229"
+      },
+      "guidance_usd_bn": [
+        "181.5",
+        "188.5"
+      ],
+      "inside_guidance": true,
+      "issuer": "Amazon",
+      "latest_actual_usd_bn": "158.9",
+      "outcome_available": "2025-02-06",
+      "outcome_url": "https://www.sec.gov/Archives/edgar/data/1018724/000101872425000002/amzn-20241231xex991.htm",
+      "sources": [
+        "https://www.sec.gov/Archives/edgar/data/1018724/000101872424000158/amzn-20240930xex991.htm",
+        "https://www.sec.gov/Archives/edgar/data/1018724/000101872424000006/amzn-20231231xex991.htm",
+        "https://www.sec.gov/Archives/edgar/data/1018724/000101872423000016/amzn-20230930xex991.htm"
+      ],
+      "target": "FY2024Q4"
+    },
+    {
+      "absolute_percentage_error": {
+        "issuer_midpoint": "1.573538856775850995504174695",
+        "last_quarter": "20.61657032755298651252408478",
+        "seasonal_growth": "1.672673693754958630851184393"
+      },
+      "actual_usd_bn": "155.7",
+      "correct_sequential_direction": {
+        "issuer_midpoint": true,
+        "last_quarter": false,
+        "seasonal_growth": true
+      },
+      "cutoff": "2025-02-06",
+      "estimates_usd_bn": {
+        "issuer_midpoint": "153.25",
+        "last_quarter": "187.8",
+        "seasonal_growth": "158.3043529411764705882352941"
+      },
+      "guidance_usd_bn": [
+        "151.0",
+        "155.5"
+      ],
+      "inside_guidance": false,
+      "issuer": "Amazon",
+      "latest_actual_usd_bn": "187.8",
+      "outcome_available": "2025-05-01",
+      "outcome_url": "https://www.sec.gov/Archives/edgar/data/1018724/000101872425000034/amzn-20250331xex991.htm",
+      "sources": [
+        "https://www.sec.gov/Archives/edgar/data/1018724/000101872425000002/amzn-20241231xex991.htm",
+        "https://www.sec.gov/Archives/edgar/data/1018724/000101872424000081/amzn-20240331xex991.htm",
+        "https://www.sec.gov/Archives/edgar/data/1018724/000101872424000006/amzn-20231231xex991.htm"
+      ],
+      "target": "FY2025Q1"
+    },
+    {
+      "absolute_percentage_error": {
+        "issuer_midpoint": "3.697078115682766845557543232",
+        "last_quarter": "7.155635062611806797853309481",
+        "seasonal_growth": "4.110495389159437586059244961"
+      },
+      "actual_usd_bn": "167.7",
+      "correct_sequential_direction": {
+        "issuer_midpoint": true,
+        "last_quarter": false,
+        "seasonal_growth": true
+      },
+      "cutoff": "2025-05-01",
+      "estimates_usd_bn": {
+        "issuer_midpoint": "161.5",
+        "last_quarter": "155.7",
+        "seasonal_growth": "160.8066992323796231681786462"
+      },
+      "guidance_usd_bn": [
+        "159.0",
+        "164.0"
+      ],
+      "inside_guidance": false,
+      "issuer": "Amazon",
+      "latest_actual_usd_bn": "155.7",
+      "outcome_available": "2025-07-31",
+      "outcome_url": "https://www.sec.gov/Archives/edgar/data/1018724/000101872425000084/amzn-20250630xex991.htm",
+      "sources": [
+        "https://www.sec.gov/Archives/edgar/data/1018724/000101872425000034/amzn-20250331xex991.htm",
+        "https://www.sec.gov/Archives/edgar/data/1018724/000101872424000128/amzn-20240630xex991.htm",
+        "https://www.sec.gov/Archives/edgar/data/1018724/000101872424000081/amzn-20240331xex991.htm"
+      ],
+      "target": "FY2025Q2"
+    },
+    {
+      "absolute_percentage_error": {
+        "issuer_midpoint": "1.914539400665926748057713651",
+        "last_quarter": "6.936736958934517203107658158",
+        "seasonal_growth": "0.08275339712631610522842486127"
+      },
+      "actual_usd_bn": "180.2",
+      "correct_sequential_direction": {
+        "issuer_midpoint": true,
+        "last_quarter": false,
+        "seasonal_growth": true
+      },
+      "cutoff": "2025-07-31",
+      "estimates_usd_bn": {
+        "issuer_midpoint": "176.75",
+        "last_quarter": "167.7",
+        "seasonal_growth": "180.0508783783783783783783784"
+      },
+      "guidance_usd_bn": [
+        "174.0",
+        "179.5"
+      ],
+      "inside_guidance": false,
+      "issuer": "Amazon",
+      "latest_actual_usd_bn": "167.7",
+      "outcome_available": "2025-10-30",
+      "outcome_url": "https://www.sec.gov/Archives/edgar/data/1018724/000101872425000121/amzn-20250930xex991.htm",
+      "sources": [
+        "https://www.sec.gov/Archives/edgar/data/1018724/000101872425000084/amzn-20250630xex991.htm",
+        "https://www.sec.gov/Archives/edgar/data/1018724/000101872424000158/amzn-20240930xex991.htm",
+        "https://www.sec.gov/Archives/edgar/data/1018724/000101872424000128/amzn-20240630xex991.htm"
+      ],
+      "target": "FY2025Q3"
+    },
+    {
+      "absolute_percentage_error": {
+        "issuer_midpoint": "1.827553889409559512652296157",
+        "last_quarter": "15.55763823805060918462980319",
+        "seasonal_growth": "0.1996504789547162043642356139"
+      },
+      "actual_usd_bn": "213.4",
+      "correct_sequential_direction": {
+        "issuer_midpoint": true,
+        "last_quarter": false,
+        "seasonal_growth": true
+      },
+      "cutoff": "2025-10-30",
+      "estimates_usd_bn": {
+        "issuer_midpoint": "209.5",
+        "last_quarter": "180.2",
+        "seasonal_growth": "212.9739458779106356198867212"
+      },
+      "guidance_usd_bn": [
+        "206.0",
+        "213.0"
+      ],
+      "inside_guidance": false,
+      "issuer": "Amazon",
+      "latest_actual_usd_bn": "180.2",
+      "outcome_available": "2026-02-05",
+      "outcome_url": "https://www.sec.gov/Archives/edgar/data/1018724/000101872426000002/amzn-20251231xex991.htm",
+      "sources": [
+        "https://www.sec.gov/Archives/edgar/data/1018724/000101872425000121/amzn-20250930xex991.htm",
+        "https://www.sec.gov/Archives/edgar/data/1018724/000101872425000002/amzn-20241231xex991.htm",
+        "https://www.sec.gov/Archives/edgar/data/1018724/000101872424000158/amzn-20240930xex991.htm"
+      ],
+      "target": "FY2025Q4"
+    },
+    {
+      "absolute_percentage_error": {
+        "issuer_midpoint": "2.291917973462002412545235223",
+        "last_quarter": "7.840772014475271411338962606",
+        "seasonal_growth": "4.324246079613992762364294331"
+      },
+      "actual_usd_bn": "8.29",
+      "correct_sequential_direction": {
+        "issuer_midpoint": true,
+        "last_quarter": false,
+        "seasonal_growth": true
+      },
+      "cutoff": "2022-02-16",
+      "estimates_usd_bn": {
+        "issuer_midpoint": "8.100",
+        "last_quarter": "7.64",
+        "seasonal_growth": "8.64848"
+      },
+      "guidance_usd_bn": [
+        "7.938",
+        "8.262"
+      ],
+      "inside_guidance": false,
+      "issuer": "NVIDIA",
+      "latest_actual_usd_bn": "7.64",
+      "outcome_available": "2022-05-25",
+      "outcome_url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581022000073/q1fy23pr.htm",
+      "sources": [
+        "https://www.sec.gov/Archives/edgar/data/1045810/000104581022000008/q4fy22pr.htm",
+        "https://www.sec.gov/Archives/edgar/data/1045810/000104581021000063/q1fy22pr.htm",
+        "https://www.sec.gov/Archives/edgar/data/1045810/000104581021000007/q4fy21pr.htm"
+      ],
+      "target": "FY2023Q1"
+    },
+    {
+      "absolute_percentage_error": {
+        "issuer_midpoint": "20.89552238805970149253731343",
+        "last_quarter": "23.73134328358208955223880597",
+        "seasonal_growth": "42.31290543747692632245134751"
+      },
+      "actual_usd_bn": "6.70",
+      "correct_sequential_direction": {
+        "issuer_midpoint": true,
+        "last_quarter": false,
+        "seasonal_growth": false
+      },
+      "cutoff": "2022-05-25",
+      "estimates_usd_bn": {
+        "issuer_midpoint": "8.100",
+        "last_quarter": "8.29",
+        "seasonal_growth": "9.534964664310954063604240283"
+      },
+      "guidance_usd_bn": [
+        "7.938",
+        "8.262"
+      ],
+      "inside_guidance": false,
+      "issuer": "NVIDIA",
+      "latest_actual_usd_bn": "8.29",
+      "outcome_available": "2022-08-24",
+      "outcome_url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581022000136/q2fy23pr.htm",
+      "sources": [
+        "https://www.sec.gov/Archives/edgar/data/1045810/000104581022000073/q1fy23pr.htm",
+        "https://www.sec.gov/Archives/edgar/data/1045810/000104581021000128/q2fy22pr.htm",
+        "https://www.sec.gov/Archives/edgar/data/1045810/000104581021000063/q1fy22pr.htm"
+      ],
+      "target": "FY2023Q2"
+    },
+    {
+      "absolute_percentage_error": {
+        "issuer_midpoint": "0.5059021922428330522765598651",
+        "last_quarter": "12.98482293423271500843170320",
+        "seasonal_growth": "23.22461487450879824268280995"
+      },
+      "actual_usd_bn": "5.93",
+      "correct_sequential_direction": {
+        "issuer_midpoint": true,
+        "last_quarter": false,
+        "seasonal_growth": false
+      },
+      "cutoff": "2022-08-24",
+      "estimates_usd_bn": {
+        "issuer_midpoint": "5.900",
+        "last_quarter": "6.70",
+        "seasonal_growth": "7.307219662058371735791090630"
+      },
+      "guidance_usd_bn": [
+        "5.782",
+        "6.018"
+      ],
+      "inside_guidance": true,
+      "issuer": "NVIDIA",
+      "latest_actual_usd_bn": "6.70",
+      "outcome_available": "2022-11-16",
+      "outcome_url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581022000163/q3fy23pr.htm",
+      "sources": [
+        "https://www.sec.gov/Archives/edgar/data/1045810/000104581022000136/q2fy23pr.htm",
+        "https://www.sec.gov/Archives/edgar/data/1045810/000104581021000160/q3fy22pr.htm",
+        "https://www.sec.gov/Archives/edgar/data/1045810/000104581021000128/q2fy22pr.htm"
+      ],
+      "target": "FY2023Q3"
+    },
+    {
+      "absolute_percentage_error": {
+        "issuer_midpoint": "0.8264462809917355371900826446",
+        "last_quarter": "1.983471074380165289256198347",
+        "seasonal_growth": "5.471307181934582702828541504"
+      },
+      "actual_usd_bn": "6.05",
+      "correct_sequential_direction": {
+        "issuer_midpoint": true,
+        "last_quarter": false,
+        "seasonal_growth": true
+      },
+      "cutoff": "2022-11-16",
+      "estimates_usd_bn": {
+        "issuer_midpoint": "6.00",
+        "last_quarter": "5.93",
+        "seasonal_growth": "6.381014084507042253521126761"
+      },
+      "guidance_usd_bn": [
+        "5.88",
+        "6.12"
+      ],
+      "inside_guidance": true,
+      "issuer": "NVIDIA",
+      "latest_actual_usd_bn": "5.93",
+      "outcome_available": "2023-02-22",
+      "outcome_url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581023000014/q4fy23pr.htm",
+      "sources": [
+        "https://www.sec.gov/Archives/edgar/data/1045810/000104581022000163/q3fy23pr.htm",
+        "https://www.sec.gov/Archives/edgar/data/1045810/000104581022000008/q4fy22pr.htm",
+        "https://www.sec.gov/Archives/edgar/data/1045810/000104581021000160/q3fy22pr.htm"
+      ],
+      "target": "FY2023Q4"
+    },
+    {
+      "absolute_percentage_error": {
+        "issuer_midpoint": "9.596662030598052851182197497",
+        "last_quarter": "15.85535465924895688456189152",
+        "seasonal_growth": "8.696451587064640389138492239"
+      },
+      "actual_usd_bn": "7.19",
+      "correct_sequential_direction": {
+        "issuer_midpoint": true,
+        "last_quarter": false,
+        "seasonal_growth": true
+      },
+      "cutoff": "2023-02-22",
+      "estimates_usd_bn": {
+        "issuer_midpoint": "6.50",
+        "last_quarter": "6.05",
+        "seasonal_growth": "6.564725130890052356020942408"
+      },
+      "guidance_usd_bn": [
+        "6.37",
+        "6.63"
+      ],
+      "inside_guidance": false,
+      "issuer": "NVIDIA",
+      "latest_actual_usd_bn": "6.05",
+      "outcome_available": "2023-05-24",
+      "outcome_url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581023000087/q1fy24pr.htm",
+      "sources": [
+        "https://www.sec.gov/Archives/edgar/data/1045810/000104581023000014/q4fy23pr.htm",
+        "https://www.sec.gov/Archives/edgar/data/1045810/000104581022000073/q1fy23pr.htm",
+        "https://www.sec.gov/Archives/edgar/data/1045810/000104581022000008/q4fy22pr.htm"
+      ],
+      "target": "FY2024Q1"
+    },
+    {
+      "absolute_percentage_error": {
+        "issuer_midpoint": "18.57883049592894152479644708",
+        "last_quarter": "46.78016284233900814211695041",
+        "seasonal_growth": "56.98758637438737690617413362"
+      },
+      "actual_usd_bn": "13.51",
+      "correct_sequential_direction": {
+        "issuer_midpoint": true,
+        "last_quarter": false,
+        "seasonal_growth": false
+      },
+      "cutoff": "2023-05-24",
+      "estimates_usd_bn": {
+        "issuer_midpoint": "11.00",
+        "last_quarter": "7.19",
+        "seasonal_growth": "5.810977080820265379975874548"
+      },
+      "guidance_usd_bn": [
+        "10.78",
+        "11.22"
+      ],
+      "inside_guidance": false,
+      "issuer": "NVIDIA",
+      "latest_actual_usd_bn": "7.19",
+      "outcome_available": "2023-08-23",
+      "outcome_url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581023000171/q2fy24pr.htm",
+      "sources": [
+        "https://www.sec.gov/Archives/edgar/data/1045810/000104581023000087/q1fy24pr.htm",
+        "https://www.sec.gov/Archives/edgar/data/1045810/000104581022000136/q2fy23pr.htm",
+        "https://www.sec.gov/Archives/edgar/data/1045810/000104581022000073/q1fy23pr.htm"
+      ],
+      "target": "FY2024Q2"
+    },
+    {
+      "absolute_percentage_error": {
+        "issuer_midpoint": "11.69977924944812362030905077",
+        "last_quarter": "25.44150110375275938189845475",
+        "seasonal_growth": "34.01016440973938255741161738"
+      },
+      "actual_usd_bn": "18.12",
+      "correct_sequential_direction": {
+        "issuer_midpoint": true,
+        "last_quarter": false,
+        "seasonal_growth": false
+      },
+      "cutoff": "2023-08-23",
+      "estimates_usd_bn": {
+        "issuer_midpoint": "16.00",
+        "last_quarter": "13.51",
+        "seasonal_growth": "11.95735820895522388059701493"
+      },
+      "guidance_usd_bn": [
+        "15.68",
+        "16.32"
+      ],
+      "inside_guidance": false,
+      "issuer": "NVIDIA",
+      "latest_actual_usd_bn": "13.51",
+      "outcome_available": "2023-11-21",
+      "outcome_url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581023000225/q3fy24pr.htm",
+      "sources": [
+        "https://www.sec.gov/Archives/edgar/data/1045810/000104581023000171/q2fy24pr.htm",
+        "https://www.sec.gov/Archives/edgar/data/1045810/000104581022000163/q3fy23pr.htm",
+        "https://www.sec.gov/Archives/edgar/data/1045810/000104581022000136/q2fy23pr.htm"
+      ],
+      "target": "FY2024Q3"
+    },
+    {
+      "absolute_percentage_error": {
+        "issuer_midpoint": "9.502262443438914027149321267",
+        "last_quarter": "18.00904977375565610859728507",
+        "seasonal_growth": "16.34987371521445522040701090"
+      },
+      "actual_usd_bn": "22.1",
+      "correct_sequential_direction": {
+        "issuer_midpoint": true,
+        "last_quarter": false,
+        "seasonal_growth": true
+      },
+      "cutoff": "2023-11-21",
+      "estimates_usd_bn": {
+        "issuer_midpoint": "20.00",
+        "last_quarter": "18.12",
+        "seasonal_growth": "18.48667790893760539629005059"
+      },
+      "guidance_usd_bn": [
+        "19.60",
+        "20.40"
+      ],
+      "inside_guidance": false,
+      "issuer": "NVIDIA",
+      "latest_actual_usd_bn": "18.12",
+      "outcome_available": "2024-02-21",
+      "outcome_url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581024000028/q4fy24pr.htm",
+      "sources": [
+        "https://www.sec.gov/Archives/edgar/data/1045810/000104581023000225/q3fy24pr.htm",
+        "https://www.sec.gov/Archives/edgar/data/1045810/000104581023000014/q4fy23pr.htm",
+        "https://www.sec.gov/Archives/edgar/data/1045810/000104581022000163/q3fy23pr.htm"
+      ],
+      "target": "FY2024Q4"
+    },
+    {
+      "absolute_percentage_error": {
+        "issuer_midpoint": "7.692307692307692307692307692",
+        "last_quarter": "15.00",
+        "seasonal_growth": "1.016528925619834710743801654"
+      },
+      "actual_usd_bn": "26.0",
+      "correct_sequential_direction": {
+        "issuer_midpoint": true,
+        "last_quarter": false,
+        "seasonal_growth": true
+      },
+      "cutoff": "2024-02-21",
+      "estimates_usd_bn": {
+        "issuer_midpoint": "24.00",
+        "last_quarter": "22.1",
+        "seasonal_growth": "26.26429752066115702479338843"
+      },
+      "guidance_usd_bn": [
+        "23.52",
+        "24.48"
+      ],
+      "inside_guidance": false,
+      "issuer": "NVIDIA",
+      "latest_actual_usd_bn": "22.1",
+      "outcome_available": "2024-05-22",
+      "outcome_url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581024000113/q1fy25pr.htm",
+      "sources": [
+        "https://www.sec.gov/Archives/edgar/data/1045810/000104581024000028/q4fy24pr.htm",
+        "https://www.sec.gov/Archives/edgar/data/1045810/000104581023000087/q1fy24pr.htm",
+        "https://www.sec.gov/Archives/edgar/data/1045810/000104581023000014/q4fy23pr.htm"
+      ],
+      "target": "FY2025Q1"
+    },
+    {
+      "absolute_percentage_error": {
+        "issuer_midpoint": "6.666666666666666666666666667",
+        "last_quarter": "13.33333333333333333333333333",
+        "seasonal_growth": "62.84654612888270746407046823"
+      },
+      "actual_usd_bn": "30.0",
+      "correct_sequential_direction": {
+        "issuer_midpoint": true,
+        "last_quarter": false,
+        "seasonal_growth": true
+      },
+      "cutoff": "2024-05-22",
+      "estimates_usd_bn": {
+        "issuer_midpoint": "28.00",
+        "last_quarter": "26.0",
+        "seasonal_growth": "48.85396383866481223922114047"
+      },
+      "guidance_usd_bn": [
+        "27.44",
+        "28.56"
+      ],
+      "inside_guidance": false,
+      "issuer": "NVIDIA",
+      "latest_actual_usd_bn": "26.0",
+      "outcome_available": "2024-08-28",
+      "outcome_url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581024000262/q2fy25pr.htm",
+      "sources": [
+        "https://www.sec.gov/Archives/edgar/data/1045810/000104581024000113/q1fy25pr.htm",
+        "https://www.sec.gov/Archives/edgar/data/1045810/000104581023000171/q2fy24pr.htm",
+        "https://www.sec.gov/Archives/edgar/data/1045810/000104581023000087/q1fy24pr.htm"
+      ],
+      "target": "FY2025Q2"
+    },
+    {
+      "absolute_percentage_error": {
+        "issuer_midpoint": "7.407407407407407407407407407",
+        "last_quarter": "14.52991452991452991452991453",
+        "seasonal_growth": "14.63493328778302871567120271"
+      },
+      "actual_usd_bn": "35.1",
+      "correct_sequential_direction": {
+        "issuer_midpoint": true,
+        "last_quarter": false,
+        "seasonal_growth": true
+      },
+      "cutoff": "2024-08-28",
+      "estimates_usd_bn": {
+        "issuer_midpoint": "32.50",
+        "last_quarter": "30.0",
+        "seasonal_growth": "40.23686158401184307920059215"
+      },
+      "guidance_usd_bn": [
+        "31.85",
+        "33.15"
+      ],
+      "inside_guidance": false,
+      "issuer": "NVIDIA",
+      "latest_actual_usd_bn": "30.0",
+      "outcome_available": "2024-11-20",
+      "outcome_url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581024000315/q3fy25pr.htm",
+      "sources": [
+        "https://www.sec.gov/Archives/edgar/data/1045810/000104581024000262/q2fy25pr.htm",
+        "https://www.sec.gov/Archives/edgar/data/1045810/000104581023000225/q3fy24pr.htm",
+        "https://www.sec.gov/Archives/edgar/data/1045810/000104581023000171/q2fy24pr.htm"
+      ],
+      "target": "FY2025Q3"
+    },
+    {
+      "absolute_percentage_error": {
+        "issuer_midpoint": "4.580152671755725190839694656",
+        "last_quarter": "10.68702290076335877862595420",
+        "seasonal_growth": "8.930286638693695970881148575"
+      },
+      "actual_usd_bn": "39.3",
+      "correct_sequential_direction": {
+        "issuer_midpoint": true,
+        "last_quarter": false,
+        "seasonal_growth": true
+      },
+      "cutoff": "2024-11-20",
+      "estimates_usd_bn": {
+        "issuer_midpoint": "37.50",
+        "last_quarter": "35.1",
+        "seasonal_growth": "42.80960264900662251655629139"
+      },
+      "guidance_usd_bn": [
+        "36.75",
+        "38.25"
+      ],
+      "inside_guidance": false,
+      "issuer": "NVIDIA",
+      "latest_actual_usd_bn": "35.1",
+      "outcome_available": "2025-02-26",
+      "outcome_url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581025000021/q4fy25pr.htm",
+      "sources": [
+        "https://www.sec.gov/Archives/edgar/data/1045810/000104581024000315/q3fy25pr.htm",
+        "https://www.sec.gov/Archives/edgar/data/1045810/000104581024000028/q4fy24pr.htm",
+        "https://www.sec.gov/Archives/edgar/data/1045810/000104581023000225/q3fy24pr.htm"
+      ],
+      "target": "FY2025Q4"
+    },
+    {
+      "absolute_percentage_error": {
+        "issuer_midpoint": "0.4723346828609986504723346829",
+        "last_quarter": "1.079622132253711201079622132",
+        "seasonal_growth": "1.299905857692075814701967719"
+      },
+      "actual_usd_bn": "7.41",
+      "correct_sequential_direction": {
+        "issuer_midpoint": true,
+        "last_quarter": false,
+        "seasonal_growth": true
+      },
+      "cutoff": "2022-03-01",
+      "estimates_usd_bn": {
+        "issuer_midpoint": "7.375",
+        "last_quarter": "7.33",
+        "seasonal_growth": "7.506323024054982817869415808"
+      },
+      "guidance_usd_bn": [
+        "7.37",
+        "7.38"
+      ],
+      "inside_guidance": false,
+      "issuer": "Salesforce",
+      "latest_actual_usd_bn": "7.33",
+      "outcome_available": "2022-05-31",
+      "outcome_url": "https://www.sec.gov/Archives/edgar/data/1108524/000110852422000019/crm-q1fy23xexhibit991.htm",
+      "sources": [
+        "https://www.sec.gov/Archives/edgar/data/1108524/000110852422000010/crm-q4fy22xexhibit991.htm",
+        "https://www.sec.gov/Archives/edgar/data/1108524/000110852421000027/crm-q1fy22xexhibit991.htm",
+        "https://www.sec.gov/Archives/edgar/data/1108524/000110852421000007/crm-q4fy21xexhibit991.htm"
+      ],
+      "target": "FY2023Q1"
+    },
+    {
+      "absolute_percentage_error": {
+        "issuer_midpoint": "0.3238341968911917098445595855",
+        "last_quarter": "4.015544041450777202072538860",
+        "seasonal_growth": "2.104270264631220224640956982"
+      },
+      "actual_usd_bn": "7.72",
+      "correct_sequential_direction": {
+        "issuer_midpoint": true,
+        "last_quarter": false,
+        "seasonal_growth": true
+      },
+      "cutoff": "2022-05-31",
+      "estimates_usd_bn": {
+        "issuer_midpoint": "7.695",
+        "last_quarter": "7.41",
+        "seasonal_growth": "7.882449664429530201342281879"
+      },
+      "guidance_usd_bn": [
+        "7.69",
+        "7.70"
+      ],
+      "inside_guidance": false,
+      "issuer": "Salesforce",
+      "latest_actual_usd_bn": "7.41",
+      "outcome_available": "2022-08-24",
+      "outcome_url": "https://www.sec.gov/Archives/edgar/data/1108524/000110852422000038/crm-q2fy23xexhibit991.htm",
+      "sources": [
+        "https://www.sec.gov/Archives/edgar/data/1108524/000110852422000019/crm-q1fy23xexhibit991.htm",
+        "https://www.sec.gov/Archives/edgar/data/1108524/000110852421000044/crm-q2fy22xexhibit991.htm",
+        "https://www.sec.gov/Archives/edgar/data/1108524/000110852421000027/crm-q1fy22xexhibit991.htm"
+      ],
+      "target": "FY2023Q2"
+    },
+    {
+      "absolute_percentage_error": {
+        "issuer_midpoint": "0.1913265306122448979591836735",
+        "last_quarter": "1.530612244897959183673469388",
+        "seasonal_growth": "6.545741324921135646687697156"
+      },
+      "actual_usd_bn": "7.84",
+      "correct_sequential_direction": {
+        "issuer_midpoint": true,
+        "last_quarter": false,
+        "seasonal_growth": true
+      },
+      "cutoff": "2022-08-24",
+      "estimates_usd_bn": {
+        "issuer_midpoint": "7.825",
+        "last_quarter": "7.72",
+        "seasonal_growth": "8.353186119873817034700315457"
+      },
+      "guidance_usd_bn": [
+        "7.82",
+        "7.83"
+      ],
+      "inside_guidance": false,
+      "issuer": "Salesforce",
+      "latest_actual_usd_bn": "7.72",
+      "outcome_available": "2022-11-30",
+      "outcome_url": "https://www.sec.gov/Archives/edgar/data/1108524/000110852422000058/crm-q3fy23xexhibit991.htm",
+      "sources": [
+        "https://www.sec.gov/Archives/edgar/data/1108524/000110852422000038/crm-q2fy23xexhibit991.htm",
+        "https://www.sec.gov/Archives/edgar/data/1108524/000110852421000051/crm-q3fy22xexhibit991.htm",
+        "https://www.sec.gov/Archives/edgar/data/1108524/000110852421000044/crm-q2fy22xexhibit991.htm"
+      ],
+      "target": "FY2023Q3"
+    },
+    {
+      "absolute_percentage_error": {
+        "issuer_midpoint": "4.749403341288782816229116945",
+        "last_quarter": "6.443914081145584725536992840",
+        "seasonal_growth": "0.03409478349812478690760313842"
+      },
+      "actual_usd_bn": "8.38",
+      "correct_sequential_direction": {
+        "issuer_midpoint": true,
+        "last_quarter": false,
+        "seasonal_growth": true
+      },
+      "cutoff": "2022-11-30",
+      "estimates_usd_bn": {
+        "issuer_midpoint": "7.982",
+        "last_quarter": "7.84",
+        "seasonal_growth": "8.377142857142857142857142857"
+      },
+      "guidance_usd_bn": [
+        "7.932",
+        "8.032"
+      ],
+      "inside_guidance": false,
+      "issuer": "Salesforce",
+      "latest_actual_usd_bn": "7.84",
+      "outcome_available": "2023-03-01",
+      "outcome_url": "https://www.sec.gov/Archives/edgar/data/1108524/000110852423000007/crm-q4fy23xexhibit991.htm",
+      "sources": [
+        "https://www.sec.gov/Archives/edgar/data/1108524/000110852422000058/crm-q3fy23xexhibit991.htm",
+        "https://www.sec.gov/Archives/edgar/data/1108524/000110852422000010/crm-q4fy22xexhibit991.htm",
+        "https://www.sec.gov/Archives/edgar/data/1108524/000110852421000051/crm-q3fy22xexhibit991.htm"
+      ],
+      "target": "FY2023Q4"
+    },
+    {
+      "absolute_percentage_error": {
+        "issuer_midpoint": "0.9696969696969696969696969697",
+        "last_quarter": "1.575757575757575757575757576",
+        "seasonal_growth": "2.684360659804043160114101455"
+      },
+      "actual_usd_bn": "8.25",
+      "correct_sequential_direction": {
+        "issuer_midpoint": true,
+        "last_quarter": false,
+        "seasonal_growth": false
+      },
+      "cutoff": "2023-03-01",
+      "estimates_usd_bn": {
+        "issuer_midpoint": "8.17",
+        "last_quarter": "8.38",
+        "seasonal_growth": "8.471459754433833560709413370"
+      },
+      "guidance_usd_bn": [
+        "8.16",
+        "8.18"
+      ],
+      "inside_guidance": false,
+      "issuer": "Salesforce",
+      "latest_actual_usd_bn": "8.38",
+      "outcome_available": "2023-05-31",
+      "outcome_url": "https://www.sec.gov/Archives/edgar/data/1108524/000110852423000021/crm-q1fy24xexhibit991.htm",
+      "sources": [
+        "https://www.sec.gov/Archives/edgar/data/1108524/000110852423000007/crm-q4fy23xexhibit991.htm",
+        "https://www.sec.gov/Archives/edgar/data/1108524/000110852422000019/crm-q1fy23xexhibit991.htm",
+        "https://www.sec.gov/Archives/edgar/data/1108524/000110852422000010/crm-q4fy22xexhibit991.htm"
+      ],
+      "target": "FY2024Q1"
+    },
+    {
+      "absolute_percentage_error": {
+        "issuer_midpoint": "0.9302325581395348837209302326",
+        "last_quarter": "4.069767441860465116279069767",
+        "seasonal_growth": "0.05649185575746163261463139535"
+      },
+      "actual_usd_bn": "8.60",
+      "correct_sequential_direction": {
+        "issuer_midpoint": true,
+        "last_quarter": false,
+        "seasonal_growth": true
+      },
+      "cutoff": "2023-05-31",
+      "estimates_usd_bn": {
+        "issuer_midpoint": "8.52",
+        "last_quarter": "8.25",
+        "seasonal_growth": "8.595141700404858299595141700"
+      },
+      "guidance_usd_bn": [
+        "8.51",
+        "8.53"
+      ],
+      "inside_guidance": false,
+      "issuer": "Salesforce",
+      "latest_actual_usd_bn": "8.25",
+      "outcome_available": "2023-08-30",
+      "outcome_url": "https://www.sec.gov/Archives/edgar/data/1108524/000110852423000037/crm-q2fy24xexhibit991.htm",
+      "sources": [
+        "https://www.sec.gov/Archives/edgar/data/1108524/000110852423000021/crm-q1fy24xexhibit991.htm",
+        "https://www.sec.gov/Archives/edgar/data/1108524/000110852422000038/crm-q2fy23xexhibit991.htm",
+        "https://www.sec.gov/Archives/edgar/data/1108524/000110852422000019/crm-q1fy23xexhibit991.htm"
+      ],
+      "target": "FY2024Q2"
+    },
+    {
+      "absolute_percentage_error": {
+        "issuer_midpoint": "0.1146788990825688073394495413",
+        "last_quarter": "1.376146788990825688073394495",
+        "seasonal_growth": "0.1568664733564671768788325344"
+      },
+      "actual_usd_bn": "8.72",
+      "correct_sequential_direction": {
+        "issuer_midpoint": true,
+        "last_quarter": false,
+        "seasonal_growth": true
+      },
+      "cutoff": "2023-08-30",
+      "estimates_usd_bn": {
+        "issuer_midpoint": "8.71",
+        "last_quarter": "8.60",
+        "seasonal_growth": "8.733678756476683937823834197"
+      },
+      "guidance_usd_bn": [
+        "8.70",
+        "8.72"
+      ],
+      "inside_guidance": true,
+      "issuer": "Salesforce",
+      "latest_actual_usd_bn": "8.60",
+      "outcome_available": "2023-11-29",
+      "outcome_url": "https://www.sec.gov/Archives/edgar/data/1108524/000110852423000046/crm-q3fy24xexhibit991.htm",
+      "sources": [
+        "https://www.sec.gov/Archives/edgar/data/1108524/000110852423000037/crm-q2fy24xexhibit991.htm",
+        "https://www.sec.gov/Archives/edgar/data/1108524/000110852422000058/crm-q3fy23xexhibit991.htm",
+        "https://www.sec.gov/Archives/edgar/data/1108524/000110852422000038/crm-q2fy23xexhibit991.htm"
+      ],
+      "target": "FY2024Q3"
+    },
+    {
+      "absolute_percentage_error": {
+        "issuer_midpoint": "0.9149623250807319698600645856",
+        "last_quarter": "6.135629709364908503767491927",
+        "seasonal_growth": "0.3295182443267942268403593972"
+      },
+      "actual_usd_bn": "9.29",
+      "correct_sequential_direction": {
+        "issuer_midpoint": true,
+        "last_quarter": false,
+        "seasonal_growth": true
+      },
+      "cutoff": "2023-11-29",
+      "estimates_usd_bn": {
+        "issuer_midpoint": "9.205",
+        "last_quarter": "8.72",
+        "seasonal_growth": "9.320612244897959183673469388"
+      },
+      "guidance_usd_bn": [
+        "9.18",
+        "9.23"
+      ],
+      "inside_guidance": false,
+      "issuer": "Salesforce",
+      "latest_actual_usd_bn": "8.72",
+      "outcome_available": "2024-02-28",
+      "outcome_url": "https://www.sec.gov/Archives/edgar/data/1108524/000110852424000002/crm-q4fy24xexhibit991.htm",
+      "sources": [
+        "https://www.sec.gov/Archives/edgar/data/1108524/000110852423000046/crm-q3fy24xexhibit991.htm",
+        "https://www.sec.gov/Archives/edgar/data/1108524/000110852423000007/crm-q4fy23xexhibit991.htm",
+        "https://www.sec.gov/Archives/edgar/data/1108524/000110852422000058/crm-q3fy23xexhibit991.htm"
+      ],
+      "target": "FY2024Q4"
+    },
+    {
+      "absolute_percentage_error": {
+        "issuer_midpoint": "0.1642935377875136911281489595",
+        "last_quarter": "1.752464403066812705366922234",
+        "seasonal_growth": "0.1739655519452511717514449179"
+      },
+      "actual_usd_bn": "9.13",
+      "correct_sequential_direction": {
+        "issuer_midpoint": true,
+        "last_quarter": false,
+        "seasonal_growth": true
+      },
+      "cutoff": "2024-02-28",
+      "estimates_usd_bn": {
+        "issuer_midpoint": "9.145",
+        "last_quarter": "9.29",
+        "seasonal_growth": "9.145883054892601431980906921"
+      },
+      "guidance_usd_bn": [
+        "9.12",
+        "9.17"
+      ],
+      "inside_guidance": true,
+      "issuer": "Salesforce",
+      "latest_actual_usd_bn": "9.29",
+      "outcome_available": "2024-05-29",
+      "outcome_url": "https://www.sec.gov/Archives/edgar/data/1108524/000110852424000007/crm-q1fy25xexhibit991.htm",
+      "sources": [
+        "https://www.sec.gov/Archives/edgar/data/1108524/000110852424000002/crm-q4fy24xexhibit991.htm",
+        "https://www.sec.gov/Archives/edgar/data/1108524/000110852423000021/crm-q1fy24xexhibit991.htm",
+        "https://www.sec.gov/Archives/edgar/data/1108524/000110852423000007/crm-q4fy23xexhibit991.htm"
+      ],
+      "target": "FY2025Q1"
+    },
+    {
+      "absolute_percentage_error": {
+        "issuer_midpoint": "1.125401929260450160771704180",
+        "last_quarter": "2.143622722400857449088960343",
+        "seasonal_growth": "2.007859949982136477313326184"
+      },
+      "actual_usd_bn": "9.33",
+      "correct_sequential_direction": {
+        "issuer_midpoint": true,
+        "last_quarter": false,
+        "seasonal_growth": true
+      },
+      "cutoff": "2024-05-29",
+      "estimates_usd_bn": {
+        "issuer_midpoint": "9.225",
+        "last_quarter": "9.13",
+        "seasonal_growth": "9.517333333333333333333333333"
+      },
+      "guidance_usd_bn": [
+        "9.20",
+        "9.25"
+      ],
+      "inside_guidance": false,
+      "issuer": "Salesforce",
+      "latest_actual_usd_bn": "9.13",
+      "outcome_available": "2024-08-28",
+      "outcome_url": "https://www.sec.gov/Archives/edgar/data/1108524/000110852424000020/crm-q2fy25xexhibit991.htm",
+      "sources": [
+        "https://www.sec.gov/Archives/edgar/data/1108524/000110852424000007/crm-q1fy25xexhibit991.htm",
+        "https://www.sec.gov/Archives/edgar/data/1108524/000110852423000037/crm-q2fy24xexhibit991.htm",
+        "https://www.sec.gov/Archives/edgar/data/1108524/000110852423000021/crm-q1fy24xexhibit991.htm"
+      ],
+      "target": "FY2025Q2"
+    },
+    {
+      "absolute_percentage_error": {
+        "issuer_midpoint": "1.112288135593220338983050847",
+        "last_quarter": "1.165254237288135593220338983",
+        "seasonal_growth": "0.2138352384706346078044934958"
+      },
+      "actual_usd_bn": "9.44",
+      "correct_sequential_direction": {
+        "issuer_midpoint": true,
+        "last_quarter": false,
+        "seasonal_growth": true
+      },
+      "cutoff": "2024-08-28",
+      "estimates_usd_bn": {
+        "issuer_midpoint": "9.335",
+        "last_quarter": "9.33",
+        "seasonal_growth": "9.460186046511627906976744186"
+      },
+      "guidance_usd_bn": [
+        "9.31",
+        "9.36"
+      ],
+      "inside_guidance": false,
+      "issuer": "Salesforce",
+      "latest_actual_usd_bn": "9.33",
+      "outcome_available": "2024-12-03",
+      "outcome_url": "https://www.sec.gov/Archives/edgar/data/1108524/000110852424000033/crm-q3fy25xexhibit991.htm",
+      "sources": [
+        "https://www.sec.gov/Archives/edgar/data/1108524/000110852424000020/crm-q2fy25xexhibit991.htm",
+        "https://www.sec.gov/Archives/edgar/data/1108524/000110852423000046/crm-q3fy24xexhibit991.htm",
+        "https://www.sec.gov/Archives/edgar/data/1108524/000110852423000037/crm-q2fy24xexhibit991.htm"
+      ],
+      "target": "FY2025Q3"
+    },
+    {
+      "absolute_percentage_error": {
+        "issuer_midpoint": "0.0",
+        "last_quarter": "5.600",
+        "seasonal_growth": "0.570642201834862385321100900"
+      },
+      "actual_usd_bn": "10.0",
+      "correct_sequential_direction": {
+        "issuer_midpoint": true,
+        "last_quarter": false,
+        "seasonal_growth": true
+      },
+      "cutoff": "2024-12-03",
+      "estimates_usd_bn": {
+        "issuer_midpoint": "10.00",
+        "last_quarter": "9.44",
+        "seasonal_growth": "10.05706422018348623853211009"
+      },
+      "guidance_usd_bn": [
+        "9.90",
+        "10.10"
+      ],
+      "inside_guidance": true,
+      "issuer": "Salesforce",
+      "latest_actual_usd_bn": "9.44",
+      "outcome_available": "2025-02-26",
+      "outcome_url": "https://www.sec.gov/Archives/edgar/data/1108524/000110852425000002/crm-q4fy25xexhibit991.htm",
+      "sources": [
+        "https://www.sec.gov/Archives/edgar/data/1108524/000110852424000033/crm-q3fy25xexhibit991.htm",
+        "https://www.sec.gov/Archives/edgar/data/1108524/000110852424000002/crm-q4fy24xexhibit991.htm",
+        "https://www.sec.gov/Archives/edgar/data/1108524/000110852423000046/crm-q3fy24xexhibit991.htm"
+      ],
+      "target": "FY2025Q4"
+    }
+  ],
+  "forecasts_sha256": "31a9cadf9a96c319e898c19a4605a2abaa37942c48bedffef076c9d852020fbb",
+  "model_calls": 0,
+  "passes_registered_rule": false,
+  "pooled": {
+    "correct_sequential_directions": {
+      "issuer_midpoint": 36,
+      "last_quarter": 0,
+      "seasonal_growth": 31
+    },
+    "enrolled": 36,
+    "inside_guidance": 8,
+    "matched": 36,
+    "mean_absolute_percentage_error": {
+      "issuer_midpoint": "3.840337667025684063396791593",
+      "last_quarter": "10.60030386082126540339755098",
+      "seasonal_growth": "8.628340462142798089095234694"
+    }
+  },
+  "protocol_sha256": "095752755e0a4e57adda182f80228c97c34b04bc70abd3e29275099ac73baaf6",
+  "scope": "Numeric company-wide quarterly revenue forecasts from three US issuers. Author-run evaluation using public earnings releases."
+}
