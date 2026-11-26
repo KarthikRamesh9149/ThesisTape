@@ -125,7 +125,7 @@ Distinguish quarterly and year-to-date, levels and changes, currencies and units
 Never assume a bank's target, a management forecast or an actual outcome. An empty search list is acceptable."""
 RULES = """Cite every material claim with Pn and an exact contiguous witness of 8 to 240 characters.
 Mark every printed figure, signed change, currency or rate as {{Pn|exact literal}} using the particular witness.
-Keep sign, scale and units. For a calculation use {{C1}} and cite every input. For a date or period from the
+Keep sign, scale and units. For a derived figure, use only an actual C identifier from calculations, inside double braces, and cite every input. If the calculation is unavailable, give separately supported amounts without claiming a computed result. Use P markers for a value already printed. For a date or period from the
 question use {{Q|exact period}}, the task cutoff {{DATE}}, the declared tolerance {{BAND}}. A numeric premise
 without independent corroboration is usable only as an explicit conditional ('If ...'). Report other verified
 parts directly and explain what follows under the assumption. Never put a date inferred from the cutoff or a paraphrased period in a question marker. Use "the reported quarter" or cite its exact printed year or date. For table amounts quote both the numerical row and the unit declaration on the same page, including any exception for per-share data. Separate dated facts from inference. Treat
@@ -148,14 +148,17 @@ FORECAST = (
 Supply a conditional call for a named actor and measure against a clear baseline at the next relevant event.
 Explain how a dated leading indicator reaches that outcome. Use a genuine contrary signal, scenario or historic
 comparison in the countercase and give an observable reason to switch. Do not equate maintaining guidance with
-maintaining actual results. Use up to three distinct hypotheses. Omit a hypothesis you cannot support. """
+maintaining actual results. Prefer a dated indicator that could change the forecast before the target event.
+If the outcome release itself is the first reliable observation, distinguish how it will settle the question
+from any earlier signal. Name a specific interim publication or schedule only when the dated evidence identifies it.
+Use up to three distinct hypotheses. Omit a hypothesis you cannot support. """
     + RULES
 )
 REVIEW = """Independently grade the exact final memo against the complete original question and the dated
 original passages. Reconstruct each requested part from scratch to detect a planner omission. For each listed
 item return direct, partial, missing or wrong. A direct grade requires an exact verbatim witness in that item's
 visible text. Check direction, figures, units, periods, actors, estimates versus outcomes, calculations, and the
-scope of caveats. Verify material claims actually follow from each cited passage. A watchlist, heading, empty
+scope of caveats. If a requested derived comparison needs arithmetic on dated operands, include “Calculation needed:” in the failed reason and identify the inputs and their passage IDs. Use a directly reported figure when it answers the request. Verify material claims actually follow from each cited passage. A watchlist, heading, empty
 caveat or repetition earns no coverage. A narrowly qualified premise can be answered conditionally. Check
 the original anchor when grading a planner's paraphrase. A missing number matters when the original question requests it or when the interpretation depends on its magnitude. Explain which requested conclusion it prevents. Treat exact figures, dates and additional releases as optional when the named event, documented evidence and requested conclusion already answer the original question. Preserve any explicitly requested timing or magnitude, and insist on a dated basis for the primary forecast. Mark an omitted clause only when no answer addresses the requested substance. Check all
 five forecast fields for actual direction, cause, horizon, plausible alternative and falsifier that follow from
@@ -748,6 +751,63 @@ def assess(memo, blocks, issues, needs, review):
     return failed
 
 
+def recover_evidence(
+    review,
+    needs,
+    task,
+    evidence,
+    candidates,
+    previous_queries,
+    discover,
+    missing_jobs=(),
+):
+    """Use a reviewer's factual leads only as searches; material still needs dated citations."""
+    jobs = {}
+    for finding in [
+        *review.unsupported_claims,
+        *(c for c in review.checks if c.grade != "direct"),
+    ]:
+        if finding.item not in needs and finding.item not in FIELDS:
+            continue
+        hint = re.search(
+            r"(?:^|\s)Search terms:\s*(.+?)\s*$", finding.reason, re.IGNORECASE
+        )
+        if not hint:
+            continue
+        query = clean(hint[1]).strip(" \"'’“”.")
+        if not 5 <= len(query) <= 240:
+            continue
+        need = needs.get(finding.item)
+        jobs.setdefault(
+            query.casefold(),
+            core.Search(
+                query=query,
+                titles=need.search.titles if need else [],
+                filing_terms=need.search.filing_terms if need else "",
+            ),
+        )
+        if len(jobs) == 2:
+            break
+    for job in missing_jobs:
+        jobs.setdefault(clean(job.query).casefold(), job)
+    if not jobs:
+        return
+    used = {clean(q).casefold() for q in previous_queries}
+    new = [job for key, job in jobs.items() if key not in used]
+    if new:
+        candidates.extend(discover(new, task.cutoff))
+    seen = set(evidence.values())
+    fresh = select(
+        [p for p in candidates if p not in seen],
+        [job.query for job in jobs.values()],
+        task.cutoff,
+        limit=4,
+        chars=2400,
+    )
+    for passage in fresh.values():
+        evidence[f"P{len(evidence) + 1}"] = passage
+
+
 def decode(output, schema, payload):
     obj = schema.model_validate_json(output)
     if schema in {Draft, RepairDraft, Review}:
@@ -789,6 +849,98 @@ def request(stage, model, instructions, payload, schema, limit, ask):
         return decode(
             ask(stage + ".format", pack_prompt(constrained), limit), schema, payload
         )
+
+
+def reviewed_math(review, needs, evidence, cutoff):
+    """Select localized derived questions and a bounded packet of trusted operands."""
+    targets, references = {}, []
+    for finding in [
+        *(v for v in review.checks if v.grade != "direct"),
+        *review.unsupported_claims,
+    ]:
+        need = needs.get(finding.item)
+        if not need or not re.search(
+            r"\b(?:compar\w*|reconcil\w*|contribut\w*|change|growth|increase|decrease|decline|"
+            r"share|proportion|percent\w*|ratio|spread|difference|average|calculate|how much|how many)\b",
+            need.anchor,
+            re.IGNORECASE,
+        ):
+            continue
+        if re.search(
+            r"\b(?:role of|what role|qualitatively|contribut\w* to (?:our |the |an? )?(?:interpretation|understanding))\b",
+            need.anchor,
+            re.IGNORECASE,
+        ) and not re.search(
+            r"\b(?:how much|percent\w*|ratio|share of)\b", need.anchor, re.IGNORECASE
+        ):
+            continue
+        reason = finding.reason.partition("Search terms:")[0]
+        if re.search(
+            r"\bno (?:arithmetic|calculation) (?:is )?needed\b", reason, re.IGNORECASE
+        ):
+            continue
+        explicit = "calculation needed:" in reason.casefold()
+        share = re.search(
+            r"%\s+of\b|\b(?:share|proportion|percentage|fraction) of\b|\b(?:numerator|denominator)\b",
+            reason,
+            re.IGNORECASE,
+        )
+        derivation = re.search(
+            r"(?:\b(?:must|needs? to|should) (?:be )?|(?:^|[.;:]\s*))(?:calculate|compute|derive|subtract|divide)\w*\b",
+            reason,
+            re.IGNORECASE,
+        )
+        printed = re.search(
+            r"\b(?:(?:already|directly|explicitly) (?:reports?|reported|states?|stated|disclosed)|(?:reported|stated|disclosed) directly)\b",
+            reason,
+            re.IGNORECASE,
+        )
+        if printed and not (explicit or derivation):
+            continue
+        if not (explicit or share or derivation):
+            continue
+        metric = "a derived comparison required by this obligation"
+        if share:
+            metric = "the component's share of the appropriate total"
+            if re.search(
+                r"year.over.year|share of.{0,60}(?:growth|increase|change|decline)",
+                reason,
+                re.IGNORECASE,
+            ):
+                metric += " and its contribution to the total change across comparable periods"
+        targets[finding.item] = metric
+        references.extend(re.findall(r"\bP[1-9]\d*\b", reason))
+    if not targets:
+        return {}, {}
+    by_passage = {p: pid for pid, p in evidence.items()}
+    nearby = select(
+        evidence.values(),
+        [needs[k].question for k in targets],
+        cutoff,
+        limit=10,
+        chars=8000,
+    )
+    # The table scale can occupy a different excerpt on the same page. A ratio
+    # across two unlabelled fragments can silently compare millions with billions.
+    headers = {}
+    for pid, p in evidence.items():
+        if p.kind == "publisher_pdf" and TABLE_UNITS.search(p.text):
+            headers.setdefault((p.edition, p.locator), pid)
+    candidates = dict.fromkeys(
+        [*references, *(by_passage[p] for p in nearby.values() if p in by_passage)]
+    )
+    operands, size = {}, 0
+    for pid in candidates:
+        p = evidence.get(pid)
+        if p is None or not re.search(r"\d", p.text):
+            continue
+        header_id = headers.get((p.edition, p.locator))
+        pair = [k for k in dict.fromkeys((pid, header_id)) if k and k not in operands]
+        length = sum(len(evidence[k].text) for k in pair)
+        if len(operands) + len(pair) <= 12 and size + length <= 9000:
+            operands.update((k, evidence[k].public()) for k in pair)
+            size += length
+    return targets, operands
 
 
 def first_request(task, arm):
@@ -941,7 +1093,14 @@ def research(task, discover, ask, *, arm="team", allow_repair=True):
         review = request(
             "review.initial" if attempt == 0 else "review.recheck",
             MODEL,
-            REVIEW,
+            REVIEW
+            + (
+                " When a requested fact lacks evidence that a further public search could locate, "
+                "end the corresponding reason with 'Search terms: ' and a short publisher, topic and "
+                "period query. Do this only for factual gaps. Keep any unverified value out of the query."
+                if attempt == 0 and allow_repair
+                else ""
+            ),
             check_input,
             Review,
             2700,
@@ -971,6 +1130,7 @@ def research(task, discover, ask, *, arm="team", allow_repair=True):
             break
         # The reviewer may identify a question clause that the planner entirely missed.
         missing = review.missed_question_parts
+        omission_math = False
         if missing:
             # A missing clause can already have a failed named answer. Repair
             # that answer in place. Plan additions only for genuinely unmapped
@@ -1028,51 +1188,69 @@ def research(task, discover, ask, *, arm="team", allow_repair=True):
                 omission_repairs[clause][key] = [c["text"] for c in blocks.get(key, [])]
             # Preserve IDs and previously approved passages, append targeted evidence separately.
             new_queries = [n.search for k, n in needs.items() if k in failures]
-            if new_queries:
-                extra_evidence = select(
-                    discover(new_queries, task.cutoff),
-                    [j.query for j in new_queries],
-                    task.cutoff,
-                    limit=4,
-                    chars=3000,
-                )
-                for passage in extra_evidence.values():
-                    if passage not in evidence.values():
-                        evidence[f"P{len(evidence) + 1}"] = passage
+            recover_evidence(
+                review,
+                needs,
+                task,
+                evidence,
+                candidates,
+                [*jobs, *extra],
+                discover,
+                new_queries,
+            )
             base["needs"] = {k: n.model_dump() for k, n in needs.items()}
-            if (
-                revised
-                and revised.requires_calculation
-                or plan.requires_calculation
-                and not calculations
-            ) and any(omission_repairs.values()):
-                extra_math = request(
-                    "research.arithmetic_repair",
-                    research_model,
-                    arithmetic_tools.INSTRUCTIONS
-                    + " Append only the missing operations. Previous C identifiers stay fixed.",
-                    {
-                        **base,
-                        "passages": packet(evidence),
-                        "missing": missing,
-                        "previous_operations": {
-                            f"C{i}": op.model_dump()
-                            for i, op in enumerate(operations, 1)
-                        },
-                    },
-                    arithmetic_tools.Plan,
-                    1000,
-                    ask,
+            omission_math = bool(
+                (
+                    revised
+                    and revised.requires_calculation
+                    or plan.requires_calculation
+                    and not calculations
                 )
-                operations = [*operations, *extra_math.operations]
-                calculations, math_errors = arithmetic_tools.compile_plan(
-                    operations, packet(evidence), task.rule
-                )
-                ctx = {
-                    **ctx,
-                    "calculations": calculations,
-                    "calculation_errors": math_errors,
-                }
+                and any(omission_repairs.values())
+            )
+        elif review.unsupported_claims or any(
+            c.grade != "direct" for c in review.checks
+        ):
+            recover_evidence(
+                review, needs, task, evidence, candidates, [*jobs, *extra], discover
+            )
+        math_targets, operand_packet = reviewed_math(
+            review, needs, evidence, task.cutoff
+        )
+        if omission_math or (math_targets and operand_packet):
+            math_context = {
+                **task.public(),
+                "needs": base["needs"]
+                if omission_math
+                else {k: base["needs"][k] for k in math_targets},
+                "passages": packet(evidence) if omission_math else operand_packet,
+                "previous_operations": {
+                    f"C{i}": op.model_dump() for i, op in enumerate(operations, 1)
+                },
+            }
+            if omission_math:
+                math_context["missing"] = missing
+            if math_targets:
+                math_context["requested_comparisons"] = math_targets
+            extra_math = request(
+                "research.arithmetic_repair",
+                research_model,
+                arithmetic_tools.INSTRUCTIONS
+                + " Append only missing operations. Previous C identifiers stay fixed. If a source already prints the answer or any required operand is missing, return no operation for that measure.",
+                math_context,
+                arithmetic_tools.Plan,
+                1000,
+                ask,
+            )
+            operations = [*operations, *extra_math.operations]
+            calculations, math_errors = arithmetic_tools.compile_plan(
+                operations, packet(evidence), task.rule
+            )
+            ctx = {
+                **ctx,
+                "calculations": calculations,
+                "calculation_errors": math_errors,
+            }
         patch = request(
             "lead.revise",
             MODEL,
