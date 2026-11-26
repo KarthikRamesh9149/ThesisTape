@@ -15,6 +15,48 @@ def route(text, *anchors, cutoff="2023-11-02", paraphrase="What needs explaining
 
 
 class ConsequenceTests(unittest.TestCase):
+    def test_nominal_projection_and_causal_basis_stay_separate(self):
+        q = "Given last month's unit sales, what is the projected effect of a possible rail stoppage on inventory turnover and rental income?"
+        self.assertEqual(
+            route(q, q, "last month's unit sales", "rail stoppage"),
+            {"R1": "inventory turnover and rental income"},
+        )
+        q = "How should a downward revision to the outlook affect the company's ability to fund dividends?"
+        self.assertEqual(
+            route(q, q, "downward revision"),
+            {"R1": "the company's ability to fund dividends"},
+        )
+        q = "How might a new tenant offset the financial impact of the previously announced warehouse closure?"
+        self.assertIn("offset the financial impact", route(q, q)["R1"])
+
+    def test_observed_and_attributed_forecasts_stay_in_the_historical_answer(self):
+        for q in (
+            "What is the projected growth according to the original guidance?",
+            "How will margins change according to the bank?",
+            "According to the bank, what is the projected impact of floods on insured losses?",
+            "What potential risks did the issuer disclose in its annual report?",
+            "What impact did management report on its long-term margins?",
+            "Does the ownership change suggest a view consistent with the current earnings trajectory?",
+            "How do prior price target revisions reflect the share price ahead of the vote?",
+        ):
+            with self.subTest(q=q):
+                self.assertEqual(route(q, q), {})
+        q = "According to management, what is the projected margin, and how will higher rent affect liquidity?"
+        self.assertEqual(route(q, q, "projected margin"), {"R1": "liquidity"})
+        q = "As reported by the bank, demand fell. What is the projected impact of a strike on unit margins?"
+        self.assertEqual(route(q, q), {"R1": "unit margins"})
+        q = "How could the proposed levy affect imports and employment according to the trade ministry's analysis?"
+        self.assertEqual(route(q, q), {"R1": "imports and employment"})
+
+    def test_exposure_and_same_year_horizon_respect_the_cutoff(self):
+        q = "How do shipping restrictions influence exchange rates through year-end 2025?"
+        self.assertIn("exchange rates", route(q, q, cutoff="2025-10-15")["R1"])
+        self.assertEqual(route(q, q, cutoff="2025-12-31"), {})
+        q = "To what extent do cancellations threaten capacity and cash flow?"
+        self.assertIn("threaten capacity and cash flow", route(q, q)["R1"])
+        q = "What were the factors behind the potential reopening as reported by management?"
+        self.assertEqual(route(q, q), {})
+
     def test_likelihood_can_precede_the_verb_and_passive_targets_precede_the_cause(
         self,
     ):
