@@ -5,6 +5,7 @@ import io
 import json
 import math
 import re
+import time
 import unicodedata
 from collections import Counter
 from dataclasses import dataclass, field, fields, replace
@@ -19,7 +20,7 @@ from pypdf import PdfReader
 
 from scripts.focused_archive import check_source, terms
 from scripts.run_checkpoint import publish
-from scripts.temporal_web import NoRedirect, wait_for_service
+from scripts.temporal_web import DELAYS, NEXT, RATE_LOCK, NoRedirect
 
 from . import release_tables
 from .filing_pages import (
@@ -89,7 +90,12 @@ def publisher_bytes(url, *, max_bytes=18_000_000, accept="application/pdf"):
     """Read a caller-approved edition without redirection, within its byte limit."""
     host = urlsplit(url).hostname
     if host in {"www.sec.gov", "data.sec.gov"}:
-        wait_for_service(host)
+        # Share the host schedule with the registered V1 archive reader.
+        with RATE_LOCK:
+            now = time.monotonic()
+            slot = max(now, NEXT.get(host, now))
+            NEXT[host] = slot + DELAYS[host]
+        time.sleep(max(0, slot - now))
     request = Request(
         url,
         headers={
