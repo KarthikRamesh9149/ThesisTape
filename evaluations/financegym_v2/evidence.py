@@ -495,6 +495,11 @@ def find_primary(initial, candidates, question, cutoff, *, chars=3600):
             if len(p.text) <= chars and p not in initial.values():
                 history.append(p)
                 chars -= len(p.text)
+    if federal_register.search_term(question):
+        for p in federal_register.scoped_duties(candidates, question, end, chars):
+            if p not in initial.values():
+                history.append(p)
+                chars -= len(p.text)
     angles = financial_angles(question)
     publishers = [
         p

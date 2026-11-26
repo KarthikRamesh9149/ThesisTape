@@ -560,4 +560,21 @@ class PublicGateway:
                     },
                 }
             )
+        if jobs and federal_register.search_term(self.task.question):
+            verified, problems = federal_register.archived_documents(
+                passages,
+                self.task.question,
+                cutoff,
+                self.directory,
+                self.publisher_http,
+            )
+            known = set(passages)
+            passages.extend(p for p in verified if p not in known)
+            self.health.append(
+                {
+                    "source": "Federal Register archived notice links",
+                    "direct_editions": len({p.edition for p in verified}),
+                    "failures": problems,
+                }
+            )
         return passages

@@ -2,6 +2,7 @@
 
 import json
 import re
+from dataclasses import replace
 from datetime import timedelta
 from http.client import HTTPException
 from io import BytesIO
@@ -14,7 +15,7 @@ from scripts.disney_hulu_case import CaseError, read_saved_file
 from scripts.run_checkpoint import publish
 from scripts.sol_baseline import json_bytes
 
-from .evidence import clean, day, digest, pdf_passages
+from .evidence import clean, day, digest, pdf_passages, tokens
 
 INDEX = "https://www.federalregister.gov/api/v1/documents.json"
 NUMBER = re.compile(r"(?:\d{4}-\d{4,6}|[A-Z]\d{1,3}-\d+)")
@@ -86,6 +87,68 @@ def passages(raw, published, number, cutoff):
     return pdf_passages(edition, raw)
 
 
+ARCHIVED_DOCUMENT = re.compile(
+    r"https://web\.archive\.org/web/(?P<stamp>\d{14})/"
+    r"https?://(?:www\.)?federalregister\.gov/documents/"
+    r"(?P<year>\d{4})/(?P<month>\d{2})/(?P<day>\d{2})/"
+    r"(?P<number>[A-Za-z0-9-]+)(?:/[A-Za-z0-9-]+)?/?"
+)
+MAX_GPO_BYTES = 18_000_000
+
+
+def archived_documents(leads, question, cutoff, directory, pdf_http):
+    """Use a dated archive URL to identify a notice, then read the independently verified GPO original."""
+    end = day(cutoff)
+    wanted = tokens(question)
+    ranked = {}
+    for lead in leads:
+        if lead.kind != "wayback" or day(lead.available) > end:
+            continue
+        m = ARCHIVED_DOCUMENT.fullmatch(lead.edition)
+        if not m:
+            continue
+        published = "-".join(m[k] for k in ("year", "month", "day"))
+        number = m["number"]
+        try:
+            url = edition_url(published, number)
+            capture = m["stamp"][:8]
+            if capture != lead.available.replace("-", "") or day(published) > end:
+                continue
+        except ValueError:
+            continue
+        score = len(wanted & tokens(lead.title)) * 3 + len(wanted & tokens(lead.text))
+        key = (published, number, url)
+        ranked[key] = max(ranked.get(key, 0), score)
+    found, errors = [], {}
+    for (published, number, url), _ in sorted(
+        ranked.items(), key=lambda p: (-p[1], p[0])
+    )[:2]:
+        receipt = directory / f"federal-register-lead-{published}-{number}.json"
+        if receipt.exists():
+            saved = json.loads(read_saved_file(receipt))
+            checksum = saved.get("sha256", "")
+            if saved.get("url") != url or not re.fullmatch(r"[0-9a-f]{64}", checksum):
+                raise CaseError("Invalid archived Federal Register lead receipt")
+            raw = read_saved_file(directory / (checksum + ".pdf"))
+            if digest(raw) != checksum:
+                raise CaseError("Archived Federal Register original changed")
+            found.extend(passages(raw, published, number, cutoff))
+            continue
+        try:
+            raw = pdf_http(url, max_bytes=MAX_GPO_BYTES)
+            if len(raw) > MAX_GPO_BYTES:
+                raise ValueError("Oversized archived Federal Register original")
+            verified = passages(raw, published, number, cutoff)
+        except (OSError, HTTPException, ValueError, TypeError, PyPdfError) as exc:
+            errors[number] = getattr(exc, "code", type(exc).__name__)
+            continue
+        checksum = digest(raw)
+        publish(directory / (checksum + ".pdf"), raw)
+        publish(receipt, json_bytes({"url": url, "sha256": checksum}))
+        found.extend(verified)
+    return found, errors
+
+
 def search(question, cutoff, directory, index_http, pdf_http):
     term = search_term(question)
     if term is None:
@@ -142,7 +205,7 @@ def search(question, cutoff, directory, index_http, pdf_http):
             ):
                 continue
             seen.add(url)
-            raw = pdf_http(url, max_bytes=4_000_000)
+            raw = pdf_http(url, max_bytes=MAX_GPO_BYTES)
             excerpts = passages(raw, published, number, cutoff)
             if not excerpts:
                 continue
@@ -159,6 +222,147 @@ def search(question, cutoff, directory, index_http, pdf_http):
     if entries and not errors:
         publish(manifest, json_bytes({"source": source, "entries": entries}))
     return result, errors
+
+
+PRODUCT_RATE = re.compile(
+    r"\s*:\s*(?:increase|raise|maintain|reduce|lower|retain)(?:\s+the)?"
+    r"\s+(?:rate|duty|tariff)\s+(?:to|at|from)\s+\d+(?:\.\d+)?\s*(?:percent|%)"
+    r"(?:\s+(?:to\s+\d+(?:\.\d+)?\s*(?:percent|%)|in\s+20\d{2})){0,2}",
+    re.IGNORECASE,
+)
+TARIFF_CELL = re.compile(r"\b\d{4}\.\d{2}\.\d{2}\b")
+CELL_RATE_YEAR = re.compile(r"\b\d+(?:\.\d+)?%\s+20\d{2}\b")
+EFFECTIVE = re.compile(
+    r"\b(?:increases?|changes?|modifications?|duties|rates?|tariffs?)\s+in\s+20\d{2}"
+    r"(?:\s+and\s+20\d{2})?\s+(?:shall |will |would |should )?be effective\s+(?:on\s+)?"
+    r"[A-Z][a-z]+\s+\d{1,2}\b(?:,?\s+20\d{2}|\s+of the corresponding year)?",
+    re.IGNORECASE,
+)
+
+
+COMMENT_INVITATION = re.compile(
+    r"\b(?:interested (?:persons|parties) are invited to comment on|"
+    r"(?:seeks?|requests?|invites?) (?:public )?comments? on the following)\s*:",
+    re.IGNORECASE,
+)
+
+
+def comment_topics(eligible, editions, limit):
+    """Keep the printed invitation and its qualified topics together within the relevant notice."""
+    examples = set()
+    for p in eligible:
+        if p.edition not in editions:
+            continue
+        # The source-validated plain reading order retains qualifiers preceding each bullet.
+        view = p.page_views[0] if p.page_views else p.text
+        for m in COMMENT_INVITATION.finditer(view):
+            prior = view[max(0, m.start() - 350) : m.start()]
+            if not re.search(r"\btariff|\bimport dut|\bduties", prior, re.IGNORECASE):
+                continue
+            context = list(re.finditer(r"\bWith respect to\b", prior, re.IGNORECASE))
+            start = (
+                m.start() - len(prior) + context[-1].start() if context else m.start()
+            )
+            following = view[m.end() :]
+            new_topic = re.search(
+                r"(?<=\.)\s+(?:With respect to the (?:exclusion|exemption) process|"
+                r"[A-Z]\. [A-Z][a-z]|BILLING CODE)\b",
+                following,
+            )
+            end = m.end() + (new_topic.start() if new_topic else len(following))
+            text = view[start : min(end, start + min(1550, limit))]
+            # Preserve whole topics, without cutting off a limitation mid-sentence.
+            if not text.endswith("."):
+                boundaries = list(
+                    re.finditer(r"[.]\s+(?:(?:[D•●]|[-–])\s+|With respect to)", text)
+                )
+                if not boundaries:
+                    continue
+                text = text[: boundaries[-1].start() + 1]
+            if len(text) >= 90:
+                examples.add(replace(p, text=text))
+    return (
+        max(examples, key=lambda p: (len(p.text), p.available, p.url, p.text))
+        if examples
+        else None
+    )
+
+
+def scoped_duties(pool, question, cutoff, chars):
+    """Bind the product to its own directive or printed HTS row, and the row year to its schedule."""
+    wanted = {m[0].casefold().rstrip("s") for m in SUBJECT.finditer(question)}
+    wanted -= {"china", "united state", "canada", "iran", "mexico", "russia"}
+    if not wanted:
+        return []
+    groups = {}
+    eligible = []
+    for p in pool:
+        if (
+            p.kind != "publisher_pdf"
+            or day(p.available) > cutoff
+            or not p.edition.startswith("https://www.govinfo.gov/content/pkg/FR-")
+        ):
+            continue
+        eligible.append(p)
+        for subject in SUBJECT.finditer(p.text):
+            if subject[0].casefold().rstrip("s") not in wanted:
+                continue
+            tail = p.text[subject.end() : subject.end() + 220]
+            directive = PRODUCT_RATE.match(tail)
+            row = CELL_RATE_YEAR.search(tail)
+            if directive:
+                kind, end = "directive", directive.end()
+            elif (
+                row
+                and len(TARIFF_CELL.findall(tail[: row.start()])) == 1
+                and not SUBJECT.search(tail[: row.start()])
+                and "%" not in tail[: row.start()]
+            ):
+                kind, end = "row", row.end()
+            else:
+                continue
+            text = p.text[subject.start() : subject.end() + end]
+            excerpt = replace(p, text=text)
+            key = (p.available, p.edition, -len(text), p.locator)
+            if kind not in groups or key > groups[kind][0]:
+                groups[kind] = (key, excerpt)
+    chosen = []
+    for kind in ("directive", "row"):
+        if kind in groups:
+            p = groups[kind][1]
+            if len(p.text) <= chars:
+                chosen.append(p)
+                chars -= len(p.text)
+    if chosen and re.search(
+        r"\b(?:when|effective|takes? effect|start date)\b", question, re.IGNORECASE
+    ):
+        editions = {p.edition for p in chosen}
+        years = set(re.findall(r"\b20\d{2}\b", " ".join(p.text for p in chosen)))
+        candidates = set()
+        for p in eligible:
+            if p.edition not in editions:
+                continue
+            for match in EFFECTIVE.finditer(p.text):
+                if years & set(re.findall(r"\b20\d{2}\b", match[0])):
+                    candidates.add(replace(p, text=match[0]))
+        if candidates:
+            p = max(
+                candidates,
+                key=lambda x: (
+                    x.text.rstrip().endswith("corresponding year"),
+                    -len(x.text),
+                    x.text,
+                    x.url,
+                ),
+            )
+            if len(p.text) <= chars:
+                chosen.append(p)
+                chars -= len(p.text)
+    if chosen and re.search(r"\bcomments?\b", question, re.IGNORECASE):
+        topics = comment_topics(eligible, {p.edition for p in chosen}, chars)
+        if topics is not None:
+            chosen.append(topics)
+    return chosen
 
 
 def duty_evidence(pool, question, cutoff, chars):
