@@ -1,0 +1,830 @@
+{
+  "after": {
+    "ambiguous_questions": 8,
+    "ambiguous_routed": 1,
+    "as_of_questions": 13,
+    "as_of_routed": 2,
+    "fully_covered_projected": 17,
+    "historical_spans": 73,
+    "historical_spans_forwarded": 6,
+    "projected_questions": 27,
+    "targets": 50,
+    "targets_covered": 34
+  },
+  "before": {
+    "ambiguous_questions": 8,
+    "ambiguous_routed": 1,
+    "as_of_questions": 13,
+    "as_of_routed": 1,
+    "fully_covered_projected": 18,
+    "historical_spans": 73,
+    "historical_spans_forwarded": 5,
+    "projected_questions": 27,
+    "targets": 50,
+    "targets_covered": 36
+  },
+  "candidate_routes_sha256": "030f19e01fe7efcf774bceb3eafaabeb945766a108591e1089eecf0b52216c8e",
+  "cases": {
+    "69f904b728538874c086dae2": {
+      "after": {
+        "label": "projected",
+        "missed": [],
+        "past_in_forecast": [
+          "August guidance reduction to 3%"
+        ],
+        "routed": true
+      },
+      "before": {
+        "label": "projected",
+        "missed": [],
+        "past_in_forecast": [
+          "August guidance reduction to 3%"
+        ],
+        "routed": true
+      }
+    },
+    "69f904b728538874c086daeb": {
+      "after": {
+        "label": "as_of",
+        "missed": [],
+        "past_in_forecast": [],
+        "routed": false
+      },
+      "before": {
+        "label": "as_of",
+        "missed": [],
+        "past_in_forecast": [],
+        "routed": false
+      }
+    },
+    "69f904b728538874c086daf5": {
+      "after": {
+        "label": "as_of",
+        "missed": [],
+        "past_in_forecast": [],
+        "routed": false
+      },
+      "before": {
+        "label": "as_of",
+        "missed": [],
+        "past_in_forecast": [],
+        "routed": false
+      }
+    },
+    "69f904b728538874c086dafc": {
+      "after": {
+        "label": "projected",
+        "missed": [
+          "resource allocation relative to the VAX-31 program"
+        ],
+        "past_in_forecast": [],
+        "routed": true
+      },
+      "before": {
+        "label": "projected",
+        "missed": [
+          "resource allocation relative to the VAX-31 program"
+        ],
+        "past_in_forecast": [],
+        "routed": true
+      }
+    },
+    "69f904b728538874c086db0e": {
+      "after": {
+        "label": "projected",
+        "missed": [],
+        "past_in_forecast": [],
+        "routed": true
+      },
+      "before": {
+        "label": "projected",
+        "missed": [],
+        "past_in_forecast": [],
+        "routed": true
+      }
+    },
+    "69f904b728538874c086db13": {
+      "after": {
+        "label": "projected",
+        "missed": [],
+        "past_in_forecast": [],
+        "routed": true
+      },
+      "before": {
+        "label": "projected",
+        "missed": [],
+        "past_in_forecast": [],
+        "routed": true
+      }
+    },
+    "69f904b728538874c086db20": {
+      "after": {
+        "label": "projected",
+        "missed": [
+          "RBA’s terminal rate projections",
+          "timeline for achieving its 2-3% inflation target"
+        ],
+        "past_in_forecast": [],
+        "routed": false
+      },
+      "before": {
+        "label": "projected",
+        "missed": [
+          "RBA’s terminal rate projections",
+          "timeline for achieving its 2-3% inflation target"
+        ],
+        "past_in_forecast": [],
+        "routed": false
+      }
+    },
+    "69f904b728538874c086db2b": {
+      "after": {
+        "label": "projected",
+        "missed": [],
+        "past_in_forecast": [],
+        "routed": true
+      },
+      "before": {
+        "label": "projected",
+        "missed": [],
+        "past_in_forecast": [],
+        "routed": true
+      }
+    },
+    "69f904b728538874c086db35": {
+      "after": {
+        "label": "projected",
+        "missed": [
+          "narrow the gap in the AI data center market"
+        ],
+        "past_in_forecast": [],
+        "routed": true
+      },
+      "before": {
+        "label": "projected",
+        "missed": [
+          "narrow the gap in the AI data center market"
+        ],
+        "past_in_forecast": [],
+        "routed": true
+      }
+    },
+    "69f904b728538874c086db36": {
+      "after": {
+        "label": "projected",
+        "missed": [
+          "competitive positioning relative to Nvidia"
+        ],
+        "past_in_forecast": [],
+        "routed": true
+      },
+      "before": {
+        "label": "projected",
+        "missed": [
+          "competitive positioning relative to Nvidia"
+        ],
+        "past_in_forecast": [],
+        "routed": true
+      }
+    },
+    "6a03ef0efa21f81d852c0b02": {
+      "after": {
+        "label": "as_of",
+        "missed": [],
+        "past_in_forecast": [
+          "June 2025 rating adjustments and price target revisions"
+        ],
+        "routed": true
+      },
+      "before": {
+        "label": "as_of",
+        "missed": [],
+        "past_in_forecast": [
+          "June 2025 rating adjustments and price target revisions"
+        ],
+        "routed": true
+      }
+    },
+    "6a03ef0efa21f81d852c0b03": {
+      "after": {
+        "label": "projected",
+        "missed": [],
+        "past_in_forecast": [],
+        "routed": true
+      },
+      "before": {
+        "label": "projected",
+        "missed": [],
+        "past_in_forecast": [],
+        "routed": true
+      }
+    },
+    "6a03ef0efa21f81d852c0b04": {
+      "after": {
+        "label": "ambiguous",
+        "missed": [],
+        "past_in_forecast": [],
+        "routed": false
+      },
+      "before": {
+        "label": "ambiguous",
+        "missed": [],
+        "past_in_forecast": [],
+        "routed": false
+      }
+    },
+    "6a03ef0efa21f81d852c0b11": {
+      "after": {
+        "label": "projected",
+        "missed": [],
+        "past_in_forecast": [],
+        "routed": true
+      },
+      "before": {
+        "label": "projected",
+        "missed": [],
+        "past_in_forecast": [],
+        "routed": true
+      }
+    },
+    "6a03ef0efa21f81d852c0b1a": {
+      "after": {
+        "label": "projected",
+        "missed": [],
+        "past_in_forecast": [],
+        "routed": true
+      },
+      "before": {
+        "label": "projected",
+        "missed": [],
+        "past_in_forecast": [],
+        "routed": true
+      }
+    },
+    "6a03ef0efa21f81d852c0b25": {
+      "after": {
+        "label": "projected",
+        "missed": [],
+        "past_in_forecast": [
+          "integration of Marathon Oil"
+        ],
+        "routed": true
+      },
+      "before": {
+        "label": "projected",
+        "missed": [],
+        "past_in_forecast": [
+          "integration of Marathon Oil"
+        ],
+        "routed": true
+      }
+    },
+    "6a03ef0efa21f81d852c0b2c": {
+      "after": {
+        "label": "as_of",
+        "missed": [],
+        "past_in_forecast": [],
+        "routed": false
+      },
+      "before": {
+        "label": "as_of",
+        "missed": [],
+        "past_in_forecast": [],
+        "routed": false
+      }
+    },
+    "6a03ef0efa21f81d852c0b3b": {
+      "after": {
+        "label": "as_of",
+        "missed": [],
+        "past_in_forecast": [],
+        "routed": false
+      },
+      "before": {
+        "label": "as_of",
+        "missed": [],
+        "past_in_forecast": [],
+        "routed": false
+      }
+    },
+    "6a03ef0efa21f81d852c0b41": {
+      "after": {
+        "label": "projected",
+        "missed": [],
+        "past_in_forecast": [
+          "recent wildfire liabilities in California"
+        ],
+        "routed": true
+      },
+      "before": {
+        "label": "projected",
+        "missed": [],
+        "past_in_forecast": [
+          "recent wildfire liabilities in California"
+        ],
+        "routed": true
+      }
+    },
+    "6a03ef0efa21f81d852c0b4b": {
+      "after": {
+        "label": "ambiguous",
+        "missed": [],
+        "past_in_forecast": [],
+        "routed": true
+      },
+      "before": {
+        "label": "ambiguous",
+        "missed": [],
+        "past_in_forecast": [],
+        "routed": true
+      }
+    },
+    "6a03ef0efa21f81d852c0b57": {
+      "after": {
+        "label": "ambiguous",
+        "missed": [],
+        "past_in_forecast": [],
+        "routed": false
+      },
+      "before": {
+        "label": "ambiguous",
+        "missed": [],
+        "past_in_forecast": [],
+        "routed": false
+      }
+    },
+    "6a03ef0efa21f81d852c0b5a": {
+      "after": {
+        "label": "projected",
+        "missed": [],
+        "past_in_forecast": [],
+        "routed": true
+      },
+      "before": {
+        "label": "projected",
+        "missed": [],
+        "past_in_forecast": [],
+        "routed": true
+      }
+    },
+    "6a03ef0efa21f81d852c0b62": {
+      "after": {
+        "label": "projected",
+        "missed": [
+          "revenue outlook",
+          "strategic positioning for industrial infrastructure providers GE Vernova and Comfort Systems through 2026"
+        ],
+        "past_in_forecast": [],
+        "routed": false
+      },
+      "before": {
+        "label": "projected",
+        "missed": [],
+        "past_in_forecast": [
+          "as projected by the IEA and IDC"
+        ],
+        "routed": true
+      }
+    },
+    "6a03ef0efa21f81d852c0b63": {
+      "after": {
+        "label": "as_of",
+        "missed": [],
+        "past_in_forecast": [],
+        "routed": false
+      },
+      "before": {
+        "label": "as_of",
+        "missed": [],
+        "past_in_forecast": [],
+        "routed": false
+      }
+    },
+    "6a03ef0efa21f81d852c0b66": {
+      "after": {
+        "label": "as_of",
+        "missed": [],
+        "past_in_forecast": [],
+        "routed": false
+      },
+      "before": {
+        "label": "as_of",
+        "missed": [],
+        "past_in_forecast": [],
+        "routed": false
+      }
+    },
+    "6a03ef0efa21f81d852c0b6b": {
+      "after": {
+        "label": "projected",
+        "missed": [
+          "achieve its projected $1.00 non-GAAP EPS",
+          "primary risks to this growth trajectory"
+        ],
+        "past_in_forecast": [],
+        "routed": false
+      },
+      "before": {
+        "label": "projected",
+        "missed": [
+          "achieve its projected $1.00 non-GAAP EPS",
+          "primary risks to this growth trajectory"
+        ],
+        "past_in_forecast": [],
+        "routed": false
+      }
+    },
+    "6a03ef0efa21f81d852c0b75": {
+      "after": {
+        "label": "as_of",
+        "missed": [],
+        "past_in_forecast": [],
+        "routed": false
+      },
+      "before": {
+        "label": "as_of",
+        "missed": [],
+        "past_in_forecast": [],
+        "routed": false
+      }
+    },
+    "6a03ef0efa21f81d852c0b84": {
+      "after": {
+        "label": "projected",
+        "missed": [
+          "macroeconomic conditions",
+          "transition to a negative interest rate policy before the end of 2025"
+        ],
+        "past_in_forecast": [],
+        "routed": false
+      },
+      "before": {
+        "label": "projected",
+        "missed": [
+          "macroeconomic conditions",
+          "transition to a negative interest rate policy before the end of 2025"
+        ],
+        "past_in_forecast": [],
+        "routed": false
+      }
+    },
+    "6a03ef0efa21f81d852c0b87": {
+      "after": {
+        "label": "projected",
+        "missed": [
+          "risk-reward assessment for Biohaven (BHVN)"
+        ],
+        "past_in_forecast": [],
+        "routed": false
+      },
+      "before": {
+        "label": "projected",
+        "missed": [
+          "risk-reward assessment for Biohaven (BHVN)"
+        ],
+        "past_in_forecast": [],
+        "routed": false
+      }
+    },
+    "6a03ef0efa21f81d852c0b8c": {
+      "after": {
+        "label": "projected",
+        "missed": [],
+        "past_in_forecast": [],
+        "routed": true
+      },
+      "before": {
+        "label": "projected",
+        "missed": [],
+        "past_in_forecast": [],
+        "routed": true
+      }
+    },
+    "6a03ef0efa21f81d852c0b95": {
+      "after": {
+        "label": "projected",
+        "missed": [],
+        "past_in_forecast": [],
+        "routed": true
+      },
+      "before": {
+        "label": "projected",
+        "missed": [],
+        "past_in_forecast": [],
+        "routed": true
+      }
+    },
+    "6a03ef0efa21f81d852c0b96": {
+      "after": {
+        "label": "ambiguous",
+        "missed": [],
+        "past_in_forecast": [],
+        "routed": false
+      },
+      "before": {
+        "label": "ambiguous",
+        "missed": [],
+        "past_in_forecast": [],
+        "routed": false
+      }
+    },
+    "6a03ef0efa21f81d852c0bae": {
+      "after": {
+        "label": "projected",
+        "missed": [],
+        "past_in_forecast": [],
+        "routed": true
+      },
+      "before": {
+        "label": "projected",
+        "missed": [],
+        "past_in_forecast": [],
+        "routed": true
+      }
+    },
+    "6a03ef0efa21f81d852c0baf": {
+      "after": {
+        "label": "as_of",
+        "missed": [],
+        "past_in_forecast": [],
+        "routed": false
+      },
+      "before": {
+        "label": "as_of",
+        "missed": [],
+        "past_in_forecast": [],
+        "routed": false
+      }
+    },
+    "6a04cfe2a3882eb36cfc92e1": {
+      "after": {
+        "label": "projected",
+        "missed": [
+          "aerospace segment earnings",
+          "joint-venture valuation for Lockheed Martin and Boeing through 2026"
+        ],
+        "past_in_forecast": [],
+        "routed": true
+      },
+      "before": {
+        "label": "projected",
+        "missed": [
+          "aerospace segment earnings",
+          "joint-venture valuation for Lockheed Martin and Boeing through 2026"
+        ],
+        "past_in_forecast": [],
+        "routed": true
+      }
+    },
+    "6a04cfe2a3882eb36cfc92e6": {
+      "after": {
+        "label": "as_of",
+        "missed": [],
+        "past_in_forecast": [],
+        "routed": false
+      },
+      "before": {
+        "label": "as_of",
+        "missed": [],
+        "past_in_forecast": [],
+        "routed": false
+      }
+    },
+    "6a04cfe2a3882eb36cfc92e9": {
+      "after": {
+        "label": "as_of",
+        "missed": [],
+        "past_in_forecast": [
+          "macroeconomic projections regarding tariff-driven price inflation and labor market resilience",
+          "Tourism Economics' sector-specific growth forecasts"
+        ],
+        "routed": true
+      },
+      "before": {
+        "label": "as_of",
+        "missed": [],
+        "past_in_forecast": [],
+        "routed": false
+      }
+    },
+    "6a04cfe2a3882eb36cfc92f8": {
+      "after": {
+        "label": "projected",
+        "missed": [],
+        "past_in_forecast": [],
+        "routed": true
+      },
+      "before": {
+        "label": "projected",
+        "missed": [],
+        "past_in_forecast": [],
+        "routed": true
+      }
+    },
+    "6a04cfe2a3882eb36cfc9311": {
+      "after": {
+        "label": "ambiguous",
+        "missed": [],
+        "past_in_forecast": [],
+        "routed": false
+      },
+      "before": {
+        "label": "ambiguous",
+        "missed": [],
+        "past_in_forecast": [],
+        "routed": false
+      }
+    },
+    "6a04cfe2a3882eb36cfc931a": {
+      "after": {
+        "label": "as_of",
+        "missed": [],
+        "past_in_forecast": [],
+        "routed": false
+      },
+      "before": {
+        "label": "as_of",
+        "missed": [],
+        "past_in_forecast": [],
+        "routed": false
+      }
+    },
+    "6a04cfe2a3882eb36cfc932f": {
+      "after": {
+        "label": "projected",
+        "missed": [
+          "overall margin stability",
+          "competitive positioning in the offshore energy transition through the second half of 2025"
+        ],
+        "past_in_forecast": [],
+        "routed": false
+      },
+      "before": {
+        "label": "projected",
+        "missed": [
+          "overall margin stability",
+          "competitive positioning in the offshore energy transition through the second half of 2025"
+        ],
+        "past_in_forecast": [],
+        "routed": false
+      }
+    },
+    "6a04cfe2a3882eb36cfc933c": {
+      "after": {
+        "label": "projected",
+        "missed": [],
+        "past_in_forecast": [],
+        "routed": true
+      },
+      "before": {
+        "label": "projected",
+        "missed": [],
+        "past_in_forecast": [],
+        "routed": true
+      }
+    },
+    "6a04cfe2a3882eb36cfc9365": {
+      "after": {
+        "label": "ambiguous",
+        "missed": [],
+        "past_in_forecast": [],
+        "routed": false
+      },
+      "before": {
+        "label": "ambiguous",
+        "missed": [],
+        "past_in_forecast": [],
+        "routed": false
+      }
+    },
+    "6a04cfe2a3882eb36cfc9369": {
+      "after": {
+        "label": "as_of",
+        "missed": [],
+        "past_in_forecast": [],
+        "routed": false
+      },
+      "before": {
+        "label": "as_of",
+        "missed": [],
+        "past_in_forecast": [],
+        "routed": false
+      }
+    },
+    "6a04cfe2a3882eb36cfc936c": {
+      "after": {
+        "label": "projected",
+        "missed": [],
+        "past_in_forecast": [],
+        "routed": true
+      },
+      "before": {
+        "label": "projected",
+        "missed": [],
+        "past_in_forecast": [],
+        "routed": true
+      }
+    },
+    "6a04cfe2a3882eb36cfc9374": {
+      "after": {
+        "label": "ambiguous",
+        "missed": [],
+        "past_in_forecast": [],
+        "routed": false
+      },
+      "before": {
+        "label": "ambiguous",
+        "missed": [],
+        "past_in_forecast": [],
+        "routed": false
+      }
+    },
+    "6a04cfe2a3882eb36cfc937b": {
+      "after": {
+        "label": "ambiguous",
+        "missed": [],
+        "past_in_forecast": [],
+        "routed": false
+      },
+      "before": {
+        "label": "ambiguous",
+        "missed": [],
+        "past_in_forecast": [],
+        "routed": false
+      }
+    },
+    "6a04cfe2a3882eb36cfc9385": {
+      "after": {
+        "label": "projected",
+        "missed": [],
+        "past_in_forecast": [],
+        "routed": true
+      },
+      "before": {
+        "label": "projected",
+        "missed": [],
+        "past_in_forecast": [],
+        "routed": true
+      }
+    }
+  },
+  "changed": [
+    "6a04cfe2a3882eb36cfc92e9",
+    "6a03ef0efa21f81d852c0b62"
+  ],
+  "comparator_sha256": "f228653deb160995c5b6b8f7bcba25ec893724ee88ed8dba22b3da56543fa48c",
+  "development": {
+    "previous_64": {
+      "after": {
+        "ambiguous_questions": 5,
+        "ambiguous_routed": 0,
+        "as_of_questions": 16,
+        "as_of_routed": 0,
+        "fully_covered_projected": 43,
+        "historical_phrases": 64,
+        "historical_phrases_forwarded": 0,
+        "projected_questions": 43,
+        "targets": 65,
+        "targets_covered": 65
+      },
+      "before": {
+        "ambiguous_questions": 5,
+        "ambiguous_routed": 0,
+        "as_of_questions": 16,
+        "as_of_routed": 1,
+        "fully_covered_projected": 28,
+        "historical_phrases": 64,
+        "historical_phrases_forwarded": 3,
+        "projected_questions": 43,
+        "targets": 65,
+        "targets_covered": 43
+      }
+    },
+    "sealed_24_plans": {
+      "after": {
+        "ambiguous_routed": 0,
+        "ambiguous_total": 5,
+        "as_of_routed": 0,
+        "as_of_total": 9,
+        "projected_routed": 10,
+        "projected_total": 10,
+        "targets": 15,
+        "targets_covered": 15
+      },
+      "before": {
+        "ambiguous_routed": 0,
+        "ambiguous_total": 5,
+        "as_of_routed": 0,
+        "as_of_total": 9,
+        "projected_routed": 10,
+        "projected_total": 10,
+        "targets": 15,
+        "targets_covered": 15
+      }
+    }
+  },
+  "labels_sha256": "4c182f0b9d91a66296c066b5a7af42e0d2652899dcf161c78a50758fb52b64d0",
+  "new_provider_calls": 0,
+  "passes_scope_check": false,
+  "scope": "Question-only routing on 48 reserved public prompts. The developer labeled the questions. The earlier 64 cases and 24 saved production plans are development checks. No finished report was generated or graded."
+}
