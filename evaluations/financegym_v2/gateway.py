@@ -29,6 +29,7 @@ from . import (
     ownership,
     policy_documents,
     publisher_search,
+    statcan_accounts,
 )
 from .evidence import (
     archived_passages,
@@ -188,6 +189,7 @@ class PublicGateway:
         self.health = []
         self.publisher_attempts = {}
         self.blocked_publishers = {}
+        self.accounts_result = None
 
     def _archive_search(self, job, cutoff):
         options = {
@@ -407,6 +409,62 @@ class PublicGateway:
             )
         return pdf_passages(row, raw)
 
+    def _accounts(self, cutoff):
+        if self.accounts_result is not None:
+            return self.accounts_result
+        passages, failures = [], {}
+        for period, urls in statcan_accounts.release_groups(
+            self.task.question, day(cutoff)
+        ):
+            manifest = (
+                self.directory
+                / f"statcan-accounts-{period[0]}-Q{period[1]}-{cutoff}.json"
+            )
+            if manifest.is_file():
+                row = json.loads(manifest.read_bytes())
+                if row["url"] not in urls:
+                    raise ValueError(
+                        "Saved national accounts URL differs from the dated series"
+                    )
+                saved = self._saved_pdf(row, cutoff)
+                if statcan_accounts.cover_period(saved) != period:
+                    raise ValueError(
+                        "Saved national accounts cover differs from requested quarter"
+                    )
+                passages.extend(statcan_accounts.search_passages(saved))
+                continue
+            for url in urls:
+                row = direct_edition(url, cutoff)
+                try:
+                    raw = self.publisher_http(url, max_bytes=3_000_000)
+                    row["sha256"] = digest(raw)
+                    pages = pdf_passages(row, raw)
+                    if statcan_accounts.cover_period(pages) != period:
+                        continue
+                except (
+                    OSError,
+                    HTTPException,
+                    ValueError,
+                    RuntimeError,
+                    PyPdfError,
+                ) as exc:
+                    reason = getattr(exc, "code", type(exc).__name__)
+                    if reason not in (404, 410):
+                        failures[url] = reason
+                    if reason in (403, 429) or isinstance(
+                        exc, (TimeoutError, ConnectionError)
+                    ):
+                        self.accounts_result = passages, failures
+                        return self.accounts_result
+                    continue
+                publish(self.directory / (row["sha256"] + ".pdf"), raw)
+                publish(manifest, json_bytes(row))
+                self.publisher_attempts[url] = row
+                passages.extend(statcan_accounts.search_passages(pages))
+                break
+        self.accounts_result = passages, failures
+        return self.accounts_result
+
     def _policy_history(self, current, cutoff):
         if current in self.policy_cache:
             return self.policy_cache[current]
@@ -545,6 +603,16 @@ class PublicGateway:
         if self.library is None:
             self.library = local_passages(cutoff, self.cache)
         passages = list(self.library)
+        if jobs and statcan_accounts.relevant(self.task.question):
+            accounts, errors = self._accounts(cutoff)
+            passages.extend(accounts)
+            self.health.append(
+                {
+                    "source": "Statistics Canada quarterly expenditure accounts",
+                    "direct_editions": len({p.edition for p in accounts}),
+                    "failures": errors,
+                }
+            )
         if jobs and ownership.TOPIC.search(self.task.question):
             titles = tuple(dict.fromkeys(t for job in jobs for t in job.titles))
             try:

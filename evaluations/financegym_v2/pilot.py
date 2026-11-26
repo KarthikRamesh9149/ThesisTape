@@ -54,6 +54,7 @@ def registration():
             "forecasting.py",
             "policy_documents.py",
             "publisher_search.py",
+            "statcan_accounts.py",
             "issuer_releases.py",
             "ownership.py",
             "web_session.py",

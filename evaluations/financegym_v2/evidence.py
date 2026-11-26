@@ -22,7 +22,7 @@ from scripts.focused_archive import check_source, terms
 from scripts.run_checkpoint import publish
 from scripts.temporal_web import DELAYS, NEXT, RATE_LOCK, NoRedirect
 
-from . import release_tables
+from . import release_tables, statcan_accounts
 from .filing_pages import (
     INTENTS,
     disclosure_rows,
@@ -184,6 +184,11 @@ def pdf_page_passages(title, url, publisher, available, page_number, page, plain
         yield replace(base, text=text)
     for text in release_tables.table_sections(layout):
         yield replace(base, kind=release_tables.TABLE_KIND, text=text, page_views=())
+    if publisher == "Statistics Canada":
+        for text in statcan_accounts.demand_tables(layout):
+            yield replace(
+                base, kind=release_tables.TABLE_KIND, text=text, page_views=()
+            )
 
 
 def printed_date(d, text):
@@ -507,6 +512,13 @@ def find_primary(initial, candidates, question, cutoff, *, chars=3600):
     budget = chars
     end = day(cutoff)
     history = []
+    for p in statcan_accounts.selected(candidates, question, end, chars):
+        if not any(
+            p.edition == old.edition and p.locator == old.locator and p.text in old.text
+            for old in initial.values()
+        ):
+            history.append(p)
+            chars -= len(p.text)
     if ownership.TOPIC.search(question):
         # The gateway orders named owners and distinct filing actions first.
         for p in dict.fromkeys(candidates):
