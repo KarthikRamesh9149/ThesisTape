@@ -1,0 +1,17 @@
+cff-version: 1.2.0
+type: software
+message: "To cite ThesisTape in research, use the software citation below and identify the commit used in your methods."
+title: ThesisTape
+authors:
+  - given-names: Karthik
+    family-names: Ramesh
+repository-code: "https://github.com/KarthikRamesh9149/ThesisTape"
+abstract: >-
+  A research system for comparing single-analyst and multi-agent financial
+  investigations with a historical information cutoff, cited evidence,
+  recorded model usage and offline report replay.
+keywords:
+  - financial research
+  - multi-agent systems
+  - information retrieval
+  - reproducibility

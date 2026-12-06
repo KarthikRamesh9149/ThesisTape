@@ -1,41 +1,43 @@
 # ThesisTape
 
-**Point-in-time financial research with citations you can open.**
+**When does a team of AI analysts produce better financial research than a single analyst?**
 
-Give ThesisTape a financial question, an information cutoff and a spending limit. It searches dated source editions and returns a memo with cited evidence, an outlook, and a record of what the research cost.
+ThesisTape investigates that question using real filings, economic releases and archived web pages. Each investigation starts with a financial question, a cutoff date and a spending limit. The system returns a memo whose citations lead back to the evidence available at the time.
 
-[Review the FinanceGym submission](#financegym-submission) · [Read a submitted memo](docs/financegym-examples/intel-altera.md) · [Run the analyst desk](#run-the-analyst-desk) · [Replay all 400 reports](#verify-the-submission)
+[Research brief](docs/research-brief.md) · [Read a submitted memo](docs/financegym-examples/intel-altera.md) · [Replay the 400 reports](#verify-the-submission)
 
 ## FinanceGym submission
 
-ThesisTape submitted reports for all **400 questions** on **20 November 2026**. FinanceGym’s maintainers assign the official score and rank. [FinanceGym leaderboard](https://financegym.github.io/#leaderboard)
+FinanceGym’s maintainers reported the following scores for the **400 reports submitted on 20 November 2026**. The first score measures overall rubric performance. The other two distinguish what the reports established by the cutoff from how well they anticipated what followed.
 
-| Recorded result | Value |
-| --- | ---: |
-| Reports reproduced from the archived evidence | **400 / 400** |
-| Reports marked complete by ThesisTape | 127 |
-| Reports identifying gaps in the dated evidence | 273 |
-| Estimated model cost across benchmark attempts | USD 90.38 |
-| Average model cost per question | USD 0.2259 |
+| Overall | Pre-cutoff | Post-cutoff | Estimated model cost per question |
+| ---: | ---: | ---: | ---: |
+| **15.9** (±0.6 standard error) | **23.0** | **4.7** | **USD 0.2259** |
 
-The release counts come from ThesisTape’s own checks. The registered primary and recovery routes released 361 reports. Procedures documented during the run supplied 39 more. The audit includes all attempts and their costs. [Full results and limitations](evaluations/financegym/evaluation.md) · [Methodology PDF](evaluations/financegym/methodology.pdf) · [Download the submitted JSONL](https://raw.githubusercontent.com/KarthikRamesh9149/ThesisTape/6c04ea66823dbb2f94551c081cf69b936156d820/evaluations/financegym/results/answers.jsonl)
+The largest weakness was forward-looking analysis. All 400 reports can be replayed, and 120 lack a dedicated Outlook section. The full evaluation explains the grading source, release decisions and USD 90.38 in estimated model costs across benchmark attempts. [Results and limitations](evaluations/financegym/evaluation.md) · [Submitted reports (JSONL)](https://raw.githubusercontent.com/KarthikRamesh9149/ThesisTape/6c04ea66823dbb2f94551c081cf69b936156d820/evaluations/financegym/results/answers.jsonl)
 
 ### Read two submitted reports
 
-| Report | Cutoff | What to look for |
-| --- | --- | --- |
-| [Intel’s Altera divestiture](docs/financegym-examples/intel-altera.md) | 20 August 2025 | How the memo weighs the expected liquidity gain against the investment and customer commitments needed to compete in AI accelerators. |
-| [Canadian domestic demand](docs/financegym-examples/canadian-demand.md) | 17 June 2025 | How a qualified memo reasons from available evidence and identifies figures it could not substantiate by the cutoff. |
+| Report | What to inspect |
+| --- | --- |
+| [Intel’s Altera divestiture, 20 August 2025](docs/financegym-examples/intel-altera.md) | The memo distinguishes an agreed sale from cash received and explains what would have to happen for Intel’s competitive position to improve. |
+| [Canadian domestic demand, 17 June 2025](docs/financegym-examples/canadian-demand.md) | The memo cites a Statistics Canada tracker notice. Its missing retail and demand figures make it a useful example of how a dated citation can still leave a question unanswered. |
 
-Both Markdown files reproduce the submitted report text byte for byte. [Sample task IDs and hashes](docs/financegym-examples/README.md)
+Both are the original submitted texts. [Sample task IDs and hashes](docs/financegym-examples/README.md) · [Contemporary releases the Canada memo missed](docs/research-brief.md#where-the-system-missed-evidence)
+
+## What the agent comparison found
+
+On **24 matched financial events**, the single analyst scored **79.7%** on the local evaluation and released **24/24** reports. The multi-agent team scored **70.1%** and released **22/24**. Each received the same dated documents and a USD 0.30 ceiling per event. Both anticipated the correct direction in 7 of 16 forward-looking cases. The project selected the single analyst as its primary FinanceGym researcher and used other configurations for recovery. [Paired results and uncertainty](evaluations/paired/revisions/analyst_product/blind/evaluation.md) · [Selection rule](evaluations/financegym/selection.md)
+
+## How ThesisTape works
+
+Both the single analyst and the team request passages from an archive bound to the question’s cutoff. In the team, researchers look for supporting and contrary evidence, an analyst drafts the memo, and a reviewer checks material claims. The run records the source editions, calculations and model usage alongside the final text. [Dated retrieval](scripts/temporal_web.py) · [Research engine](scripts/research_desk_agent.py) · [Report verifier](evaluations/financegym/evidence.py)
 
 ## Run the analyst desk
 
-The desk opens with a saved memo on TSMC’s Arizona financing. Select a numbered citation to read the source passage alongside the memo. Use **Open original** to check the archived page and **Export .md** to download the report. The saved demo runs with zero model calls. [TSMC memo and evaluation](evaluations/open_research/tsmc/evaluation.md)
+The saved example opens a memo about proposed US financing for TSMC Arizona. Select a numbered citation to inspect the passage behind a figure, or export the memo as Markdown. Exploring this example uses zero model calls. [Read the TSMC case on GitHub](evaluations/open_research/tsmc/evaluation.md)
 
-<p align="center">
-  <img src="docs/media/analyst-desk.png" width="920" alt="ThesisTape’s analyst desk showing the saved TSMC Arizona memo, the cutoff and recorded cost, and a selected NIST source passage beside the report." />
-</p>
+![ThesisTape displaying the proposed TSMC grant and loans beside the dated government passage that supports those figures.](docs/media/analyst-desk.png)
 
 ```sh
 git clone https://github.com/KarthikRamesh9149/ThesisTape.git
@@ -45,19 +47,11 @@ python3.12 -m venv .venv
 .venv/bin/python -B -m scripts.analyst_desk --port 8765
 ```
 
-Open the desk at [127.0.0.1:8765](http://127.0.0.1:8765/). To start a live investigation, set `OPENAI_API_KEY` locally and choose **New research**. The [research guide](docs/research-guide.md#ask-a-historical-finance-question) explains the available research methods, spending limits and pause and resume controls.
-
-## How ThesisTape works
-
-1. **Bind the cutoff to retrieval.** Each search sends the question’s cutoff as `max_date`. The gateway checks the availability of an archived capture, revision or filing before returning it to the researcher.
-2. **Research and review.** The run can use a single analyst or a team with separate evidence, calculation and review roles. The team checks material claims against source passages and can flag unresolved gaps in the memo.
-3. **Save the evidence.** Reports retain citations, dated source references and measured model usage. Portable records let a reviewer replay the result offline.
-
-[Architecture and model costs](ThesisTape-Architecture.pdf) · [Research workflow diagram](ThesisTape-Architecture.png) · [How the FinanceGym candidate was selected](evaluations/financegym/selection.md)
+Open [the local desk](http://127.0.0.1:8765/). The [research guide](docs/research-guide.md#ask-a-historical-finance-question) covers live investigations and spending limits.
 
 ## Verify the submission
 
-From the repository root, install the dependencies as shown in the quickstart, then fetch the pinned public questions and run the verifier.
+From the repository root with the Python environment above, download the pinned questions once. The verification command then runs offline without an API key.
 
 ```sh
 mkdir -p runs
@@ -66,12 +60,14 @@ curl -fsSL 'https://raw.githubusercontent.com/google-research/google-research/c8
 .venv/bin/python -B -m evaluations.financegym.evidence verify runs/benchmark_400_public.jsonl
 ```
 
-The verifier checks the dataset fingerprint, replays the 400 submitted reports and reconciles sources, elapsed time and cost from the saved evidence. After the one-time download, the replay runs offline without an API key. GitHub Actions runs the FinanceGym tests and the same report replay. [GitHub verification runs](https://github.com/KarthikRamesh9149/ThesisTape/actions/workflows/verify.yml) · [Artifact manifest](evaluations/financegym/results/manifest.json) · [Search all 400 reports offline](evaluations/financegym/README.md#browse-the-reports-offline)
+A successful replay returns `"replayed_published_reports": 400` and the submission’s SHA-256. It checks the saved wording, dates, citations and recorded model usage. FinanceGym holds the grading rubrics. [Verification on GitHub Actions](https://github.com/KarthikRamesh9149/ThesisTape/actions/workflows/verify.yml) · [Artifact hashes](evaluations/financegym/results/manifest.json) · [Browse all reports offline](evaluations/financegym/README.md#browse-the-reports-offline)
 
-## Run the research team
+### Run the research team
 
-The research guide covers [live team runs and offline replay](docs/research-guide.md#run-the-research-team), [the single-Sol baseline](docs/research-guide.md#run-the-single-sol-baseline), and [the dated retrieval archive](docs/research-guide.md#search-the-point-in-time-archive). The [build plan](BUILD_PLAN.md) records the development milestones and evaluations.
+Follow the [team walkthrough](docs/research-guide.md#run-the-research-team) to replay how the filing and contrary-evidence researchers handled Disney’s Hulu acquisition. The [architecture plan](ThesisTape-Architecture.pdf) describes the roles and routing.
 
 ### Run the single-Sol baseline
 
-Use the [baseline replay commands](docs/research-guide.md#run-the-single-sol-baseline) to reproduce the saved Disney/Hulu memo without an API key.
+The [single-agent walkthrough](docs/research-guide.md#run-the-single-sol-baseline) reproduces the saved Disney memo. The [agent’s source manifest](cases/disney-hulu-2023-11-02/agent/manifest.json) identifies the SEC filing it could use on 2 November 2023.
+
+Maintained by [Karthik Ramesh](https://github.com/KarthikRamesh9149). [Cite the software](CITATION.cff)
