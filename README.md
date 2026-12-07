@@ -1,10 +1,8 @@
 # ThesisTape
 
-**When does a team of AI analysts produce better financial research than a single analyst?**
+ThesisTape produces financial research memos using information available on a chosen date. It searches company filings, economic releases and archived web pages. Readers can follow a claim to its source passage, inspect the model cost and replay the saved report.
 
-ThesisTape investigates that question using real filings, economic releases and archived web pages. Each investigation starts with a financial question, a cutoff date and a spending limit. The system returns a memo whose citations lead back to the evidence available at the time.
-
-[Research brief](docs/research-brief.md) · [Read a submitted memo](docs/financegym-examples/intel-altera.md) · [Replay the 400 reports](#verify-the-submission)
+[Project overview](docs/research-brief.md) · [Read a submitted memo](docs/financegym-examples/intel-altera.md) · [Replay the 400 reports](#verify-the-submission)
 
 ## FinanceGym submission
 

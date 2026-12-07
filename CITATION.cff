@@ -7,9 +7,9 @@ authors:
     family-names: Ramesh
 repository-code: "https://github.com/KarthikRamesh9149/ThesisTape"
 abstract: >-
-  A research system for comparing single-analyst and multi-agent financial
-  investigations with a historical information cutoff, cited evidence,
-  recorded model usage and offline report replay.
+  Software for financial research using evidence available on a chosen date.
+  Single-analyst and multi-agent workflows produce cited memos with recorded
+  model usage and offline replay.
 keywords:
   - financial research
   - multi-agent systems
