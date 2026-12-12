@@ -1,6 +1,7 @@
 """Portable verification of the sealed evidence. Never attempts a new run or opens operator data."""
 
 import json
+import re
 from collections import Counter
 from decimal import Decimal
 
@@ -51,15 +52,56 @@ def verify():
         "Broken closure",
     )
     separate = load("independent")["events"]
-    formal = read(ROOT.parents[1] / "pilot-cases.json")
+    formal = read(ROOT.parents[1] / "evaluator/cross_domain/questions.json")
+    older = read(ROOT.parents[1] / "pilot-cases.json")
     require(
         len(separate) == 6
         and all(sorted(v["order"]) == ["adaptive", "single"] for v in separate)
-        and len({v["question"] for v in separate + rules["events"] + formal}) == 19,
+        and len({v["question"] for v in separate + rules["events"] + formal + older})
+        == 23,
         "Study contamination",
     )
     a = load("audit")
     cases = a["attempts"]
+    notes = (P / "questions.jsonl").read_bytes().splitlines()
+    public = b"".join(
+        (
+            json.dumps(
+                {k: row[k] for k in ("task_id", "question", "cutoff")},
+                ensure_ascii=False,
+            )
+            + "\n"
+        ).encode()
+        for row in map(json.loads, notes)
+    )
+    require(
+        digest(public) == load("distribution")["dataset_sha256"], "Changed public tasks"
+    )
+    official = [json.loads(row)["question"] for row in public.splitlines()]
+    seen = {r["question"] for r in cases.values()}
+    require(len(official) == 400 and len(seen) == 9, "Changed original population")
+
+    def fragments(q):
+        tokens = re.findall(r"\w+", q.casefold())
+        return set(zip(tokens, tokens[1:], tokens[2:], strict=False))
+
+    reserved = [
+        fragments(q) for q in official + [v["question"] for v in formal + older]
+    ]
+    for v in rules["events"] + separate:
+        if v["wave"] == "A":
+            require(v["question"] in seen, "Unknown reproduction")
+        else:
+            require(v["question"] not in seen, "Recycled event")
+        candidate = fragments(v["question"])
+        require(
+            bool(candidate)
+            and all(
+                len(candidate & ref) / len(candidate | ref) < 0.20 for ref in reserved
+            ),
+            "Possible repeat requires review",
+        )
+        reserved.append(candidate)
     previous = read(P / "development.json")["attempts"]
     ledger = read(P / "quality-receipts.json")["rows"]
     require(
