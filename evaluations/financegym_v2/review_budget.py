@@ -1,8 +1,10 @@
 """Protect the primary independent review before its provider generation is dispatched."""
 
 from scripts.sol_baseline import PROJECT_ROOT
-from scripts.sol_provider import OpenAIResponses, project_key, reserve
+from scripts.sol_provider import project_key, reserve
 from scripts.team_meter import Meter
+
+from .dispatch_trace import MeteredResponses
 
 # The shortest of 47 confirmed usable reviews consumed 958 output tokens.
 # A separately metered 776-token review ended incomplete. This floor is an
@@ -17,7 +19,7 @@ class ReviewBudget:
 
     def _transport(self):
         if self.transport is None:
-            self.transport = OpenAIResponses(project_key(PROJECT_ROOT / ".env.local"))
+            self.transport = MeteredResponses(project_key(PROJECT_ROOT / ".env.local"))
         return self.transport
 
     def count(self, prompt):

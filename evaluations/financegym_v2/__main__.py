@@ -52,14 +52,16 @@ def main():
             fetch(rows=json.loads((ROOT / "evaluator/editions.json").read_bytes()))
         return
     if args.action == "funded-pilot":
-        from scripts.sol_provider import OpenAIResponses, project_key
+        from scripts.sol_provider import project_key
+
+        from .dispatch_trace import MeteredResponses
 
         obj = launch(
             args.confirmed_project_cap,
             args.confirmed_credits,
             args.authorized_pilot_usd,
             args.registration,
-            lambda: OpenAIResponses(project_key(ROOT.parents[1] / ".env.local")),
+            lambda: MeteredResponses(project_key(ROOT.parents[1] / ".env.local")),
             source_mode=args.source_mode,
         )
     else:

@@ -14,10 +14,10 @@ from scripts.research_team import check_configuration, new_record
 from scripts.run_checkpoint import own_run
 from scripts.sol_baseline import json_bytes
 from scripts.sol_provider import MODEL_RATES, BudgetExhausted
-from scripts.team_meter import Meter
 
 from . import checkpoint
 from .checkpoint import failed, finish
+from .dispatch_trace import Meter
 from .evidence import CACHE, ROOT, digest, local_passages
 from .web_session import WebSession
 from .workflow import ModelContractError, Task, first_request, research
@@ -54,6 +54,7 @@ def registration():
             "release_tables.py",
             "prompt_packet.py",
             "review_budget.py",
+            "dispatch_trace.py",
             "test_spend.py",
             "federal_register.py",
             "trade_fact_sheets.py",

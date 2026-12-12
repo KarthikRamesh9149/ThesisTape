@@ -17,10 +17,10 @@ from scripts.research_desk_agent import Search
 from scripts.research_team import new_record
 from scripts.run_checkpoint import own_run, publish
 from scripts.sol_baseline import json_bytes
-from scripts.team_meter import Meter
 
 from . import batch, checkpoint, pilot, test_spend
 from .__main__ import offline
+from .dispatch_trace import Meter
 from .evidence import ROOT, digest
 
 PER_CASE = Decimal("0.25")
@@ -341,14 +341,16 @@ def main():
     elif a.action == "status":
         result = status(revised=a.revised)
     else:
-        from scripts.sol_provider import OpenAIResponses, project_key
+        from scripts.sol_provider import project_key
+
+        from .dispatch_trace import MeteredResponses
 
         result = launch(
             a.registration,
             a.authorized_usd,
             a.confirmed_project_cap,
             a.confirmed_credits,
-            lambda: OpenAIResponses(project_key(ROOT.parents[1] / ".env.local")),
+            lambda: MeteredResponses(project_key(ROOT.parents[1] / ".env.local")),
             revised=a.revised,
         )
     print(json.dumps(result, indent=2))

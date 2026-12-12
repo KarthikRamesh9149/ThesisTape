@@ -14,10 +14,11 @@ from scripts.research_team import check_configuration, new_record
 from scripts.run_checkpoint import publish
 from scripts.sol_baseline import json_bytes
 from scripts.sol_provider import BudgetExhausted, reservation_cost
-from scripts.team_meter import Meter, recorded_output
+from scripts.team_meter import recorded_output
 
 from . import checkpoint
 from . import workflow as w
+from .dispatch_trace import Meter
 from .evidence import Passage, digest
 from .prompt_packet import review_text
 

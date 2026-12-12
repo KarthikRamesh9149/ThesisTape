@@ -16,10 +16,10 @@ from scripts.research_team import check_configuration, new_record
 from scripts.run_checkpoint import own_run, pause_on_signal, publish
 from scripts.sol_baseline import json_bytes
 from scripts.sol_provider import BudgetExhausted
-from scripts.team_meter import Meter
 
 from . import batch_recovery, checkpoint, pilot, preparation_spend
 from .__main__ import offline
+from .dispatch_trace import Meter
 from .evidence import ROOT, digest
 from .web_session import WebSession
 from .workflow import ARMS, ModelContractError, Task, first_request, release, research
@@ -816,7 +816,9 @@ def main():
     elif a.action == "export":
         result = export(a.questions, a.arm, a.per_question_usd, a.destination, **pooled)
     else:
-        from scripts.sol_provider import OpenAIResponses, project_key
+        from scripts.sol_provider import project_key
+
+        from .dispatch_trace import MeteredResponses
 
         result = funded_run(
             a.questions,
@@ -826,7 +828,7 @@ def main():
             a.confirmed_project_cap,
             a.confirmed_credits,
             a.authorized_run_usd,
-            lambda: OpenAIResponses(project_key(ROOT.parents[1] / ".env.local")),
+            lambda: MeteredResponses(project_key(ROOT.parents[1] / ".env.local")),
             **pooled,
         )
     print(json.dumps(result, indent=2))
