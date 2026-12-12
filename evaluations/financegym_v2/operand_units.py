@@ -212,7 +212,7 @@ def input_unit(spec, passages, computed):
     ):
         from .issuer_events import statement_basis
 
-        result = statement_basis(passage, num)
+        result = statement_basis(passage, num, passages.values())
         if not result:
             raise ValueError("Unresolved financial statement cell, unit or exception")
         return unit("$ " + result[1])
@@ -357,6 +357,12 @@ def checked(op, passages, opened, computed, rule):
         and all(u.kind == "$" and u.power is not None for u in units)
     ):
         generic = re.sub(r"\bUSD\b", "dollars", op.unit, flags=re.IGNORECASE)
+        generic = re.sub(
+            r"^dollars (million|billion|thousand|trillion)s?$",
+            r"\1 dollars",
+            generic,
+            flags=re.IGNORECASE,
+        )
         if unit(generic) == Unit("$", out.power):
             op = op.model_copy(update={"unit": generic})
             out = unit(generic)

@@ -169,7 +169,7 @@ def rehearsal(path, folder):
             path,
             arm,
             Decimal(".32"),
-            pool_usd=Decimal(82),
+            pool_usd=Decimal(78),
             unstarted_floor_usd=Decimal(".18"),
             recover_withheld=True,
         )

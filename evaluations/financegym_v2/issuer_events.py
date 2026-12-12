@@ -587,7 +587,31 @@ def statement_sections(body, question):
     ]
 
 
-def statement_basis(p, literal):
+def repeated_total(p, pieces, row, peers):
+    """Disambiguate a parenthesized note only with the same complete, unmarked total."""
+    note = re.fullmatch(
+        r"(Total (?:net )?(?:sales|revenues?)) (\(\d{1,2}\)) (.+)", row, re.IGNORECASE
+    )
+    if not note or not p.get("edition"):
+        return False
+    exact = (note[1] + " " + note[3]).replace("$ ", "")
+    for other in peers:
+        if any(
+            p.get(field) != other.get(field)
+            for field in ("kind", "edition", "available", "locator")
+        ):
+            continue
+        parts = other["text"].split(" | ")
+        if parts[:3] != pieces[:3]:
+            continue
+        if any(t.startswith(note[2] + " ") for t in parts[3:]) and any(
+            t.replace("$ ", "") == exact for t in parts[3:]
+        ):
+            return True
+    return False
+
+
+def statement_basis(p, literal, peers=()):
     """Resolve only a monetary cell from the bounded operating statement, excluding share rows."""
     if p.get("kind") != KIND or " statement " not in p.get("locator", ""):
         return None
@@ -611,6 +635,8 @@ def statement_basis(p, literal):
         if literal not in piece.split():
             continue
         cells = re.findall(r"(?:^| )(\(?\d[\d,]*(?:\.\d+)?\)?)(?= |$)", piece)
+        if len(cells) == columns + 1 and repeated_total(p, pieces, piece, peers):
+            cells = cells[1:]
         if (
             i < 3
             or re.search(

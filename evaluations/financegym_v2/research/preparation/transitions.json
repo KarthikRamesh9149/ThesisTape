@@ -1,0 +1,1512 @@
+{
+  "challenge/adaptive/devices/adaptive": {
+    "cited_editions": 0,
+    "dropped_direct": [
+      "R4",
+      "alternative",
+      "reversal"
+    ],
+    "needs": 4,
+    "proposals": {
+      "forwarded": 1,
+      "proposed": 1
+    },
+    "published_kinds": [],
+    "retained_direct": [
+      "R2",
+      "horizon",
+      "mechanism"
+    ],
+    "status": "withheld",
+    "steps": [
+      {
+        "direct": [
+          "R2",
+          "R4",
+          "mechanism",
+          "horizon",
+          "alternative",
+          "reversal"
+        ],
+        "missed_clauses": 1,
+        "open": [
+          "R1",
+          "R3",
+          "base_case",
+          "omitted"
+        ],
+        "rendered_sha256": "f75a4f049a8e8a2c5ff97a7d2f5b738734b538e6c7e70fc5733c5c2c80c072fb"
+      },
+      {
+        "direct": [
+          "R2",
+          "R3",
+          "base_case",
+          "mechanism",
+          "horizon"
+        ],
+        "missed_clauses": 2,
+        "open": [
+          "R1",
+          "R4",
+          "alternative",
+          "omitted",
+          "reversal",
+          "unsupported"
+        ],
+        "rendered_sha256": "b8e9a974f398c62ba96c99fc3b2a9bf043435d87b2e0bf7063e15fb522bbe1f7"
+      }
+    ],
+    "writer_editions": 9
+  },
+  "challenge/adaptive/sterling/adaptive": {
+    "cited_editions": 3,
+    "dropped_direct": null,
+    "needs": 4,
+    "proposals": {
+      "forwarded": 1,
+      "proposed": 1
+    },
+    "published_kinds": [
+      "wayback"
+    ],
+    "retained_direct": null,
+    "status": "complete",
+    "steps": [
+      {
+        "direct": [
+          "R1",
+          "R2",
+          "R3",
+          "R4",
+          "base_case",
+          "mechanism",
+          "horizon",
+          "alternative",
+          "reversal"
+        ],
+        "missed_clauses": 0,
+        "open": [],
+        "rendered_sha256": "7ea9ad9a25b071b67beddabfd8368fb21445fcaaa64e1f9af856239c1a1f49b2"
+      }
+    ],
+    "writer_editions": 5
+  },
+  "challenge/single/devices/single": {
+    "cited_editions": 5,
+    "dropped_direct": [],
+    "needs": 5,
+    "proposals": null,
+    "published_kinds": [
+      "sec_current_report",
+      "wayback"
+    ],
+    "retained_direct": [
+      "R3",
+      "R5",
+      "alternative",
+      "base_case",
+      "horizon",
+      "mechanism",
+      "reversal"
+    ],
+    "status": "qualified",
+    "steps": [
+      {
+        "direct": [
+          "R3",
+          "R5",
+          "base_case",
+          "mechanism",
+          "horizon",
+          "alternative",
+          "reversal"
+        ],
+        "missed_clauses": 0,
+        "open": [
+          "R1",
+          "R2",
+          "R4"
+        ],
+        "rendered_sha256": "c46039d9a1411692d44ec0ebe68ab6f90b5d5fd3ba76dbcda1c33fa2a102c6f2"
+      },
+      {
+        "direct": [
+          "R3",
+          "R4",
+          "R5",
+          "base_case",
+          "mechanism",
+          "horizon",
+          "alternative",
+          "reversal"
+        ],
+        "missed_clauses": 0,
+        "open": [
+          "R1",
+          "R2"
+        ],
+        "rendered_sha256": "ec0d9e1345ae62abbf57a76ee59059c096c05099d6b6c9dd8ebaf07ded39436d"
+      }
+    ],
+    "writer_editions": 10
+  },
+  "challenge/single/employment/single": {
+    "cited_editions": 6,
+    "dropped_direct": null,
+    "needs": 6,
+    "proposals": null,
+    "published_kinds": [
+      "wayback"
+    ],
+    "retained_direct": null,
+    "status": "complete",
+    "steps": [
+      {
+        "direct": [
+          "R1",
+          "R2",
+          "R3",
+          "R4",
+          "R5",
+          "R6",
+          "base_case",
+          "mechanism",
+          "horizon",
+          "alternative",
+          "reversal"
+        ],
+        "missed_clauses": 0,
+        "open": [],
+        "rendered_sha256": "5a5eb9440e25df449ccd31274a26216151c7f0baf25e280ea714de0609ca7e50"
+      }
+    ],
+    "writer_editions": 12
+  },
+  "challenge/team/employment/team": {
+    "cited_editions": 0,
+    "dropped_direct": [
+      "R2"
+    ],
+    "needs": 4,
+    "proposals": {
+      "forwarded": 1,
+      "proposed": 2
+    },
+    "published_kinds": [],
+    "retained_direct": [
+      "R3",
+      "R4",
+      "alternative",
+      "base_case",
+      "horizon",
+      "mechanism",
+      "reversal"
+    ],
+    "status": "withheld",
+    "steps": [
+      {
+        "direct": [
+          "R2",
+          "R3",
+          "R4",
+          "base_case",
+          "mechanism",
+          "horizon",
+          "alternative",
+          "reversal"
+        ],
+        "missed_clauses": 0,
+        "open": [
+          "R1",
+          "unsupported"
+        ],
+        "rendered_sha256": "20f0e45ba03774aee0854cf628df830f1d7aa076e62b683960e20ffe041b5dff"
+      },
+      {
+        "direct": [
+          "R1",
+          "R3",
+          "R4",
+          "base_case",
+          "mechanism",
+          "horizon",
+          "alternative",
+          "reversal"
+        ],
+        "missed_clauses": 0,
+        "open": [
+          "R2",
+          "unsupported"
+        ],
+        "rendered_sha256": "45877657afdbc0a3e04246d4c864209eb81572e64255f6785aab3872fd4b68d6"
+      }
+    ],
+    "writer_editions": 7
+  },
+  "challenge/team/sterling/team": {
+    "cited_editions": 4,
+    "dropped_direct": null,
+    "needs": 4,
+    "proposals": {
+      "forwarded": 1,
+      "proposed": 3
+    },
+    "published_kinds": [
+      "wayback"
+    ],
+    "retained_direct": null,
+    "status": "complete",
+    "steps": [
+      {
+        "direct": [
+          "R1",
+          "R2",
+          "R3",
+          "R4",
+          "base_case",
+          "mechanism",
+          "horizon",
+          "alternative",
+          "reversal"
+        ],
+        "missed_clauses": 0,
+        "open": [],
+        "rendered_sha256": "1b97d4065d330bcbd2de9a6422c9b1592dd8a4da45d8aaf727f059c8590cc80a"
+      }
+    ],
+    "writer_editions": 8
+  },
+  "discovery/adaptive/accelerators/adaptive": {
+    "cited_editions": 0,
+    "dropped_direct": [
+      "R1",
+      "R2"
+    ],
+    "needs": 5,
+    "proposals": {
+      "forwarded": 0,
+      "proposed": 2
+    },
+    "published_kinds": [],
+    "retained_direct": [
+      "R3",
+      "R4",
+      "R5",
+      "alternative",
+      "base_case",
+      "horizon",
+      "reversal"
+    ],
+    "status": "withheld",
+    "steps": [
+      {
+        "direct": [
+          "R1",
+          "R2",
+          "R3",
+          "R4",
+          "R5",
+          "base_case",
+          "horizon",
+          "alternative",
+          "reversal"
+        ],
+        "missed_clauses": 0,
+        "open": [
+          "mechanism"
+        ],
+        "rendered_sha256": "dfd6d9e41626880d894875313726ad8e005de12c0d794ac8867183d26852e70d"
+      },
+      {
+        "direct": [
+          "R3",
+          "R4",
+          "R5",
+          "base_case",
+          "mechanism",
+          "horizon",
+          "alternative",
+          "reversal"
+        ],
+        "missed_clauses": 0,
+        "open": [
+          "R1",
+          "R2"
+        ],
+        "rendered_sha256": "0ad1fecf4721148f50da484202efc3aa3c3acc4eac4ef9d1907f4778bc8af6ae"
+      }
+    ],
+    "writer_editions": 9
+  },
+  "discovery/adaptive/banks/adaptive": {
+    "cited_editions": 2,
+    "dropped_direct": null,
+    "needs": 3,
+    "proposals": {
+      "forwarded": 1,
+      "proposed": 3
+    },
+    "published_kinds": [
+      "publisher_pdf",
+      "wayback"
+    ],
+    "retained_direct": null,
+    "status": "complete",
+    "steps": [
+      {
+        "direct": [
+          "R1",
+          "R2",
+          "R3",
+          "base_case",
+          "mechanism",
+          "horizon",
+          "alternative",
+          "reversal"
+        ],
+        "missed_clauses": 0,
+        "open": [],
+        "rendered_sha256": "bc111c2c16496596350dd383924847e8c8bb9a27ff0d8e4117863b8f34d2de56"
+      }
+    ],
+    "writer_editions": 16
+  },
+  "discovery/adaptive/equipment/adaptive": {
+    "cited_editions": 1,
+    "dropped_direct": [],
+    "needs": 4,
+    "proposals": {
+      "forwarded": 0,
+      "proposed": 3
+    },
+    "published_kinds": [
+      "publisher_pdf"
+    ],
+    "retained_direct": [
+      "R1",
+      "R2",
+      "R4",
+      "alternative",
+      "base_case",
+      "mechanism",
+      "reversal"
+    ],
+    "status": "complete",
+    "steps": [
+      {
+        "direct": [
+          "R1",
+          "R2",
+          "R4",
+          "base_case",
+          "mechanism",
+          "alternative",
+          "reversal"
+        ],
+        "missed_clauses": 0,
+        "open": [
+          "R3",
+          "horizon"
+        ],
+        "rendered_sha256": "6b5ca0b46912c0d8b0e3e93ff27322b3107cfde56ae8c035c1e9836a8ca71a4c"
+      },
+      {
+        "direct": [
+          "R1",
+          "R2",
+          "R3",
+          "R4",
+          "base_case",
+          "mechanism",
+          "horizon",
+          "alternative",
+          "reversal"
+        ],
+        "missed_clauses": 0,
+        "open": [],
+        "rendered_sha256": "897c80648a401b2014790437150383f8c69793641bfd564b420e798c8c4722a7"
+      }
+    ],
+    "writer_editions": 1
+  },
+  "discovery/single/accelerators/single": {
+    "cited_editions": 0,
+    "dropped_direct": null,
+    "needs": 0,
+    "proposals": null,
+    "published_kinds": [],
+    "retained_direct": null,
+    "status": "failed",
+    "steps": [],
+    "writer_editions": 0
+  },
+  "discovery/single/banks/single": {
+    "cited_editions": 8,
+    "dropped_direct": [],
+    "needs": 4,
+    "proposals": null,
+    "published_kinds": [
+      "publisher_pdf",
+      "wayback"
+    ],
+    "retained_direct": [
+      "R1",
+      "R3",
+      "R4",
+      "alternative",
+      "base_case",
+      "horizon",
+      "mechanism",
+      "reversal"
+    ],
+    "status": "complete",
+    "steps": [
+      {
+        "direct": [
+          "R1",
+          "R3",
+          "R4",
+          "base_case",
+          "mechanism",
+          "horizon",
+          "alternative",
+          "reversal"
+        ],
+        "missed_clauses": 0,
+        "open": [
+          "R2"
+        ],
+        "rendered_sha256": "34f699c4880601129b6dca33816e589bb3bc6ac618e47aee0e490c7258b94bef"
+      },
+      {
+        "direct": [
+          "R1",
+          "R2",
+          "R3",
+          "R4",
+          "base_case",
+          "mechanism",
+          "horizon",
+          "alternative",
+          "reversal"
+        ],
+        "missed_clauses": 0,
+        "open": [],
+        "rendered_sha256": "212e4db2580a7029d0cfec8cd3a5534959db2f2ed5d1ec069954915b02e68bfe"
+      }
+    ],
+    "writer_editions": 17
+  },
+  "discovery/single/equipment/single": {
+    "cited_editions": 1,
+    "dropped_direct": null,
+    "needs": 4,
+    "proposals": null,
+    "published_kinds": [
+      "publisher_pdf"
+    ],
+    "retained_direct": null,
+    "status": "complete",
+    "steps": [
+      {
+        "direct": [
+          "R1",
+          "R2",
+          "R3",
+          "R4",
+          "base_case",
+          "mechanism",
+          "horizon",
+          "alternative",
+          "reversal"
+        ],
+        "missed_clauses": 0,
+        "open": [],
+        "rendered_sha256": "0a36a553e1c6024586e67dfa527f32a35915efa113016223a8256c41c5dfb336"
+      }
+    ],
+    "writer_editions": 2
+  },
+  "discovery/team/accelerators/team": {
+    "cited_editions": 5,
+    "dropped_direct": [],
+    "needs": 5,
+    "proposals": {
+      "forwarded": 1,
+      "proposed": 2
+    },
+    "published_kinds": [
+      "sec_filing",
+      "wayback"
+    ],
+    "retained_direct": [
+      "R2",
+      "R3",
+      "R4",
+      "alternative",
+      "base_case",
+      "horizon",
+      "mechanism",
+      "reversal"
+    ],
+    "status": "complete",
+    "steps": [
+      {
+        "direct": [
+          "R2",
+          "R3",
+          "R4",
+          "base_case",
+          "mechanism",
+          "horizon",
+          "alternative",
+          "reversal"
+        ],
+        "missed_clauses": 1,
+        "open": [
+          "R1",
+          "R5",
+          "omitted"
+        ],
+        "rendered_sha256": "1058061c2bef53fff84d4e1ff87e7d4ca784ba8b09973b37b2a361e4836b8d74"
+      },
+      {
+        "direct": [
+          "R1",
+          "R2",
+          "R3",
+          "R4",
+          "R5",
+          "base_case",
+          "mechanism",
+          "horizon",
+          "alternative",
+          "reversal"
+        ],
+        "missed_clauses": 0,
+        "open": [],
+        "rendered_sha256": "946fc886dff850f24ee712a82bebbbd7331d38f71fd0949ddf61d7d171033b40"
+      }
+    ],
+    "writer_editions": 14
+  },
+  "discovery/team/banks/team": {
+    "cited_editions": 0,
+    "dropped_direct": [],
+    "needs": 3,
+    "proposals": {
+      "forwarded": 1,
+      "proposed": 3
+    },
+    "published_kinds": [],
+    "retained_direct": [
+      "R1",
+      "alternative",
+      "base_case",
+      "horizon",
+      "mechanism",
+      "reversal"
+    ],
+    "status": "withheld",
+    "steps": [
+      {
+        "direct": [
+          "R1",
+          "base_case",
+          "mechanism",
+          "horizon",
+          "alternative",
+          "reversal"
+        ],
+        "missed_clauses": 0,
+        "open": [
+          "R2",
+          "R3"
+        ],
+        "rendered_sha256": "26a898af784555818fe4386633a356806695608c95f9856c09cf2cec1f73a899"
+      },
+      {
+        "direct": [
+          "R1",
+          "base_case",
+          "mechanism",
+          "horizon",
+          "alternative",
+          "reversal"
+        ],
+        "missed_clauses": 0,
+        "open": [
+          "R2",
+          "R3"
+        ],
+        "rendered_sha256": "22fdaccc5df997e4b2caae1a243ccffd17d3a3bff629cfb8782a7aed3bef4c79"
+      }
+    ],
+    "writer_editions": 15
+  },
+  "discovery/team/equipment/team": {
+    "cited_editions": 1,
+    "dropped_direct": [],
+    "needs": 4,
+    "proposals": {
+      "forwarded": 1,
+      "proposed": 3
+    },
+    "published_kinds": [
+      "publisher_pdf"
+    ],
+    "retained_direct": [
+      "R1",
+      "R2",
+      "R3",
+      "R4",
+      "alternative",
+      "base_case",
+      "mechanism",
+      "reversal"
+    ],
+    "status": "complete",
+    "steps": [
+      {
+        "direct": [
+          "R1",
+          "R2",
+          "R3",
+          "R4",
+          "base_case",
+          "mechanism",
+          "alternative",
+          "reversal"
+        ],
+        "missed_clauses": 0,
+        "open": [
+          "horizon"
+        ],
+        "rendered_sha256": "29f304eab8d1b0bd28417cacbb3a301772ac07035494379aef215e9a00f5fbe1"
+      },
+      {
+        "direct": [
+          "R1",
+          "R2",
+          "R3",
+          "R4",
+          "base_case",
+          "mechanism",
+          "horizon",
+          "alternative",
+          "reversal"
+        ],
+        "missed_clauses": 0,
+        "open": [],
+        "rendered_sha256": "16792ed301a6a296c7930b2e8b64f1719eb5de1d12066b725ea663b9503a3b69"
+      }
+    ],
+    "writer_editions": 2
+  },
+  "extension/adaptive/payments/adaptive": {
+    "cited_editions": 5,
+    "dropped_direct": null,
+    "needs": 6,
+    "proposals": {
+      "forwarded": 3,
+      "proposed": 3
+    },
+    "published_kinds": [
+      "wayback"
+    ],
+    "retained_direct": null,
+    "status": "complete",
+    "steps": [
+      {
+        "direct": [
+          "R1",
+          "R2",
+          "R3",
+          "R4",
+          "R5",
+          "R6",
+          "base_case",
+          "mechanism",
+          "horizon",
+          "alternative",
+          "reversal"
+        ],
+        "missed_clauses": 0,
+        "open": [],
+        "rendered_sha256": "4ec2e71527c8a911257ee0f154ad8dbbafe9772b66b03b7aafdeabb9711db7ad"
+      }
+    ],
+    "writer_editions": 9
+  },
+  "extension/adaptive/prices/adaptive": {
+    "cited_editions": 0,
+    "dropped_direct": [],
+    "needs": 4,
+    "proposals": {
+      "forwarded": 2,
+      "proposed": 2
+    },
+    "published_kinds": [],
+    "retained_direct": [
+      "R1",
+      "R3",
+      "R4",
+      "alternative",
+      "base_case",
+      "horizon",
+      "mechanism",
+      "reversal"
+    ],
+    "status": "withheld",
+    "steps": [
+      {
+        "direct": [
+          "R1",
+          "R3",
+          "R4",
+          "base_case",
+          "mechanism",
+          "horizon",
+          "alternative",
+          "reversal"
+        ],
+        "missed_clauses": 1,
+        "open": [
+          "R2",
+          "omitted"
+        ],
+        "rendered_sha256": "d8c2876237f3cb026148032b1df786f70c54323dddeea9a9734f919c613a96e3"
+      },
+      {
+        "direct": [
+          "R1",
+          "R3",
+          "R4",
+          "base_case",
+          "mechanism",
+          "horizon",
+          "alternative",
+          "reversal"
+        ],
+        "missed_clauses": 0,
+        "open": [
+          "R2",
+          "omitted"
+        ],
+        "rendered_sha256": "f906fd6070f470a3b43ce204cf95257f38c4a377d6d09712d31fd204712acf4b"
+      }
+    ],
+    "writer_editions": 10
+  },
+  "extension/adaptive/retail/adaptive": {
+    "cited_editions": 5,
+    "dropped_direct": [],
+    "needs": 5,
+    "proposals": {
+      "forwarded": 2,
+      "proposed": 2
+    },
+    "published_kinds": [
+      "wayback"
+    ],
+    "retained_direct": [
+      "R3",
+      "R4",
+      "R5",
+      "alternative",
+      "base_case",
+      "horizon",
+      "mechanism",
+      "reversal"
+    ],
+    "status": "qualified",
+    "steps": [
+      {
+        "direct": [
+          "R3",
+          "R4",
+          "R5",
+          "base_case",
+          "mechanism",
+          "horizon",
+          "alternative",
+          "reversal"
+        ],
+        "missed_clauses": 0,
+        "open": [
+          "R1",
+          "R2"
+        ],
+        "rendered_sha256": "3a0e5a5b5c89a8ad6cb28a800daead35abb0e2281b5d2cafb0da6edffe277812"
+      },
+      {
+        "direct": [
+          "R1",
+          "R3",
+          "R4",
+          "R5",
+          "base_case",
+          "mechanism",
+          "horizon",
+          "alternative",
+          "reversal"
+        ],
+        "missed_clauses": 0,
+        "open": [
+          "R2"
+        ],
+        "rendered_sha256": "3e40d90941a5b9afbd7047b9fab5426ffd4ac0607a97856fad733bf3fa2cb017"
+      }
+    ],
+    "writer_editions": 10
+  },
+  "extension/single/payments/single": {
+    "cited_editions": 5,
+    "dropped_direct": [],
+    "needs": 6,
+    "proposals": null,
+    "published_kinds": [
+      "wayback",
+      "wikimedia_revision"
+    ],
+    "retained_direct": [
+      "R1",
+      "R2",
+      "R4",
+      "mechanism"
+    ],
+    "status": "complete",
+    "steps": [
+      {
+        "direct": [
+          "R1",
+          "R2",
+          "R4",
+          "mechanism"
+        ],
+        "missed_clauses": 2,
+        "open": [
+          "R3",
+          "R5",
+          "R6",
+          "alternative",
+          "base_case",
+          "horizon",
+          "omitted",
+          "reversal",
+          "unsupported"
+        ],
+        "rendered_sha256": "68e980ad7c792a679eede38adde26196dbdd3e4a0641ea16d5d073b5f7fa272d"
+      },
+      {
+        "direct": [
+          "R1",
+          "R2",
+          "R3",
+          "R4",
+          "R5",
+          "R6",
+          "base_case",
+          "mechanism",
+          "horizon",
+          "alternative",
+          "reversal"
+        ],
+        "missed_clauses": 0,
+        "open": [],
+        "rendered_sha256": "5d02b124dd5a5db68c13f055ee3ad57410b1452725d9d9d75b9c96c4fe0cf933"
+      }
+    ],
+    "writer_editions": 8
+  },
+  "extension/single/prices/single": {
+    "cited_editions": 0,
+    "dropped_direct": [],
+    "needs": 7,
+    "proposals": null,
+    "published_kinds": [],
+    "retained_direct": [
+      "R6",
+      "alternative",
+      "mechanism",
+      "reversal"
+    ],
+    "status": "withheld",
+    "steps": [
+      {
+        "direct": [
+          "R6",
+          "mechanism",
+          "alternative",
+          "reversal"
+        ],
+        "missed_clauses": 2,
+        "open": [
+          "R1",
+          "R2",
+          "R3",
+          "R4",
+          "R5",
+          "base_case",
+          "horizon",
+          "omitted"
+        ],
+        "rendered_sha256": "efeac22b36c62f70c7ed9dd855375e9bd2d2d0afcee3e1da22f44f43ff7cbde4"
+      },
+      {
+        "direct": [
+          "R1",
+          "R5",
+          "R6",
+          "R7",
+          "base_case",
+          "mechanism",
+          "horizon",
+          "alternative",
+          "reversal"
+        ],
+        "missed_clauses": 1,
+        "open": [
+          "R2",
+          "R3",
+          "R4",
+          "omitted"
+        ],
+        "rendered_sha256": "c11d60f97b59da7bc5b5bc800310a92f8d3ced9ac0730943a2a17ea932e6e094"
+      }
+    ],
+    "writer_editions": 11
+  },
+  "extension/single/retail/single": {
+    "cited_editions": 0,
+    "dropped_direct": [],
+    "needs": 6,
+    "proposals": null,
+    "published_kinds": [],
+    "retained_direct": [
+      "R1",
+      "R4",
+      "R6",
+      "alternative",
+      "base_case",
+      "mechanism",
+      "reversal"
+    ],
+    "status": "withheld",
+    "steps": [
+      {
+        "direct": [
+          "R1",
+          "R4",
+          "R6",
+          "base_case",
+          "mechanism",
+          "alternative",
+          "reversal"
+        ],
+        "missed_clauses": 0,
+        "open": [
+          "R2",
+          "R3",
+          "R5",
+          "horizon"
+        ],
+        "rendered_sha256": "f9898f92bffebf34e63fa09f0361d04ab367021c4bf1959b3ed14a65900229d0"
+      },
+      {
+        "direct": [
+          "R1",
+          "R4",
+          "R6",
+          "base_case",
+          "mechanism",
+          "alternative",
+          "reversal"
+        ],
+        "missed_clauses": 1,
+        "open": [
+          "R2",
+          "R3",
+          "R5",
+          "horizon",
+          "omitted"
+        ],
+        "rendered_sha256": "d227755a2c10bac4798bad2faa7fdf806231f8af8f0c61f791ca07b02f10c5f5"
+      }
+    ],
+    "writer_editions": 11
+  },
+  "extension/team/payments/team": {
+    "cited_editions": 0,
+    "dropped_direct": [],
+    "needs": 6,
+    "proposals": {
+      "forwarded": 2,
+      "proposed": 3
+    },
+    "published_kinds": [],
+    "retained_direct": [
+      "R1",
+      "R2",
+      "R4",
+      "R5",
+      "R6",
+      "alternative",
+      "base_case",
+      "mechanism",
+      "reversal"
+    ],
+    "status": "withheld",
+    "steps": [
+      {
+        "direct": [
+          "R1",
+          "R2",
+          "R4",
+          "R5",
+          "R6",
+          "base_case",
+          "mechanism",
+          "alternative",
+          "reversal"
+        ],
+        "missed_clauses": 0,
+        "open": [
+          "R3",
+          "horizon",
+          "unsupported"
+        ],
+        "rendered_sha256": "1ec4e01de72d1e271d961664c19c97a1df185b8f516e74cf5b6fc979b4ade155"
+      },
+      {
+        "direct": [
+          "R1",
+          "R2",
+          "R4",
+          "R5",
+          "R6",
+          "base_case",
+          "mechanism",
+          "alternative",
+          "reversal"
+        ],
+        "missed_clauses": 0,
+        "open": [
+          "R3",
+          "horizon",
+          "unsupported"
+        ],
+        "rendered_sha256": "17afa5eca632da44a0bee69079d9a26360b593c4390e830fea16977726ccf3ae"
+      }
+    ],
+    "writer_editions": 12
+  },
+  "extension/team/prices/team": {
+    "cited_editions": 0,
+    "dropped_direct": [],
+    "needs": 3,
+    "proposals": {
+      "forwarded": 1,
+      "proposed": 2
+    },
+    "published_kinds": [],
+    "retained_direct": [
+      "R1",
+      "R3",
+      "alternative",
+      "base_case",
+      "horizon",
+      "mechanism"
+    ],
+    "status": "withheld",
+    "steps": [
+      {
+        "direct": [
+          "R1",
+          "R3",
+          "base_case",
+          "mechanism",
+          "horizon",
+          "alternative"
+        ],
+        "missed_clauses": 0,
+        "open": [
+          "R2",
+          "reversal"
+        ],
+        "rendered_sha256": "2aefe153dd518a73114096cce71d1e79e324231a0a8338ae6117957993dfcfb4"
+      },
+      {
+        "direct": [
+          "R1",
+          "R3",
+          "base_case",
+          "mechanism",
+          "horizon",
+          "alternative",
+          "reversal"
+        ],
+        "missed_clauses": 1,
+        "open": [
+          "R2",
+          "omitted"
+        ],
+        "rendered_sha256": "a89fdd09401b06eb4b957c1a29f85971429c4ca082bcc2052288779314655d25"
+      }
+    ],
+    "writer_editions": 12
+  },
+  "extension/team/retail/team": {
+    "cited_editions": 4,
+    "dropped_direct": [],
+    "needs": 6,
+    "proposals": {
+      "forwarded": 1,
+      "proposed": 3
+    },
+    "published_kinds": [
+      "wayback"
+    ],
+    "retained_direct": [
+      "R1",
+      "R4",
+      "R5",
+      "R6",
+      "alternative",
+      "base_case",
+      "horizon",
+      "mechanism",
+      "reversal"
+    ],
+    "status": "qualified",
+    "steps": [
+      {
+        "direct": [
+          "R1",
+          "R4",
+          "R5",
+          "R6",
+          "base_case",
+          "mechanism",
+          "horizon",
+          "alternative",
+          "reversal"
+        ],
+        "missed_clauses": 0,
+        "open": [
+          "R2",
+          "R3"
+        ],
+        "rendered_sha256": "234f5d9da6e80ba5d095ff5f462878f88816b1bfc3926fe8074977974b866ed6"
+      },
+      {
+        "direct": [
+          "R1",
+          "R4",
+          "R5",
+          "R6",
+          "base_case",
+          "mechanism",
+          "horizon",
+          "alternative",
+          "reversal"
+        ],
+        "missed_clauses": 0,
+        "open": [
+          "R2",
+          "R3"
+        ],
+        "rendered_sha256": "da8a0b83d0a785d88b3f8efbe01018a7a6e4e08451bb0560489edaaaa56ab5aa"
+      }
+    ],
+    "writer_editions": 7
+  },
+  "recovery/adaptive/devices/adaptive": {
+    "cited_editions": 5,
+    "dropped_direct": [],
+    "needs": 4,
+    "proposals": {
+      "forwarded": 1,
+      "proposed": 1
+    },
+    "published_kinds": [
+      "sec_current_report",
+      "sec_filing",
+      "wayback"
+    ],
+    "retained_direct": [
+      "R1",
+      "R3",
+      "R4",
+      "alternative",
+      "base_case",
+      "horizon",
+      "mechanism",
+      "reversal"
+    ],
+    "status": "complete",
+    "steps": [
+      {
+        "direct": [
+          "R1",
+          "R3",
+          "R4",
+          "base_case",
+          "mechanism",
+          "horizon",
+          "alternative",
+          "reversal"
+        ],
+        "missed_clauses": 0,
+        "open": [
+          "R2"
+        ],
+        "rendered_sha256": "2a0b29d3b38b5d575bb0c88ce11e6ff2b584876e04a94e92ffa74a53cf3b34e3"
+      },
+      {
+        "direct": [
+          "R1",
+          "R2",
+          "R3",
+          "R4",
+          "base_case",
+          "mechanism",
+          "horizon",
+          "alternative",
+          "reversal"
+        ],
+        "missed_clauses": 0,
+        "open": [],
+        "rendered_sha256": "68237c7c32aca452b99ef6d77c81a7126e69e4e8e2e8f013124a7817449fa040"
+      }
+    ],
+    "writer_editions": 6
+  },
+  "recovery/single/prices/single": {
+    "cited_editions": 5,
+    "dropped_direct": [],
+    "needs": 6,
+    "proposals": null,
+    "published_kinds": [
+      "publisher_pdf",
+      "wayback"
+    ],
+    "retained_direct": [
+      "R3",
+      "R5",
+      "R6",
+      "alternative",
+      "mechanism",
+      "reversal"
+    ],
+    "status": "complete",
+    "steps": [
+      {
+        "direct": [
+          "R3",
+          "R5",
+          "R6",
+          "mechanism",
+          "alternative",
+          "reversal"
+        ],
+        "missed_clauses": 0,
+        "open": [
+          "R1",
+          "R2",
+          "R4",
+          "base_case",
+          "horizon",
+          "unsupported"
+        ],
+        "rendered_sha256": "fc0156c38119a04ec17e7eb1c37382f9c78d26334ebb91df5a66f580c2cd217e"
+      },
+      {
+        "direct": [
+          "R1",
+          "R2",
+          "R3",
+          "R4",
+          "R5",
+          "R6",
+          "base_case",
+          "mechanism",
+          "horizon",
+          "alternative",
+          "reversal"
+        ],
+        "missed_clauses": 0,
+        "open": [],
+        "rendered_sha256": "918b5c82c9dcd52b74dc1a4bb40aa2eb87de2c1e21c8392d4871acbc5149dee0"
+      }
+    ],
+    "writer_editions": 10
+  },
+  "recovery/team/retail/team": {
+    "cited_editions": 0,
+    "dropped_direct": null,
+    "needs": null,
+    "proposals": null,
+    "published_kinds": [],
+    "retained_direct": null,
+    "status": "blocked",
+    "steps": [],
+    "writer_editions": 0
+  },
+  "revision/adaptive/retail/adaptive": {
+    "cited_editions": 0,
+    "dropped_direct": [],
+    "needs": 4,
+    "proposals": {
+      "forwarded": 2,
+      "proposed": 2
+    },
+    "published_kinds": [],
+    "retained_direct": [
+      "R2",
+      "R3",
+      "alternative",
+      "base_case",
+      "horizon",
+      "mechanism",
+      "reversal"
+    ],
+    "status": "withheld",
+    "steps": [
+      {
+        "direct": [
+          "R2",
+          "R3",
+          "base_case",
+          "mechanism",
+          "horizon",
+          "alternative",
+          "reversal"
+        ],
+        "missed_clauses": 1,
+        "open": [
+          "R1",
+          "omitted"
+        ],
+        "rendered_sha256": "8ea952b994d4bc88270000331c62c0ba19963eca502429e51a62708c91c21ca2"
+      },
+      {
+        "direct": [
+          "R1",
+          "R2",
+          "R3",
+          "base_case",
+          "mechanism",
+          "horizon",
+          "alternative",
+          "reversal"
+        ],
+        "missed_clauses": 0,
+        "open": [
+          "R4",
+          "omitted",
+          "unsupported"
+        ],
+        "rendered_sha256": "815839aa28831f2f767f68d165a9c24333f8ae6424929d8d9fc13744523c9854"
+      }
+    ],
+    "writer_editions": 9
+  },
+  "revision/single/prices/single": {
+    "cited_editions": 0,
+    "dropped_direct": [
+      "base_case"
+    ],
+    "needs": 6,
+    "proposals": null,
+    "published_kinds": [],
+    "retained_direct": [
+      "R1",
+      "R5",
+      "R6",
+      "alternative",
+      "mechanism",
+      "reversal"
+    ],
+    "status": "withheld",
+    "steps": [
+      {
+        "direct": [
+          "R1",
+          "R5",
+          "R6",
+          "base_case",
+          "mechanism",
+          "alternative",
+          "reversal"
+        ],
+        "missed_clauses": 0,
+        "open": [
+          "R2",
+          "R3",
+          "R4",
+          "horizon"
+        ],
+        "rendered_sha256": "5ed1de1f03bbf85b48b6e1cfeaac06afafbc2a439affdaa8cd8e38dcfe1c07a7"
+      },
+      {
+        "direct": [
+          "R1",
+          "R5",
+          "R6",
+          "mechanism",
+          "alternative",
+          "reversal"
+        ],
+        "missed_clauses": 0,
+        "open": [
+          "R2",
+          "R3",
+          "R4",
+          "base_case",
+          "horizon",
+          "unsupported"
+        ],
+        "rendered_sha256": "1d3e30b5b7e81730bf960566f29b8c4d9b340c89c18fb096738f1892dbda5e69"
+      }
+    ],
+    "writer_editions": 7
+  },
+  "revision/team/payments/team": {
+    "cited_editions": 7,
+    "dropped_direct": null,
+    "needs": 6,
+    "proposals": {
+      "forwarded": 2,
+      "proposed": 3
+    },
+    "published_kinds": [
+      "sec_current_report",
+      "wayback"
+    ],
+    "retained_direct": null,
+    "status": "complete",
+    "steps": [
+      {
+        "direct": [
+          "R1",
+          "R2",
+          "R3",
+          "R4",
+          "R5",
+          "R6",
+          "base_case",
+          "mechanism",
+          "horizon",
+          "alternative",
+          "reversal"
+        ],
+        "missed_clauses": 0,
+        "open": [],
+        "rendered_sha256": "ebfbb93cdca14b0c065b8ce05daa30ae42adca8a20a3730876eaf52d9fe73d65"
+      }
+    ],
+    "writer_editions": 10
+  }
+}

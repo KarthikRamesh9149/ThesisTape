@@ -422,3 +422,29 @@ class Release(unittest.TestCase):
                 u.operating_amount(header + row.replace("5,400", bad), "5,400")
             )
         self.assertIsNone(u.operating_amount(header + row, "21"))
+
+    def test_note_marker_needs_duplicate_total_in_identical_scope(self):
+        header = "Statement of operations (In millions) | Three Months Ended | May 2023 May 2022 | "
+        p = {
+            "kind": events.KIND,
+            "locator": "SEC statement demo",
+            "edition": "https://example.org/statements",
+            "text": header + "Services $ 2,312 1,480 | Total net sales (1) 5,420 4,900",
+        }
+        other = {
+            **p,
+            "text": header
+            + "(1) Net sales by category: | Total net sales $ 5,420 $ 4,900",
+        }
+        self.assertEqual(events.statement_basis(p, "5,420", [other])[1], "millions")
+        self.assertIsNone(events.statement_basis(p, "(1)", [other]))
+        self.assertIsNone(events.statement_basis(p, "5,420", []))
+        for key, value in [
+            ("edition", "https://example.org/other"),
+            ("text", other["text"].replace("May", "June")),
+            ("text", other["text"].replace("(1)", "(2)")),
+            ("text", other["text"].replace("4,900", "4,950")),
+        ]:
+            self.assertIsNone(
+                events.statement_basis(p, "5,420", [{**other, key: value}])
+            )

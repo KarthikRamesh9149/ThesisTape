@@ -1,0 +1,1636 @@
+{
+  "challenge/adaptive/sterling/adaptive": {
+    "characters": 7914,
+    "cited_editions": 3,
+    "evidence_editions": 5,
+    "forecast": {
+      "forwarded": 1,
+      "proposed": 1
+    },
+    "memo_sha256": "7ea9ad9a25b071b67beddabfd8368fb21445fcaaa64e1f9af856239c1a1f49b2",
+    "quotes": {
+      "11": {
+        "pids": [
+          "P2"
+        ],
+        "text": "Services inflation rose to 5.6% in August, while pay growth slowed to 5.1% over the three months to July, its lowest in more than two years but still relatively high."
+      },
+      "13": {
+        "pids": [
+          "P2",
+          "P10"
+        ],
+        "text": "Near-target headline inflation, slower pay growth and sluggish activity argued for easing. But the Bank expected underlying growth to recover in the second half, and rising services inflation showed that softer pay growth had not yet translated into broad domestic disinflation."
+      },
+      "21": {
+        "pids": [
+          "P7"
+        ],
+        "text": "**Base case.** The MPC is more likely to lower Bank Rate than hold it at the next scheduled meeting if official data corroborate the survey’s wage and price cooling."
+      },
+      "23": {
+        "pids": [
+          "P4",
+          "P2"
+        ],
+        "text": "**Mechanism.** Slower pay growth would ease cost pressure on service providers. A corresponding slowdown in services prices would give the MPC more confidence to ease than near-target headline inflation alone."
+      },
+      "29": {
+        "pids": [
+          "P2"
+        ],
+        "text": "**What would change the view.** If the pre-meeting releases show services inflation accelerating from August’s 5.6% and pay growth stalling or picking up, a hold becomes more likely than a cut."
+      },
+      "7": {
+        "pids": [
+          "P9",
+          "P15"
+        ],
+        "text": "In September 2024, the MPC voted 8-1 to hold Bank Rate at 5%, following its initial cut in August. The dissenter preferred a cut of 0.25 percentage points, to 4.75%."
+      }
+    },
+    "sources": {
+      "P10": {
+        "available": "2024-09-19",
+        "kind": "wayback",
+        "locator": "archived passage",
+        "url": "https://web.archive.org/web/20240919112340/https://www.cnbc.com/2024/09/19/bank-of-england-september-rate-meeting.html#:~:text=A%20%22gradual%20approach%22%20to%20monetary%20easing%20remained%20appropriate%2C%20with,highest%20rate%20since%20March%202022%2C%20according%20to%20LSEG%20data."
+      },
+      "P15": {
+        "available": "2024-09-19",
+        "kind": "wayback",
+        "locator": "archived passage",
+        "url": "https://web.archive.org/web/20240919112340/https://www.cnbc.com/2024/09/19/bank-of-england-september-rate-meeting.html#:~:text=LONDON%20%E2%80%94%20The%20Bank%20of%20England%20on%20Thursday%20said,dissenting%20member%20voting%20for%20a%200.25%20percentage%20point%20cut."
+      },
+      "P2": {
+        "available": "2024-09-19",
+        "kind": "wayback",
+        "locator": "archived passage",
+        "url": "https://web.archive.org/web/20240919112340/https://www.cnbc.com/2024/09/19/bank-of-england-september-rate-meeting.html#:~:text=The%20BOE%20sustains%20losses%20on%20its%20QT%20program%2C%20subsidized,more%20than%2050%25%20probability%20of%20the%20more%20aggressive%20option."
+      },
+      "P4": {
+        "available": "2024-09-13",
+        "kind": "wayback",
+        "locator": "archived passage",
+        "url": "https://web.archive.org/web/20240913144930/https://think.ing.com/articles/bank-of-england-to-keep-rates-on-hold-but-faster-cuts-are-coming//"
+      },
+      "P7": {
+        "available": "2024-09-13",
+        "kind": "wayback",
+        "locator": "archived passage",
+        "url": "https://web.archive.org/web/20240913144930/https://think.ing.com/articles/bank-of-england-to-keep-rates-on-hold-but-faster-cuts-are-coming//"
+      },
+      "P9": {
+        "available": "2024-09-19",
+        "kind": "wayback",
+        "locator": "archived passage",
+        "url": "https://web.archive.org/web/20240919161839/https://www.investing.com/news/economy-news/textbank-of-englands-monetary-policy-summary-3623163#:~:text=At%20its%20meeting%20ending%20on%2018%20September%202024%2C%20the,to%204.75%25.%20The%20Committee%20voted%20unanimously%20to%20reduce%20the"
+      }
+    }
+  },
+  "challenge/single/devices/single": {
+    "characters": 7570,
+    "cited_editions": 5,
+    "evidence_editions": 10,
+    "forecast": null,
+    "memo_sha256": "ec0d9e1345ae62abbf57a76ee59059c096c05099d6b6c9dd8ebaf07ded39436d",
+    "quotes": {
+      "11": {
+        "pids": [
+          "P2"
+        ],
+        "text": "The Services gain only partly offset the iPhone loss. Mac grew, but not enough to offset the combined declines in iPad and Wearables, Home and Accessories, so those categories widened the group decline."
+      },
+      "15": {
+        "pids": [
+          "P6"
+        ],
+        "text": "Consolidated gross margin rose as a share of sales, and gross profit rose despite lower revenue. Services carried a higher gross margin than Products and became a larger share of sales, lifting the consolidated rate."
+      },
+      "27": {
+        "pids": [
+          "P14",
+          "P13"
+        ],
+        "text": "**Base case.** I lean toward the June Services dollar gain exceeding any iPhone dollar loss year over year if Services delivers on guidance and the iPhone decline moderates."
+      },
+      "29": {
+        "pids": [
+          "P14",
+          "P13"
+        ],
+        "text": "**Mechanism.** The growth outlook for Services supports a meaningful dollar gain, while the March-specific replenishment comparison makes March’s iPhone loss a poor baseline to carry forward unchanged."
+      },
+      "35": {
+        "pids": [
+          "P14",
+          "P7"
+        ],
+        "text": "**What would change the view.** I’d reverse the lean if a cut to Services guidance or weaker iPhone sales estimates, applied to the prior-year June category bases, put the projected iPhone loss at or above the projected Services gain."
+      },
+      "7": {
+        "pids": [
+          "P2"
+        ],
+        "text": "Services covered more than half, but not all, of the iPhone decline. In the three-month comparison, Services rose to 23,867 from 20,907, while iPhone fell to 45,963 from 51,334, all in dollars in millions."
+      }
+    },
+    "sources": {
+      "P13": {
+        "available": "2024-05-10",
+        "kind": "wayback",
+        "locator": "archived passage",
+        "url": "https://web.archive.org/web/20240510223849/https://seekingalpha.com/article/4688870-apple-inc-aapl-q2-2024-earnings-call-transcript"
+      },
+      "P14": {
+        "available": "2024-05-05",
+        "kind": "wayback",
+        "locator": "archived passage",
+        "url": "https://web.archive.org/web/20240505205721/https://www.macrumors.com/2024/05/02/apple-q2-2024-earnings-call-takeaways/"
+      },
+      "P2": {
+        "available": "2024-05-07",
+        "kind": "wayback",
+        "locator": "archived passage",
+        "url": "https://web.archive.org/web/20240507145909/https://s2.q4cdn.com/470004039/files/doc_financials/2024/q2/_10-Q-Q2-2024-As-Filed.pdf"
+      },
+      "P6": {
+        "available": "2024-05-07",
+        "kind": "wayback",
+        "locator": "archived passage",
+        "url": "https://web.archive.org/web/20240507145909/https://s2.q4cdn.com/470004039/files/doc_financials/2024/q2/_10-Q-Q2-2024-As-Filed.pdf"
+      },
+      "P7": {
+        "available": "2024-05-02",
+        "kind": "wayback",
+        "locator": "archived passage",
+        "url": "https://web.archive.org/web/20240502211627/https://www.nytimes.com/2024/05/02/technology/apple-earnings-china.html#:~:text=On%20Thursday%2C%20the%20company%20added%20to%20its%20list%20of,4%20percent%2C%20according%20to%20Counterpoint%2C%20a%20technology%20research%20firm."
+      }
+    }
+  },
+  "challenge/single/employment/single": {
+    "characters": 9815,
+    "cited_editions": 6,
+    "evidence_editions": 12,
+    "forecast": null,
+    "memo_sha256": "5a5eb9440e25df449ccd31274a26216151c7f0baf25e280ea714de0609ca7e50",
+    "quotes": {
+      "11": {
+        "pids": [
+          "P14"
+        ],
+        "text": "Hiring was real but narrow: government, health care and social assistance accounted for Roughly three-quarters of the gain, while manufacturing and retail lost jobs."
+      },
+      "13": {
+        "pids": [
+          "P1"
+        ],
+        "text": "April payroll growth was revised from +165,000 to +108,000, and May from +272,000 to +218,000. The release put combined employment 111,000 lower than previously reported."
+      },
+      "17": {
+        "pids": [
+          "P1",
+          "P13",
+          "P7"
+        ],
+        "text": "June unemployment at 4.1 percent was a modest corroborating signal, not decisive evidence of weaker labor demand. Participation rose from 62.5% to 62.6%, so a larger share looking for or holding work could help explain the reading. The excerpts do not establish that labor supply explained most of the move, and the household survey counts people rather than payroll jobs."
+      },
+      "25": {
+        "pids": [
+          "P9",
+          "P14"
+        ],
+        "text": "**Base case.** If soft hiring persists outside June’s leading sectors, the first July payroll gain will likely be below June’s original 206,000."
+      },
+      "27": {
+        "pids": [
+          "P14",
+          "P6",
+          "P9"
+        ],
+        "text": "**Mechanism.** Low layoffs help preserve existing jobs, but a weaker hiring rate and contracting factory employment limit how much other industries can add to gains in government and care."
+      },
+      "33": {
+        "pids": [
+          "P14"
+        ],
+        "text": "**What would change the view.** I would switch to an above-June call if July hiring indicators showed continued strength in government and care alongside a broad private-sector pickup, including a turn from job losses in retail and manufacturing."
+      },
+      "7": {
+        "pids": [
+          "P9",
+          "P14",
+          "P1"
+        ],
+        "text": "Yes: the initial gain of 206,000 overstated the breadth and momentum of hiring, not necessarily the number of jobs added. It was close to the prior-year monthly average of 220,000, but gains were concentrated and the same release cut both preceding months."
+      }
+    },
+    "sources": {
+      "P1": {
+        "available": "2024-07-05",
+        "kind": "wayback",
+        "locator": "archived passage",
+        "url": "https://web.archive.org/web/20240705140425/https://www.calculatedriskblog.com/2024/07/june-employment-report-206-thousand.html#:~:text=by%20Calculated%20Risk%20on%207%2F05%2F2024%2008%3A30%3A00%20AM%20From%20the,have%20more%20later%20...%20In%20Memoriam%3A%20Doris%20%22Tanta%22%20Dungey"
+      },
+      "P13": {
+        "available": "2024-07-05",
+        "kind": "wayback",
+        "locator": "archived passage",
+        "url": "https://web.archive.org/web/20240705140425/https://www.calculatedriskblog.com/2024/07/june-employment-report-206-thousand.html#:~:text=by%20Calculated%20Risk%20on%207%2F05%2F2024%2008%3A30%3A00%20AM%20From%20the,have%20more%20later%20...%20In%20Memoriam%3A%20Doris%20%22Tanta%22%20Dungey"
+      },
+      "P14": {
+        "available": "2024-07-09",
+        "kind": "wayback",
+        "locator": "archived passage",
+        "url": "https://web.archive.org/web/20240709201308/https://www.nytimes.com/2024/07/05/business/economy/june-jobs-report.html#:~:text=Layoffs%20are%20near%20record%20lows%2C%20but%20an%20indicator%20known,demand%20for%20health%20care%20workers%20and%20other%20care%20work."
+      },
+      "P6": {
+        "available": "2024-07-08",
+        "kind": "wayback",
+        "locator": "archived passage",
+        "url": "https://web.archive.org/web/20240708233441/https://www.prnewswire.com/news-releases/manufacturing-pmi-at-48-5-june-2024-manufacturing-ism-report-on-business-302186137.html#:~:text=New%20Orders%20and%20Backlogs%20Contracting%3B%20Production%20and%20Employment%20Contracting%3B,Institute%20for%20Supply%20Management%C2%AE%20%28ISM%C2%AE%29%20Manufacturing%20Business%20Survey%20Committee%3A"
+      },
+      "P7": {
+        "available": "2024-04-12",
+        "kind": "wayback",
+        "locator": "archived passage",
+        "url": "https://web.archive.org/web/20240412010228/https://www.nytimes.com/2016/11/04/business/economy/unemployment-labor-department-data-politics.html#:~:text=In%20general%2C%20anyone%20who%20reports%20working%20for%20pay%20%E2%80%94,agencies%20covering%20about%20623%2C000%20work%20sites%20throughout%20the%20country."
+      },
+      "P9": {
+        "available": "2024-07-09",
+        "kind": "wayback",
+        "locator": "archived passage",
+        "url": "https://web.archive.org/web/20240709204455/https://www.bls.gov/opub/ted/2024/employment-up-206000-over-the-month-in-june-2024.htm"
+      }
+    }
+  },
+  "challenge/team/sterling/team": {
+    "characters": 10320,
+    "cited_editions": 4,
+    "evidence_editions": 8,
+    "forecast": {
+      "forwarded": 1,
+      "proposed": 3
+    },
+    "memo_sha256": "1b97d4065d330bcbd2de9a6422c9b1592dd8a4da45d8aaf727f059c8590cc80a",
+    "quotes": {
+      "11": {
+        "pids": [
+          "P2",
+          "P15"
+        ],
+        "text": "Annual services inflation rose from 5.2% to 5.6% in August. That pickup and still-sticky pay growth argued against assuming domestic inflation had been tamed: persistent wage gains can sustain labour costs and services prices. The supplied excerpts do not quantify pay growth."
+      },
+      "13": {
+        "pids": [
+          "P10",
+          "P14",
+          "P2",
+          "P3"
+        ],
+        "text": "The case for easing was that headline inflation was near target, summer growth showed signs of slowing, and ING estimated that core services inflation fell in August even as overall services inflation rose. That supported further easing, but the conflicting services signals made waiting for confirmation reasonable."
+      },
+      "21": {
+        "pids": [
+          "P1",
+          "P15"
+        ],
+        "text": "**Base case.** Expect Bank Rate to fall from 5% if underlying services inflation continues to ease and pay growth does not pick up."
+      },
+      "23": {
+        "pids": [
+          "P14",
+          "P2",
+          "P3"
+        ],
+        "text": "**Mechanism.** ING's August core-services estimate fell despite the rise in overall services inflation, suggesting the pickup was not broad-based. Further readings like that would give the MPC more confidence that inflation can stay low."
+      },
+      "29": {
+        "pids": [
+          "P14",
+          "P15"
+        ],
+        "text": "**What would change the view.** Switch to a hold if the next releases show a broad rise in underlying services inflation or renewed acceleration in pay, rather than just headline inflation rising as the drag from lower energy prices fades."
+      },
+      "7": {
+        "pids": [
+          "P1",
+          "P3"
+        ],
+        "text": "The MPC voted 8 to 1 to hold Bank Rate at 5% in September 2024. Bailey acknowledged that inflation had fallen substantially but wanted more evidence it would stay low before cutting again."
+      }
+    },
+    "sources": {
+      "P1": {
+        "available": "2024-09-19",
+        "kind": "wayback",
+        "locator": "archived passage",
+        "url": "https://web.archive.org/web/20240919115306/https://www.bbc.com/news/live/cx2l7xn2402t#:~:text=The%20Bank%20of%20England%20has%20held%20interest%20rates%20at,come%20down%20in%20coming%20months%2C%20if%20inflation%20stays%20low"
+      },
+      "P10": {
+        "available": "2024-09-19",
+        "kind": "wayback",
+        "locator": "archived passage",
+        "url": "https://web.archive.org/web/20240919115306/https://www.bbc.com/news/live/cx2l7xn2402t#:~:text=But%20last%20night%20the%20US%20surprised%20markets%20with%20its,has%20shown%20some%20signs%20of%20slowing%20over%20the%20summer."
+      },
+      "P14": {
+        "available": "2024-09-18",
+        "kind": "wayback",
+        "locator": "archived passage",
+        "url": "https://web.archive.org/web/20240918081940/https://think.ing.com/downloads/pdf/snap/uk-services-inflation-rises-but-underlying-story-is-improving#:~:text=THINK%20economic%20and%20financial%20analysis%20Snap%20%7C%2018%20September,the%20winter.%20We%20expect%20back-to-back%20rate%20cuts%20from%20November"
+      },
+      "P15": {
+        "available": "2024-09-18",
+        "kind": "wayback",
+        "locator": "archived passage",
+        "url": "https://web.archive.org/web/20240918081940/https://think.ing.com/downloads/pdf/snap/uk-services-inflation-rises-but-underlying-story-is-improving#:~:text=THINK%20economic%20and%20financial%20analysis%20Snap%20%7C%2018%20September,the%20winter.%20We%20expect%20back-to-back%20rate%20cuts%20from%20November"
+      },
+      "P2": {
+        "available": "2024-09-18",
+        "kind": "wayback",
+        "locator": "archived passage",
+        "url": "https://web.archive.org/web/20240918081940/https://think.ing.com/downloads/pdf/snap/uk-services-inflation-rises-but-underlying-story-is-improving#:~:text=Snap%20%7C%2018%20September%202024%201%20THINK%20economic%20and,like%20airfares%2C%20package%20holidays%2C%20and%20rents%2C%20arguably%20less%20relevant"
+      },
+      "P3": {
+        "available": "2024-09-20",
+        "kind": "wayback",
+        "locator": "archived passage",
+        "url": "https://web.archive.org/web/20240920071045/https://www.bbc.co.uk/news/articles/cgq8ydy8e79o#:~:text=Andrew%20Bailey%20said%20inflation%20had%20%22come%20down%20a%20long,There%20are%20two%20more%20interest%20rates%20decisions%20this%20year."
+      }
+    }
+  },
+  "discovery/adaptive/banks/adaptive": {
+    "characters": 5457,
+    "cited_editions": 2,
+    "evidence_editions": 16,
+    "forecast": {
+      "forwarded": 1,
+      "proposed": 3
+    },
+    "memo_sha256": "bc111c2c16496596350dd383924847e8c8bb9a27ff0d8e4117863b8f34d2de56",
+    "quotes": {
+      "11": {
+        "pids": [
+          "P15",
+          "P20",
+          "P3"
+        ],
+        "text": "The FOMC unanimously raised the federal funds target range by a quarter percentage point to 4-3/4 to 5 percent. Powell said the Committee considered pausing because of banking stress but went ahead given the inflation data and the strength of the labor market."
+      },
+      "13": {
+        "pids": [
+          "P15",
+          "P17",
+          "P1"
+        ],
+        "text": "The guidance shifted from “ongoing increases” to saying some further firming “may be appropriate.” That left room to pause if credit tightened materially without backing away from the 2 percent inflation goal."
+      },
+      "15": {
+        "pids": [
+          "P20",
+          "P1",
+          "P17"
+        ],
+        "text": "As of 2023-03-23, the base case is for the FOMC to raise the target range above 4-3/4 to 5 percent at its next scheduled meeting, provided bank lending does not contract sharply. The Committee had just chosen to hike despite the stress, with inflation still elevated and hiring robust, and left the door open to further tightening."
+      },
+      "21": {
+        "pids": [
+          "P3",
+          "P17"
+        ],
+        "text": "**Base case.** Lean toward a higher target range if credit deterioration stays limited: the FOMC hiked even after considering a pause and signaled that further firming remained possible."
+      },
+      "23": {
+        "pids": [
+          "P1"
+        ],
+        "text": "**Mechanism.** If banks pull back only modestly, the resulting drag on demand may not ease inflation enough to remove the case for another hike."
+      },
+      "29": {
+        "pids": [
+          "P1",
+          "P18"
+        ],
+        "text": "**What would change the view.** Change the call to a hold if pre-meeting evidence shows broad tightening in bank lending standards alongside a marked drop in loan volumes, with cooling hiring or inflation strengthening the case."
+      },
+      "9": {
+        "pids": [
+          "P1"
+        ],
+        "text": "Tighter bank lending could substitute for some additional rate tightening: less access to credit restrains household spending and business investment, slowing hiring and easing price pressure. But the Fed could not count on a specific offset because it did not know how much credit conditions would tighten or how strongly the economy would respond."
+      }
+    },
+    "sources": {
+      "P1": {
+        "available": "2023-03-22",
+        "kind": "publisher_pdf",
+        "locator": "p. 1",
+        "url": "https://www.federalreserve.gov/monetarypolicy/files/monetary20230322a1.pdf#page=1"
+      },
+      "P15": {
+        "available": "2023-03-23",
+        "kind": "wayback",
+        "locator": "archived passage",
+        "url": "https://web.archive.org/web/20230323235317/https://www.cnbc.com/2023/03/22/fed-rate-hike-decision-march-2023.html#:~:text=WASHINGTON%20%E2%80%94%20The%20Federal%20Reserve%20on%20Wednesday%20enacted%20a,cycle%2C%20he%20qualified%20that%20the%20inflation%20fight%20isn%27t%20over."
+      },
+      "P17": {
+        "available": "2023-03-22",
+        "kind": "publisher_pdf",
+        "locator": "p. 1",
+        "url": "https://www.federalreserve.gov/monetarypolicy/files/monetary20230322a1.pdf#page=1"
+      },
+      "P18": {
+        "available": "2023-03-22",
+        "kind": "publisher_pdf",
+        "locator": "p. 2",
+        "url": "https://www.federalreserve.gov/monetarypolicy/files/monetary20230322a1.pdf#page=2"
+      },
+      "P20": {
+        "available": "2023-03-22",
+        "kind": "publisher_pdf",
+        "locator": "p. 1",
+        "url": "https://www.federalreserve.gov/monetarypolicy/files/monetary20230322a1.pdf#page=1"
+      },
+      "P3": {
+        "available": "2023-03-23",
+        "kind": "wayback",
+        "locator": "archived passage",
+        "url": "https://web.archive.org/web/20230323235317/https://www.cnbc.com/2023/03/22/fed-rate-hike-decision-march-2023.html#:~:text=%22The%20U.S.%20banking%20system%20is%20sound%20and%20resilient%2C%22%20the,our%20actions%2C%20as%20well%20as%20our%20words%2C%22%20Powell%20said."
+      }
+    }
+  },
+  "discovery/adaptive/equipment/adaptive": {
+    "characters": 7055,
+    "cited_editions": 1,
+    "evidence_editions": 1,
+    "forecast": {
+      "forwarded": 0,
+      "proposed": 3
+    },
+    "memo_sha256": "897c80648a401b2014790437150383f8c69793641bfd564b420e798c8c4722a7",
+    "quotes": {
+      "11": {
+        "pids": [
+          "P2",
+          "P8"
+        ],
+        "text": "Production capacity or parts shortages can delay shipments; customers can defer or cancel orders, and export controls can block shipments. Even shipment may not trigger sales recognition: ASML’s planned recognition of its first High NA systems depended on customer acceptance. Bookings are therefore a demand signal, not a next-quarter sales forecast."
+      },
+      "13": {
+        "pids": [
+          "P1",
+          "P8"
+        ],
+        "text": "I expect ASML’s net sales to rise in Q4 2024 versus Q3 2024 if it executes its plan: its October 15, 2024 guidance of €8.8 billion and €9.2 billion is entirely above the reported €7.5 billion. I would switch to expecting a decline if ASML cut its sales outlook below that baseline, or confirmed shipment or customer-acceptance delays large enough to take recognized sales below it."
+      },
+      "19": {
+        "pids": [
+          "P1",
+          "P8"
+        ],
+        "text": "**Base case.** Net sales should rise sequentially if ASML executes its quarter-end plan: even the low end of management’s October guidance exceeded the prior quarter’s actual sales."
+      },
+      "21": {
+        "pids": [
+          "P8",
+          "P2"
+        ],
+        "text": "**Mechanism.** Customer acceptance of the first High NA systems is one specific source of expected fourth-quarter revenue. That revenue can be recognized without a rebound in new orders."
+      },
+      "25": {
+        "pids": [
+          "P8",
+          "P2",
+          "P1"
+        ],
+        "text": "**Alternative.** If High NA acceptances slip or other planned shipments are pushed out, ASML could miss guidance and still post sequential growth. A decline would require a larger shortfall."
+      },
+      "7": {
+        "pids": [
+          "P1",
+          "P5",
+          "P3"
+        ],
+        "text": "ASML’s reported quarterly net bookings of €2.6 billion were well below total net sales of €7.5 billion. Bookings fell from the prior quarter while sales rose: fresh system order intake weakened even as ASML recognized more revenue. Management pointed to customer caution and fab delays, especially for EUV, but the gap is not a measure of how much revenue will convert next quarter."
+      }
+    },
+    "sources": {
+      "P1": {
+        "available": "2024-10-15",
+        "kind": "publisher_pdf",
+        "locator": "p. 1",
+        "url": "https://live.euronext.com/sites/default/files/company_press_releases/attachments/2024/10/15/cpr01_hugin_2024_10_15%20Press%20Release%20ASML%20Quarterly%20Results%20Q3%202024.pdf#page=1"
+      },
+      "P2": {
+        "available": "2024-10-15",
+        "kind": "publisher_pdf",
+        "locator": "p. 4",
+        "url": "https://live.euronext.com/sites/default/files/company_press_releases/attachments/2024/10/15/cpr01_hugin_2024_10_15%20Press%20Release%20ASML%20Quarterly%20Results%20Q3%202024.pdf#page=4"
+      },
+      "P3": {
+        "available": "2024-10-15",
+        "kind": "publisher_pdf",
+        "locator": "p. 1",
+        "url": "https://live.euronext.com/sites/default/files/company_press_releases/attachments/2024/10/15/cpr01_hugin_2024_10_15%20Press%20Release%20ASML%20Quarterly%20Results%20Q3%202024.pdf#page=1"
+      },
+      "P5": {
+        "available": "2024-10-15",
+        "kind": "publisher_pdf",
+        "locator": "p. 1",
+        "url": "https://live.euronext.com/sites/default/files/company_press_releases/attachments/2024/10/15/cpr01_hugin_2024_10_15%20Press%20Release%20ASML%20Quarterly%20Results%20Q3%202024.pdf#page=1"
+      },
+      "P8": {
+        "available": "2024-10-15",
+        "kind": "publisher_pdf",
+        "locator": "p. 2",
+        "url": "https://live.euronext.com/sites/default/files/company_press_releases/attachments/2024/10/15/cpr01_hugin_2024_10_15%20Press%20Release%20ASML%20Quarterly%20Results%20Q3%202024.pdf#page=2"
+      }
+    }
+  },
+  "discovery/single/banks/single": {
+    "characters": 6723,
+    "cited_editions": 8,
+    "evidence_editions": 17,
+    "forecast": null,
+    "memo_sha256": "212e4db2580a7029d0cfec8cd3a5534959db2f2ed5d1ec069954915b02e68bfe",
+    "quotes": {
+      "11": {
+        "pids": [
+          "P16",
+          "P2",
+          "P1"
+        ],
+        "text": "The FOMC softened its earlier guidance from “ongoing increases in the target range will be appropriate” to “some additional policy firming may be appropriate.” That kept another hike on the table while giving the Fed room to see how much tighter bank credit would slow the economy and ease inflation."
+      },
+      "13": {
+        "pids": [
+          "P1",
+          "P2",
+          "P4",
+          "P6"
+        ],
+        "text": "As of 2023-03-23, another hike from 4-3/4 to 5 percent was the best-supported base case for the next scheduled decision, provided inflation stayed elevated and credit tightening was not severe. The March guidance and the 5.1% year-end median favored a hike over a hold or cut, but the projection did not specify when the Fed would move."
+      },
+      "21": {
+        "pids": [
+          "P1",
+          "P2"
+        ],
+        "text": "**Base case.** Expect the target range to move higher at the next decision if inflation remains elevated and bank lending slows only modestly."
+      },
+      "23": {
+        "pids": [
+          "P1",
+          "P2"
+        ],
+        "text": "**Mechanism.** A modest lending slowdown would take some pressure off demand, but the March guidance suggests the FOMC still saw room for further restraint to bring inflation back to target."
+      },
+      "29": {
+        "pids": [
+          "P1",
+          "P17"
+        ],
+        "text": "**What would change the view.** Switch from hike to hold if pre-meeting lending reports show a broad pullback in new household and business loans alongside softer spending or hiring."
+      },
+      "7": {
+        "pids": [
+          "P1",
+          "P5"
+        ],
+        "text": "Banking stress was likely to make credit harder to obtain for households and businesses. Less borrowing would curb household spending and business investment, slowing hiring and easing inflation pressure. That would do some of the work of a rate hike, although the Fed did not yet know how large or lasting the effect would be."
+      },
+      "9": {
+        "pids": [
+          "P1",
+          "P8",
+          "P15"
+        ],
+        "text": "On March 22, 2023, the FOMC raised the federal funds target range by a quarter percentage point to 4-3/4 to 5 percent. Powell said the committee considered pausing but raised rates because of the inflation data and the strong labor market."
+      }
+    },
+    "sources": {
+      "P1": {
+        "available": "2023-03-22",
+        "kind": "publisher_pdf",
+        "locator": "p. 1",
+        "url": "https://www.federalreserve.gov/monetarypolicy/files/monetary20230322a1.pdf#page=1"
+      },
+      "P15": {
+        "available": "2023-03-23",
+        "kind": "wayback",
+        "locator": "archived passage",
+        "url": "https://web.archive.org/web/20230323235317/https://www.cnbc.com/2023/03/22/fed-rate-hike-decision-march-2023.html#:~:text=Stocks%20initially%20rose%20after%20the%20Fed%27s%20decision%2C%20but%20slumped,on%20inflation%20and%20the%20strength%20of%20the%20labor%20market."
+      },
+      "P16": {
+        "available": "2022-05-04",
+        "kind": "publisher_pdf",
+        "locator": "p. 1",
+        "url": "https://www.federalreserve.gov/monetarypolicy/files/monetary20220504a1.pdf#page=1"
+      },
+      "P17": {
+        "available": "2023-03-22",
+        "kind": "publisher_pdf",
+        "locator": "p. 2",
+        "url": "https://www.federalreserve.gov/monetarypolicy/files/monetary20230322a1.pdf#page=2"
+      },
+      "P2": {
+        "available": "2023-03-22",
+        "kind": "publisher_pdf",
+        "locator": "p. 1",
+        "url": "https://www.federalreserve.gov/monetarypolicy/files/monetary20230322a1.pdf#page=1"
+      },
+      "P4": {
+        "available": "2023-03-23",
+        "kind": "wayback",
+        "locator": "archived passage",
+        "url": "https://web.archive.org/web/20230323235317/https://www.cnbc.com/2023/03/22/fed-rate-hike-decision-march-2023.html#:~:text=The%20increase%20takes%20the%20benchmark%20federal%20funds%20rate%20to,2024%20came%20down%20to%201.2%25%20from%201.6%25%20in%20December."
+      },
+      "P5": {
+        "available": "2023-03-23",
+        "kind": "wayback",
+        "locator": "archived passage",
+        "url": "https://web.archive.org/web/20230323153716/https://www.cnbc.com/2023/03/22/feds-powell-says-svb-collapse-may-slow-the-economy-through-tighter-credit.html#:~:text=Federal%20Reserve%20Chair%20Jerome%20Powell%20said%20Wednesday%20that%20the,what%20will%20be%20the%20duration%20of%20it%2C%22%20Powell%20said."
+      },
+      "P6": {
+        "available": "2023-03-23",
+        "kind": "wayback",
+        "locator": "archived passage",
+        "url": "https://web.archive.org/web/20230323180726/https://www.federalreserve.gov/monetarypolicy/fomcprojtabl20230322.htm"
+      },
+      "P8": {
+        "available": "2023-03-23",
+        "kind": "wayback",
+        "locator": "archived passage",
+        "url": "https://web.archive.org/web/20230323221419/https://www.wsj.com/articles/transcript-fed-chief-powells-postmeeting-press-conference-1b9b2bd1"
+      }
+    }
+  },
+  "discovery/single/equipment/single": {
+    "characters": 6811,
+    "cited_editions": 1,
+    "evidence_editions": 2,
+    "forecast": null,
+    "memo_sha256": "0a36a553e1c6024586e67dfa527f32a35915efa113016223a8256c41c5dfb336",
+    "quotes": {
+      "11": {
+        "pids": [
+          "P6",
+          "P4",
+          "P2"
+        ],
+        "text": "Orders, shipments and sales run on different clocks. Bookings include system orders and inflation adjustments with accepted written authorizations. Unfilled orders can sit in backlog until scheduled delivery, so shipments can come from earlier bookings even when new orders slow. Shipment need not trigger revenue: ASML expected to recognize its first two High NA systems upon customer acceptance. Service and field-option sales also contribute to total sales without being system bookings."
+      },
+      "19": {
+        "pids": [
+          "P1"
+        ],
+        "text": "**Base case.** If ASML executes its October sales plan, fourth-quarter sales should rise sequentially: even the low end of guidance exceeds reported third-quarter sales."
+      },
+      "21": {
+        "pids": [
+          "P2"
+        ],
+        "text": "**Mechanism.** The sales outlook specifically included revenue recognition for the first two High NA systems upon customer acceptance."
+      },
+      "27": {
+        "pids": [
+          "P1",
+          "P4"
+        ],
+        "text": "**What would change the view.** A guidance cut placing expected fourth-quarter sales below the reported third-quarter level, tied to confirmed shipment or acceptance slippage, would reverse the call. A guidance miss alone would not establish a sequential decline."
+      },
+      "7": {
+        "pids": [
+          "P1",
+          "P6",
+          "P3"
+        ],
+        "text": "Net bookings fell to 2,633 from 5,567, while total net sales rose to 7,467 from 6,243. Both comparisons are in millions of euros, with Q3 2024 compared with Q2 2024. ASML said stronger DUV and Installed Base Management sales drove the reported quarter above guidance."
+      },
+      "9": {
+        "pids": [
+          "P3",
+          "P6",
+          "P4"
+        ],
+        "text": "Treat weaker bookings as a warning about the timing of future system demand, especially EUV, not as evidence that current sales were weak. Management cited fab delays even as AI remained a bright spot. Watch whether weaker ordering persists and whether existing orders convert to sales; the gap itself is not a backlog measure because bookings cover system orders and adjustments, while total sales also include service and field options."
+      }
+    },
+    "sources": {
+      "P1": {
+        "available": "2024-10-15",
+        "kind": "publisher_pdf",
+        "locator": "p. 1",
+        "url": "https://live.euronext.com/sites/default/files/company_press_releases/attachments/2024/10/15/cpr01_hugin_2024_10_15%20Press%20Release%20ASML%20Quarterly%20Results%20Q3%202024.pdf#page=1"
+      },
+      "P2": {
+        "available": "2024-10-15",
+        "kind": "publisher_pdf",
+        "locator": "p. 2",
+        "url": "https://live.euronext.com/sites/default/files/company_press_releases/attachments/2024/10/15/cpr01_hugin_2024_10_15%20Press%20Release%20ASML%20Quarterly%20Results%20Q3%202024.pdf#page=2"
+      },
+      "P3": {
+        "available": "2024-10-15",
+        "kind": "publisher_pdf",
+        "locator": "p. 1",
+        "url": "https://live.euronext.com/sites/default/files/company_press_releases/attachments/2024/10/15/cpr01_hugin_2024_10_15%20Press%20Release%20ASML%20Quarterly%20Results%20Q3%202024.pdf#page=1"
+      },
+      "P4": {
+        "available": "2024-10-15",
+        "kind": "publisher_pdf",
+        "locator": "p. 4",
+        "url": "https://live.euronext.com/sites/default/files/company_press_releases/attachments/2024/10/15/cpr01_hugin_2024_10_15%20Press%20Release%20ASML%20Quarterly%20Results%20Q3%202024.pdf#page=4"
+      },
+      "P6": {
+        "available": "2024-10-15",
+        "kind": "publisher_pdf",
+        "locator": "p. 1",
+        "url": "https://live.euronext.com/sites/default/files/company_press_releases/attachments/2024/10/15/cpr01_hugin_2024_10_15%20Press%20Release%20ASML%20Quarterly%20Results%20Q3%202024.pdf#page=1"
+      }
+    }
+  },
+  "discovery/team/accelerators/team": {
+    "characters": 9193,
+    "cited_editions": 5,
+    "evidence_editions": 14,
+    "forecast": {
+      "forwarded": 1,
+      "proposed": 2
+    },
+    "memo_sha256": "946fc886dff850f24ee712a82bebbbd7331d38f71fd0949ddf61d7d171033b40",
+    "quotes": {
+      "11": {
+        "pids": [
+          "P14",
+          "P1",
+          "P10",
+          "P2"
+        ],
+        "text": "Yes. The revenue outlook points higher, and strong demand for Hopper, GPU computing and networking supports it if that demand converts into shipments. The 75.0% non-GAAP gross-margin outlook is consistent with that forecast, but measures profitability per sales dollar, not how many sales dollars NVIDIA will earn."
+      },
+      "17": {
+        "pids": [
+          "P1"
+        ],
+        "text": "For the quarter ended July 28, 2024, Data Center revenue rose 154% year over year, compared with 122% for total revenue."
+      },
+      "21": {
+        "pids": [
+          "P14",
+          "P1"
+        ],
+        "text": "**Base case.** If shipments continue to keep pace with demand, expect NVIDIA’s total revenue to rise sequentially: management guided to around $32.5 billion after reporting $30.0 billion."
+      },
+      "23": {
+        "pids": [
+          "P10",
+          "P14"
+        ],
+        "text": "**Mechanism.** The earnings call identified Hopper, GPU computing and networking demand as drivers of Data Center sales. That gives the higher revenue guide a basis in products already generating sales, rather than requiring a large immediate Blackwell contribution."
+      },
+      "29": {
+        "pids": [
+          "P7",
+          "P14",
+          "P1"
+        ],
+        "text": "**What would change the view.** Reverse the higher-revenue call if NVIDIA cuts its revenue outlook to at or below the reported quarter’s level because shipments are slipping. Without an earlier update, the next earnings release will show whether total revenue actually rose."
+      },
+      "7": {
+        "pids": [
+          "P1"
+        ],
+        "text": "Data Center revenue grew 154% year over year, versus 122% for NVIDIA’s total revenue."
+      },
+      "9": {
+        "pids": [
+          "P1"
+        ],
+        "text": "Data Center was the main driver of NVIDIA’s year-over-year revenue growth: it accounted for $26.3 billion of $30.0 billion in quarterly revenue and grew faster than the company overall."
+      }
+    },
+    "sources": {
+      "P1": {
+        "available": "2024-09-05",
+        "kind": "wayback",
+        "locator": "archived passage",
+        "url": "https://web.archive.org/web/20240905044421/https://nvidianews.nvidia.com/news/nvidia-announces-financial-results-for-second-quarter-fiscal-2025#:~:text=Record%20quarterly%20Data%20Center%20revenue%20of%20%2426.3%20billion%2C%20up,previous%20quarter%20and%20up%20122%25%20from%20a%20year%20ago."
+      },
+      "P10": {
+        "available": "2024-09-05",
+        "kind": "wayback",
+        "locator": "archived passage",
+        "url": "https://web.archive.org/web/20240905101204/https://www.fool.com/earnings/call-transcripts/2024/08/28/nvidia-nvda-q2-2025-earnings-call-transcript/#:~:text=Colette%20M.%20Kress%20--%20Chief%20Financial%20Officer%2C%20Executive%20Vice,50%25%20stemmed%20from%20the%20consumer%20Internet%20and%20enterprise%20companies."
+      },
+      "P14": {
+        "available": "2024-09-05",
+        "kind": "wayback",
+        "locator": "archived passage",
+        "url": "https://web.archive.org/web/20240905223939/https://www.investopedia.com/nvidia-q2-fy2025-earnings-8703494#:~:text=Nvidia%20Says%20Its%20Blackwell%20Plans%20Are%20Still%20on%20Track,2025%2C%20with%20revenue%20expected%20to%20be%20around%20%2432.5%20billion."
+      },
+      "P2": {
+        "available": "2024-08-29",
+        "kind": "wayback",
+        "locator": "archived passage",
+        "url": "https://web.archive.org/web/20240829133443/https://finbold.com/analysts-revise-nvidia-stock-price-target-post-earnings/#:~:text=Furthermore%2C%20Bernstein%E2%80%99s%20analysts%20have%20highlighted%20their%20expectation%20that%20the,F2Q25%20print%2C%20F3Q25%20guide%2C%20and%2For%20forward-looking%20Blackwell%20cycle%20comments.%E2%80%9D"
+      },
+      "P7": {
+        "available": "2024-08-28",
+        "kind": "sec_filing",
+        "locator": "Management’s Discussion and Analysis, period ended 2024-07-28",
+        "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581024000264/nvda-20240728.htm#:~:text=Product%20transitions%20are%20complex%20and%20we%20often%20ship%20both,they%20may%20continue%20to%20be%20impacted%20in%20the%20future."
+      }
+    }
+  },
+  "discovery/team/equipment/team": {
+    "characters": 6493,
+    "cited_editions": 1,
+    "evidence_editions": 2,
+    "forecast": {
+      "forwarded": 1,
+      "proposed": 3
+    },
+    "memo_sha256": "16792ed301a6a296c7930b2e8b64f1719eb5de1d12066b725ea663b9503a3b69",
+    "quotes": {
+      "11": {
+        "pids": [
+          "P2",
+          "P5"
+        ],
+        "text": "An order can be booked before a system is built or shipped. Production capacity or parts shortages can delay delivery; customer deferrals, cancellations or export restrictions can hold up or prevent shipment. Even shipment need not coincide with revenue recognition: ASML tied recognition of its initial High NA systems to customer acceptance."
+      },
+      "13": {
+        "pids": [
+          "P1",
+          "P5"
+        ],
+        "text": "Expect fourth-quarter total net sales to rise from the reported quarter if planned shipments and revenue recognition stay broadly on schedule. ASML’s October 15, 2024 guidance of €8.8 billion to €9.2 billion was above reported sales of €7.5 billion at both ends."
+      },
+      "19": {
+        "pids": [
+          "P1"
+        ],
+        "text": "**Base case.** ASML’s total net sales should rise sequentially if execution stays broadly on plan: the entire October 15, 2024 guidance range was above reported-quarter sales."
+      },
+      "21": {
+        "pids": [
+          "P5",
+          "P8"
+        ],
+        "text": "**Mechanism.** If customers accept the initial High NA systems on schedule, ASML can recognize the revenue it included in guidance, even though new bookings weakened."
+      },
+      "27": {
+        "pids": [
+          "P1",
+          "P2"
+        ],
+        "text": "**What would change the view.** Switch to a decline if revised guidance or confirmed revenue deferrals point below €7.5 billion. Without a decisive update, reported total net sales will settle the comparison."
+      },
+      "7": {
+        "pids": [
+          "P1",
+          "P8"
+        ],
+        "text": "In third-quarter 2024, ASML reported €2.6 billion in net bookings, including €1.4 billion in EUV, alongside €7.5 billion in total net sales. Bookings cover system orders and inflation-related adjustments with accepted written authorizations; total sales also include service and field options."
+      },
+      "9": {
+        "pids": [
+          "P8",
+          "P6",
+          "P2"
+        ],
+        "text": "Bookings fell from the prior quarter even as sales rose. That signals weaker new order intake, not a near-term sales forecast: existing orders can convert to revenue while new orders slow. ASML cited customer caution and fab pushouts, especially affecting EUV demand timing, so the timing of future sales depends on whether those orders proceed as planned."
+      }
+    },
+    "sources": {
+      "P1": {
+        "available": "2024-10-15",
+        "kind": "publisher_pdf",
+        "locator": "p. 1",
+        "url": "https://live.euronext.com/sites/default/files/company_press_releases/attachments/2024/10/15/cpr01_hugin_2024_10_15%20Press%20Release%20ASML%20Quarterly%20Results%20Q3%202024.pdf#page=1"
+      },
+      "P2": {
+        "available": "2024-10-15",
+        "kind": "publisher_pdf",
+        "locator": "p. 4",
+        "url": "https://live.euronext.com/sites/default/files/company_press_releases/attachments/2024/10/15/cpr01_hugin_2024_10_15%20Press%20Release%20ASML%20Quarterly%20Results%20Q3%202024.pdf#page=4"
+      },
+      "P5": {
+        "available": "2024-10-15",
+        "kind": "publisher_pdf",
+        "locator": "p. 2",
+        "url": "https://live.euronext.com/sites/default/files/company_press_releases/attachments/2024/10/15/cpr01_hugin_2024_10_15%20Press%20Release%20ASML%20Quarterly%20Results%20Q3%202024.pdf#page=2"
+      },
+      "P6": {
+        "available": "2024-10-15",
+        "kind": "publisher_pdf",
+        "locator": "p. 1",
+        "url": "https://live.euronext.com/sites/default/files/company_press_releases/attachments/2024/10/15/cpr01_hugin_2024_10_15%20Press%20Release%20ASML%20Quarterly%20Results%20Q3%202024.pdf#page=1"
+      },
+      "P8": {
+        "available": "2024-10-15",
+        "kind": "publisher_pdf",
+        "locator": "p. 1",
+        "url": "https://live.euronext.com/sites/default/files/company_press_releases/attachments/2024/10/15/cpr01_hugin_2024_10_15%20Press%20Release%20ASML%20Quarterly%20Results%20Q3%202024.pdf#page=1"
+      }
+    }
+  },
+  "extension/adaptive/payments/adaptive": {
+    "characters": 10702,
+    "cited_editions": 5,
+    "evidence_editions": 9,
+    "forecast": {
+      "forwarded": 3,
+      "proposed": 3
+    },
+    "memo_sha256": "4ec2e71527c8a911257ee0f154ad8dbbafe9772b66b03b7aafdeabb9711db7ad",
+    "quotes": {
+      "11": {
+        "pids": [
+          "P9",
+          "P2"
+        ],
+        "text": "The offer was all stock: 1.0192 Capital One shares per Discover share. The announced implied value was $139.86 per Discover share, or $35.3 billion overall, a 26.6% premium to Discover’s Feb. 16 close."
+      },
+      "15": {
+        "pids": [
+          "P1",
+          "P12"
+        ],
+        "text": "Card lending earns interest on carried balances but bears funding costs and credit losses. Network economics depend on purchases routed through the network, including purchases paid in full. Owning Discover would let Capital One retain network fees on migrated spending rather than pay an outside network, but the gains depend on how much volume moves and whether customers can still use their cards where they shop."
+      },
+      "19": {
+        "pids": [
+          "P12",
+          "P4"
+        ],
+        "text": "The main approval risk is reduced competition among card issuers. The combined lender would surpass JPMorgan Chase and Citigroup by U.S. card loan volume. That scale invites scrutiny but does not by itself establish competitive harm. The OCC and Federal Reserve must approve, and DOJ could sue to block the deal even if both approve."
+      },
+      "29": {
+        "pids": [
+          "P15",
+          "P2"
+        ],
+        "text": "**Base case.** If the OCC’s stated plan for slower bank-merger reviews carries over to this deal, I would expect Capital One and Discover to miss year-end rather than close by then."
+      },
+      "31": {
+        "pids": [
+          "P12",
+          "P4"
+        ],
+        "text": "**Mechanism.** I expect continued competition review by the OCC and Fed before either issues an approval order. The combination’s card-loan scale gives reviewers a reason to examine issuer competition closely, and a DOJ challenge could delay or prevent settlement even after banking approvals."
+      },
+      "37": {
+        "pids": [
+          "P4",
+          "P14",
+          "P2"
+        ],
+        "text": "**What would change the view.** Early publication of both banking approval orders with no time-consuming conditions would reverse my timing lean if shareholder approvals were in hand and no DOJ suit was pending."
+      },
+      "9": {
+        "pids": [
+          "P1"
+        ],
+        "text": "Management identified a $1.2B network synergy opportunity for 2027E, separate from projected operating and marketing savings. That was a deal estimate, not realized profit."
+      }
+    },
+    "sources": {
+      "P1": {
+        "available": "2024-02-20",
+        "kind": "wayback",
+        "locator": "archived passage",
+        "url": "https://web.archive.org/web/20240220131817/https://www.sec.gov/Archives/edgar/data/927628/000119312524039259/d772981d425.htm#:~:text=Capital%20One%E2%80%99s%20acquisition%20of%20Discover%20has%20strong%20strategic%20rationale,9.0x%20NTM%20P%2FE%3B%204%29%20As%20of%20December%2031%2C%202023"
+      },
+      "P12": {
+        "available": "2024-02-24",
+        "kind": "wayback",
+        "locator": "archived passage",
+        "url": "https://web.archive.org/web/20240224095014/https://www.nytimes.com/2024/02/20/business/dealbook/regulators-capital-one-discover.html#:~:text=If%20completed%2C%20the%20transaction%20would%20become%20a%20giant%20among,some%20of%20its%20credit%20cards%20to%20the%20Discover%20network."
+      },
+      "P14": {
+        "available": "2024-02-20",
+        "kind": "wayback",
+        "locator": "archived passage",
+        "url": "https://web.archive.org/web/20240220131817/https://www.sec.gov/Archives/edgar/data/927628/000119312524039259/d772981d425.htm"
+      },
+      "P15": {
+        "available": "2024-02-24",
+        "kind": "wayback",
+        "locator": "archived passage",
+        "url": "https://web.archive.org/web/20240224095014/https://www.nytimes.com/2024/02/20/business/dealbook/regulators-capital-one-discover.html#:~:text=While%20the%20Office%20of%20the%20Comptroller%20of%20the%20Currency,didn%E2%80%99t%20condemn%2C%20or%20mention%2C%20President%20Vladimir%20Putin%20of%20Russia."
+      },
+      "P2": {
+        "available": "2024-02-20",
+        "kind": "wayback",
+        "locator": "archived passage",
+        "url": "https://web.archive.org/web/20240220131817/https://www.sec.gov/Archives/edgar/data/927628/000119312524039259/d772981d425.htm"
+      },
+      "P4": {
+        "available": "2024-02-25",
+        "kind": "wayback",
+        "locator": "archived passage",
+        "url": "https://web.archive.org/web/20240225060508/https://news.bloomberglaw.com/antitrust/capital-one-takeover-of-discover-poised-for-antitrust-scrutiny"
+      },
+      "P9": {
+        "available": "2024-02-22",
+        "kind": "wayback",
+        "locator": "archived passage",
+        "url": "https://web.archive.org/web/20240222035927/https://news.bloomberglaw.com/mergers-and-acquisitions/capital-one-said-to-weigh-acquisition-of-discover-financial-1"
+      }
+    }
+  },
+  "extension/adaptive/retail/adaptive": {
+    "characters": 9460,
+    "cited_editions": 5,
+    "evidence_editions": 10,
+    "forecast": {
+      "forwarded": 2,
+      "proposed": 2
+    },
+    "memo_sha256": "3e40d90941a5b9afbd7047b9fab5426ffd4ac0607a97856fad733bf3fa2cb017",
+    "quotes": {
+      "11": {
+        "pids": [
+          "P11"
+        ],
+        "text": "Lower markdowns and inventory-related costs, cheaper freight and fulfillment, and favorable category mix raised gross margin without requiring more purchases or a higher ticket. The reported shrink benefit was less durable: accrual timing lowered reported shrink costs even as store loss rates rose. If that timing benefit fades, ongoing losses could eat into the other savings."
+      },
+      "19": {
+        "pids": [
+          "P15",
+          "P8"
+        ],
+        "text": "**Base case.** If holiday momentum does not accelerate into stronger purchasing, Target’s comparable sales are more likely to fall than rise year over year. The quarter-specific decline guidance carries more weight than the improving holiday traffic trend."
+      },
+      "21": {
+        "pids": [
+          "P6",
+          "P8"
+        ],
+        "text": "**Mechanism.** Better traffic helps sales only when it translates into purchases, and a lower average ticket can offset more purchases. The strong prior-year opening-quarter traffic comparison raises the hurdle for transaction growth."
+      },
+      "27": {
+        "pids": [
+          "P6",
+          "P10"
+        ],
+        "text": "**What would change the view.** Reverse the decline call if credible quarter-to-date comparable transaction and ticket data together imply year-over-year growth. A rise in third-party store visits without evidence of purchases would not suffice."
+      },
+      "7": {
+        "pids": [
+          "P19",
+          "P11"
+        ],
+        "text": "Target earned more on each sales dollar despite a 4.4 percent decline in comparable sales. Lower markdowns and inventory costs, cheaper freight and fulfillment, and favorable category mix lifted gross margin to 25.6 percent from 22.7 percent. That improvement helped operating margin rise to 5.8 percent from 3.7 percent without a comparable-sales recovery."
+      },
+      "9": {
+        "pids": [
+          "P10",
+          "P3",
+          "P6"
+        ],
+        "text": "Placer.ai estimated store visits rose 1.6% in the reported quarter; visits are not completed purchases. Management reported an improving traffic trend, but the excerpts neither establish the year-over-year direction of comparable transaction counts nor quantify the change in average ticket. They therefore do not show which contributed more to weak comparable sales."
+      }
+    },
+    "sources": {
+      "P10": {
+        "available": "2024-03-08",
+        "kind": "wayback",
+        "locator": "archived passage",
+        "url": "https://web.archive.org/web/20240308065240/https://progressivegrocer.com/target-sales-traffic-exceed-expectations-q4-fiscal-year-2023#:~:text=According%20to%20Placer.ai%2C%20Target%E2%80%99s%20visits%20during%20Q4%20were%20up,differentiators%20that%20have%20delivered%20strong%20financial%20performance%20over%20time.%E2%80%9D"
+      },
+      "P11": {
+        "available": "2024-03-13",
+        "kind": "wayback",
+        "locator": "archived passage",
+        "url": "https://web.archive.org/web/20240313071125/https://corporate.target.com/press/release/2024/03/target-corporation-reports-fourth-quarter-and-full-year-2023-earnings#:~:text=Fourth%20quarter%20operating%20income%20margin%20rate%20was%205.8%20percent,digital%20fulfillment%20costs%20partially%20offset%20by%20higher%20inventory%20shrink."
+      },
+      "P15": {
+        "available": "2024-03-08",
+        "kind": "wayback",
+        "locator": "archived passage",
+        "url": "https://web.archive.org/web/20240308144346/https://www.fool.com/earnings/call-transcripts/2024/03/05/target-tgt-q4-2023-earnings-call-transcript/#:~:text=Altogether%2C%20in%202024%2C%20we%27re%20planning%20for%20a%20modest%20increase,incredibly%20excited%20to%20be%20working%20with%20all%20of%20you."
+      },
+      "P19": {
+        "available": "2024-03-06",
+        "kind": "wayback",
+        "locator": "archived passage",
+        "url": "https://web.archive.org/web/20240306032545/https://marketsherald.com/target-corporation-reports-q4-and-full-year-2023-financial-results/#:~:text=For%20the%20full%20year%2C%20the%20Company%20expects%20a%20modest,offset%20by%20a%205.1%20percent%20increase%20in%20other%20revenue."
+      },
+      "P3": {
+        "available": "2024-03-08",
+        "kind": "wayback",
+        "locator": "archived passage",
+        "url": "https://web.archive.org/web/20240308144346/https://www.fool.com/earnings/call-transcripts/2024/03/05/target-tgt-q4-2023-earnings-call-transcript/#:~:text=But%20our%20bottom-line%20performance%20came%20in%20well%20ahead%20of,we%20continue%20to%20feel%20very%20good%20about%20our%20progress."
+      },
+      "P6": {
+        "available": "2024-03-05",
+        "kind": "wayback",
+        "locator": "archived passage",
+        "url": "https://web.archive.org/web/20240305182806/https://www.sec.gov/Archives/edgar/data/27419/000002741924000008/a2023q4ex-99.htm#:~:text=Drivers%20of%20change%20in%20comparable%20sales%3A%20Average%20transaction%20amount%20Comparable%20Sales%20by%20Channel"
+      },
+      "P8": {
+        "available": "2024-03-08",
+        "kind": "wayback",
+        "locator": "archived passage",
+        "url": "https://web.archive.org/web/20240308144346/https://www.fool.com/earnings/call-transcripts/2024/03/05/target-tgt-q4-2023-earnings-call-transcript/#:~:text=And%20while%20our%20focus%20today%20is%20on%20the%20future%2C,more%20easily%20and%20increase%20their%20focus%20on%20guest-facing%20work."
+      }
+    }
+  },
+  "extension/single/payments/single": {
+    "characters": 11159,
+    "cited_editions": 5,
+    "evidence_editions": 8,
+    "forecast": null,
+    "memo_sha256": "5d02b124dd5a5db68c13f055ee3ad57410b1452725d9d9d75b9c96c4fe0cf933",
+    "quotes": {
+      "13": {
+        "pids": [
+          "P2",
+          "P5"
+        ],
+        "text": "If the merger presentation’s figures are taken as stated, the offer was 1.0192x at a fixed exchange ratio—Capital One shares per Discover share—with an implied value of $139.86 per Discover share and a 26.6% premium to Discover’s closing price on February 16, 2024. Expected ownership was ~60% Capital One and ~40% Discover. The exchange ratio was fixed, not the dollar value."
+      },
+      "15": {
+        "pids": [
+          "P10"
+        ],
+        "text": "Network fees follow transactions, so a purchase can generate a fee even if the cardholder pays in full; card interest follows balances that accrue interest."
+      },
+      "19": {
+        "pids": [
+          "P7",
+          "P10"
+        ],
+        "text": "If Capital One shifts that volume, Discover would process more payments than without the shift, and Capital One could avoid some outside network fees without eliminating processing costs. More cardholder spending could make Discover acceptance more valuable to merchants, but if acceptance does not broaden, moving more credit volume becomes less attractive."
+      },
+      "23": {
+        "pids": [
+          "P7",
+          "P10",
+          "P1"
+        ],
+        "text": "A larger Discover network could put more pressure on Visa and Mastercard, but that benefit would not by itself resolve harm in card issuing. The OCC and Federal Reserve would review competitive effects and other banking considerations, and the Justice Department could sue to block the deal even if both banking regulators approved it."
+      },
+      "31": {
+        "pids": [
+          "P5",
+          "P12"
+        ],
+        "text": "**Base case.** As of 2024-02-26, if the merger clears review without a court fight, I lean toward early 2025 because scrutiny of the combined issuer could push approval to the later end of management's window."
+      },
+      "33": {
+        "pids": [
+          "P1",
+          "P5"
+        ],
+        "text": "**Mechanism.** Review of whether the deal weakens issuer competition could take long enough to push closing into the later part of management’s window, even without a lawsuit."
+      },
+      "37": {
+        "pids": [
+          "P5",
+          "P1"
+        ],
+        "text": "**Alternative.** If both banks' shareholders and the banking regulators approve promptly without a court challenge, closing by the end of 2024 remains plausible within management's window."
+      }
+    },
+    "sources": {
+      "P1": {
+        "available": "2024-02-25",
+        "kind": "wayback",
+        "locator": "archived passage",
+        "url": "https://web.archive.org/web/20240225060508/https://news.bloomberglaw.com/antitrust/capital-one-takeover-of-discover-poised-for-antitrust-scrutiny#:~:text=Read%20More%3A%20Megabank%20Deals%20to%20Get%20Even%20Tougher%20Review,are%20also%20likely%20to%20catch%20regulators%E2%80%99%20attention%2C%20added%20Kress."
+      },
+      "P10": {
+        "available": "2024-02-26",
+        "kind": "wayback",
+        "locator": "archived passage",
+        "url": "https://web.archive.org/web/20240226212202/https://www.cnbc.com/2024/02/21/why-capital-one-is-buying-discover-in-the-biggest-merger-yet-of-2024.html"
+      },
+      "P12": {
+        "available": "2024-02-25",
+        "kind": "wayback",
+        "locator": "archived passage",
+        "url": "https://web.archive.org/web/20240225060508/https://news.bloomberglaw.com/antitrust/capital-one-takeover-of-discover-poised-for-antitrust-scrutiny"
+      },
+      "P2": {
+        "available": "2024-02-20",
+        "kind": "wayback",
+        "locator": "archived passage",
+        "url": "https://web.archive.org/web/20240220131817/https://www.sec.gov/Archives/edgar/data/927628/000119312524039259/d772981d425.htm"
+      },
+      "P5": {
+        "available": "2024-02-20",
+        "kind": "wayback",
+        "locator": "archived passage",
+        "url": "https://web.archive.org/web/20240220131817/https://www.sec.gov/Archives/edgar/data/927628/000119312524039259/d772981d425.htm#:~:text=Together%20we%20will%20continue%20to%20build%20one%20of%20America%E2%80%99s,on%20%24110.49%20per%20Discover%20share%20at%20market%20close.%2020"
+      },
+      "P7": {
+        "available": "2024-02-26",
+        "kind": "wayback",
+        "locator": "archived passage",
+        "url": "https://web.archive.org/web/20240226212202/https://www.cnbc.com/2024/02/21/why-capital-one-is-buying-discover-in-the-biggest-merger-yet-of-2024.html"
+      }
+    }
+  },
+  "extension/team/retail/team": {
+    "characters": 10541,
+    "cited_editions": 4,
+    "evidence_editions": 7,
+    "forecast": {
+      "forwarded": 1,
+      "proposed": 3
+    },
+    "memo_sha256": "da8a0b83d0a785d88b3f8efbe01018a7a6e4e08451bb0560489edaaaa56ab5aa",
+    "quotes": {
+      "11": {
+        "pids": [
+          "P7",
+          "P17",
+          "P9"
+        ],
+        "text": "Average ticket is spending per transaction. Given the 4.4% year-over-year comparable-sales decline, ticket had to fall if comparable transactions were flat or rose. If transactions fell, ticket could have fallen, held steady, or risen; the excerpts give no figures that establish ticket’s actual direction or its contribution relative to transactions."
+      },
+      "13": {
+        "pids": [
+          "P4",
+          "P13"
+        ],
+        "text": "Fewer markdowns meant less discounting, and lower inventory-related, freight, supply-chain and digital fulfillment costs helped gross margin. Rising store loss rates worked against the recovery: reported shrink costs fell because of inventory accrual timing, not because store losses improved. That makes the shrink benefit less reliable as a guide to future margins."
+      },
+      "21": {
+        "pids": [
+          "P6"
+        ],
+        "text": "**Base case.** As of 2024-03-13, expect Target’s first-quarter comparable sales to decline year over year unless buying improves materially; management guided to a 3 to 5 percent decline."
+      },
+      "23": {
+        "pids": [
+          "P9",
+          "P7"
+        ],
+        "text": "**Mechanism.** Sequential improvement suggests the holiday-quarter shortfall was easing, not that transactions and spending per transaction together had recovered enough to produce year-over-year sales growth."
+      },
+      "29": {
+        "pids": [
+          "P6",
+          "P16"
+        ],
+        "text": "**What would change the view.** Reverse the decline call if reliable in-quarter data show that comparable transactions and average ticket together are tracking above the year-earlier sales level for the quarter, rather than merely showing higher visits."
+      },
+      "7": {
+        "pids": [
+          "P7",
+          "P4"
+        ],
+        "text": "Target earned more on each sales dollar despite a 4.4% comparable-sales decline. Favorable category mix and lower merchandise and fulfillment costs lifted gross margin to 25.6 percent from 22.7 percent. Enough of that improvement reached the operating line to lift operating margin to 5.8 percent from 3.7 percent."
+      }
+    },
+    "sources": {
+      "P13": {
+        "available": "2024-03-13",
+        "kind": "wayback",
+        "locator": "archived passage",
+        "url": "https://web.archive.org/web/20240313071125/https://corporate.target.com/press/release/2024/03/target-corporation-reports-fourth-quarter-and-full-year-2023-earnings#:~:text=Full-year%20sales%20decreased%201.7%20percent%20to%20%24105.8%20billion%20from,digital%20fulfillment%20costs%20partially%20offset%20by%20higher%20inventory%20shrink."
+      },
+      "P16": {
+        "available": "2024-03-08",
+        "kind": "wayback",
+        "locator": "archived passage",
+        "url": "https://web.archive.org/web/20240308065240/https://progressivegrocer.com/target-sales-traffic-exceed-expectations-q4-fiscal-year-2023#:~:text=According%20to%20Placer.ai%2C%20Target%E2%80%99s%20visits%20during%20Q4%20were%20up,differentiators%20that%20have%20delivered%20strong%20financial%20performance%20over%20time.%E2%80%9D"
+      },
+      "P17": {
+        "available": "2024-03-13",
+        "kind": "wayback",
+        "locator": "archived passage",
+        "url": "https://web.archive.org/web/20240313071125/https://corporate.target.com/press/release/2024/03/target-corporation-reports-fourth-quarter-and-full-year-2023-earnings#:~:text=Drivers%20of%20change%20in%20comparable%20sales%3A%20Average%20transaction%20amount%20Comparable%20Sales%20by%20Channel"
+      },
+      "P4": {
+        "available": "2024-03-06",
+        "kind": "wayback",
+        "locator": "archived passage",
+        "url": "https://web.archive.org/web/20240306032545/https://marketsherald.com/target-corporation-reports-q4-and-full-year-2023-financial-results/#:~:text=Fourth%20quarter%20operating%20income%20margin%20rate%20was%205.8%20percent,throughout%20our%20business%20partially%20offset%20by%20disciplined%20cost%20management."
+      },
+      "P6": {
+        "available": "2024-03-06",
+        "kind": "wayback",
+        "locator": "archived passage",
+        "url": "https://web.archive.org/web/20240306032545/https://marketsherald.com/target-corporation-reports-q4-and-full-year-2023-financial-results/#:~:text=%E2%80%9CThroughout%20the%20season%2C%20guests%20responded%20to%20newness%2C%20value%2C%20and,are%20both%20expected%20to%20range%20from%20%248.60%20to%20%249.60."
+      },
+      "P7": {
+        "available": "2024-03-08",
+        "kind": "wayback",
+        "locator": "archived passage",
+        "url": "https://web.archive.org/web/20240308065240/https://progressivegrocer.com/target-sales-traffic-exceed-expectations-q4-fiscal-year-2023#:~:text=Digital%20business%20improvement%2C%20growth%20in%20Drive%20Up%20sales%20and,was%20%241.9%20billion%2C%20an%20increase%20of%2060.9%25%20over%202022."
+      },
+      "P9": {
+        "available": "2024-03-07",
+        "kind": "wayback",
+        "locator": "archived passage",
+        "url": "https://web.archive.org/web/20240307185028/https://www.prnewswire.com/news-releases/target-corporation-reports-fourth-quarter-and-full-year-2023-earnings-302079218.html#:~:text=MINNEAPOLIS%2C%20March%205%2C%202024%20%2FPRNewswire%2F%20--%20Comparable%20sales%20and,in%20the%20quarter%2C%20led%20by%20growth%20in%20Drive%20Up."
+      }
+    }
+  },
+  "recovery/adaptive/devices/adaptive": {
+    "characters": 6578,
+    "cited_editions": 5,
+    "evidence_editions": 6,
+    "forecast": {
+      "forwarded": 1,
+      "proposed": 1
+    },
+    "memo_sha256": "68237c7c32aca452b99ef6d77c81a7126e69e4e8e2e8f013124a7817449fa040",
+    "quotes": {
+      "11": {
+        "pids": [
+          "P2"
+        ],
+        "text": "Consolidated gross profit and the gross-margin rate both rose year over year despite lower sales. Higher-margin Services accounted for more of sales as product revenue fell."
+      },
+      "23": {
+        "pids": [
+          "P9",
+          "P10"
+        ],
+        "text": "**Base case.** If Services grows near Apple's guidance and iPhone demand does not deteriorate further, I expect the Services year-over-year dollar gain to exceed any iPhone dollar loss."
+      },
+      "25": {
+        "pids": [
+          "P10"
+        ],
+        "text": "**Mechanism.** The prior-year March restocking lifted the iPhone comparison base. Moving past that comparison can shrink the reported iPhone shortfall even without a recovery in underlying demand."
+      },
+      "31": {
+        "pids": [
+          "P10",
+          "P4",
+          "P9"
+        ],
+        "text": "**What would change the view.** I'd reverse the call if credible in-quarter sell-through and channel-inventory evidence implied a reported iPhone dollar loss larger than the Services gain implied by updated growth evidence, with both measured against the prior-year June quarter."
+      },
+      "35": {
+        "pids": [
+          "P8"
+        ],
+        "text": "C1. Services revenue increase (dollars millions) — 23,867 − 20,907 = 2,960."
+      },
+      "37": {
+        "pids": [
+          "P8"
+        ],
+        "text": "C2. iPhone revenue change (dollars millions) — 45,963 − 51,334 = -5,371."
+      },
+      "9": {
+        "pids": [
+          "P8"
+        ],
+        "text": "In Apple’s March 2024 quarter, Services growth cushioned the iPhone decline but did not prevent consolidated net sales from falling year over year."
+      }
+    },
+    "sources": {
+      "P10": {
+        "available": "2024-05-10",
+        "kind": "wayback",
+        "locator": "archived passage",
+        "url": "https://web.archive.org/web/20240510223849/https://seekingalpha.com/article/4688870-apple-inc-aapl-q2-2024-earnings-call-transcript"
+      },
+      "P2": {
+        "available": "2024-05-02",
+        "kind": "sec_current_report",
+        "locator": "EX-99.1 statement · 0000320193-24-000067",
+        "url": "https://www.sec.gov/Archives/edgar/data/320193/000032019324000067/a8-kex991q2202403302024.htm"
+      },
+      "P4": {
+        "available": "2024-05-07",
+        "kind": "wayback",
+        "locator": "archived passage",
+        "url": "https://web.archive.org/web/20240507214602/https://variety.com/2024/digital/news/apple-q2-2024-earnings-services-iphone-sales-drop-china-1235990011/"
+      },
+      "P8": {
+        "available": "2024-05-02",
+        "kind": "sec_current_report",
+        "locator": "EX-99.1 statement · 0000320193-24-000067",
+        "url": "https://www.sec.gov/Archives/edgar/data/320193/000032019324000067/a8-kex991q2202403302024.htm"
+      },
+      "P9": {
+        "available": "2024-05-10",
+        "kind": "wayback",
+        "locator": "archived passage",
+        "url": "https://web.archive.org/web/20240510024011/https://sixcolors.com/post/2024/05/this-is-tim-transcript-of-apples-q2-2024-analyst-call/"
+      }
+    }
+  },
+  "recovery/single/prices/single": {
+    "characters": 7535,
+    "cited_editions": 5,
+    "evidence_editions": 10,
+    "forecast": null,
+    "memo_sha256": "918b5c82c9dcd52b74dc1a4bb40aa2eb87de2c1e21c8392d4871acbc5149dee0",
+    "quotes": {
+      "11": {
+        "pids": [
+          "P14",
+          "P22"
+        ],
+        "text": "Unadjusted year-over-year shelter inflation barely eased, from 6.5% in March to 6.4 percent in April."
+      },
+      "15": {
+        "pids": [
+          "P1"
+        ],
+        "text": "Gasoline blunted the annual headline slowdown: pump prices rose 6.1% year over year in April versus 4.5% in March, and the April jump at the pump drove most of the monthly CPI increase."
+      },
+      "23": {
+        "pids": [
+          "P1",
+          "P4",
+          "P22"
+        ],
+        "text": "The April release tipped the balance toward a cut: headline inflation slowed despite faster gasoline inflation, and both main core measures eased. Sticky shelter costs made it a close call rather than a foregone conclusion."
+      },
+      "27": {
+        "pids": [
+          "P1",
+          "P10",
+          "P30"
+        ],
+        "text": "**Base case.** As of 2024-05-24, a cut is more likely than a hold at the next Bank of Canada decision if the Council judges April’s easing outside gasoline and in both core measures to be sustained."
+      },
+      "29": {
+        "pids": [
+          "P1",
+          "P10"
+        ],
+        "text": "**Mechanism.** Inflation slowed more without gasoline than with it, and the core measures also eased. Together, those signals gave the Bank more reason to look through the pump-price jump and begin easing."
+      },
+      "35": {
+        "pids": [
+          "P5"
+        ],
+        "text": "**What would change the view.** If data available before the meeting show wage growth reaccelerating, I would switch to a hold as the more likely outcome: that would reinforce the Council's concern that broad services inflation could persist despite softer April core readings."
+      },
+      "7": {
+        "pids": [
+          "P1"
+        ],
+        "text": "Headline CPI inflation slowed from 2.9% in March to 2.7% year over year in April, led by food, services and durable goods."
+      }
+    },
+    "sources": {
+      "P1": {
+        "available": "2024-05-21",
+        "kind": "publisher_pdf",
+        "locator": "p. 1",
+        "url": "https://www150.statcan.gc.ca/n1/daily-quotidien/240521/dq240521a-eng.pdf#page=1"
+      },
+      "P10": {
+        "available": "2024-05-21",
+        "kind": "publisher_pdf",
+        "locator": "p. 11",
+        "url": "https://www150.statcan.gc.ca/n1/daily-quotidien/240521/dq240521a-eng.pdf#page=11"
+      },
+      "P14": {
+        "available": "2024-04-16",
+        "kind": "publisher_pdf",
+        "locator": "p. 2",
+        "url": "https://www150.statcan.gc.ca/n1/daily-quotidien/240416/dq240416a-eng.pdf#page=2"
+      },
+      "P22": {
+        "available": "2024-05-21",
+        "kind": "publisher_pdf",
+        "locator": "p. 10",
+        "url": "https://www150.statcan.gc.ca/n1/daily-quotidien/240521/dq240521a-eng.pdf#page=10"
+      },
+      "P30": {
+        "available": "2024-05-02",
+        "kind": "wayback",
+        "locator": "archived passage",
+        "url": "https://web.archive.org/web/20240502202224/https://www.bankofcanada.ca/2024/04/fad-press-release-2024-04-10/#:~:text=Based%20on%20the%20outlook%2C%20Governing%20Council%20decided%20to%20hold,July%2024%2C%202024.%20Monetary%20Policy%20Report%20%E2%80%93%20April%202024"
+      },
+      "P4": {
+        "available": "2024-05-24",
+        "kind": "wayback",
+        "locator": "archived passage",
+        "url": "https://web.archive.org/web/20240524150707/https://www.reuters.com/world/americas/canadas-inflation-cools-3-yr-low-27-boost-rate-cut-bets-2024-05-21/#:~:text=CPI%20for%20April%20came%20in%20at%202.7%25%20from%202.9%25,50%25%20Two%20main%20core%20price%20measures%20now%20below%203%25"
+      },
+      "P5": {
+        "available": "2024-05-19",
+        "kind": "wayback",
+        "locator": "archived passage",
+        "url": "https://web.archive.org/web/20240519020959/https://www.bankofcanada.ca/2024/04/summary-governing-council-deliberations-fixed-announcement-date-april-10-2024/#:~:text=Inflation%20in%20services%20excluding%20shelter%20had%20been%20below%20its,below%202.5%25%20in%20the%20second%20half%20of%20the%20year."
+      }
+    }
+  },
+  "revision/team/payments/team": {
+    "characters": 10460,
+    "cited_editions": 7,
+    "evidence_editions": 10,
+    "forecast": {
+      "forwarded": 2,
+      "proposed": 3
+    },
+    "memo_sha256": "ebfbb93cdca14b0c065b8ce05daa30ae42adca8a20a3730876eaf52d9fe73d65",
+    "quotes": {
+      "13": {
+        "pids": [
+          "P8",
+          "P9"
+        ],
+        "text": "If Capital One routes its planned debit and selected credit purchases over Discover, it can retain more of the economics of processing those payments and rely less on outside networks. The companies project $1.2 billion in network synergies in 2027 from that shift, not from making more loans."
+      },
+      "17": {
+        "pids": [
+          "P14",
+          "P4",
+          "P5"
+        ],
+        "text": "The main approval risk is antitrust scrutiny of combining two large card issuers. A stronger Discover could increase competition among payment networks without resolving concerns about concentration in card issuing. The Fed and OCC also weigh safety and soundness. These reviews could delay or prevent closing."
+      },
+      "25": {
+        "pids": [
+          "P14",
+          "P5"
+        ],
+        "text": "**Base case.** As of 2024-02-26, I lean toward Capital One missing a close by the end of 2024 if scrutiny of issuer concentration pushes regulatory clearance toward the later end of management’s window."
+      },
+      "27": {
+        "pids": [
+          "P14",
+          "P4"
+        ],
+        "text": "**Mechanism.** A stronger rival to the largest payment networks is a procompetitive argument for the deal, but it does not answer the separate card-issuing and bank-safety questions. That makes a quick clearance less certain."
+      },
+      "33": {
+        "pids": [
+          "P5"
+        ],
+        "text": "**What would change the view.** Final approvals from all required regulators, issued with enough time for shareholder votes and any other outstanding conditions, would reverse my year-end timing call."
+      },
+      "7": {
+        "pids": [
+          "P1",
+          "P8"
+        ],
+        "text": "Capital One would gain control of Discover’s global payment network. Growing its card loan book would expand its lending business, but it would not give Capital One ownership of the infrastructure that processes payments and collects network fees."
+      },
+      "9": {
+        "pids": [
+          "P2",
+          "P11"
+        ],
+        "text": "The offer is all stock, at a fixed exchange ratio of 1.0192 Capital One shares per Discover share. The announced implied value was $139.86 per Discover share or $35.3 billion, a 26.6% premium to Discover’s closing price on February 16, 2024."
+      }
+    },
+    "sources": {
+      "P1": {
+        "available": "2024-02-20",
+        "kind": "wayback",
+        "locator": "archived passage",
+        "url": "https://web.archive.org/web/20240220131817/https://www.sec.gov/Archives/edgar/data/927628/000119312524039259/d772981d425.htm"
+      },
+      "P11": {
+        "available": "2024-02-20",
+        "kind": "wayback",
+        "locator": "archived passage",
+        "url": "https://web.archive.org/web/20240220131817/https://www.sec.gov/Archives/edgar/data/927628/000119312524039259/d772981d425.htm"
+      },
+      "P14": {
+        "available": "2024-02-21",
+        "kind": "wayback",
+        "locator": "archived passage",
+        "url": "https://web.archive.org/web/20240221003902/https://www.americanbanker.com/payments/list/5-key-drivers-of-the-capital-one-discover-merger#:~:text=In%20addition%20to%20cutting%20costs%20by%20combining%20operations%20in,industry.%20Here%20are%20five%20compelling%20reasons%20behind%20the%20merger."
+      },
+      "P2": {
+        "available": "2024-02-20",
+        "kind": "sec_current_report",
+        "locator": "EX-99.1 release · 0001193125-24-039233",
+        "url": "https://www.sec.gov/Archives/edgar/data/927628/000119312524039233/d772981dex991.htm#:~:text=Under%20the%20terms%20of%20the%20agreement%2C%20Discover%20shareholders%20will,on%20February%2016%2C%202024.%20Transaction%20is%20100%25%20stock%20consideration."
+      },
+      "P4": {
+        "available": "2024-02-25",
+        "kind": "wayback",
+        "locator": "archived passage",
+        "url": "https://web.archive.org/web/20240225060508/https://news.bloomberglaw.com/antitrust/capital-one-takeover-of-discover-poised-for-antitrust-scrutiny"
+      },
+      "P5": {
+        "available": "2024-02-20",
+        "kind": "sec_current_report",
+        "locator": "EX-99.1 release · 0001193125-24-039233",
+        "url": "https://www.sec.gov/Archives/edgar/data/927628/000119312524039233/d772981dex991.htm#:~:text=The%20transaction%20is%20expected%20to%20close%20in%20late%202024,approvals%20and%20approval%20by%20the%20shareholders%20of%20each%20company."
+      },
+      "P8": {
+        "available": "2024-02-26",
+        "kind": "wayback",
+        "locator": "archived passage",
+        "url": "https://web.archive.org/web/20240226212202/https://www.cnbc.com/2024/02/21/why-capital-one-is-buying-discover-in-the-biggest-merger-yet-of-2024.html"
+      },
+      "P9": {
+        "available": "2024-02-20",
+        "kind": "sec_current_report",
+        "locator": "EX-99.1 release · 0001193125-24-039233",
+        "url": "https://www.sec.gov/Archives/edgar/data/927628/000119312524039233/d772981dex991.htm#:~:text=%E2%80%A2%20The%20acquisition%20is%20expected%20to%20generate%20network%20synergies,selected%20credit%20card%20purchase%20volume%20to%20the%20Discover%20network."
+      }
+    }
+  }
+}

@@ -288,7 +288,7 @@ def check_commitment(relative, remaining, root=RUNS, archive=ARCHIVE):
             Decimal(history["settled_estimate_usd"])
             + Decimal(history["outstanding_usd"])
             + settled
-            + Decimal(preparation_spend.report()["settled_estimate_usd"])
+            + Decimal(preparation_spend.require_reconciled()["settled_estimate_usd"])
         )
         if exposure + remaining > Decimal("142.938364275"):
             raise ValueError(

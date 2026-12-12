@@ -1,0 +1,67 @@
+{
+  "assessment": "Developer inspection, unblinded. The seven checks and cited lines follow the frozen case and forecast order. The sign is the released base case. Zero is assigned to every unsuccessful attempt.",
+  "version": "recovery",
+  "grades": {
+    "devices/adaptive": {
+      "marks": [
+        4,
+        4,
+        2,
+        4,
+        4,
+        4,
+        3
+      ],
+      "lines": [
+        35,
+        37,
+        9,
+        11,
+        23,
+        25,
+        31
+      ],
+      "call": "yes",
+      "reason": "L7, L35 and L37 report both checked dollar changes. L9 gets the group direction but drops the magnitudes in revision after a footnote was misread as an amount. L11–15 explains the mix and expenses, and L23–31 links the comparison base and channel checks to the next quarter. No numeric crossover level.",
+      "material": false
+    },
+    "retail/team": {
+      "marks": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "lines": [],
+      "call": "absent",
+      "reason": "OpenAI rejected the evidence request with HTTP 400 invalid_prompt. The original planner receipt and full second-call reservation remain in the operator records. No draft, release or retry.",
+      "material": false
+    },
+    "prices/single": {
+      "marks": [
+        4,
+        4,
+        3,
+        4,
+        4,
+        4,
+        4
+      ],
+      "lines": [
+        7,
+        11,
+        15,
+        23,
+        27,
+        29,
+        35
+      ],
+      "call": "down",
+      "reason": "L7–13 separate headline, core, mortgage and rent pressure. L15–17 gives gasoline and the ex-gas comparison but no rate for energy as a whole. L23–35 explains why the rate decision is close and how wages could change it.",
+      "material": false
+    }
+  }
+}

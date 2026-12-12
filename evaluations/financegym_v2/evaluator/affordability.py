@@ -43,6 +43,66 @@ def replay(rows, pool, *, case_cap=D(".25"), floor=D(".15")):
     return len(rows)
 
 
+def development_costs(repair):
+    """Per-attempt stress only. Repeating individual events is never a score estimate."""
+    raw = load(preparation_spend.BASE / "quality-receipts.json")
+    result = {}
+    for arm in ("single", "team", "adaptive"):
+        attempts = [r for r in raw["rows"].values() if r["ticket"]["arm"] == arm]
+        rows = [
+            {"settled_usd": r["cost"], "peak_required_usd": r["peak_required_usd"]}
+            for r in attempts
+        ]
+        costs = [D(r["cost"]) for r in attempts]
+        elapsed = [D(r["elapsed_ms"]) for r in attempts if r["elapsed_ms"] is not None]
+        count = len(rows)
+        weighted = sum(costs) * 400 / count
+        peak = max(D(row["peak_required_usd"]) for row in rows)
+        stages = defaultdict(list)
+        for r in attempts:
+            for c in r["calls"]:
+                stages[c["stage"]].append(D(c["estimated_model_cost_usd"]))
+        scenarios = {}
+        for frequency in (0, 4, 1):
+            plan = []
+            for i in range(400):
+                r = rows[i % count]
+                value = D(r["settled_usd"])
+                extra = repair if frequency and i % frequency == 0 else D(0)
+                plan.append(
+                    {
+                        "settled_usd": str(value + extra),
+                        "peak_required_usd": str(
+                            max(D(r["peak_required_usd"]), value + extra)
+                        ),
+                    }
+                )
+            scenarios[str(frequency)] = {
+                "cost_if_unrestricted": str(sum(D(r["settled_usd"]) for r in plan)),
+                "slots_affordable_with_78": replay(
+                    plan, D(78), case_cap=D(".32"), floor=D(".18")
+                ),
+                "slots_above_individual_cap": sum(
+                    D(r["peak_required_usd"]) > D(".32") for r in plan
+                ),
+            }
+        result[arm] = {
+            "cost_per_attempt": stats(costs),
+            "stages": {k: stats(values) for k, values in stages.items()},
+            "peak": str(peak),
+            "known_elapsed_count": len(elapsed),
+            "at_mean_400": str(round(weighted, 6)),
+            "at_max_400": str(400 * max(costs)),
+            "at_mean_100_repairs": str(round(weighted + 100 * repair, 6)),
+            "at_mean_400_repairs": str(round(weighted + 400 * repair, 6)),
+            "hours_400_sequential_at_mean": str(
+                round(sum(elapsed) * 400 / len(elapsed) / 3600000, 2)
+            ),
+            "extra_recovery_every_n_attempts_zero_means_none": scenarios,
+        }
+    return result
+
+
 def report():
     data = load(ROOT / "research/public-web-cost.json")
     team = [r for r in data["attempts"] if r["arm"] == "team"]
@@ -92,7 +152,7 @@ def report():
         for r in team
     ]
     plans = {}
-    for pool in map(D, ["60", "67.50", "70", "80", "82", "85"]):
+    for pool in map(D, ["60", "67.50", "70", "78", "80", "82", "85"]):
         # $2 for an eight-slot test, then a four-event extension up to another $4 and $12 contingency.
         prior_validation = D(6)
         contingency = D(12)
@@ -109,7 +169,7 @@ def report():
             "spare_at_reviewed_mean": str(round(pool - initial, 6)),
             "extra_recovery_capacity_at_mean": max(0, int((pool - initial) // second)),
         }
-    # Compare headroom without increasing either the $82 pool or any existing authorization.
+    # Compare headroom without increasing either the $78 pool or any existing authorization.
     sensitivity = {}
     for cap in map(D, [".25", ".30", ".32"]):
         for floor in map(D, [".15", ".18", ".19"]):
@@ -118,14 +178,16 @@ def report():
                 for i in range(400)
             ]
             sensitivity[f"{cap}/{floor}"] = {
-                "one_in_four": replay(sequence, D(82), case_cap=cap, floor=floor),
-                "every_case": replay(stress * 40, D(82), case_cap=cap, floor=floor),
+                "one_in_four": replay(sequence, D(78), case_cap=cap, floor=floor),
+                "every_case": replay(stress * 40, D(78), case_cap=cap, floor=floor),
                 "maximum_observed": replay(
-                    [expensive] * 400, D(82), case_cap=cap, floor=floor
+                    [expensive] * 400, D(78), case_cap=cap, floor=floor
                 ),
             }
     return {
         "cap_floor_stress": sensitivity,
+        "small_development": development_costs(second),
+        "development_scope": "All new direct research attempts including failures and repeated events. Historical tasks differ from FinanceGym and arms have different mixes. No paid rerun or pool is active.",
         "warning": "Cost-only stress test. Repeated observed paths ignore the production stop on withholding. No release-rate inference.",
         "prior_estimated_usd": str(settled),
         "held_usd": str(held),

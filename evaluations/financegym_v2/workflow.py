@@ -689,7 +689,7 @@ def compile_claim(claim, task, passages, calculations):
             if statement and claimed:
                 from .issuer_events import statement_basis
 
-                cell = statement_basis(passages[ident], literal)
+                cell = statement_basis(passages[ident], literal, passages.values())
                 if not cell or not claimed <= unit_names("$ " + cell[1]):
                     raise ValueError(
                         "Unresolved statement cell or incompatible printed units"

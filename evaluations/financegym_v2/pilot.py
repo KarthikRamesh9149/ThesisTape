@@ -37,6 +37,7 @@ def registration():
             "research_policy.py",
             "financial_drivers.py",
             "preparation_spend.py",
+            "quality_account.py",
             "table_claims.py",
             "calculations.py",
             "operand_units.py",

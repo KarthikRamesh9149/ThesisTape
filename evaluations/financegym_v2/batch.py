@@ -428,6 +428,8 @@ def funded_run(
             return {"released": len(tickets), "settled_usd": str(spent)}
         if pool_usd is not None:
             remaining = min(pool_usd - spent, remaining)
+        if root == RUN:
+            preparation_spend.require_reconciled()
         settled, outstanding = prior_exposure()
         contingency = (
             max(pilot.RESERVE, Decimal(12)) if arm == "adaptive" else pilot.RESERVE

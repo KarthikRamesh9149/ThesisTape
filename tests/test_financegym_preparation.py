@@ -405,7 +405,7 @@ with own_run(p.parent):
 
     def test_tamper_paid_authority_and_receipts(self):
         self.assertEqual(
-            preparation_spend.report()["settled_estimate_usd"], "0.0045057"
+            preparation_spend.contract()["settled_estimate_usd"], "0.0045057"
         )
         for name in preparation_spend.PINS:
             src = preparation_spend.BASE / f"development-{name}.json"
@@ -414,7 +414,7 @@ with own_run(p.parent):
             data = path.read_bytes()
             path.write_bytes(data + b"\n")
             with self.assertRaises(ValueError):
-                preparation_spend.report(self.base)
+                preparation_spend.contract(self.base)
             path.write_bytes(data)
 
     def test_scoring_public_arithmetic_with_unequal_criteria_and_failed_rows(self):

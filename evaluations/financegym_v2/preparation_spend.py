@@ -15,7 +15,7 @@ PINS = {
 }
 
 
-def report(base=BASE):
+def contract(base=BASE):
     docs = {}
     for name, expected in PINS.items():
         raw = read_saved_file(base / f"development-{name}.json")
@@ -72,6 +72,21 @@ def report(base=BASE):
         "remaining_prior_ceiling_usd": str(headroom - total),
         "status": "closed",
     }
+
+
+def report(base=BASE):
+    from . import quality_account
+
+    return quality_account.report(base, contract(base))
+
+
+def require_reconciled():
+    record = report()
+    if Decimal(record["outstanding_usd"]):
+        raise ValueError(
+            "Reconcile the open preparation dispatch before any new funded work"
+        )
+    return record
 
 
 if __name__ == "__main__":

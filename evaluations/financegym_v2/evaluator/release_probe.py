@@ -2,23 +2,106 @@
 
 import argparse
 import json
+from datetime import timedelta
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from scripts.disney_hulu_case import read_saved_file
 from scripts.sol_baseline import json_bytes
+from scripts.verified_arithmetic import Calculation
 
 from .. import (
+    calculations,
     evidence,
     gateway,
     issuer_events,
     ownership,
     preparation_spend,
+    publisher_search,
     statcan_cpi,
     web_session,
     workflow,
 )
 from ..__main__ import offline
+
+
+def offset(selected, question, cutoff):
+    # Deliberately prescribe the operations in this reader diagnostic.
+    pairs = [
+        ("services gain", "P1:23,867", "P1:20,907"),
+        ("phone decline", "P1:51,334", "P1:45,963"),
+        ("residual loss", "C2", "C1"),
+        ("coverage", "C1", "C2"),
+    ]
+    ops = [
+        Calculation(
+            metric=label,
+            unit="million dollars" if i < 3 else "percent",
+            operator="subtract" if i < 3 else "ratio_percent",
+            left=x,
+            right=y,
+        )
+        for i, (label, x, y) in enumerate(pairs)
+    ]
+    values, errors = calculations.compile_plan(
+        ops, {"P1": selected.public()}, workflow.Task(question, cutoff).rule
+    )
+    if (
+        errors
+        or [x["value"] for x in values.values()][:3] != ["2960", "5371", "2411"]
+        or not values["C4"]["value"].startswith("55.11078")
+    ):
+        raise ValueError(f"Operating statement computation failed {errors}")
+    return {
+        "method": "Evaluator-prescribed calculation after selection",
+        "locator": selected.locator,
+        "operations": values,
+    }
+
+
+def publication_checks(cache):
+    results = {}
+    for title, day in [
+        ("Bank of England services inflation and pay", d)
+        for d in ["2024-05-09", "2024-06-20", "2024-09-19"]
+    ] + [
+        ("US payrolls revisions and unemployment", d)
+        for d in ["2024-06-07", "2024-07-05"]
+    ]:
+        end = evidence.day(day)
+        host = publisher_search.routes(title)[0][0]
+        url = publisher_search.calendar_urls(host, title, end)[0]
+        raw = read_saved_file(cache / "macro" / url.split("/")[-1])
+        before = (end - timedelta(days=1)).isoformat()
+        row = gateway.direct_edition(url, day, raw)
+        if (
+            not row
+            or row["available"] != day
+            or gateway.direct_edition(url, before, raw)
+        ):
+            raise ValueError(f"Wrong publication boundary at {day}")
+        items = evidence.pdf_passages({**row, "sha256": evidence.digest(raw)}, raw)
+        chosen = evidence.select(items, [title], day)
+        subset = [
+            *chosen.values(),
+            *evidence.find_primary(chosen, items, title, day).values(),
+        ]
+        if not subset:
+            raise ValueError("No edition selected")
+        terms = {
+            "2024-09-19": ["4.9%", "5.6%"],
+            "2024-07-05": ["111,000", "206,000", "4.1 percent"],
+        }.get(day, [])
+        results[day] = {
+            "url": url,
+            "sha256": evidence.digest(raw),
+            "day_before_rejected": True,
+            "selected": {
+                term: [p.locator for p in subset if term in p.text] for term in terms
+            },
+            "passages": len(subset),
+        }
+    return results
 
 
 def measure(cache):
@@ -46,6 +129,7 @@ def measure(cache):
         ("Target Corporation", example("extension", 0)),
         ("Capital One Financial Corporation", example("extension", 1)),
         ("NVIDIA", example("discovery", 1)),
+        ("Apple Inc", example("challenge", 0)),
         (
             "Amazon.com Inc",
             {
@@ -90,6 +174,14 @@ def measure(cache):
                     "expense synergies of $1.5 billion",
                     "late 2024 or early 2025",
                 ],
+                "Apple Inc": [
+                    "90,753",
+                    "94,836",
+                    "45,963",
+                    "51,334",
+                    "23,867",
+                    "20,907",
+                ],
                 "NVIDIA": ["122%", "154%", "$32.5 billion"],
                 "Amazon.com Inc": [
                     "17%",
@@ -106,6 +198,14 @@ def measure(cache):
                 "verified_passages": len(restored),
                 "selected": {term: term in text for term in terms},
             }
+            if title == "Apple Inc":
+                pool = {**chosen, **evidence.find_primary(chosen, items, q, dt)}
+                selected = next(
+                    p
+                    for p in pool.values()
+                    if "iPhone" in p.text and "23,867" in p.text
+                )
+                checks[title]["arithmetic"] = offset(selected, q, dt)
     cpi = {}
     for month, dt in (
         ("February", "2024-03-26"),
@@ -167,6 +267,7 @@ def measure(cache):
         ),
         "sec": checks,
         "cpi": cpi,
+        "publication_checks": publication_checks(cache),
     }
 
 
