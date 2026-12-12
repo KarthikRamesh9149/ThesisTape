@@ -30,13 +30,19 @@ def verify(questions):
     plan = load(p / "rehearsal.json")
     require(plan["workflow_sha256"] == pilot.registration(), "Unregistered workflow")
     expected = task_inventory.inventory(questions)
-    notes = [
-        json.loads(line) for line in (p / "questions.jsonl").read_bytes().splitlines()
-    ]
+    # JSON object keys for histogram buckets are strings on disk. Compare the
+    # canonical export, including order and encoding, instead of Python key types.
+    notes = "".join(json.dumps(row, ensure_ascii=False) + "\n" for row in expected)
+    distribution = (
+        json.dumps(task_inventory.summary(expected), indent=2, ensure_ascii=False)
+        + "\n"
+    )
     require(
-        notes == expected
-        and task_inventory.summary(notes) == load(p / "distribution.json"),
-        "Task analysis changed",
+        (p / "questions.jsonl").read_bytes() == notes.encode(), "Task analysis changed"
+    )
+    require(
+        (p / "distribution.json").read_bytes() == distribution.encode(),
+        "Task counts changed",
     )
     with (p / "leaderboard.csv").open() as source:
         entries = list(csv.DictReader(source))
