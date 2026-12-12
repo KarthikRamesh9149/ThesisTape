@@ -92,6 +92,9 @@ def measure(questions, record, cache, *, fetch=False):
                             "poison pill",
                             "negotiating",
                             "financing",
+                            "commitment letter",
+                            "several, but not joint",
+                            "subject solely",
                         )
                     }
                     if tenders.TOPIC.search(t.question)

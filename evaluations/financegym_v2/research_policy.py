@@ -177,7 +177,7 @@ def matches(need, evidence):
     return [row[-1] for row in sorted(ranked)]
 
 
-def strategy(question, forward, needs, evidence):
+def strategy(question, forward, needs, evidence, *, cutoff):
     """Choose one extra forecast pass only for named, uncertain or interacting effects."""
     weak = [key for key, n in needs.items() if not matches(n, evidence)]
     triggers = []
@@ -185,6 +185,11 @@ def strategy(question, forward, needs, evidence):
         triggers.append("requested consequence")
     if UNCERTAINTY.search(question):
         triggers.append("uncertainty or interaction")
+    # A dated plan embedded in a premise can matter even if it isn't in an ask.
+    if any(
+        int(year) > day(cutoff).year for year in re.findall(r"\b(20\d{2})\b", question)
+    ):
+        triggers.append("later calendar year")
     if len(needs) >= 3 and len(lenses(question)) >= 2:
         triggers.append("multiple channels")
     return {"weak_lexical_matches": weak, "forecast_triggers": triggers}

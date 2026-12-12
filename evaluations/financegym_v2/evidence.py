@@ -303,6 +303,10 @@ def select(candidates, queries, cutoff, *, limit=16, chars=11500):
         return {}
 
     def indexed_text(p):
+        # Financing clauses often use the defined term "Facilities". Index their
+        # filing context, while leaving the quoted text and link unmodified.
+        if p.kind == "sec_tender" and p.locator.startswith("EX-99.(B)"):
+            return p.title + " " + p.text
         if p.kind != "sec_xbrl":
             return p.text
         tag = p.text.partition(" = ")[0]
@@ -350,6 +354,20 @@ def select(candidates, queries, cutoff, *, limit=16, chars=11500):
             )
             score += 4 * sum(phrase in row.text.lower() for phrase in pairs)
             text_lower = row.text.lower()
+            if row.kind == "sec_tender":
+                if text_lower.startswith(
+                    (
+                        "important additional information",
+                        "this communication contains forward-looking",
+                        "check the appropriate boxes",
+                    )
+                ):
+                    score *= 0.12
+                if (
+                    row.locator.startswith("EX-99.(B)")
+                    and {"funding", "financing", "debt", "commitments"} & wanted
+                ):
+                    score += 5
             if row.kind == "sec_xbrl":
                 label = re.sub(
                     r"(?<=[a-z])(?=[A-Z])", " ", row.text.partition(" = ")[0]

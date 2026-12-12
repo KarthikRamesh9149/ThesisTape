@@ -1407,7 +1407,11 @@ def research(task, discover, ask, *, arm="team", allow_repair=True):
     handoff = {}
     routing = (
         research_policy.strategy(
-            task.question, base["forward_obligations"], needs, evidence
+            task.question,
+            base["forward_obligations"],
+            needs,
+            evidence,
+            cutoff=task.cutoff,
         )
         if adaptive
         else {}

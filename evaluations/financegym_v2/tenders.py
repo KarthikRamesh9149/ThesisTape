@@ -2,6 +2,7 @@
 
 import json
 import re
+from html.parser import HTMLParser
 from datetime import UTC, datetime, timedelta
 from http.client import HTTPException
 
@@ -163,6 +164,120 @@ def excerpts(raw, row, cutoff, question):
     return result
 
 
+FUNDING = re.compile(
+    r"\b(?:funding|financ(?:ing|ed)|debt|borrow\w*|credit|commitments?|facilit(?:y|ies)|funds)\b",
+    re.IGNORECASE,
+)
+
+
+class FilingLinks(HTMLParser):
+    """Only (b) funding exhibits linked by the verified Schedule TO in its own accession."""
+
+    def __init__(self):
+        super().__init__()
+        self.files = {}
+        self.text = []
+        self.href = None
+
+    def handle_starttag(self, tag, attrs):
+        if tag == "a":
+            self.href = dict(attrs).get("href")
+            self.text = []
+
+    def handle_data(self, data):
+        if self.href:
+            self.text.append(data)
+
+    def handle_endtag(self, tag):
+        if tag != "a" or not self.href:
+            return
+        filename, self.href = self.href, None
+        if not re.fullmatch(
+            r"[A-Za-z0-9_][A-Za-z0-9_.-]{0,150}\.html?", filename, re.I | re.ASCII
+        ):
+            return
+        label = re.sub(r"\s+", "", "".join(self.text))
+        match = re.fullmatch(r"\(b\)\((\d{1,2})\)\*?", label, re.I)
+        if match:
+            self.files.setdefault(filename, match[1])
+
+
+def exhibits(body, row, question):
+    if row[2] != "SC TO-T" or not FUNDING.search(question):
+        return []
+    links = FilingLinks()
+    links.feed(body.decode("utf-8", "replace"))
+    links.close()
+    return list(links.files.items())[:2]
+
+
+def funding_excerpts(raw, row, cutoff, attachment):
+    name, number = attachment
+    url, available = identity(row, cutoff)
+    # The caller binds this filename and exhibit label to the archived parent.
+    url = url.rsplit("/", 1)[0] + "/" + name
+    header = raw[:1024].decode("ascii", "replace")
+    expected = "EX-99.(B)(" + number + ")"
+    for key, pattern in [
+        ("TYPE", re.escape(expected)),
+        ("FILENAME", re.escape(name)),
+        ("SEQUENCE", r"(?:[2-9]|[1-9]\d+)"),
+    ]:
+        values = re.findall(r"(?m)^<" + key + r">[ \t]*([^\r\n]+)", header)
+        if len(values) != 1 or not re.fullmatch(
+            pattern, values[0].strip(), 0 if key == "FILENAME" else re.I
+        ):
+            raise ValueError("Funding exhibit differs from tender filing")
+    html = raw.decode("utf-8", "replace")
+    if "</body>" not in html.casefold() or "</document>" not in html.casefold():
+        raise ValueError("Incomplete funding exhibit")
+    paragraphs = ExhibitProse(html).paragraphs
+    heading = clean(" ".join(paragraphs[:18]))
+    if not re.search(r"\bcommitment letter\b", heading[:1300], re.I):
+        return []
+    # Keep the original title, the parties and the conditional nature of the undertaking.
+    excerpt = heading[:620].rsplit(" ", 1)[0] if len(heading) > 620 else heading
+    parts = [excerpt]
+    for pattern in (
+        r"\b(?:several,? but not joint|hereby commit|commitment to provide|commits? to (?:provide|fund))",
+        r"\b(?:subject solely|conditions precedent|subject to the conditions|subject only)\b",
+    ):
+        for line in paragraphs:
+            match = re.search(pattern, line, re.I)
+            if match:
+                left = max(0, line.rfind(" ", 0, max(0, match.start() - 250)) + 1)
+                snippet = line[left : left + 1420]
+                if left + len(snippet) < len(line):
+                    snippet = snippet.rsplit(" ", 1)[0]
+                parts.append(clean(snippet))
+                break
+    return [
+        Passage(
+            "SEC tender exhibit · conditional financing commitment",
+            anchored({"url": url, "proof": {}}, text)["url"],
+            url,
+            "SEC EDGAR",
+            available,
+            KIND,
+            expected + " · " + row[1],
+            text,
+        )
+        for text in dict.fromkeys(parts)
+        if text
+    ]
+
+
+def save_original(directory, body):
+    sha = digest(body)
+    path = directory / ("tender-" + sha + ".htm")
+    if path.exists():
+        if read_saved_file(path) != body:
+            raise CaseError("Changed tender filing")
+    else:
+        publish(path, body)
+    return sha
+
+
 def search(cik, question, cutoff, http, html, directory):
     raw = http(ownership.SUBMISSIONS + f"CIK{int(cik):010d}.json", max_bytes=12_000_000)
     rows = latest(raw, cik, cutoff)
@@ -183,15 +298,25 @@ def search(cik, question, cutoff, http, html, directory):
             continue
         if not found:
             continue
-        sha = digest(body)
-        path = directory / ("tender-" + sha + ".htm")
-        if path.exists():
-            if read_saved_file(path) != body:
-                raise CaseError("Changed tender filing")
-        else:
-            publish(path, body)
+        sha = save_original(directory, body)
         status["originals"].append([row, sha])
         result.extend(found)
+        for name, number in exhibits(body, row, question):
+            try:
+                child = html(url.rsplit("/", 1)[0] + "/" + name, max_bytes=4_000_000)
+                more = funding_excerpts(child, row, cutoff, (name, number))
+            except (OSError, HTTPException, ValueError) as exc:
+                if isinstance(exc, CaseError):
+                    raise
+                status["failures"][row[1] + "/" + name] = getattr(
+                    exc, "code", type(exc).__name__
+                )
+                continue
+            if more:
+                status.setdefault("exhibits", []).append(
+                    [sha, name, number, save_original(directory, child)]
+                )
+                result.extend(more)
     return result, status
 
 
@@ -201,6 +326,7 @@ def verify(items, health, cutoff, directory, question):
     for entry in health:
         if entry.get("source") != SOURCE:
             continue
+        parents = {}
         for row, sha in entry["originals"]:
             if (
                 directory is None
@@ -212,5 +338,19 @@ def verify(items, health, cutoff, directory, question):
             if digest(raw) != sha:
                 raise CaseError("Changed SEC tender original")
             expected.extend(excerpts(raw, row, cutoff, question))
+            parents[sha] = row, exhibits(raw, row, question)
+        for parent, name, number, sha in entry.get("exhibits", []):
+            if (
+                parent not in parents
+                or (name, number) not in parents[parent][1]
+                or not re.fullmatch(r"[0-9a-f]{64}", sha)
+            ):
+                raise CaseError("Unbound tender exhibit")
+            child = read_saved_file(directory / ("tender-" + sha + ".htm"))
+            if digest(child) != sha:
+                raise CaseError("Changed tender exhibit")
+            expected.extend(
+                funding_excerpts(child, parents[parent][0], cutoff, (name, number))
+            )
     if set(expected) != set(actual):
         raise CaseError("Tender citation differs from the saved filing")

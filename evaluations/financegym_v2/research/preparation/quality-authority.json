@@ -1,0 +1,20 @@
+{
+  "id": "2026-12-12-quality",
+  "purpose": "Non-benchmark development only. No pilot, FinanceGym questions, Batch API, publication or submission.",
+  "limit": "5",
+  "opening_legacy_estimate": "142.9165188",
+  "opening_legacy_hold": "0.008229375",
+  "previous_ceiling": "142.938364275",
+  "restricted_project_ceiling": "147.924748175",
+  "already_charged": "0.0045057",
+  "remaining_after_contract": "4.9954943",
+  "rate_reference": "https://developers.openai.com/api/docs/pricing/",
+  "tools": "No billable tools, no external chargeable retrieval, no automatic retries. Authenticated direct Responses requests only.",
+  "policy": "Reserve a full case before dispatch under the exclusive project lock. Keep a non-terminal reservation on any ambiguous error. Sum settled and held across revisions. No transferable budget.",
+  "model_allowlist": [
+    "gpt-6-luna",
+    "gpt-6.2-sol"
+  ],
+  "funded_study_limit_usd": "5",
+  "record_scope": "Closed study limits only. Personal funding and reserve details are omitted."
+}

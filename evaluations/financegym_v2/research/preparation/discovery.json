@@ -1,0 +1,38 @@
+{
+  "design": "Development comparison using no official questions. One clean search session per case and arm. All attempts count. No paid retries.",
+  "version": "discovery",
+  "per_case": "0.32",
+  "workflow": "67e0982ef66a913f71776536eb3b6f0060b04fb9380ab929e5f896fe69d0466f",
+  "cases": [
+    {
+      "id": "banks",
+      "cutoff": "2023-03-23",
+      "question": "How did US banking stress change the Federal Reserve’s trade-off between inflation and credit conditions in March 2023? Explain the decision and give a base case for the direction of the target range at the next scheduled meeting, with a reason to change it.",
+      "arms": [
+        "adaptive",
+        "single",
+        "team"
+      ]
+    },
+    {
+      "id": "accelerators",
+      "cutoff": "2024-09-05",
+      "question": "How dependent was NVIDIA’s second-quarter FY2025 revenue growth on Data Center? Compare the two reported growth rates and explain whether the outlook for AI demand and gross margin supports higher total revenue next quarter. Give a base case and a reason to revise it.",
+      "arms": [
+        "team",
+        "adaptive",
+        "single"
+      ]
+    },
+    {
+      "id": "equipment",
+      "cutoff": "2024-10-16",
+      "question": "How should an investor interpret ASML’s third-quarter 2024 net bookings alongside net sales? Explain why orders and shipments can diverge. Will fourth-quarter net sales rise or fall from the third quarter, and what would reverse your view?",
+      "arms": [
+        "single",
+        "team",
+        "adaptive"
+      ]
+    }
+  ]
+}
