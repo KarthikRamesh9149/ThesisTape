@@ -1,0 +1,5 @@
+# V2.1 work record
+
+- Starting tree clean at `3591473` on `codex/financegym-v2-offline`. Reviewed the previous assessment, scripts, protocols and underlying evidence. Network-free reproduction of the original preparation verified 400 rows, 30 attempts, 17 releases and 16 useful. Both judge modules and the active leaderboard script (now requested as v64) match the earlier fingerprints. Comparable leader 46.0. Three judges, target 50.
+- Project exposure $146.360122600 including six older reservations totalling $0.008229375 and the retail evidence dispatch at $0.001302125. Earlier window closed. Model catalogue GET succeeded. Project key lacked access to administrative costs. No generation or new reservation. Existing stop reproduced under the project lock. New authority applies only if reconciled. No new jobs or billing changes.
+- Precommitted [tests and stop conditions](protocol.md). Next reconstruct failures, test general corrections, repeat coverage studies and verify accounting independently of any paid work.
