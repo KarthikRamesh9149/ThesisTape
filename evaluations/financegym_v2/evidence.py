@@ -621,6 +621,57 @@ def find_primary(initial, candidates, question, cutoff, *, chars=3600):
     duties = federal_register.duty_evidence(pool, question, end, chars)
     direct.extend(duties)
     chars -= sum(len(p.text) for p in duties)
+    # Look for a reported comparator and its qualifications within the ordinary budget.
+    # Book equity is neither liquidation proceeds nor the priority of a claim.
+    if re.search(
+        r"\b(?:liquidat\w*|insolven\w*|bankrupt\w*|break.up value|net asset value|book value)\b",
+        question,
+        re.IGNORECASE,
+    ):
+        measure = re.compile(
+            r"\b(?:(?:tangible )?book value per (?:common )?share|TBVPS|BVPS|net asset value per share)\b",
+            re.IGNORECASE,
+        )
+        peers = [
+            p
+            for p in pool
+            if measure.search(p.text) and len(p.text) <= chars and p not in direct
+        ]
+
+        def proximity(p):
+            return min(
+                (
+                    m.start()
+                    for h in measure.finditer(p.text)
+                    if (
+                        m := re.search(
+                            r"[$£€¥]\s*\d",
+                            re.split(r"[.;]\s+", p.text[h.end() : h.end() + 150])[0],
+                        )
+                    )
+                ),
+                default=151,
+            )
+
+        def anchored(p):
+            # Prefer a period in the same clause to a bare value in a table of comparatives.
+            return any(
+                re.search(
+                    r"\b(?:quarter|month|year|ending|ended|as of|20\d\d)\b",
+                    re.split(r"[$£€¥]", context)[0],
+                    re.IGNORECASE,
+                )
+                and re.search(r"[$£€¥]\s*\d", context)
+                for match in measure.finditer(p.text)
+                for context in [
+                    re.split(r"[.;]\s+", p.text[match.end() : match.end() + 150])[0]
+                ]
+            )
+
+        best = min(peers, key=lambda p: (not anchored(p), proximity(p)), default=None)
+        if best is not None and proximity(best) < 151:
+            direct.append(best)
+            chars -= len(best.text)
     disclosures = disclosure_rows(pool, question, chars if not angles else chars // 3)
     direct.extend(disclosures)
     chars -= sum(len(p.text) for p in disclosures)

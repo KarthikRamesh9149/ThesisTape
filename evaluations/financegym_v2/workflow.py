@@ -2,6 +2,7 @@
 
 import re
 from dataclasses import dataclass
+from decimal import Decimal
 from typing import Literal
 
 from pydantic import Field, ValidationError
@@ -10,7 +11,7 @@ from scripts import research_desk_agent as core
 from scripts import research_terms, verified_arithmetic
 from scripts.baseline_evidence import StrictOutput
 from scripts.sol_baseline import json_bytes
-from scripts.sol_provider import LUNA, MODEL
+from scripts.sol_provider import LUNA, MODEL, BudgetExhausted
 from scripts.team_report import typed_prompt
 
 from . import calculations as arithmetic_tools
@@ -19,6 +20,7 @@ from . import (
     coverage,
     forecasting,
     ownership,
+    research_policy,
     review_budget,
     table_claims,
 )
@@ -805,7 +807,30 @@ def assemble(task, needs, draft, evidence, calculations):
                 f"[{p}](<{evidence[p].url}>)" for p in calc["evidence_ids"]
             )
             lines += [f"{verified_arithmetic.formula(cid, calc)}. {links}", ""]
-    return "\n".join(lines), blocks, issues
+    memo = research_policy.compact("\n".join(lines))
+    if len(memo) > research_policy.READER_LIMIT:
+        issues["length"] = [
+            "Preserve every material point but shorten the report to 12,000 characters."
+        ]
+        # A global defect cannot authorise arbitrary rewrites. Name only the longest answers.
+        excess = len(memo) - research_policy.READER_LIMIT
+        lengths = {
+            k: sum(len(c["text"]) for c in group)
+            for k, group in blocks.items()
+            if k in needs
+        }
+        for k in sorted(lengths, key=lengths.get, reverse=True)[:3]:
+            if lengths[k] < 180 or excess <= 0:
+                break
+            issues.setdefault(k, []).append(
+                "Condense this answer, retaining the same evidence and figures."
+            )
+            excess -= lengths[k] // 3
+    rendered = memo.splitlines()
+    for group in blocks.values():
+        for claim in group:
+            claim["rendered"] = rendered[claim["line_number"]]
+    return memo, blocks, issues
 
 
 def witnessed(witness, item, memo_lines):
@@ -852,7 +877,10 @@ def quoted_calculation(witness, lines, calculations):
         if witness not in formula:
             continue
         ids = value["evidence_ids"]
-        links = " ".join(rf"\[{re.escape(pid)}\]\(<[^<>\s]+>\)" for pid in ids)
+        links = " ".join(
+            rf"\[{re.escape(pid)}\](?:\(<[^<>\s]+>\)|\[source-{re.escape(pid)}\])"
+            for pid in ids
+        )
         if ids and any(
             re.fullmatch(re.escape(formula) + " " + links, line) for line in appendix
         ):
@@ -945,6 +973,8 @@ def recover_evidence(
     previous_queries,
     discover,
     missing_jobs=(),
+    *,
+    adaptive=False,
 ):
     """Use a reviewer's factual leads only as searches; material still needs dated citations."""
     jobs = {}
@@ -975,6 +1005,12 @@ def recover_evidence(
             break
     for job in missing_jobs:
         jobs.setdefault(clean(job.query).casefold(), job)
+    if adaptive:
+        jobs = {
+            clean(s.query).casefold(): s
+            for job in jobs.values()
+            if (s := research_policy.safe_search(job, task))
+        }
     if not jobs:
         return
     used = {clean(q).casefold() for q in previous_queries}
@@ -1009,9 +1045,15 @@ def decode(output, schema, payload):
     return obj
 
 
-def request(stage, model, instructions, payload, schema, limit, ask):
+def request(stage, model, instructions, payload, schema, limit, ask, *, protect=None):
+    def dispatch(name, message):
+        kwargs = {} if protect is None else {"keep_usd": protect}
+        return ask(name, pack_prompt(message), limit, **kwargs)
+
     prompt = typed_prompt(model, instructions, payload, schema)
-    output = ask(stage, pack_prompt(prompt), limit)
+    output = dispatch(stage, prompt)
+    if output is None and protect is not None:
+        return None
     try:
         return decode(output, schema, payload)
     except (ValidationError, ModelContractError) as error:
@@ -1031,9 +1073,10 @@ def request(stage, model, instructions, payload, schema, limit, ask):
             {**payload, "format_errors": feedback},
             schema,
         )
-        return decode(
-            ask(stage + ".format", pack_prompt(constrained), limit), schema, payload
-        )
+        retry = dispatch(stage + ".format", constrained)
+        if retry is None and protect is not None:
+            return None
+        return decode(retry, schema, payload)
 
 
 def reviewed_math(review, needs, evidence, cutoff):
@@ -1128,10 +1171,26 @@ def reviewed_math(review, needs, evidence, cutoff):
     return targets, operands
 
 
+ARMS = ("single", "team", "adaptive")
+ADAPTIVE_PLAN = (
+    PLAN
+    + """
+Group evidence about the same event into one search when practical, but give each distinct requested
+outcome an answer slot. Check named actors, time windows, changes, catalysts and interaction effects.
+Use an issuer or regulator with a period and a document name when available. Search for evidence that
+could disconfirm a premise. Do not ask the analyst to verify the entire premise before reasoning."""
+)
+
+
 def first_request(task, arm):
-    if arm not in {"single", "team"}:
+    if arm not in ARMS:
         raise ValueError("Unknown arm")
-    return typed_prompt(MODEL if arm == "single" else LUNA, PLAN, task.public(), Plan)
+    return typed_prompt(
+        MODEL if arm == "single" else LUNA,
+        ADAPTIVE_PLAN if arm == "adaptive" else PLAN,
+        task.public(),
+        Plan,
+    )
 
 
 def verified_forecasts(notes, needs, task, sources, calculations):
@@ -1178,7 +1237,13 @@ def research(task, discover, ask, *, arm="team", allow_repair=True):
     review_budget.protect(ask)
     first = first_request(task, arm)
     plan = request(
-        "orchestrator.plan", first["model"], PLAN, task.public(), Plan, 1600, ask
+        "orchestrator.plan",
+        first["model"],
+        first["instructions"],
+        task.public(),
+        Plan,
+        1600,
+        ask,
     )
     try:
         needs = needs_for(task, plan)
@@ -1186,7 +1251,7 @@ def research(task, discover, ask, *, arm="team", allow_repair=True):
         plan = request(
             "orchestrator.correct",
             first["model"],
-            PLAN,
+            first["instructions"],
             {**task.public(), "planner_error": str(error)},
             Plan,
             1600,
@@ -1196,16 +1261,53 @@ def research(task, discover, ask, *, arm="team", allow_repair=True):
     omitted = supply_missing(task, needs)
     if omitted:
         return {**task.public(), "state": "withheld", "reasons": {"omitted": [omitted]}}
+    adaptive = arm == "adaptive"
+    if adaptive:
+        research_policy.scoped(needs, task)
     jobs = {n.search.query: n.search for n in needs.values()}
     queries = list(jobs)
-    candidates = list(discover(list(jobs.values()), task.cutoff))
+    source_log = []
+
+    def dated(jobs, cutoff):
+        if cutoff != task.cutoff:
+            raise ValueError("Unexpected search boundary")
+        if adaptive:
+            jobs = list(
+                {
+                    s.query: s
+                    for job in jobs
+                    if (s := research_policy.safe_search(job, task))
+                }.values()
+            )
+        rows = list(discover(jobs, cutoff))
+        eligible = [p for p in rows if research_policy.admissible(p, cutoff)]
+        if adaptive:
+            source_log.append(
+                {
+                    "queries": [j.query for j in jobs],
+                    "eligible_passages": len(eligible),
+                    "eligible_editions": len({p.edition for p in eligible}),
+                    "empty": not eligible,
+                }
+            )
+        return eligible
+
+    candidates = dated(list(jobs.values()), task.cutoff)
 
     def packet(ev):
         return {p: row.public() for p, row in ev.items()}
 
     evidence = select(candidates, queries, task.cutoff)
+    if not evidence and adaptive:
+        retry_jobs = research_policy.followups(needs, {}, queries, [], task.question)
+        if retry_jobs:
+            candidates.extend(dated(list(retry_jobs.values()), task.cutoff))
+            jobs.update(retry_jobs)
+            queries.extend(retry_jobs)
+            evidence = select(candidates, queries, task.cutoff)
     if not evidence:
         return {
+            **({"source_log": source_log} if adaptive else {}),
             **task.public(),
             "state": "withheld",
             "reasons": {"retrieval": ["No eligible evidence"]},
@@ -1221,6 +1323,17 @@ def research(task, discover, ask, *, arm="team", allow_repair=True):
         }
 
     base = plan_context()
+    if adaptive:
+        base["research_checks"] = research_policy.instructions(task.question)
+        base["scope"] = (
+            "Research checks are possible lines of inquiry, never facts or extra obligations. "
+            "Prioritise original dated documents. Distinguish observed, stipulated, inferred and disputed. "
+            "For a disputed premise give the corrected baseline and answer under the stated condition if meaningful. "
+            "Explain the most important interaction and what evidence would change the conclusion."
+        )
+        base["coverage_leads"] = {
+            k: research_policy.matches(n, evidence)[:2] for k, n in needs.items()
+        }
     if ownership.TOPIC.search(task.question):
         base["form_4_scope"] = (
             "Form 4 excerpts are individual examples. Period totals and claims of no transactions require "
@@ -1229,6 +1342,7 @@ def research(task, discover, ask, *, arm="team", allow_repair=True):
             "to a specific trade only when the filing says so. A reported trade alone does not establish motive."
         )
     research_model = MODEL if arm == "single" else LUNA
+    initial_packet = dict(evidence)
     initial = request(
         "research.evidence",
         research_model,
@@ -1239,16 +1353,33 @@ def research(task, discover, ask, *, arm="team", allow_repair=True):
         ask,
     )
     valid_opens = [r for r in initial.open_pages if r.passage in evidence]
+    if adaptive:
+        valid_opens = [
+            o for o in valid_opens if not research_policy.ungrounded(o.find, task)
+        ]
     reopened = open_pages(evidence, candidates, valid_opens, task.cutoff)
     extra = {j.query: j for j in initial.searches if j.query not in jobs}
+    if adaptive:
+        extra = research_policy.followups(
+            needs,
+            evidence,
+            queries,
+            [research_policy.safe_search(j, task) for j in initial.searches],
+            task.question,
+        )
+        # Search results are reranked. Never carry over old passage IDs as writer evidence.
+        base.pop("coverage_leads")
     if extra:
-        candidates.extend(discover(list(extra.values()), task.cutoff))
+        candidates.extend(dated(list(extra.values()), task.cutoff))
         evidence = select(candidates, queries + list(extra), task.cutoff)
     targeted = find_primary(evidence, candidates, task.question, task.cutoff)
     for passage in (*reopened.values(), *targeted.values()):
         if passage not in evidence.values():
             evidence[f"P{len(evidence) + 1}"] = passage
     evidence = expand_filing_context(evidence, candidates, task.question, task.cutoff)
+    if adaptive:
+        # Reranking on newly discovered material must not erase an entire earlier branch.
+        research_policy.restore_missing(needs, initial_packet, evidence)
     operations, calculations, math_errors = [], {}, {}
     if plan.requires_calculation:
         arithmetic = request(
@@ -1274,10 +1405,39 @@ def research(task, discover, ask, *, arm="team", allow_repair=True):
     if policy:
         ctx["policy_comparator"] = policy
     handoff = {}
-    if arm == "team":
-        notes = request(
-            "forecast.analyze", MODEL, FORECAST, ctx, OutlookNotes, 1450, ask
+    routing = (
+        research_policy.strategy(
+            task.question, base["forward_obligations"], needs, evidence
         )
+        if adaptive
+        else {}
+    )
+    if adaptive:
+        ctx["evidence_leads_to_verify"] = {
+            k: research_policy.matches(n, evidence)[:3] for k, n in needs.items()
+        }
+        handoff["routing"] = routing
+        handoff["source_log"] = source_log
+        handoff["initial_packet"] = [
+            digest(json_bytes(p.public())) for p in initial_packet.values()
+        ]
+        handoff["writer_packet"] = [
+            digest(json_bytes(p.public())) for p in evidence.values()
+        ]
+    if arm == "team" or (adaptive and routing["forecast_triggers"]):
+        notes = request(
+            "forecast.analyze",
+            MODEL,
+            FORECAST,
+            ctx,
+            OutlookNotes,
+            1450,
+            ask,
+            protect=Decimal("0.125") if adaptive else None,
+        )
+        if notes is None:
+            routing["skipped_for_cost"] = True
+            notes = OutlookNotes(hypotheses=[])
         sources = {
             k: {**p.public(), "proof": {"locator": p.locator}}
             for k, p in evidence.items()
@@ -1288,8 +1448,28 @@ def research(task, discover, ask, *, arm="team", allow_repair=True):
             "forwarded": len(verified),
         }
         ctx = {**ctx, "forecast_notes_to_verify": verified}
-    draft = request("lead.memo", MODEL, WRITE, ctx, Draft, 4000, ask)
+    writing = WRITE
+    if adaptive:
+        writing += """ Give the highest-impact answer first. Cover every named channel and the interaction
+between them. Distinguish the dated baseline from a new forecast. State the most likely next decision,
+who would act, what observable change would follow, when, and why an alternative is less likely.
+Use only warranted precision. Show a conflicting signal where the evidence allows it. Use the shortest
+sufficient citations. Aim for fewer than 8,000 characters of prose. No generic premise disclaimer."""
+    draft = request(
+        "lead.memo",
+        MODEL,
+        writing,
+        ctx,
+        Draft,
+        4000,
+        ask,
+        protect=Decimal("0.058") if adaptive else None,
+    )
+    if draft is None:
+        raise BudgetExhausted("Writing would consume protected review funds")
     history = []
+    previous_blocks = {}
+    protected_claims = None
     omission_repairs = {}
     for attempt in range(2 if allow_repair else 1):
         memo, blocks, issues = assemble(task, needs, draft, evidence, calculations)
@@ -1318,6 +1498,16 @@ def research(task, discover, ask, *, arm="team", allow_repair=True):
             ask,
         )
         failures = assess(memo, blocks, issues, needs, review, calculations)
+        carried = list(research_policy.retained(protected_claims, blocks, failures))
+        if carried:
+            review = review.model_copy(
+                update={
+                    "unsupported_claims": [
+                        *review.unsupported_claims,
+                        *(c for c in carried if c not in review.unsupported_claims),
+                    ]
+                }
+            )
         # A disappeared reviewer objection is not evidence that the writer answered it.
         for clause, previous in omission_repairs.items():
             changed = any(
@@ -1337,8 +1527,25 @@ def research(task, discover, ask, *, arm="team", allow_repair=True):
                 "failures": {k: list(v) for k, v in failures.items()},
             }
         )
+        if adaptive:
+            history[-1]["coverage"] = research_policy.trace(
+                {**needs, **dict.fromkeys(FIELDS)},
+                evidence,
+                blocks,
+                review,
+                failures,
+                base["forward_obligations"],
+            )
+            history[-1]["calculation_errors"] = math_errors
+            history[-1]["claim_changes"] = research_policy.delta(
+                previous_blocks, blocks
+            )
+            previous_blocks = blocks
         if not failures or attempt or not allow_repair:
             break
+        protected_claims = research_policy.protect_claims(
+            review, blocks, failures, retain_anchors=adaptive
+        )
         # The reviewer may identify a question clause that the planner entirely missed.
         missing = review.missed_question_parts
         omission_math = False
@@ -1381,7 +1588,10 @@ def research(task, discover, ask, *, arm="team", allow_repair=True):
                     ask,
                 )
             old_questions = {clean(n.question).casefold(): k for k, n in needs.items()}
-            for n in needs_for(task, revised).values() if revised else ():
+            additions = needs_for(task, revised) if revised else {}
+            if adaptive:
+                research_policy.scoped(additions, task)
+            for n in additions.values():
                 clause = clean(n.anchor)
                 if clause not in omission_repairs:
                     continue
@@ -1406,8 +1616,9 @@ def research(task, discover, ask, *, arm="team", allow_repair=True):
                 evidence,
                 candidates,
                 [*jobs, *extra],
-                discover,
+                dated,
                 new_queries,
+                adaptive=adaptive,
             )
             base.update(plan_context())
             omission_math = bool(
@@ -1423,7 +1634,14 @@ def research(task, discover, ask, *, arm="team", allow_repair=True):
             c.grade != "direct" for c in review.checks
         ):
             recover_evidence(
-                review, needs, task, evidence, candidates, [*jobs, *extra], discover
+                review,
+                needs,
+                task,
+                evidence,
+                candidates,
+                [*jobs, *extra],
+                dated,
+                adaptive=adaptive,
             )
         math_targets, operand_packet = reviewed_math(
             review, needs, evidence, task.cutoff
@@ -1465,19 +1683,43 @@ def research(task, discover, ask, *, arm="team", allow_repair=True):
         patch = request(
             "lead.revise",
             MODEL,
-            WRITE
-            + " Return only the numbered obligations listed in repair; provide one compact, supported replacement per affected answer wherever possible. Omit unaffected answers. Use null for outlook if all five outlook components passed. For a damaged outlook, set unaffected fields to null and replace only the failed components. If the whole outlook is missing, supply all five. Use one concise sentence and the shortest sufficient exact witnesses per component.",
+            writing
+            + " Preserve checked calculations and every supported part of the answer. Return only the numbered obligations listed in repair; provide one compact, supported replacement per affected answer wherever possible. Omit unaffected answers. Use null for outlook if all five outlook components passed. For a damaged outlook, set unaffected fields to null and replace only the failed components. If the whole outlook is missing, supply all five. Use one concise sentence and the shortest sufficient exact witnesses per component.",
             {
                 **ctx,
                 **base,
+                **(
+                    {
+                        "evidence_leads_to_verify": {
+                            k: research_policy.matches(n, evidence)[:3]
+                            for k, n in needs.items()
+                        }
+                    }
+                    if adaptive
+                    else {}
+                ),
                 "passages": packet(evidence),
+                **(
+                    {
+                        "keep_verbatim_with_source": {
+                            k: [text for text, _ in refs]
+                            for k, refs in protected_claims["anchors"].items()
+                            if refs
+                        }
+                    }
+                    if adaptive
+                    else {}
+                ),
                 "current_memo": memo,
                 "repair": failures,
             },
             RepairDraft,
             3000,
             ask,
+            protect=Decimal("0.058") if adaptive else None,
         )
+        if patch is None:
+            raise BudgetExhausted("Revision would consume protected recheck funds")
         affected = set(failures)
         # An omitted repair cannot erase a previous answer. An unlocalized issue never authorizes
         # replacing the whole report; the independent recheck must resolve it before release.

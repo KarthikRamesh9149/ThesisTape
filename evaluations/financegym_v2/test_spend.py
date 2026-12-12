@@ -276,6 +276,24 @@ def check_commitment(relative, remaining, root=RUNS, archive=ARCHIVE):
         ):
             raise ValueError("Unfinished test dispatch must be reconciled first")
     settled = sum((Decimal(row["settled"]) for row in rows.values()), Decimal(0))
+    if root == RUNS and remaining:
+        # Legacy tests keep their separate USD 4 sublimit and may not spend the
+        # same remaining project headroom as the sealed development tranche.
+        from evaluations.financegym.spend import report as historical
+
+        from . import preparation_spend
+
+        history = historical()
+        exposure = (
+            Decimal(history["settled_estimate_usd"])
+            + Decimal(history["outstanding_usd"])
+            + settled
+            + Decimal(preparation_spend.report()["settled_estimate_usd"])
+        )
+        if exposure + remaining > Decimal("142.938364275"):
+            raise ValueError(
+                "Legacy test exceeds remaining cumulative project authority"
+            )
     if settled + remaining > TEST_LIMIT:
         raise ValueError("Cumulative V2 tests would exceed the USD 4 limit")
     return sum(

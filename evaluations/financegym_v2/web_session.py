@@ -4,13 +4,12 @@ import json
 import re
 from dataclasses import replace
 from pathlib import Path
-from urllib.parse import urlsplit
 
 from scripts.disney_hulu_case import CaseError, read_saved_file
 from scripts.run_checkpoint import publish
 from scripts.sol_baseline import json_bytes
 
-from . import ownership, trade_fact_sheets
+from . import ownership, tenders, trade_fact_sheets
 from .evidence import Passage, clean, day, digest
 from .gateway import PublicGateway
 
@@ -20,13 +19,10 @@ class PendingSearch(Exception):
 
 
 def validate_passages(passages, cutoff):
+    from .research_policy import admissible
+
     for passage in passages:
-        link = urlsplit(passage.url)
-        if (
-            day(passage.available) > day(cutoff)
-            or link.scheme != "https"
-            or not link.hostname
-        ):
+        if not admissible(passage, cutoff):
             raise CaseError("Ineligible passage in web search response")
 
 
@@ -99,7 +95,7 @@ def verify_ownership(passages, health, cutoff, directory):
             raise CaseError("SEC ownership citation lacks its dated original")
 
 
-def restore_passages(envelope, cutoff, directory=None):
+def restore_passages(envelope, cutoff, directory=None, question=None):
     """Legacy receipts contain public excerpts only. Never infer a private page for them."""
     rows = envelope["passages"]
     if not isinstance(rows, list) or any(
@@ -109,6 +105,9 @@ def restore_passages(envelope, cutoff, directory=None):
     passages = [Passage(**p) for p in rows]
     validate_passages(passages, cutoff)
     verify_ownership(passages, envelope.get("search_health", []), cutoff, directory)
+    tenders.verify(
+        passages, envelope.get("search_health", []), cutoff, directory, question
+    )
     trade_fact_sheets.verify_originals(
         passages, envelope.get("search_health", []), cutoff, directory
     )
@@ -214,7 +213,9 @@ class WebSession:
                 if private_pages:
                     envelope["pdf_page_witnesses"] = private_pages
                 # Validate before the caller commits the receipt hash to its charge record.
-                restored = restore_passages(envelope, cutoff, self.directory)
+                restored = restore_passages(
+                    envelope, cutoff, self.directory, self.task.question
+                )
                 raw = json_bytes(envelope)
                 if path.is_symlink():
                     raise CaseError("Invalid web search receipt path")
@@ -224,6 +225,8 @@ class WebSession:
                 return restored
             if envelope["request"] != request:
                 raise CaseError("Web search receipt contains a different request")
-            return restore_passages(envelope, cutoff, self.directory)
+            return restore_passages(
+                envelope, cutoff, self.directory, self.task.question
+            )
 
         return search

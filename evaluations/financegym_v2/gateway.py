@@ -30,6 +30,7 @@ from . import (
     policy_documents,
     publisher_search,
     statcan_accounts,
+    tenders,
     trade_fact_sheets,
 )
 from .evidence import (
@@ -173,6 +174,7 @@ class PublicGateway:
         self.sec_cache = {}
         self.sec_http = lru_cache(maxsize=4)(self.directory_http)
         self.ownership_registry = None
+        self.tender_cache = {}
         self.ownership_cache = {}
         self.ownership_xml = http or partial(
             publisher_bytes, accept="application/xml,text/xml"
@@ -533,19 +535,41 @@ class PublicGateway:
             re.IGNORECASE,
         )
         qualitative = filing_narrative.ANALYSIS.search(text)
-        if not period or not (financial or qualitative) or not job.titles:
+        if not (financial or qualitative) or not job.titles:
             return []
         ending = issuer_releases.specified_ending(source)
+        latest = not period
+        if latest:
+            if (
+                not financial
+                or ending
+                or re.search(r"\b(?:19|20)\d\d\b", text)
+                or re.search(
+                    r"\b(?:Q[1-4]|FY\s*\d+|annual|year ended|(?:first|second|third|fourth)[ -]quarter)\b",
+                    text,
+                    re.IGNORECASE,
+                )
+            ):
+                return []
+            period = (end.year, (end.month - 1) // 3 + 1)
+            # As-of background only. Do not substitute a current filing for named historical data.
+            qualitative = False
         calendar = bool(
             re.search(r"\bcalendar\s+(?:year|quarter|Q[1-4])\b", source, re.IGNORECASE)
         )
+        if latest and calendar:
+            return []
         if calendar and not ending:
             ending = str(issuer_releases.quarter_end(*period))
-        fiscal = not calendar and (
-            not ending
-            or bool(re.search(r"\b(?:fiscal|FY\s*20\d\d)\b", source, re.IGNORECASE))
+        fiscal = (
+            not latest
+            and not calendar
+            and (
+                not ending
+                or bool(re.search(r"\b(?:fiscal|FY\s*20\d\d)\b", source, re.IGNORECASE))
+            )
         )
-        key = (period, ending, fiscal, calendar, tuple(job.titles), cutoff)
+        key = (period, ending, fiscal, calendar, latest, tuple(job.titles), cutoff)
         if key not in self.sec_cache:
             identity = issuer_releases.frame_issuer(
                 self.sec_http, period, job.titles, end
@@ -561,6 +585,7 @@ class PublicGateway:
                     ending=ending,
                     fiscal=fiscal,
                     calendar=calendar,
+                    latest=latest,
                 )
             self.sec_cache[key] = title, filings
         title, filings = self.sec_cache[key]
@@ -616,6 +641,52 @@ class PublicGateway:
                     "failures": errors,
                 }
             )
+        if jobs and tenders.TOPIC.search(self.task.question):
+            titles = tuple(dict.fromkeys(t for job in jobs for t in job.titles))
+            if self.ownership_registry is None:
+                try:
+                    self.ownership_registry = json.loads(
+                        self.directory_http(ownership.REGISTRY, max_bytes=3_000_000)
+                    )
+                except (OSError, HTTPException, ValueError) as exc:
+                    self.health.append(
+                        {
+                            "source": tenders.SOURCE,
+                            "originals": [],
+                            "failures": {
+                                "directory": getattr(exc, "code", type(exc).__name__)
+                            },
+                        }
+                    )
+            if self.ownership_registry:
+                for cik, _ in ownership.issuers(
+                    self.ownership_registry, titles, self.task.question
+                ):
+                    try:
+                        if cik not in self.tender_cache:
+                            self.tender_cache[cik] = tenders.search(
+                                cik,
+                                self.task.question,
+                                cutoff,
+                                self.sec_http,
+                                self.filing_html,
+                                self.directory,
+                            )
+                        found, receipt = self.tender_cache[cik]
+                        passages.extend(found)
+                        self.health.append(receipt)
+                    except (OSError, HTTPException, KeyError, ValueError) as exc:
+                        if isinstance(exc, CaseError):
+                            raise
+                        self.health.append(
+                            {
+                                "source": tenders.SOURCE,
+                                "originals": [],
+                                "failures": {
+                                    "lookup": getattr(exc, "code", type(exc).__name__)
+                                },
+                            }
+                        )
         if jobs and ownership.TOPIC.search(self.task.question):
             titles = tuple(dict.fromkeys(t for job in jobs for t in job.titles))
             try:

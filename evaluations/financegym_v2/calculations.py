@@ -55,6 +55,10 @@ def evaluate(op, passages, opened, calculated, rule):
     ):
         raise ValueError("Mean needs distinct earlier checked results")
     inputs = [calculated[i] for i in op.inputs]
+    if len(
+        {(r["operator"], r["expression"], tuple(r["evidence_ids"])) for r in inputs}
+    ) != len(inputs):
+        raise ValueError("A repeated calculation cannot stand for another period")
     units = {r["unit"] for r in inputs}
     if len(units) != 1:
         raise ValueError("Mean requires inputs in the same unit")

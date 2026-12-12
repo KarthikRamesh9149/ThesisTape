@@ -68,6 +68,14 @@ def window(question, cutoff):
         return first, min(
             end, date(first.year, last, calendar.monthrange(first.year, last)[1])
         )
+    # Interpret broad language as a search interval, never a claim about exact event dates.
+    relative = re.search(r"\b(early|mid|late)[ -](20\d{2})\b", question, re.IGNORECASE)
+    if relative:
+        year = int(relative[2])
+        month = {"early": 1, "mid": 5, "late": 9}[relative[1].casefold()]
+        return date(year, month, 1), min(
+            end, date(year, month + 3, calendar.monthrange(year, month + 3)[1])
+        )
     return end - timedelta(days=89), end
 
 
@@ -85,9 +93,20 @@ def issuers(registry, titles, question):
     # Planners sometimes send a query without entity titles. Read an issuer named
     # in the question itself, while still requiring an exact, unambiguous registry match.
     proper = r"[A-Z][\w.&-]*(?:\s+[A-Z][\w.&-]*){0,4}"
-    contextual = re.findall(r"\b(?:at|of|for|by|from|in) (" + proper + ")", question)
-    possessives = re.findall(r"\b(" + proper + ")[’']s\b", question)
-    hints.extend(h for h in [*contextual, *possessives] if h not in hints)
+    possessives = re.findall(r"\b(" + proper + r")[’']s\b", question)
+    hints.extend(h for h in possessives if h not in hints)
+    # Analysts' employers are not evidence of an insider trade by the subject.
+    for match in re.finditer(r"\b(?:at|of|for|by|from|in) (" + proper + ")", question):
+        h = match[1]
+        if (
+            not re.search(
+                r"\b(?:analysts?|brokers?|advisers?|advisors?)\s*$",
+                question[: match.start()],
+                re.IGNORECASE,
+            )
+            and h not in hints
+        ):
+            hints.append(h)
     wanted = {h: set() for h in hints if h and len(h) <= 100}
     names = {h: company_name(h) for h in wanted}
     for row in registry.values():

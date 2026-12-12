@@ -3,7 +3,6 @@
 import argparse
 import json
 import math
-import re
 import tempfile
 from dataclasses import dataclass
 from decimal import Decimal, DecimalException, Inexact, localcontext
@@ -19,11 +18,11 @@ from scripts.sol_baseline import json_bytes
 from scripts.sol_provider import BudgetExhausted
 from scripts.team_meter import Meter
 
-from . import batch_recovery, checkpoint, pilot
+from . import batch_recovery, checkpoint, pilot, preparation_spend
 from .__main__ import offline
 from .evidence import ROOT, digest
 from .web_session import WebSession
-from .workflow import ModelContractError, Task, first_request, release, research
+from .workflow import ARMS, ModelContractError, Task, first_request, release, research
 
 RUN = ROOT.parents[1] / "runs/financegym-v2/final-400"
 
@@ -38,7 +37,7 @@ def prepare(
     recover_withheld=False,
 ):
     originals = runner.tasks(questions)
-    if arm not in {"single", "team"} or not case_cap.is_finite() or case_cap <= 0:
+    if arm not in ARMS or not case_cap.is_finite() or case_cap <= 0:
         raise ValueError(
             "Choose a supported research arm and a positive per-question limit"
         )
@@ -240,7 +239,7 @@ def _prior_exposure():
 
     from .test_spend import report as pilots
 
-    amounts = (historical(), pilots(require_terminal=True))
+    amounts = (historical(), pilots(require_terminal=True), preparation_spend.report())
     settled = sum(Decimal(row["settled_estimate_usd"]) for row in amounts)
     outstanding = sum(Decimal(row["outstanding_usd"]) for row in amounts)
     return settled, outstanding
@@ -430,7 +429,10 @@ def funded_run(
         if pool_usd is not None:
             remaining = min(pool_usd - spent, remaining)
         settled, outstanding = prior_exposure()
-        usable_credits = credits - pilot.RESERVE - outstanding
+        contingency = (
+            max(pilot.RESERVE, Decimal(12)) if arm == "adaptive" else pilot.RESERVE
+        )
+        usable_credits = credits - contingency - outstanding
         if (
             not usable_credits.is_finite()
             or usable_credits < 0
@@ -438,7 +440,7 @@ def funded_run(
                 project_limit=project_cap,
                 prior_settled=settled + spent,
                 outstanding=outstanding,
-                other_allocations=pilot.RESERVE,
+                other_allocations=contingency,
                 credits_available=usable_credits,
                 approved=authorized - spent,
                 requested=remaining,
@@ -496,19 +498,32 @@ def validate_file(questions, answers):
     lines = raw.splitlines()
     if len(lines) != 400 or len(originals) != 400:
         raise CaseError("A full submission requires exactly 400 reports")
-    citation = re.compile(r"\]\((?:<https://[^<>\s]+>|https://[^<>\s]+)\)")
+    from .research_policy import cited_report
+
+    def unique(pairs):
+        result = dict(pairs)
+        if len(pairs) != len(result):
+            raise CaseError("Duplicate report field")
+        return result
+
     for row, line in zip(originals, lines, strict=True):
-        answer = json.loads(line)
+        try:
+            answer = json.loads(line.decode("utf-8"), object_pairs_hook=unique)
+        except (UnicodeError, json.JSONDecodeError) as exc:
+            raise CaseError("Malformed report JSON") from exc
+        if not isinstance(answer, dict):
+            raise CaseError("Expected a report object")
         if (
             set(answer)
             != {"question", "cutoff", "report", "num_docs_retrieved", "elapsed_s"}
             or answer["question"] != row["question"]
             or answer["cutoff"] != row["cutoff"]
             or not isinstance(answer["report"], str)
-            or not citation.search(answer["report"])
+            or not cited_report(answer["report"])
             or type(answer["num_docs_retrieved"]) is not int
             or answer["num_docs_retrieved"] < 1
             or type(answer["elapsed_s"]) not in (int, float)
+            or answer["elapsed_s"] > 2**53
             or not math.isfinite(answer["elapsed_s"])
             or answer["elapsed_s"] < 0
         ):
@@ -740,7 +755,7 @@ def main():
     replay.add_argument("--verify-receipts", action="store_true")
     for p in [prep, launch, dump, replay]:
         p.add_argument("questions", type=Path)
-        p.add_argument("--arm", choices=("single", "team"), required=True)
+        p.add_argument("--arm", choices=ARMS, required=True)
         p.add_argument(
             "--per-question-usd",
             type=Decimal,

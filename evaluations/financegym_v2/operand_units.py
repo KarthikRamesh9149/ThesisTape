@@ -57,6 +57,16 @@ class Unit:
 
 def unit(text):
     power, kind = None, ""
+    per_share = re.search(
+        r"(?:/|\bper\s+)\s*(?:(?:diluted|basic|common|ordinary)\s+)*shares?\b",
+        text,
+        re.IGNORECASE,
+    )
+    if per_share:
+        currency = unit(text[: per_share.start()])
+        if currency.kind and currency.kind not in CURRENCIES.values():
+            raise ValueError("Expected currency per share")
+        return Unit((currency.kind or "") + "/share", currency.power)
     for m in TOKEN.finditer(text):
         word = m[0].lower().removesuffix("s")
         if word in POWERS:
@@ -178,8 +188,13 @@ def input_unit(spec, passages, computed):
         # Per-share rows are an explicit exception to an amount table's scale.
         row_prefix = re.split(r"[.;\n]", left)[-1][-55:]
         per_share = re.search(
-            r"(?:earnings|income|loss|dividend|price) per (?:common )?share[^\d]{0,20}$",
+            r"(?:\bEPS|(?:earnings|income|loss|dividend|price) per (?:(?:common|basic|ordinary|diluted) )*share)[^\d]{0,20}$",
             row_prefix,
+            re.IGNORECASE,
+        )
+        per_share = per_share or re.match(
+            r"\s*(?:(?:USD|EUR|CAD|GBP|AUD)\s*)?(?:/|per\s+)\s*(?:(?:diluted|common|basic|ordinary)\s+)*shares?\b",
+            right,
             re.IGNORECASE,
         )
         # Repeated cells indicate a tabular row. A currency symbol on such a
@@ -202,7 +217,8 @@ def input_unit(spec, passages, computed):
             u.kind and narrative and not neighboring_cells
         )
         power = 0 if per_share or (head.power is None and explicit_base) else head.power
-        seen.add(Unit(head.kind or u.kind, power))
+        kind = head.kind or u.kind
+        seen.add(Unit(kind + "/share" if per_share else kind, power))
     if len(seen) != 1:
         raise ValueError("The printed operand has an ambiguous unit or scale")
     return seen.pop()
@@ -284,8 +300,15 @@ def checked(op, passages, opened, computed, rule):
     }
     if comparable and len(units) == 2:
         a, b = units
+        per_share = (
+            typ == "divide" and b.kind == "shares" and a.kind in CURRENCIES.values()
+        )
+        if per_share and (out.kind != a.kind + "/share" or out.power not in {None, 0}):
+            raise ValueError(
+                "Dividing money by shares requires the same currency per share"
+            )
         if not compatible(a.kind, b.kind) and not (
-            typ == "divide" and b.kind == "count" and out.kind == a.kind
+            per_share or (typ == "divide" and b.kind == "count" and out.kind == a.kind)
         ):
             raise ValueError(
                 "Calculation operands have incompatible units or currencies"
@@ -332,14 +355,28 @@ def checked(op, passages, opened, computed, rule):
             raise ValueError(
                 "Multiplying rates requires an explicit conversion to a factor"
             )
+        if not rate_count and all(u.kind for u in units):
+            raise ValueError(
+                "Multiplication requires a dimensionless factor or verified rate"
+            )
+        if (
+            not rate_count
+            and any(u.kind for u in units)
+            and not compatible(next(u.kind for u in units if u.kind), out.kind)
+        ):
+            raise ValueError(
+                "Multiplication cannot change the amount's currency or unit"
+            )
         if rate_count:
             other = next(u for u in units if u.kind != "rate")
             if not compatible(other.kind, out.kind):
                 raise ValueError("Output unit differs from the amount being scaled")
         powers = [powers[0] + powers[1] - out_power - 2 * rate_count, 0]
     elif typ == "price_before_premium" and len(powers) == 2:
-        if units[1].kind and units[1].kind != "rate":
+        if units[1].kind != "rate":
             raise ValueError("Premium requires a rate")
+        if numbers[1][0].scaleb(powers[1]) <= -100:
+            raise ValueError("Premium implies a nonpositive price factor")
         powers[0] -= out_power
     elif typ != "spread_basis_points":
         powers = [v - out_power for v in powers]

@@ -8,6 +8,7 @@ from scripts.disney_hulu_case import CaseError
 from scripts.research_team import check_configuration
 from scripts.run_checkpoint import load, load_receipt, publish, receipt_path
 from scripts.sol_baseline import json_bytes
+from scripts.sol_provider import BudgetExhausted
 from scripts.team_meter import recorded_output, verify_ledger
 
 from .evidence import day, digest
@@ -182,18 +183,26 @@ def replay(record, corpus, result):
         return result
     ticket = record["ticket"]
     task = Task(ticket["question"], ticket["cutoff"])
-    stages = iter(stage for event, stage in record["events"] if event == "reserve")
+    stages = iter(
+        stage for event, stage in record["events"] if event in {"reserve", "skip"}
+    )
 
     class NeedsDispatch(Exception):
         pass
 
-    def recorded(stage, prompt, limit):
+    def recorded(stage, prompt, limit, *, keep_usd=None):
         expected = next(stages, None)
         if expected is None:
             raise NeedsDispatch
         if stage != expected:
             raise CaseError("Saved request order changed")
-        return recorded_output(record["calls"][stage], stage, prompt, limit)
+        return recorded_output(
+            (record["calls"].get(stage) or record.get("skipped_calls", {})[stage]),
+            stage,
+            prompt,
+            limit,
+            keep_usd,
+        )
 
     def search(jobs, cutoff):
         return corpus
@@ -211,7 +220,7 @@ def replay(record, corpus, result):
         if result is not None:
             raise CaseError("Final report lacks a recorded request") from None
         return
-    except (ModelContractError, ValidationError) as exc:
+    except (ModelContractError, ValidationError, BudgetExhausted) as exc:
         if result is not None or next(stages, None) is not None:
             raise CaseError(
                 "Invalid output in a released or inconsistent checkpoint"

@@ -111,13 +111,26 @@ def original_context(session, primary, parent):
     """Recover exactly the inputs the last original reviewer actually received."""
     reviews, writers = [], {}
     stages = iter(
-        stage for event, stage in primary.record["events"] if event == "reserve"
+        stage
+        for event, stage in primary.record["events"]
+        if event in {"reserve", "skip"}
     )
 
-    def recorded(stage, prompt, limit):
+    def recorded(stage, prompt, limit, *, keep_usd=None):
         if next(stages, None) != stage:
             raise CaseError("Original recovery evidence has a different dispatch order")
-        output = recorded_output(primary.record["calls"][stage], stage, prompt, limit)
+        output = recorded_output(
+            (
+                primary.record["calls"].get(stage)
+                or primary.record.get("skipped_calls", {})[stage]
+            ),
+            stage,
+            prompt,
+            limit,
+            keep_usd,
+        )
+        if output is None:
+            return None
         if stage.startswith(("review.initial", "review.recheck")):
             reviews.append((stage, json.loads(prompt["input"])))
         if stage.removesuffix(".format") in {"lead.memo", "lead.revise"}:

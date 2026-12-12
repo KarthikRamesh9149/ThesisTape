@@ -1,0 +1,75 @@
+{
+  "calls": [
+    {
+      "elapsed_ms": 2623,
+      "held": "0",
+      "model": "gpt-6-luna",
+      "needs": 2,
+      "preflight": 502,
+      "provider": {
+        "model": "gpt-6-luna",
+        "service_tier": "default",
+        "status": "completed",
+        "usage": {
+          "input_tokens": 502,
+          "input_tokens_details": {
+            "cache_write_tokens": 0,
+            "cache_write_tokens_details": {
+              "ttl_12h_tokens": 0,
+              "ttl_30m_tokens": 0
+            },
+            "cached_tokens": 0
+          },
+          "output_tokens": 407,
+          "output_tokens_details": {
+            "reasoning_tokens": 183
+          },
+          "total_tokens": 909
+        }
+      },
+      "response_hash": "cb30d759231d86680bc3d8dac3bb7bd89da2eae96720a535962c136280ea663a",
+      "settled": "0.0002537",
+      "sha256": "2e78013b1178b67b271c797930960d79573592aea310f1125740d847d3d4f92e",
+      "status": "completed",
+      "unmapped_anchors": 0,
+      "valid": true
+    },
+    {
+      "elapsed_ms": 4680,
+      "held": "0",
+      "model": "gpt-6.2-sol",
+      "needs": 2,
+      "preflight": 596,
+      "provider": {
+        "model": "gpt-6.2-sol",
+        "service_tier": "default",
+        "status": "completed",
+        "usage": {
+          "input_tokens": 596,
+          "input_tokens_details": {
+            "cache_write_tokens": 0,
+            "cache_write_tokens_details": {
+              "ttl_12h_tokens": 0,
+              "ttl_30m_tokens": 0
+            },
+            "cached_tokens": 0
+          },
+          "output_tokens": 306,
+          "output_tokens_details": {
+            "reasoning_tokens": 0
+          },
+          "total_tokens": 902
+        }
+      },
+      "response_hash": "a298e2aa292e97bb8172ca4448d16b351408963a116e28e04c3d4bfebd6cb342",
+      "settled": "0.004252",
+      "sha256": "46e7b1e85811b2b6df7c77c9035ea034b043d3688d0712a8b540a57fd5b34658",
+      "status": "completed",
+      "unmapped_anchors": 0,
+      "valid": true
+    }
+  ],
+  "closed": true,
+  "id": "2026-12-12-development",
+  "initial_commitment": "0.012264"
+}

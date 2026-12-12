@@ -87,12 +87,17 @@ def report_periods(http, cik, wanted):
 
 
 def quarterly_docs(
-    http, cik, period, cutoff, *, ending=None, fiscal=True, calendar=False
+    http, cik, period, cutoff, *, ending=None, fiscal=True, calendar=False, latest=False
 ):
     """Use fiscal labels in eligible filings, or an explicitly requested ending date/month."""
     if not re.fullmatch(r"[1-9]\d{0,9}", cik):
         return []
     year, quarter = period
+    if latest and (ending or fiscal or calendar):
+        raise ValueError("Latest report cannot replace a named period")
+    earliest = (
+        (date.fromisoformat(cutoff) - timedelta(days=183)).isoformat() if latest else ""
+    )
     raw = http(
         f"https://data.sec.gov/api/xbrl/companyfacts/CIK{int(cik):010d}.json",
         max_bytes=50_000_000,
@@ -120,7 +125,7 @@ def quarterly_docs(
                     not ACCESSION.fullmatch(acc)
                     or form not in FORMS
                     or not end
-                    or not end <= filed <= cutoff
+                    or not earliest <= end <= filed <= cutoff
                 ):
                     continue
                 if ending and not end.startswith(ending):
@@ -146,6 +151,10 @@ def quarterly_docs(
         return []
     indexed = report_periods(http, cik, set(groups))
     documents = []
+    if latest:
+        # Never rank on today's company-facts frames or an amendment from after the cutoff.
+        eligible = sorted({end for _, end, _ in indexed.values()}, reverse=True)[:2]
+        indexed = {key: row for key, row in indexed.items() if row[1] in eligible}
     seen = set()
     for key, (reported_start, reported_end, primary) in sorted(
         indexed.items(),
