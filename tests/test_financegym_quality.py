@@ -53,6 +53,17 @@ class ClosedResearchTests(unittest.TestCase):
         self.assertTrue(self.rows["closed"])
         self.assertFalse(self.rows["pending"])
 
+    def test_current_hold_prevents_another_legacy_commitment(self):
+        from unittest.mock import patch
+
+        from evaluations.financegym_v2 import test_spend
+
+        with (
+            patch.object(test_spend, "_merged", return_value=({}, set())),
+            self.assertRaisesRegex(ValueError, "Reconcile the open preparation"),
+        ):
+            test_spend.check_commitment("fixture", D("0.00001"), root=test_spend.RUNS)
+
     def test_tamper_reservation_identity_and_model(self):
         calls = next(r["calls"] for r in self.rows["rows"].values() if r["calls"])
         models = data("quality-authority")["model_allowlist"]

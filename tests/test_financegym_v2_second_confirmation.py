@@ -10,7 +10,7 @@ from decimal import Decimal
 from pathlib import Path
 from unittest.mock import Mock, patch
 
-from evaluations.financegym_v2 import test_spend
+from evaluations.financegym_v2 import preparation_spend, test_spend
 from evaluations.financegym_v2.evaluator import second_confirmation as study
 from scripts.run_checkpoint import load
 from scripts.sol_baseline import json_bytes
@@ -137,6 +137,11 @@ class SignedSecondConfirmationTests(unittest.TestCase):
         shared.mkdir()
         self.enterContext(patch.object(test_spend, "RUNS", self.root))
         self.enterContext(patch.object(test_spend, "ARCHIVE", self.archive))
+        # This temporary ledger predates the new research dispatch. The mock
+        # tests the signed stop, with its original headroom and no open calls.
+        self.enterContext(
+            patch.object(preparation_spend, "report", side_effect=preparation_spend.contract)
+        )
         self.enterContext(
             patch.object(study.subprocess, "check_output", return_value=str(shared))
         )
