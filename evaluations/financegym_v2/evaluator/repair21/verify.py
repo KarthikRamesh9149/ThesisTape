@@ -5,7 +5,7 @@ import re
 from collections import Counter
 from decimal import Decimal
 
-from ... import history
+from ... import history, pilot
 from ...evidence import digest
 from ...quality_account import require
 from . import stress, window
@@ -29,7 +29,7 @@ def verify():
         expected == {f.name: digest(f.read_bytes()) for f in ROOT.glob("*.json")},
         "Altered evidence",
     )
-    rules, slots = window.plan()
+    rules, slots = window.recorded_schedule()
     c = load("closed")
     require(
         c["id"] == window.ID
@@ -234,8 +234,11 @@ def verify():
         "Rehearsal or V1 drift",
     )
     require(stress.run() == load("stress"), "Cost assumptions changed")
+    current = pilot.registration()
     return {
         "registration": rules["registration"],
+        "current_registration": current,
+        "same_workflow": current == rules["registration"],
         "originals": dict(counts),
         "forecast_proposals": len(proposals),
         "filing_passages": 141,

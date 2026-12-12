@@ -4,7 +4,6 @@ import argparse
 from decimal import Decimal as D
 from pathlib import Path
 
-from scripts.run_checkpoint import publish
 from scripts.sol_baseline import PROJECT_ROOT, json_bytes
 from scripts.sol_provider import LUNA, MODEL, reservation_cost, usage_cost
 
@@ -17,15 +16,30 @@ DOCS = Path(__file__).resolve().parents[2] / "research/repair21"
 ID = "TT-21-20261212"
 MANIFEST = "2a0920140012e6df0e9b2ff4568d6ca7a1b2d0a2958ac2067b64f8250566c2aa"
 TREE = "e933215ad18c9ec577f0f8a948abdc992af8cc1dd5b74a210b6fa9079565125a"
+CLOSED = "118c327b5928a44639a10acfe11053c2b74ceeb71e59b54d604e83192df5d633"
 OLD = D("146.360122600")
 BOUND = min(OLD + D(5), D("151.360122600"))
 
 
 def plan():
+    """An updated engine can never use the earlier workflow's plan."""
+    rules, slots = recorded_schedule()
+    require(rules["registration"] == pilot.registration(), "Changed plan or workflow")
+    return rules, slots
+
+
+def recorded_schedule():
+    """Read-only reconstruction of unattempted slots for the exact closed study."""
     rules = pinned(DOCS / "manifest.json", MANIFEST)
+    closed = pinned(DOCS / "closed.json", CLOSED)
     require(
-        rules["version"] == ID and rules["registration"] == pilot.registration(),
-        "Changed plan or workflow",
+        rules["version"] == closed["id"] == ID
+        and closed["state"] == "closed"
+        and closed["manifest_sha256"] == MANIFEST
+        and closed["registration"] == rules["registration"]
+        and closed["engine"] == rules["engine"]
+        and closed["remaining_authority"] == "0",
+        "Expected the original retired window",
     )
     slots = {}
     for event in rules["events"]:
@@ -41,12 +55,20 @@ def plan():
                 )
             )
     require(len(slots) == 15 and len(set(slots.values())) == 15, "Duplicate slot")
+    require(closed["results"] == _unattempted(slots), "Changed closed assignments")
     return rules, slots
+
+
+def _unattempted(slots):
+    return {
+        k: {"identity": identity, "status": "unattempted", "pair_result": None}
+        for k, identity in slots.items()
+    }
 
 
 def locked_summary():
     """Caller holds the original exclusive project and paired-test locks."""
-    rules, slots = plan()
+    rules, slots = recorded_schedule()
     prior = (
         spend.report(),
         test_spend.report(require_terminal=True),
@@ -80,10 +102,7 @@ def locked_summary():
         "registration": rules["registration"],
         "state": "closed",
         "block": reason,
-        "results": {
-            k: {"identity": identity, "status": "unattempted", "pair_result": None}
-            for k, identity in slots.items()
-        },
+        "results": _unattempted(slots),
         "opening": str(OLD),
         "ceiling": str(BOUND),
         "settled_prior": str(sum(amounts)),
@@ -109,8 +128,7 @@ def seal():
         local = test_spend.RUNS / (ID + "-closed.json")
         for dest in (local, DOCS / "closed.json"):
             require(not dest.is_symlink(), "Unexpected ledger path")
-            if not dest.exists():
-                publish(dest, data)
+            require(dest.is_file(), "Missing closure record")
             require(
                 dest.read_bytes() == data, "Already sealed with a different history"
             )

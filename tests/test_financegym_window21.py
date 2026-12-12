@@ -13,12 +13,37 @@ from scripts.sol_provider import OpenAIResponses
 
 class WindowTests(unittest.TestCase):
     def setUp(self):
-        self.rules, self.ids = w.plan()
+        self.rules, self.ids = w.recorded_schedule()
         self.rows = {
             s: {"identity": v, "calls": [], "state": "open"}
             for s, v in self.ids.items()
         }
         self.first, self.second = list(self.rows)[:2]
+
+    def test_history_does_not_authorize_a_changed_engine(self):
+        with patch.object(w.pilot, "registration", return_value="changed"):
+            with self.assertRaisesRegex(ValueError, "Changed plan or workflow"):
+                w.plan()
+            self.assertEqual(w.recorded_schedule(), (self.rules, self.ids))
+        with patch.object(
+            w.pilot, "registration", return_value=self.rules["registration"]
+        ):
+            self.assertEqual(w.plan(), (self.rules, self.ids))
+
+    def test_verifying_a_missing_closure_cannot_recreate_it(self):
+        with tempfile.TemporaryDirectory() as temp, patch.object(w, "DOCS", Path(temp)):
+            (w.DOCS / "manifest.json").write_bytes(
+                (
+                    Path(w.__file__).resolve().parents[2]
+                    / "research/repair21/manifest.json"
+                ).read_bytes()
+            )
+            with self.assertRaises((ValueError, OSError)):
+                w.recorded_schedule()
+            self.assertFalse((w.DOCS / "closed.json").exists())
+            (w.DOCS / "closed.json").write_bytes(b"{}")
+            with self.assertRaises(ValueError):
+                w.recorded_schedule()
 
     def check(self):
         return w.exposure(self.ids, self.rules, self.rows)
