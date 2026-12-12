@@ -1,5 +1,6 @@
 """Look up a specific monthly Canadian CPI vintage and verify the reference period."""
 
+import itertools
 import re
 from calendar import month_name
 from datetime import date, timedelta
@@ -121,6 +122,89 @@ def selected(candidates, initial, question, cutoff, budget):
     return picked
 
 
+def core_pair(text, pid, literal, quotes, display):
+    """Bind the last two core columns together, including duplicate values on other rows."""
+    found = list(
+        re.finditer(
+            r"((?:[A-Z][a-z]+ ){6})((?:20\d\d ){6})year-over-year % change", text
+        )
+    )
+    ordered = list(
+        re.finditer(r"(?:[A-Z][a-z]+ 20\d\d ){6}year-over-year % change", text)
+    )
+    found.extend(ordered)
+    if len(found) != 1 or not any(found[0][0] in q for q in quotes):
+        return None
+    header = found[0]
+    if ordered:
+        pairs = re.findall(r"([A-Z][a-z]+) (20\d\d)", header[0])
+        names, years = map(list, zip(*pairs, strict=True))
+    else:
+        names, years = header[1].split(), header[2].split()
+    if not all(m.lower() in MONTHS for m in names):
+        return None
+    periods = [
+        12 * int(y) + MONTHS[m.lower()] for m, y in zip(names, years, strict=True)
+    ]
+    if any(b != a + 1 for a, b in itertools.pairwise(periods)):
+        return None
+    tag = r"\{\{" + re.escape(pid) + r"\|(-?\d+\.\d)\}\}%"
+    # All references with this ID in the sentence must be anchored, even if the
+    # same number occurs legitimately in a different comparison.
+    marker = "{{" + pid + "|"
+    hits = [line for line in re.split(r"[.!?;]\s+", display) if marker in line]
+    if not hits:
+        return None
+    data = text[header.end() :].split(" index (", 1)[0]
+    for clause in hits:
+        if not re.search(
+            r"year.over.year|12.month|annual", clause, re.IGNORECASE
+        ) or re.search(
+            r"monthly|month.over.month|seasonally adjusted|percentage points?",
+            clause,
+            re.IGNORECASE,
+        ):
+            return None
+        if re.findall(r"\b(?:" + "|".join(MONTHS) + r")\b", clause.lower()) != [
+            s.lower() for s in names[-2:]
+        ]:
+            return None
+        if not re.search(
+            r"\b" + names[-2] + r"(?: " + years[-2] + ")? to " + names[-1] + r"\b",
+            clause,
+            re.IGNORECASE,
+        ):
+            return None
+        if any(y != years[-1] for y in re.findall(r"\b20\d\d\b", clause)):
+            return None
+        pairs = list(
+            re.finditer(
+                r"\b(CPI-(?:median|trim|common)) from " + tag + " to " + tag,
+                clause,
+                re.IGNORECASE,
+            )
+        )
+        if not pairs or len(pairs) * 2 != clause.count(marker):
+            return None
+        for pair in pairs:
+            rows = list(
+                re.finditer(
+                    r"\b"
+                    + re.escape(pair[1])
+                    + r"(?:\d+(?:,\d+)*)?((?: -?\d+\.\d){6})(?![.\d]| -?\d)",
+                    data,
+                    re.IGNORECASE,
+                )
+            )
+            if len(rows) != 1 or "Table " in data[: rows[0].start()]:
+                return None
+            if not any(rows[0][0] in q for q in quotes) or rows[0][1].split()[
+                -2:
+            ] != list(pair.groups()[1:]):
+                return None
+    return header[0] if marker + literal + "}}%" in display else None
+
+
 def annual_basis(p, pid, literal, quotes, display):
     """Resolve the last annual column only on a quoted Canadian CPI table."""
     if (
@@ -134,6 +218,8 @@ def annual_basis(p, pid, literal, quotes, display):
     prefix, sep, suffix = display.partition(marker)
     if not sep:
         return None
+    if "year-over-year % change" in text and "CPI-" in display:
+        return core_pair(text, pid, literal, quotes, display)
     before = re.split(r"[.;]\s+", prefix)[-1]
     claim = before + " " + re.split(r"[.;]\s+", suffix)[0]
     annual = r"(?:year.over.year|12.month|annual)"

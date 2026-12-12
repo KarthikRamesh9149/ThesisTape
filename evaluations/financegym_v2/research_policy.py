@@ -193,7 +193,16 @@ def strategy(question, forward, needs, evidence, *, cutoff):
         triggers.append("later calendar year")
     if len(needs) >= 3 and len(lenses(question)) >= 2:
         triggers.append("multiple channels")
-    return {"weak_lexical_matches": weak, "forecast_triggers": triggers}
+    return {
+        "weak_lexical_matches": weak,
+        "forecast_triggers": triggers,
+        "unresolved_leads": {
+            k: gap for k, n in needs.items() if (gap := missing_basis(n, evidence))
+        },
+        "next_action": "stress competing drivers"
+        if triggers
+        else "draft and independently check",
+    }
 
 
 def trace(needs, evidence, blocks, review, failures, forward):
@@ -220,6 +229,27 @@ def trace(needs, evidence, blocks, review, failures, forward):
     }
 
 
+def missing_basis(need, evidence):
+    """A lexical primary hit without both requested measurements is still a search lead."""
+    rows = [evidence[k] for k in matches(need, evidence) if evidence[k].kind in PRIMARY]
+    if not rows:
+        return "primary source"
+    ask = need.anchor
+    if re.search(
+        r"(?i)\b(?:how (?:much|far)|ratio|in dollars|percentage points?|basis points?|year.over.year change|contribution to growth)\b",
+        ask,
+    ):
+        values = {
+            v
+            for r in rows
+            for v in re.findall(r"(?i)(?<!\w)(?:[$£€¥])?-?\d[\d,]*(?:\.\d+)?%?", r.text)
+            if not re.fullmatch(r"(?:19|20)\d\d", v)
+        }
+        if len(values) < 2:
+            return "comparative table prior period"
+    return ""
+
+
 def followups(needs, evidence, previous, suggestions, question):
     """Keep specialist leads first, spend a remaining slot on a weak or secondary-only branch."""
     jobs = {}
@@ -231,13 +261,17 @@ def followups(needs, evidence, previous, suggestions, question):
     for need in needs.values():
         if len(jobs) >= 3:
             break
-        ids = matches(need, evidence)
-        if any(evidence[pid].kind in PRIMARY for pid in ids):
+        gap = missing_basis(need, evidence)
+        if not gap:
             continue
         labels = lenses(need.anchor + " " + need.question) or lenses(question)
-        if not labels:
+        if not labels and gap == "primary source":
             continue
-        suffix = LENSES[labels[0]].sources.split(" / ")[0]
+        suffix = (
+            LENSES[labels[0]].sources.split(" / ")[0]
+            if gap == "primary source"
+            else gap
+        )
         # Retain issuer/period context. Never derive a query from a model-supplied financial number.
         title = " ".join(
             t for t in need.search.titles if t.casefold() in question.casefold()

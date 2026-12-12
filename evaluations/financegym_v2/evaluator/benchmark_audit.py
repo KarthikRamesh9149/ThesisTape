@@ -38,7 +38,7 @@ from ..evidence import (
     publisher_bytes,
     select,
 )
-from ..filing_context import expand_filing_context
+from ..dependencies import read_filing
 from ..gateway import PublicGateway, direct_edition
 from ..history import RESULTS, SUBMISSION
 from ..pilot import paired_gate, registration
@@ -92,7 +92,7 @@ def rank_filing(row):
     ]
 
     packet = {f"P{i}": p for i, p in enumerate(dict.fromkeys(expanded), 1)}
-    expanded = list(expand_filing_context(packet, pool, question, cutoff).values())
+    expanded = list(read_filing(packet, pool, question, cutoff).values())
 
     def pages(passages):
         return sorted({int(p.locator.removeprefix("p. ")) for p in passages})

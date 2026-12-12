@@ -612,6 +612,23 @@ def find_primary(initial, candidates, question, cutoff, *, chars=3600):
         if passage not in initial.values():
             history.append(passage)
             chars -= len(passage.text)
+    for passage in cma_documents.decision_context(
+        candidates, question, cutoff, [*initial.values(), *history], chars
+    ):
+        history.append(passage)
+        chars -= len(passage.text)
+    if cma_documents.is_case(question):
+        for p in candidates:
+            if (
+                cma_documents.release_paragraph(p, cutoff)
+                and len(p.text) <= chars
+                and not any(
+                    p.edition == s.edition and p.text in s.text
+                    for s in [*initial.values(), *history]
+                )
+            ):
+                history.append(p)
+                chars -= len(p.text)
     if policy_documents.relevant(question):
         for p in policy_documents.excerpts(candidates, end):
             if len(p.text) <= chars and p not in initial.values():

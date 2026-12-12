@@ -14,8 +14,8 @@ from scripts.sol_baseline import json_bytes
 from scripts.sol_provider import LUNA, MODEL, BudgetExhausted
 from scripts.team_report import typed_prompt
 
-from . import calculations as arithmetic_tools
 from . import (
+    assurance,
     consequences,
     coverage,
     financial_drivers,
@@ -25,8 +25,9 @@ from . import (
     review_budget,
     table_claims,
 )
+from . import calculations as arithmetic_tools
+from .dependencies import read_filing
 from .evidence import clean, day, digest, find_primary, open_pages, select
-from .filing_context import expand_filing_context
 from .prompt_packet import pack_prompt
 from .table_claims import CURRENCY, NUMBER_CELL, SCALE
 
@@ -364,7 +365,7 @@ PERIOD_WORD = (
 COMPOUND_PERIOD = re.compile(
     rf"(?:(?:fiscal|calendar) {PERIOD_CODE} (?:FY\s*)?{YEAR}"
     rf"|{PERIOD_CODE} FY\s*{YEAR}|(?:the )?{PERIOD_WORD} (?:of )?(?:FY\s*|fiscal |calendar )?{YEAR}"
-    rf"|(?:January|February|March|April|May|June|July|August|September|October|November|December) {YEAR} quarter)",
+    rf"|(?:[A-Za-z]+[’']s )?(?:January|February|March|April|May|June|July|August|September|October|November|December) {YEAR} quarter)",
     re.IGNORECASE,
 )
 PERIOD_TOKEN = re.compile(rf"FY\s*{YEAR}|{PERIOD_CODE}|{YEAR}", re.IGNORECASE)
@@ -832,7 +833,10 @@ def assemble(task, needs, draft, evidence, calculations):
         )
 
     for key, need in needs.items():
-        if issue := amount_issue(getattr(need, "anchor", ""), key):
+        if issue := (
+            amount_issue(getattr(need, "anchor", ""), key)
+            or assurance.bridge_gap(getattr(need, "anchor", ""), blocks.get(key, ()))
+        ):
             issues.setdefault(key, []).append(issue)
     for clause in coverage.clauses(task.question):
         if not re.fullmatch(coverage.METRIC, clause, re.IGNORECASE):
@@ -1131,6 +1135,16 @@ def recover_evidence(
 def decode(output, schema, payload):
     obj = schema.model_validate_json(output)
     if schema in {Draft, RepairDraft, Review}:
+        if schema is Review and all(
+            v.item in payload["needs"] or v.item in FIELDS for v in obj.checks
+        ):
+            # Only byte-equivalent structured judgments coalesce. Even a different reason
+            # for the same item goes to the bounded format check, never majority voting.
+            for field in ("checks", "unsupported_claims"):
+                values = getattr(obj, field)
+                setattr(
+                    obj, field, list({v.model_dump_json(): v for v in values}.values())
+                )
         ids = (
             [a.need for a in obj.answers]
             if schema in {Draft, RepairDraft}
@@ -1319,25 +1333,92 @@ def first_request(task, arm):
     )
 
 
-def verified_forecasts(notes, needs, task, sources, calculations):
-    """Forward each hypothesis once, only when its entire scope and both claims verify."""
-    verified = []
+def forecast_decisions(notes, needs, task, sources, calculations):
+    verified, risks, records = [], [], []
+    used = set()
     for idea in notes.hypotheses:
         scope = idea.need.strip()
+        record = {
+            "need": scope,
+            "proposal": assurance.key(idea.model_dump()),
+            "checks": {},
+        }
+        records.append(record)
         if scope != "outlook":
             ids = re.split(r"\s*,\s*(?:and\s+)?|\s+and\s+", scope)
             if any(key not in needs for key in ids) or len(set(ids)) != len(ids):
+                record["decision"] = "unknown scope"
                 continue
             scope = ", ".join(ids)
-        try:
-            for claim in (idea.call, idea.countercase):
+        good = {}
+        for side in ("call", "countercase"):
+            claim = getattr(idea, side)
+            try:
                 if claim.mode != "conditional" or not PROJECTED.search(claim.text):
-                    raise ValueError("Forecast must be conditional")
-                compile_claim(claim, task, sources, calculations)
-        except ValueError:
-            continue
-        verified.append({**idea.model_dump(), "need": scope})
-    return verified
+                    raise ValueError("Not a prospective conditional")
+                checked = compile_claim(claim, task, sources, calculations)
+            except (ValueError, core.CaseError) as exc:
+                record["checks"][side] = str(exc)
+                continue
+            record["checks"][side] = {
+                "status": "compiled",
+                "pids": checked["pids"],
+                "calculations": checked["calculation_ids"],
+            }
+            good[side] = claim.model_dump()
+        if (
+            len(good) == 2
+            and good["call"]["text"].casefold()
+            != good["countercase"]["text"].casefold()
+        ):
+            row = {"need": scope, **good}
+            if assurance.key(row) not in used:
+                verified.append(row)
+                used.add(assurance.key(row))
+                record["decision"] = "pair"
+            else:
+                record["decision"] = "duplicate"
+        elif len(good) == 1:
+            side = next(iter(good))
+            row = {"need": scope, "role": side, "hypothesis": good[side]}
+            if assurance.key(row) not in used:
+                risks.append(row)
+                used.add(assurance.key(row))
+                record["decision"] = "one-sided lead"
+            else:
+                record["decision"] = "duplicate"
+        else:
+            record["decision"] = "identical sides" if good else "rejected"
+    return verified, risks, records
+
+
+def verified_forecasts(notes, needs, task, sources, calculations):
+    """Only complete, distinct, verified pairs can become a two-sided forecast."""
+    return forecast_decisions(notes, needs, task, sources, calculations)[0]
+
+
+def disposition(failures, issues, review, needs, blocks, memo):
+    if not failures:
+        return "complete"
+    if (
+        not issues
+        and set(failures) <= needs.keys()
+        and not review.unsupported_claims
+        and not review.missed_question_parts
+    ):
+        checks = {c.item: c for c in review.checks}
+        if (
+            checks.keys() == set(needs) | set(FIELDS)
+            and all(checks[k].grade == "direct" for k in FIELDS)
+            and any(checks[k].grade == "direct" for k in needs)
+            and all(
+                c.grade in {"direct", "partial"}
+                and witnessed(c.witness, blocks.get(k, []), memo.splitlines())
+                for k, c in checks.items()
+            )
+        ):
+            return "qualified"
+    return "withheld"
 
 
 def supply_missing(task, needs):
@@ -1507,16 +1588,18 @@ def research(task, discover, ask, *, arm="team", allow_repair=True):
     for passage in (*reopened.values(), *targeted.values()):
         if passage not in evidence.values():
             evidence[f"P{len(evidence) + 1}"] = passage
-    evidence = expand_filing_context(evidence, candidates, task.question, task.cutoff)
+    evidence = read_filing(evidence, candidates, task.question, task.cutoff)
     if adaptive:
         # Reranking on newly discovered material must not erase an entire earlier branch.
         research_policy.restore_missing(needs, initial_packet, evidence)
     operations, calculations, math_errors = [], {}, {}
-    if plan.requires_calculation:
+    depth = assurance.analysis_plan(task.question)
+    if plan.requires_calculation or (adaptive and depth["compute_if_inputs_exist"]):
         arithmetic = request(
             "research.arithmetic",
             research_model,
-            arithmetic_tools.INSTRUCTIONS,
+            arithmetic_tools.INSTRUCTIONS
+            + (" " + depth["bridge"] + " " + depth["basis"] if adaptive else ""),
             {**base, "passages": packet(evidence)},
             arithmetic_tools.Plan,
             1000,
@@ -1551,6 +1634,16 @@ def research(task, discover, ask, *, arm="team", allow_repair=True):
         ctx["evidence_leads_to_verify"] = {
             k: research_policy.matches(n, evidence)[:3] for k, n in needs.items()
         }
+        ctx["analytical_tests_not_evidence"] = depth
+        routing["arithmetic"] = (
+            "planner"
+            if plan.requires_calculation
+            else (
+                "requested bridge"
+                if depth["compute_if_inputs_exist"]
+                else "no identified comparison"
+            )
+        )
         handoff["routing"] = routing
         handoff["source_log"] = source_log
         handoff["initial_packet"] = [
@@ -1589,13 +1682,21 @@ mechanisms as evidence. Use separate short markers per figure and per unit, neve
             k: {**p.public(), "proof": {"locator": p.locator}}
             for k, p in evidence.items()
         }
-        verified = verified_forecasts(notes, needs, task, sources, calculations)
+        verified, leads, decisions = forecast_decisions(
+            notes, needs, task, sources, calculations
+        )
+        handoff["forecast_checks"] = decisions
+        if leads:
+            ctx["one_sided_leads_to_test_not_forecasts"] = leads
         handoff["forecast_handoff"] = {
             "proposed": len(notes.hypotheses),
             "forwarded": len(verified),
         }
         ctx = {**ctx, "forecast_notes_to_verify": verified}
-    writing = WRITE
+    writing = (
+        WRITE
+        + " Use specialist notes only as leads. Never adopt a one-sided lead without testing its missing side against the sources. Alternative, reversal and all direct answers must track the SAME base case. Give each significant claim a separate sentence with local citations."
+    )
     if adaptive:
         writing += """ Give the highest-impact answer first. Cover every named channel and the interaction
 between them. Distinguish the dated baseline from a new forecast. State the most likely next decision,
@@ -1623,6 +1724,11 @@ headings. Mark each figure separately, including digits in a product name."""
         raise BudgetExhausted("Writing would consume protected review funds")
     history = []
     previous_blocks = {}
+    prior_chart = {}
+    prior_defects = {}
+    linked = set()
+    patch_errors = []
+    prior_safe = None
     protected_claims = None
     omission_repairs = {}
     for attempt in range(2 if allow_repair else 1):
@@ -1639,6 +1745,7 @@ headings. Mark each figure separately, including digits in a product name."""
             "review.initial" if attempt == 0 else "review.recheck",
             MODEL,
             REVIEW
+            + " Review every claim in each item. Quote exact local text for partial or wrong too. A missing comparison may be partial. A wrong amount, sign, time, denominator, financial basis, unsupported causal claim or contrary evidence that overturns the conclusion is material. Mark it wrong and name that exact assertion in unsupported_claims. Do not infer absence from silence. Check if the base case, mechanism, horizon, alternative and reversal agree with each direct answer."
             + (
                 " For each direct verdict copy one exact, unbroken excerpt of at least twelve characters from one string in that item's item_text. Inspect ALL claims even if the excerpt is short. Never splice separate answers."
                 if adaptive
@@ -1657,6 +1764,14 @@ headings. Mark each figure separately, including digits in a product name."""
             ask,
         )
         failures = assess(memo, blocks, issues, needs, review, calculations)
+        if patch_errors:
+            failures["preservation"] = patch_errors
+        if stale := assurance.contradiction(
+            previous_blocks, blocks, base["forward_obligations"]
+        ):
+            failures.setdefault("preservation", []).append(
+                "Forecast flipped with unchanged " + ", ".join(stale)
+            )
         carried = list(research_policy.retained(protected_claims, blocks, failures))
         if carried:
             review = review.model_copy(
@@ -1676,8 +1791,28 @@ headings. Mark each figure separately, including digits in a product name."""
             )
             if not changed and clause not in failures.get("omitted", []):
                 failures.setdefault("omitted", []).append(clause)
+        claims = assurance.chart(
+            blocks,
+            review,
+            failures,
+            calculations,
+            packet(evidence),
+            base["forward_obligations"],
+        )
+        diff = assurance.changes(prior_chart, claims, prior_defects, linked)
+        if not all(diff["removed"].values()):
+            failures.setdefault("preservation", []).append(
+                "A claim changed without a localized reason"
+            )
+        state = disposition(failures, issues, review, needs, blocks, memo)
         history.append(
             {
+                "interventions": assurance.review_axes(
+                    {v.item: v for v in review.checks}, blocks, issues, review, failures
+                ),
+                "claims": claims,
+                "modifications": diff,
+                "checkpoint": state,
                 "inputs_sha256": digest(
                     json_bytes([task.public(), base["needs"], packet(evidence)])
                 ),
@@ -1699,9 +1834,32 @@ headings. Mark each figure separately, including digits in a product name."""
             history[-1]["claim_changes"] = research_policy.delta(
                 previous_blocks, blocks
             )
-            previous_blocks = blocks
+        previous_blocks = blocks
+        prior_chart = claims
         if not failures or attempt or not allow_repair:
             break
+        if state == "qualified":
+            prior_safe = {
+                **task.public(),
+                "state": state,
+                "memo": memo,
+                "needs": base["needs"],
+                "evidence": packet(evidence),
+                "reasons": history[-1]["failures"],
+                "memo_sha256": history[-1]["reviewed_sha256"],
+                **handoff,
+            }
+        frozen, editable, linked = assurance.protect(
+            blocks,
+            review,
+            failures,
+            issues,
+            witnessed,
+            memo,
+            base["forward_obligations"],
+            FIELDS,
+        )
+        before_edit = set(failures)
         protected_claims = research_policy.protect_claims(
             review, blocks, failures, retain_anchors=adaptive
         )
@@ -1807,7 +1965,8 @@ headings. Mark each figure separately, including digits in a product name."""
         math_targets, operand_packet = reviewed_math(
             review, needs, evidence, task.cutoff
         )
-        if omission_math or (math_targets and operand_packet):
+        extra_math_requested = bool(omission_math or (math_targets and operand_packet))
+        if extra_math_requested:
             math_context = {
                 **task.public(),
                 "needs": base["needs"]
@@ -1841,11 +2000,13 @@ headings. Mark each figure separately, including digits in a product name."""
                 "calculations": calculations,
                 "calculation_errors": math_errors,
             }
+        editable.update(failures.keys() - before_edit)
+        prior_defects = {k: list(v) for k, v in failures.items()}
         patch = request(
             "lead.revise",
             MODEL,
             writing
-            + " Preserve checked calculations and every supported part of the answer. Return only the numbered obligations listed in repair; provide one compact, supported replacement per affected answer wherever possible. Omit unaffected answers. Use null for outlook if all five outlook components passed. For a damaged outlook, set unaffected fields to null and replace only the failed components. If the whole outlook is missing, supply all five. Use one concise sentence and the shortest sufficient exact witnesses per component.",
+            + " Locked claims are kept by code. For those answers supply only NEW claims to append. Do not paraphrase or contradict a locked claim. If the central outlook changes, refresh dependent outlook fields so the alternative and invalidation match the new direction. Do not change unrelated facts. Preserve checked calculations and every supported part of the answer. Return only the numbered obligations listed in repair; provide one compact, supported replacement per affected answer wherever possible. Omit unaffected answers. Use null for outlook if all five outlook components passed. For a damaged outlook, set unaffected fields to null and replace only the failed components. If the whole outlook is missing, supply all five. Use one concise sentence and the shortest sufficient exact witnesses per component.",
             {
                 **ctx,
                 **base,
@@ -1873,6 +2034,10 @@ headings. Mark each figure separately, including digits in a product name."""
                 ),
                 "current_memo": memo,
                 "repair": failures,
+                "locked_claims": {
+                    k: [c["text"] for c in rows] for k, rows in frozen.items()
+                },
+                "dependent_outlook_if_changed": sorted(linked),
             },
             RepairDraft,
             3000,
@@ -1880,13 +2045,46 @@ headings. Mark each figure separately, including digits in a product name."""
             protect=Decimal("0.058") if adaptive else None,
         )
         if patch is None:
+            # No fresh adverse findings or new evidence. Never resurrect after
+            # a failed recheck, ambiguous transport, or new source acquisition.
+            if (
+                prior_safe
+                and prior_safe["evidence"] == packet(evidence)
+                and not extra_math_requested
+            ):
+                history[-1].update(
+                    release_state="qualified", recovery="optional edit unaffordable"
+                )
+                return {**prior_safe, "history": history}
             raise BudgetExhausted("Revision would consume protected recheck funds")
-        affected = set(failures)
+        affected = editable | linked
         # An omitted repair cannot erase a previous answer. An unlocalized issue never authorizes
         # replacing the whole report; the independent recheck must resolve it before release.
         revised_answers = {a.need: a for a in draft.answers}
         for answer in patch.answers:
             if answer.need in affected and answer.need in needs:
+                if answer.need in frozen:
+                    refs = {
+                        p: {**src.public(), "proof": {"locator": src.locator}}
+                        for p, src in evidence.items()
+                    }
+
+                    def compile_one(claim, refs=refs, calculations=calculations):
+                        return compile_claim(
+                            claim,
+                            task,
+                            refs,
+                            arithmetic_tools.for_display(task.question, calculations),
+                        )
+
+                    answer, problem = assurance.merge(
+                        revised_answers[answer.need],
+                        answer,
+                        frozen[answer.need],
+                        compile_one,
+                    )
+                    if problem:
+                        patch_errors.append(problem)
                 revised_answers[answer.need] = answer
         outlook = draft.outlook
         if patch.outlook and affected & (set(FIELDS) | {"outlook"}):
@@ -1901,28 +2099,6 @@ headings. Mark each figure separately, including digits in a product name."""
             elif len(repairs) == len(FIELDS):
                 outlook = Outlook(**repairs)
         draft = Draft(answers=list(revised_answers.values()), outlook=outlook)
-    state = "complete" if not failures else "withheld"
-    # A scoped evidence limitation can preserve a useful reviewed report. A false claim, missing
-    # deliverable, absent forecast component or unlocated witness cannot pass this route.
-    if (
-        failures
-        and not issues
-        and set(failures) <= needs.keys()
-        and not review.unsupported_claims
-        and not review.missed_question_parts
-    ):
-        checks = {c.item: c for c in review.checks}
-        if (
-            checks.keys() == set(needs) | set(FIELDS)
-            and all(checks[k].grade == "direct" for k in FIELDS)
-            and any(checks[k].grade == "direct" for k in needs)
-            and all(
-                c.grade in {"direct", "partial"}
-                and witnessed(c.witness, blocks.get(k, []), memo.splitlines())
-                for k, c in checks.items()
-            )
-        ):
-            state = "qualified"
     history[-1]["release_state"] = state
     return {
         **task.public(),

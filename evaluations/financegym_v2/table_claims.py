@@ -337,7 +337,46 @@ def corroborated_table_witness(pid, literal, witnesses, passages):
     return None
 
 
+def sales_pair(pid, text, literal, quotes, display):
+    """Allow a two-quarter money row, never an exception such as EPS in the same table."""
+    for q in quotes:
+        m = re.fullmatch(
+            r"(millions of (?:euros|dollars) unless otherwise indicated\)) Q([1-4]) (20\d\d) Q([1-4]) (20\d\d) (Total net sales|Net sales|Total revenue) ([1-9]\d{0,2}(?:,\d{3})+) ([1-9]\d{0,2}(?:,\d{3})+)",
+            q,
+        )
+        if (
+            not m
+            or text.count(q) != 1
+            or re.match(r"[\d,.]| -?\d", text.partition(q)[2])
+        ):
+            continue
+        if 4 * int(m[5]) + int(m[4]) != 4 * int(m[3]) + int(m[2]) + 1:
+            continue
+        left, right = ["{{" + pid + "|" + s + "}}" for s in (m[7], m[8])]
+        name = m[6].casefold()
+        unit = " million " + m[1].split()[2]
+        if literal not in (m[7], m[8]) or m[7] == m[8]:
+            continue
+        patterns = [
+            name + " " + verb + " " + left + " to " + right + unit
+            for verb in ("went from", "rose from", "fell from", "moved from", "from")
+        ]
+        patterns += [
+            name + " than the reported quarter" + s + "s " + right + unit
+            for s in ("’", "'")
+        ]
+        if any(
+            phrase in display.casefold()
+            and display.count("{{" + pid + "|") == phrase.count("{{")
+            for phrase in (s.casefold() for s in patterns)
+        ):
+            return core.Ref(passage=pid, quote=q)
+    return None
+
+
 def scoped_header(pid, text, literal, quotes, display):
+    if row := sales_pair(pid, text, literal, quotes, display):
+        return row
     if column := mixed_change_header(pid, text, literal, quotes, display):
         return column
     if chart := monthly_chart_header(pid, text, literal, quotes, display):

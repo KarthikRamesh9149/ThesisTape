@@ -88,6 +88,10 @@ def exercise(task, queries, pool):
             ).model_dump_json()
         if stage == "research.evidence":
             return '{"searches":[],"open_pages":[]}'
+        if stage == "research.arithmetic":
+            # A deterministic comparison trigger can override the empty planner fixture.
+            # No reference operands, answers or computations are injected.
+            return '{"operations":[]}'
         if stage == "forecast.analyze":
             return '{"hypotheses":[]}'
         if stage == "lead.memo":

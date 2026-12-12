@@ -49,6 +49,8 @@ def registration():
             "filing_quarters.py",
             "filing_narrative.py",
             "filing_context.py",
+            "dependencies.py",
+            "assurance.py",
             "release_tables.py",
             "prompt_packet.py",
             "review_budget.py",

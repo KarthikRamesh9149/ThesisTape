@@ -925,7 +925,12 @@ class PublicGateway:
             self.health.append(
                 {
                     "source": "UK CMA archived decisions",
-                    "direct_editions": len({p.edition for p in attachments}),
+                    "direct_editions": len(
+                        {p.edition for p in attachments if p.kind == "publisher_pdf"}
+                    ),
+                    "announcement_paragraphs": sum(
+                        p.kind == "wayback" for p in attachments
+                    ),
                     "failures": errors,
                 }
             )

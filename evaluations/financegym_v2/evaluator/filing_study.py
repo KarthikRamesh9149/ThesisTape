@@ -22,7 +22,7 @@ from scripts.sol_baseline import json_bytes
 
 from ..__main__ import offline
 from ..evidence import digest, find_primary, open_pages, pdf_page_passages, select
-from ..filing_context import expand_filing_context
+from ..dependencies import read_filing
 from ..pilot import registration
 from .benchmark_audit import blind_worker, cohort
 from .checks import fixed_page_requests
@@ -162,7 +162,7 @@ def rank_document(group, folder):
         first = list(initial.values())
         full = list(dict.fromkeys(first + extra))
         packet = {f"P{i}": p for i, p in enumerate(full, 1)}
-        full = list(expand_filing_context(packet, pool, question, cut).values())
+        full = list(read_filing(packet, pool, question, cut).values())
 
         def measure(items):
             return {

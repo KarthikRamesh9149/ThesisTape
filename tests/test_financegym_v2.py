@@ -825,7 +825,9 @@ class MeteredPilotTests(unittest.TestCase):
             result, paid = pilot.run_assignment(
                 self.ticket, self.dest, provider, self.library
             )
-            self.assertEqual((result["state"], provider.generated), ("complete", 7))
+            # The duplicate answer still requires a corrected draft. An identical
+            # attestation coalesces without another billable reviewer call.
+            self.assertEqual((result["state"], provider.generated), ("complete", 6))
             self.assertLessEqual(paid, pilot.PER_ARM)
 
     def test_preflight_last_ticket_before_transport_or_first_ticket(self):
