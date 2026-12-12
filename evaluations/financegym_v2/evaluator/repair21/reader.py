@@ -55,6 +55,82 @@ FORBIDDEN = re.compile(
 )
 
 
+# A Markdown link is evidence metadata. Its label and destination are never an answer.
+REFERENCE = re.compile(
+    r"\[(P[1-9][0-9]*)(?:, ([^\]\n]+))?\](?:\(<(https://[^<>\s]+)>\)|\[source-(P[1-9][0-9]*)\])?"
+)
+DEFINITION = re.compile(r"\[source-(P[1-9][0-9]*)\]: <(https://[^<>\s]+)>")
+ADDRESS = re.compile(r"https?://[^\s<>]+", re.IGNORECASE)
+
+
+def claims(row):
+    """Parse the two renderer formats and return only prose with bound source IDs."""
+    lines = row["report"].splitlines()
+    definitions = {}
+    used = set()
+    for line in lines:
+        if line.startswith("[source-"):
+            match = DEFINITION.fullmatch(line)
+            require(
+                match and match[1] not in definitions, "Conflicting source definitions"
+            )
+            definitions[match[1]] = match[2]
+    bound = []
+    for line in lines:
+        refs = list(REFERENCE.finditer(line))
+        if not refs:
+            continue
+        text = line[: refs[0].start()].strip()
+        require(
+            text
+            and not text.startswith("#")
+            and not ADDRESS.search(text)
+            and not REFERENCE.sub("", line[refs[0].start() :]).strip(" ."),
+            "Expected a claim followed by citations",
+        )
+        ids = set()
+        for ref in refs:
+            pid, locator, direct, indirect = ref.groups()
+            support = row["support"].get(pid)
+            require(
+                support and (locator is None or locator == support["locator"]),
+                "Wrong citation label",
+            )
+            if indirect:
+                require(
+                    indirect == pid and definitions.get(pid) == support["url"],
+                    "Wrong reference destination",
+                )
+                used.add(indirect)
+            elif direct:
+                require(direct == support["url"], "Wrong citation destination")
+            else:
+                # Plain-text single-source readings place the sole URL on a line of its own.
+                require(
+                    len(row["support"]) == 1 and support["url"] in lines,
+                    "Ambiguous bare citation",
+                )
+            ids.add(pid)
+        bound.append((text, ids))
+    require(set(definitions) == used, "Unused source definition")
+    require(
+        {pid for _, ids in bound for pid in ids} == set(row["support"]),
+        "Different cited sources",
+    )
+    return bound
+
+
+def positive_bound(row, spans, quote, sid, source_quote):
+    return (
+        len(quote.strip()) >= 8
+        and any(sid in ids and quote in prose for prose, ids in spans)
+        and len(source_quote.strip()) >= 8
+        and any(
+            source_quote in part for part in ADDRESS.split(row["support"][sid]["text"])
+        )
+    )
+
+
 def check(rows):
     require(bool(rows), "Empty reading book")
     for label, r in rows.items():
@@ -75,8 +151,7 @@ def check(rows):
             len(r["report"]) <= 12000 and (not r["report"] or r["support"]),
             "Missing sources",
         )
-        ids = set(re.findall(r"\[(P\d+)(?:,[^\]]*)?\]", r["report"]))
-        require(ids == set(r["support"]), "Different cited sources")
+        claims(r)
         for s in r["support"].values():
             require(
                 set(s) == {"available", "url", "text", "locator"}
@@ -198,9 +273,12 @@ def prepare(data, folder):
         (visible / name).write_bytes(raw)
 
 
-def validate(rows, sheet):
+def validated_rows(rows, sheet):
     expected = list(csv.DictReader(StringIO(materials(rows)["scores.csv"].decode())))
-    raw = list(csv.reader(StringIO(sheet)))
+    try:
+        raw = list(csv.reader(StringIO(sheet), strict=True))
+    except csv.Error as exc:
+        raise ValueError("Malformed sheet") from exc
     require(
         raw and raw[0] == FIELDS and all(len(t) == len(FIELDS) for t in raw),
         "Malformed sheet",
@@ -216,6 +294,7 @@ def validate(rows, sheet):
         }
         for key, r in rows.items()
     }
+    spans = {key: claims(row) for key, row in rows.items()}
     for target, line in zip(expected, data, strict=True):
         require(
             list(line) == FIELDS and all(line[k] == target[k] for k in FIELDS[:3]),
@@ -230,29 +309,26 @@ def validate(rows, sheet):
         )
         mark = int(line["grade"])
         if mark:
-            sid = line["source_id"]
-            quote = line["report_quote"]
             require(
                 line["material_error"] == "no"
-                and len(quote.strip()) >= 8
-                and quote in r["report"]
-                and sid in r["support"]
-                and len(line["source_quote"].strip()) >= 8
-                and line["source_quote"] in r["support"][sid]["text"],
-                "Unbound positive",
-            )
-            require(
-                any(
-                    quote in line1 and re.search(r"\[" + sid + r"(?:,|\])", line1)
-                    for line1 in r["report"].splitlines()
+                and positive_bound(
+                    r,
+                    spans[line["report_id"]],
+                    line["report_quote"],
+                    line["source_id"],
+                    line["source_quote"],
                 ),
-                "Quote and citation must share a claim",
+                f"Unbound positive on {line['report_id']} {line['item']}",
             )
         total = totals[line["report_id"]]
         total["historical" if line["item"][0] == "H" else "forecast"] += mark
         total["zeros"] += int(not mark)
         total["material"] += int(line["material_error"] == "yes")
-    return totals
+    return totals, data
+
+
+def validate(rows, sheet):
+    return validated_rows(rows, sheet)[0]
 
 
 def verify(folder, source):
