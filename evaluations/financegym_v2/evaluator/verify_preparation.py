@@ -12,7 +12,7 @@ from scripts.sol_baseline import json_bytes
 from .. import pilot, preparation_spend
 from ..__main__ import offline
 from ..evidence import digest
-from . import rehearsal, task_inventory
+from . import development_results, rehearsal, task_inventory
 from .rehearsal import require
 
 
@@ -83,6 +83,29 @@ def verify(questions):
         == load(p / "budget.json")["preparation"],
         "Cost mismatch",
     )
+    results = {
+        "transitions": "378296af89b80dd90953ba55a4f3d42018a73817d0ae03bd1622123f77efd271",
+        "quality-excerpts": "21c29630203d57d0cb15826041030a315249beaf1b90488a98511d1cd4aafa2d",
+        "checks-repeated": "ffe108565326cdeced86d54a79315e899d456d1813562255c4d82c2b64eddcb0",
+        "resolutions": "f364a4e99b977a5ce03a33d0c7614a4c8020679dfb1157cc9b4c20c5261991b2",
+    }
+    for name, expected in results.items():
+        require(
+            digest((p / (name + ".json")).read_bytes()) == expected,
+            "Changed assessment evidence",
+        )
+    checks = development_results.evaluate(
+        load(p / "quality-receipts.json"),
+        load(p / "quality-excerpts.json"),
+        load(p / "resolutions.json"),
+    )
+    require(checks == load(p / "development.json"), "Changed development grades")
+    require(
+        set(checks["attempts"])
+        == set(load(p / "transitions.json"))
+        == set(load(p / "checks-repeated.json")["slots"]),
+        "Incomplete history",
+    )
     gaps = {
         r["id"]
         for r in map(json.loads, (p / "replay.jsonl").read_bytes().splitlines())
@@ -107,6 +130,9 @@ def verify(questions):
                 "empty_archive_pools": len(gaps),
                 "board_rows": len(entries),
                 "provider_calls": 0,
+                "reviewed_slots": len(checks["attempts"]),
+                "released": sum(x["released"] for x in checks["attempts"].values()),
+                "useful": sum(x["useful"] for x in checks["attempts"].values()),
                 "scope": "Reproduced rehearsal, task notes and spend. Checked consistency only for external measurements.",
             }
         ).decode(),

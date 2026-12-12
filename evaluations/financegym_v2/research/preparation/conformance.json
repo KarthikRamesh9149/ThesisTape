@@ -47,16 +47,30 @@
     "scope": "Arithmetic fixtures only. No generated grades or hidden criteria."
   },
   "development": {
-    "calls": 2,
-    "outstanding_usd": "0",
-    "remaining_incremental_usd": "4.9954943",
-    "remaining_prior_ceiling_usd": "0.009110400",
-    "settled_estimate_usd": "0.0045057",
-    "status": "closed"
+    "assignments": 30,
+    "by_revision_usd": {
+      "challenge": "0.5939158",
+      "discovery": "1.0009157",
+      "extension": "1.1682680",
+      "recovery": "0.2927111",
+      "revision": "0.3737560"
+    },
+    "calls": 193,
+    "closing_exposure_usd": "146.360122600",
+    "contract_probes_usd": "0.0045057",
+    "legacy_hold_usd": "0.008229375",
+    "maximum_preparation_exposure_usd": "3.435374425",
+    "opening_exposure_usd": "142.924748175",
+    "outstanding_usd": "0.001302125",
+    "permitted_new_spend_usd": "0",
+    "remaining_incremental_usd": "1.564625575",
+    "restricted_ceiling_usd": "147.924748175",
+    "settled_estimate_usd": "3.4340723",
+    "status": "closed_with_hold"
   },
   "filing_selection": {
     "baseline": "25e808f329ba2e0c5de01d8e147acf7627f8d9669cf25ec4f177da713a19ea76",
-    "candidate": "2b62df0fee89f37b91c013faad92b542b8aed6283d3e37883152e667be964f22",
+    "candidate": "b2a3040e66e1599a6fb562881ae2d4aa18de88d74c10a56ff1fffd257678245a",
     "checked_margin": "2.8",
     "current": {
       "cases": 150,

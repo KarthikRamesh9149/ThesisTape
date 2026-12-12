@@ -127,13 +127,30 @@
       "id": "6a04cfe2a3882eb36cfc936c",
       "offer_terms_in_initial_selection": {
         "antitrust": true,
+        "commitment letter": true,
         "financing": false,
         "negotiating": true,
-        "poison pill": true
+        "poison pill": true,
+        "several, but not joint": true,
+        "subject solely": true
       },
       "order": 325,
       "receipts": [
         {
+          "exhibits": [
+            [
+              "f3ce5a31699551f012569973cab76b161716a0c885b2455c3c9a6960e6011b0f",
+              "ny20042047x1_exb1.htm",
+              "1",
+              "d19d7544d86660c5ba839bd8ba9f1a24b7c5e31d2437ae3ea6c4edfe894dbfaf"
+            ],
+            [
+              "f3ce5a31699551f012569973cab76b161716a0c885b2455c3c9a6960e6011b0f",
+              "ny20042047x1_exb2.htm",
+              "2",
+              "5a72d301a9091f15229ecbf2ba1587a90ac2f362b78e69047c87846e19feba22"
+            ]
+          ],
           "failures": {},
           "index_sha256": "2aaf45d952ae5ac6d7341cd2c4a689d5943707db7508f9aedf05eaaed1363998",
           "originals": [
@@ -175,10 +192,10 @@
         }
       ],
       "trace": {
-        "decision_sha256": "aee33a9e4c0d297f22b5e9bd662cb2534be04720c2338e4cbd7efede438e81aa",
-        "distinct_editions": 3,
-        "packet_sha256": "6501639275a5ccb16918eef4ee39a186a5ee627601ee7d47b908787967c6f5ae",
-        "pool": 13,
+        "decision_sha256": "3f08100a71b8c691429dd57e3db750192c9477c6427e3d09be3b0272bb76d2ac",
+        "distinct_editions": 5,
+        "packet_sha256": "a0d2e4124f2ce45fe5d1cc289cc8470d2112869cc611ead1653521cf43ba64b7",
+        "pool": 19,
         "queries": 1,
         "source_kinds": [
           "sec_tender"
@@ -190,7 +207,7 @@
           "lead.memo",
           "review.initial"
         ],
-        "writer_passages": 13
+        "writer_passages": 16
       }
     }
   ],

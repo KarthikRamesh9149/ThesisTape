@@ -37,28 +37,29 @@
       "one_in_four": 16
     },
     "0.32/0.15": {
-      "every_case": 219,
+      "every_case": 179,
       "maximum_observed": 400,
       "one_in_four": 400
     },
     "0.32/0.18": {
-      "every_case": 143,
+      "every_case": 86,
       "maximum_observed": 400,
       "one_in_four": 400
     },
     "0.32/0.19": {
-      "every_case": 99,
+      "every_case": 34,
       "maximum_observed": 400,
       "one_in_four": 400
     }
   },
-  "held_usd": "0.008229375",
+  "development_scope": "All new direct research attempts including failures and repeated events. Historical tasks differ from FinanceGym and arms have different mixes. No paid rerun or pool is active.",
+  "held_usd": "0.009531500",
   "plans": {
     "60": {
       "average_available": "0.15",
       "extra_recovery_capacity_at_mean": 3,
-      "minimum_new_project_cap": "220.93",
-      "required_funds_including_reserve_and_hold": "78.008229375",
+      "minimum_new_project_cap": "224.37",
+      "required_funds_including_reserve_and_hold": "78.009531500",
       "slots_funded_expensive_recovery_every_case": 0,
       "slots_funded_repeating_history": 400,
       "slots_funded_repeating_max": 0,
@@ -67,8 +68,8 @@
     "67.50": {
       "average_available": "0.16875",
       "extra_recovery_capacity_at_mean": 72,
-      "minimum_new_project_cap": "228.43",
-      "required_funds_including_reserve_and_hold": "85.508229375",
+      "minimum_new_project_cap": "231.87",
+      "required_funds_including_reserve_and_hold": "85.509531500",
       "slots_funded_expensive_recovery_every_case": 1,
       "slots_funded_repeating_history": 400,
       "slots_funded_repeating_max": 181,
@@ -77,18 +78,28 @@
     "70": {
       "average_available": "0.175",
       "extra_recovery_capacity_at_mean": 94,
-      "minimum_new_project_cap": "230.93",
-      "required_funds_including_reserve_and_hold": "88.008229375",
+      "minimum_new_project_cap": "234.37",
+      "required_funds_including_reserve_and_hold": "88.009531500",
       "slots_funded_expensive_recovery_every_case": 1,
       "slots_funded_repeating_history": 400,
       "slots_funded_repeating_max": 241,
       "spare_at_reviewed_mean": "10.386933"
     },
+    "78": {
+      "average_available": "0.195",
+      "extra_recovery_capacity_at_mean": 167,
+      "minimum_new_project_cap": "242.37",
+      "required_funds_including_reserve_and_hold": "96.009531500",
+      "slots_funded_expensive_recovery_every_case": 1,
+      "slots_funded_repeating_history": 400,
+      "slots_funded_repeating_max": 400,
+      "spare_at_reviewed_mean": "18.386933"
+    },
     "80": {
       "average_available": "0.2",
       "extra_recovery_capacity_at_mean": 186,
-      "minimum_new_project_cap": "240.93",
-      "required_funds_including_reserve_and_hold": "98.008229375",
+      "minimum_new_project_cap": "244.37",
+      "required_funds_including_reserve_and_hold": "98.009531500",
       "slots_funded_expensive_recovery_every_case": 1,
       "slots_funded_repeating_history": 400,
       "slots_funded_repeating_max": 400,
@@ -97,8 +108,8 @@
     "82": {
       "average_available": "0.205",
       "extra_recovery_capacity_at_mean": 204,
-      "minimum_new_project_cap": "242.93",
-      "required_funds_including_reserve_and_hold": "100.008229375",
+      "minimum_new_project_cap": "246.37",
+      "required_funds_including_reserve_and_hold": "100.009531500",
       "slots_funded_expensive_recovery_every_case": 1,
       "slots_funded_repeating_history": 400,
       "slots_funded_repeating_max": 400,
@@ -107,8 +118,8 @@
     "85": {
       "average_available": "0.2125",
       "extra_recovery_capacity_at_mean": 231,
-      "minimum_new_project_cap": "245.93",
-      "required_funds_including_reserve_and_hold": "103.008229375",
+      "minimum_new_project_cap": "249.37",
+      "required_funds_including_reserve_and_hold": "103.009531500",
       "slots_funded_expensive_recovery_every_case": 1,
       "slots_funded_repeating_history": 400,
       "slots_funded_repeating_max": 400,
@@ -116,14 +127,28 @@
     }
   },
   "preparation": {
-    "calls": 2,
-    "outstanding_usd": "0",
-    "remaining_incremental_usd": "4.9954943",
-    "remaining_prior_ceiling_usd": "0.009110400",
-    "settled_estimate_usd": "0.0045057",
-    "status": "closed"
+    "assignments": 30,
+    "by_revision_usd": {
+      "challenge": "0.5939158",
+      "discovery": "1.0009157",
+      "extension": "1.1682680",
+      "recovery": "0.2927111",
+      "revision": "0.3737560"
+    },
+    "calls": 193,
+    "closing_exposure_usd": "146.360122600",
+    "contract_probes_usd": "0.0045057",
+    "legacy_hold_usd": "0.008229375",
+    "maximum_preparation_exposure_usd": "3.435374425",
+    "opening_exposure_usd": "142.924748175",
+    "outstanding_usd": "0.001302125",
+    "permitted_new_spend_usd": "0",
+    "remaining_incremental_usd": "1.564625575",
+    "restricted_ceiling_usd": "147.924748175",
+    "settled_estimate_usd": "3.4340723",
+    "status": "closed_with_hold"
   },
-  "prior_estimated_usd": "142.9210245",
+  "prior_estimated_usd": "146.3505911",
   "rates": {
     "gpt-6-luna": {
       "cache_write_30m": "0.125",
@@ -148,6 +173,309 @@
       "cached_input": "0.10",
       "ordinary_input": "2.00",
       "output": "10.00"
+    }
+  },
+  "small_development": {
+    "adaptive": {
+      "at_max_400": "52.2258000",
+      "at_mean_100_repairs": "53.517424",
+      "at_mean_400": "42.567424",
+      "at_mean_400_repairs": "86.367424",
+      "cost_per_attempt": {
+        "max": "0.1305645",
+        "mean": "0.106418560",
+        "median": "0.1088888",
+        "n": 10,
+        "p90": "0.1292096"
+      },
+      "extra_recovery_every_n_attempts_zero_means_none": {
+        "0": {
+          "cost_if_unrestricted": "42.5674240",
+          "slots_above_individual_cap": 0,
+          "slots_affordable_with_78": 400
+        },
+        "1": {
+          "cost_if_unrestricted": "86.3674240",
+          "slots_above_individual_cap": 0,
+          "slots_affordable_with_78": 168
+        },
+        "4": {
+          "cost_if_unrestricted": "53.5174240",
+          "slots_above_individual_cap": 0,
+          "slots_affordable_with_78": 400
+        }
+      },
+      "hours_400_sequential_at_mean": "28.11",
+      "known_elapsed_count": 10,
+      "peak": "0.1520245",
+      "stages": {
+        "forecast.analyze": {
+          "max": "0.02534",
+          "mean": "0.019965000",
+          "median": "0.020129",
+          "n": 10,
+          "p90": "0.025006"
+        },
+        "lead.memo": {
+          "max": "0.04038",
+          "mean": "0.030489200",
+          "median": "0.030131",
+          "n": 10,
+          "p90": "0.03407"
+        },
+        "lead.revise": {
+          "max": "0.029564",
+          "mean": "0.023982000",
+          "median": "0.023456",
+          "n": 7,
+          "p90": "0.029564"
+        },
+        "orchestrator.additions": {
+          "max": "0.0002679",
+          "mean": "0.000267900",
+          "median": "0.0002679",
+          "n": 1,
+          "p90": "0.0002679"
+        },
+        "orchestrator.plan": {
+          "max": "0.0004761",
+          "mean": "0.000392310",
+          "median": "0.00039495",
+          "n": 10,
+          "p90": "0.0004651"
+        },
+        "research.arithmetic": {
+          "max": "0.0007857",
+          "mean": "0.000699400",
+          "median": "0.0006994",
+          "n": 2,
+          "p90": "0.0007857"
+        },
+        "research.arithmetic_repair": {
+          "max": "0.0006393",
+          "mean": "0.000639300",
+          "median": "0.0006393",
+          "n": 1,
+          "p90": "0.0006393"
+        },
+        "research.evidence": {
+          "max": "0.0009167",
+          "mean": "0.000690850",
+          "median": "0.00067775",
+          "n": 10,
+          "p90": "0.0007599"
+        },
+        "review.initial": {
+          "max": "0.02405",
+          "mean": "0.021816800",
+          "median": "0.021956",
+          "n": 10,
+          "p90": "0.023714"
+        },
+        "review.recheck": {
+          "max": "0.024912",
+          "mean": "0.022923429",
+          "median": "0.022342",
+          "n": 7,
+          "p90": "0.024912"
+        }
+      }
+    },
+    "single": {
+      "at_max_400": "68.236800",
+      "at_mean_100_repairs": "64.909040",
+      "at_mean_400": "53.959040",
+      "at_mean_400_repairs": "97.759040",
+      "cost_per_attempt": {
+        "max": "0.170592",
+        "mean": "0.134897600",
+        "median": "0.149027",
+        "n": 10,
+        "p90": "0.169780"
+      },
+      "extra_recovery_every_n_attempts_zero_means_none": {
+        "0": {
+          "cost_if_unrestricted": "53.959040",
+          "slots_above_individual_cap": 0,
+          "slots_affordable_with_78": 400
+        },
+        "1": {
+          "cost_if_unrestricted": "97.759040",
+          "slots_above_individual_cap": 0,
+          "slots_affordable_with_78": 93
+        },
+        "4": {
+          "cost_if_unrestricted": "64.909040",
+          "slots_above_individual_cap": 0,
+          "slots_affordable_with_78": 400
+        }
+      },
+      "hours_400_sequential_at_mean": "38.41",
+      "known_elapsed_count": 10,
+      "peak": "0.189018",
+      "stages": {
+        "lead.memo": {
+          "max": "0.045314",
+          "mean": "0.034706600",
+          "median": "0.033423",
+          "n": 10,
+          "p90": "0.042698"
+        },
+        "lead.revise": {
+          "max": "0.043562",
+          "mean": "0.030903500",
+          "median": "0.029464",
+          "n": 8,
+          "p90": "0.043562"
+        },
+        "orchestrator.additions": {
+          "max": "0.004174",
+          "mean": "0.004174000",
+          "median": "0.004174",
+          "n": 1,
+          "p90": "0.004174"
+        },
+        "orchestrator.plan": {
+          "max": "0.008986",
+          "mean": "0.007579600",
+          "median": "0.007892",
+          "n": 10,
+          "p90": "0.008786"
+        },
+        "research.arithmetic": {
+          "max": "0.013746",
+          "mean": "0.013487000",
+          "median": "0.013487",
+          "n": 2,
+          "p90": "0.013746"
+        },
+        "research.arithmetic_repair": {
+          "max": "0.009032",
+          "mean": "0.008263000",
+          "median": "0.008263",
+          "n": 2,
+          "p90": "0.009032"
+        },
+        "research.evidence": {
+          "max": "0.013604",
+          "mean": "0.012088400",
+          "median": "0.012218",
+          "n": 10,
+          "p90": "0.013168"
+        },
+        "review.initial": {
+          "max": "0.03268",
+          "mean": "0.026175800",
+          "median": "0.025428",
+          "n": 10,
+          "p90": "0.030958"
+        },
+        "review.recheck": {
+          "max": "0.034436",
+          "mean": "0.028251250",
+          "median": "0.027193",
+          "n": 8,
+          "p90": "0.034436"
+        },
+        "review.recheck.format": {
+          "max": "0.02256",
+          "mean": "0.022560000",
+          "median": "0.02256",
+          "n": 1,
+          "p90": "0.02256"
+        }
+      }
+    },
+    "team": {
+      "at_max_400": "56.0530000",
+      "at_mean_100_repairs": "51.606200",
+      "at_mean_400": "40.656200",
+      "at_mean_400_repairs": "84.456200",
+      "cost_per_attempt": {
+        "max": "0.1401325",
+        "mean": "0.101640500",
+        "median": "0.1158757",
+        "n": 10,
+        "p90": "0.1342667"
+      },
+      "extra_recovery_every_n_attempts_zero_means_none": {
+        "0": {
+          "cost_if_unrestricted": "40.6562000",
+          "slots_above_individual_cap": 0,
+          "slots_affordable_with_78": 400
+        },
+        "1": {
+          "cost_if_unrestricted": "84.4562000",
+          "slots_above_individual_cap": 0,
+          "slots_affordable_with_78": 192
+        },
+        "4": {
+          "cost_if_unrestricted": "51.6062000",
+          "slots_above_individual_cap": 0,
+          "slots_affordable_with_78": 400
+        }
+      },
+      "hours_400_sequential_at_mean": "31.75",
+      "known_elapsed_count": 9,
+      "peak": "0.1568650",
+      "stages": {
+        "forecast.analyze": {
+          "max": "0.025152",
+          "mean": "0.021942444",
+          "median": "0.022504",
+          "n": 9,
+          "p90": "0.025152"
+        },
+        "lead.memo": {
+          "max": "0.034626",
+          "mean": "0.029880889",
+          "median": "0.030194",
+          "n": 9,
+          "p90": "0.034626"
+        },
+        "lead.revise": {
+          "max": "0.030062",
+          "mean": "0.023188000",
+          "median": "0.024714",
+          "n": 7,
+          "p90": "0.030062"
+        },
+        "orchestrator.plan": {
+          "max": "0.0005269",
+          "mean": "0.000382690",
+          "median": "0.00038105",
+          "n": 10,
+          "p90": "0.0004409"
+        },
+        "research.arithmetic_repair": {
+          "max": "0.0004427",
+          "mean": "0.000442700",
+          "median": "0.0004427",
+          "n": 1,
+          "p90": "0.0004427"
+        },
+        "research.evidence": {
+          "max": "0.0007511",
+          "mean": "0.000646600",
+          "median": "0.0006526",
+          "n": 9,
+          "p90": "0.0007511"
+        },
+        "review.initial": {
+          "max": "0.027886",
+          "mean": "0.023569778",
+          "median": "0.023462",
+          "n": 9,
+          "p90": "0.027886"
+        },
+        "review.recheck": {
+          "max": "0.02673",
+          "mean": "0.023637429",
+          "median": "0.024526",
+          "n": 7,
+          "p90": "0.02673"
+        }
+      }
     }
   },
   "stage_distribution": {

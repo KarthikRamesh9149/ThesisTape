@@ -24,7 +24,7 @@
     },
     "revised_matches_reference": true
   },
-  "candidate": "2b62df0fee89f37b91c013faad92b542b8aed6283d3e37883152e667be964f22",
+  "candidate": "b2a3040e66e1599a6fb562881ae2d4aa18de88d74c10a56ff1fffd257678245a",
   "control": "25e808f329ba2e0c5de01d8e147acf7627f8d9669cf25ec4f177da713a19ea76",
   "groups": {
     "new_companies": {
@@ -3751,6 +3751,6 @@
   ],
   "selection_sha256": [
     "716b96620aa0279d94d6f4ead28f11a3144f25d9a62f6462544031caf589297b",
-    "8413dac3330de42a11b51a79ac4707a5d37ba4eef5962313c68d94b3f8e09419"
+    "c665b682aeef39448d1f79a620dd52a7cf947409db566c68e00bbd50fec2a88c"
   ]
 }

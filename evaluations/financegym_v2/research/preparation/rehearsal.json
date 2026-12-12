@@ -65,7 +65,7 @@
       "without_outlook": 4
     },
     "ownership": {
-      "forecast_routed": 67,
+      "forecast_routed": 68,
       "median_fixture_editions": 5,
       "n": 87,
       "only_wiki_in_fixture": 13,
@@ -121,7 +121,7 @@
       "without_outlook": 8
     },
     "transactions": {
-      "forecast_routed": 59,
+      "forecast_routed": 60,
       "median_fixture_editions": 6.0,
       "n": 78,
       "only_wiki_in_fixture": 11,
@@ -145,7 +145,7 @@
   "original_sha256": "5daeb98a17509bda30fa5f394ab3fc5ed440a22ceb1a407dbe0ff70165ab1057",
   "outlooks_after_window": 0,
   "overall": {
-    "forecast_routed": 326,
+    "forecast_routed": 327,
     "median_fixture_editions": 6.0,
     "n": 400,
     "only_wiki_in_fixture": 41,
@@ -156,25 +156,25 @@
   "reached_writer": 398,
   "real_400_candidate_scores": 0,
   "registrations": {
-    "adaptive": "fc0e01ca9b78c33510faafdf22b5015d0e4f1028b688f6ace451df383daf51d6",
-    "single": "5f0a695a0a1723875cf5e270ee9c83d4790bf9a45f4c908d2e2f9339d0da5356",
-    "team": "d5060315444d46ecd9cf1669ddbb9a08e9d254083640e34f1d55c202cea9c40c"
+    "adaptive": "2a221a1d85155ff1e83632c8f1bea9b95aed4b99eba4a73d633286cec04c9a85",
+    "single": "54f5238a53aa5a6a10c47318098b908b0132a3602403acdc33c17f4633eb5539",
+    "team": "e9a433058ababd3d9a995709dab944f6e705cb455b768f6a876c362e5482a91f"
   },
-  "replay_sha256": "a8bc3d55b1872d359fab498406f54693ca6d652559d5004e4c87565920d20be0",
+  "replay_sha256": "f5b567bfb1a04e1096f6917dd360d55c061b76b9a10f401203239e73e01f4e27",
   "rows_over_12000": 20,
   "scheduler": {
     "forced_prefix_reloads": 10,
-    "journal_sha256": "adbc3a96506950e6d7bb2e5e340c5eb0ce7d00ea33e0704510d87eb9625247af",
-    "simulated_maximum_usd": "82.00",
+    "journal_sha256": "443ab158024056789ebc57c95c674d188bd7edcedce164cb80f20eca20b4934b",
+    "simulated_maximum_usd": "78.00",
     "slots": 400
   },
   "scope": "V1 archives with fixture plans and deliberately empty candidate answers. No recommendation or score.",
   "stage_counts": {
-    "forecast.analyze": 326,
+    "forecast.analyze": 327,
     "lead.memo": 398,
     "orchestrator.plan": 400,
     "research.evidence": 398,
     "review.initial": 398
   },
-  "workflow_sha256": "2b62df0fee89f37b91c013faad92b542b8aed6283d3e37883152e667be964f22"
+  "workflow_sha256": "b2a3040e66e1599a6fb562881ae2d4aa18de88d74c10a56ff1fffd257678245a"
 }
