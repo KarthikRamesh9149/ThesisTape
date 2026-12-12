@@ -221,3 +221,76 @@ class Recovery(unittest.TestCase):
             )
             p.close()
             self.assertEqual(list(p.links), [ASSET] if expected else [])
+
+
+class AuditTests(unittest.TestCase):
+    def test_cannot_pool_facts_between_spans_or_editions(self):
+        from evaluations.financegym_v2.evaluator import archived_decisions as audit
+
+        original = audit.ANNOUNCEMENTS["sports"][0]
+        entry = {
+            "kind": "wayback",
+            "edition": WEB + STAMP + "/" + original,
+            "available": "2022-05-31",
+            "locator": "archived paragraph 1",
+            "text": "43% of those surveyed",
+        }
+        latest = {
+            **entry,
+            "edition": WEB + REDIRECT + "/" + original,
+            "available": DATE,
+            "text": "surveyed customers",
+        }
+        self.assertEqual(audit.announcement([entry], "sports", DATE)["facts"], 1)
+        separate = {**latest, "text": "43% of customers"}
+        for writer in [
+            [latest, separate],
+            [entry, latest],
+            [{**entry, "edition": entry["edition"] + "-wrong"}],
+        ]:
+            self.assertEqual(audit.announcement(writer, "sports", DATE)["facts"], 0)
+        for stamp in ["20220531901234", "20220530121000"]:
+            with self.assertRaises(ValueError):
+                audit.announcement(
+                    [{**entry, "edition": WEB + stamp + "/" + original}], "sports", DATE
+                )
+        with self.assertRaises(ValueError):
+            audit.announcement([entry], "sports", "2022-05-30")
+
+    def test_archived_reading_results_are_separate_from_scores(self):
+        from pathlib import Path
+
+        from evaluations.financegym_v2.evaluator import archived_decisions as audit
+        from evaluations.financegym_v2.evidence import digest
+
+        path = (
+            Path(audit.__file__).resolve().parents[1]
+            / "research/archived-decisions/report.json"
+        )
+        raw = path.read_bytes()
+        self.assertEqual(
+            digest(raw),
+            "46a8ab37d87e4ef197cf4cb80093c01d33092655d9eaabc009f6f0fffc933502",
+        )
+        data = json.loads(raw)
+        self.assertEqual(set(data["strict"]), set(audit.reach.PROBES))
+        self.assertEqual(
+            data["strict_writer_count"],
+            sum(row["writer"]["full"] for row in data["strict"].values()),
+        )
+        self.assertFalse(data["strict"]["markets"]["writer"]["edition"])
+        self.assertFalse(data["checks"]["old_results_carry_over"])
+        self.assertEqual(data["checks"]["provider_calls"], 0)
+        self.assertIsNone(data["independent_grade"])
+        self.assertIsNone(data["report_generation"])
+        for key, record in data["release_diagnostic"].items():
+            test = record["injected_redirect"]
+            proof = test["measurement"]
+            self.assertEqual(
+                proof["cold_sha256"], data["strict"][key]["receipt_sha256"]
+            )
+            self.assertNotEqual(proof["simulated_unavailable"], proof["alternate"])
+            self.assertEqual(proof["alternate"], test["writer_from_replay"]["edition"])
+            self.assertEqual(test["writer_from_replay"]["facts"], 5)
+            self.assertEqual(record["fixed_input"]["before"]["facts"], 3)
+            self.assertEqual(record["fixed_input"]["after"]["facts"], 5)
