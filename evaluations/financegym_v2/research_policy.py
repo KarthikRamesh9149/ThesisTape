@@ -126,6 +126,7 @@ PRIMARY = {
     "issuer_release",
     "sec_ownership",
     "sec_tender",
+    "sec_current_report",
 }
 
 

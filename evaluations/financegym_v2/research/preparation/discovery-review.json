@@ -1,0 +1,189 @@
+{
+  "assessment": "Developer inspection, unblinded. The seven checks and cited lines follow the frozen case and forecast order. The sign is the released base case. Zero is assigned to every unsuccessful attempt.",
+  "version": "discovery",
+  "grades": {
+    "banks/adaptive": {
+      "marks": [
+        4,
+        2,
+        4,
+        4,
+        4,
+        3,
+        3
+      ],
+      "lines": [
+        11,
+        15,
+        9,
+        13,
+        21,
+        23,
+        29
+      ],
+      "call": "up",
+      "reason": "L7–13 connect tighter credit to demand, hiring, prices and the choice between pausing and tightening. The actual target and guidance change are supported. L15 calls inflation elevated without its level or a trend. L17–29 give an observable credit test but no scale at which restraint substitutes for another hike.",
+      "material": false
+    },
+    "banks/single": {
+      "marks": [
+        4,
+        2,
+        4,
+        3,
+        4,
+        3,
+        3
+      ],
+      "lines": [
+        9,
+        13,
+        7,
+        11,
+        21,
+        23,
+        29
+      ],
+      "call": "up",
+      "reason": "L7–11 give the mechanism and the decision. The old guidance citation reaches back to May 2022. It supports the wording but is weak for a consecutive-meeting comparison. L13 correctly limits the 5.1% median to year-end. L15 is an unnecessary calendar disclaimer. L17–29 distinguish hold from cut, without a quantitative inflation surprise.",
+      "material": false
+    },
+    "banks/team": {
+      "marks": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "lines": [],
+      "call": "absent",
+      "reason": "Two verdicts joined consecutive claims. The text was present. The original release was withheld and receives zero. No outcome direction is credited.",
+      "material": false
+    },
+    "accelerators/team": {
+      "marks": [
+        4,
+        4,
+        3,
+        3,
+        4,
+        3,
+        3
+      ],
+      "lines": [
+        17,
+        7,
+        9,
+        11,
+        21,
+        23,
+        29
+      ],
+      "call": "up",
+      "reason": "L7–9 and 17 compare growth rates on the same basis and identify the dominant segment. Current share is not its share of the dollar increase. L11–15 and 21–29 distinguish demand conversion, margin and product delay. The guide is retrieved through a news account. No estimate of launch exposure or early threshold. Repeated comparison.",
+      "material": false
+    },
+    "accelerators/single": {
+      "marks": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "lines": [],
+      "call": "absent",
+      "reason": "The recheck added C8 as a reviewed item twice. The protocol marked the attempt failed. The calculation is not a substitute for the missing approved report.",
+      "material": false
+    },
+    "accelerators/adaptive": {
+      "marks": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "lines": [],
+      "call": "absent",
+      "reason": "The initial compiler rejected an unmarked product code. After repair the reviewer joined exact adjacent claims under two items. The final decision stayed withheld. No credit for the draft.",
+      "material": false
+    },
+    "equipment/single": {
+      "marks": [
+        4,
+        4,
+        4,
+        4,
+        4,
+        3,
+        3
+      ],
+      "lines": [
+        7,
+        7,
+        11,
+        9,
+        19,
+        21,
+        27
+      ],
+      "call": "up",
+      "reason": "L7 compares Q2 and Q3 on the same €m basis. L9–15 separate system orders, service, backlog and acceptance. L19–27 use the full guidance range, acceptance timing and a threshold. The guidance comparison is strong, although the timing exposure is unquantified and most evidence relies on one issuer release.",
+      "material": false
+    },
+    "equipment/team": {
+      "marks": [
+        4,
+        3,
+        4,
+        4,
+        4,
+        3,
+        3
+      ],
+      "lines": [
+        7,
+        9,
+        11,
+        13,
+        19,
+        21,
+        27
+      ],
+      "call": "up",
+      "reason": "L7–11 distinguish EUV and system orders from sales. Prior bookings lack the exact comparator. L13–15 and 19–27 identify the high-NA contingency and avoid claiming that a single delay suffices. Hard to distinguish a routine timing difference from weaker final demand with one source.",
+      "material": false
+    },
+    "equipment/adaptive": {
+      "marks": [
+        4,
+        3,
+        4,
+        3,
+        4,
+        3,
+        3
+      ],
+      "lines": [
+        7,
+        7,
+        11,
+        13,
+        19,
+        21,
+        25
+      ],
+      "call": "up",
+      "reason": "L7–11 distinguish acceptance, shipments and service. L13–15 repeat the same reversal. L19–27 explain how growth could survive a guidance miss, without estimating exposure or independently corroborating the likely conversion. Both compared levels are rounded.",
+      "material": false
+    }
+  }
+}

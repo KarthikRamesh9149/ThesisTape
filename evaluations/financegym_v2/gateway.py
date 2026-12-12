@@ -25,11 +25,13 @@ from . import (
     federal_register,
     filing_narrative,
     filing_quarters,
+    issuer_events,
     issuer_releases,
     ownership,
     policy_documents,
     publisher_search,
     statcan_accounts,
+    statcan_cpi,
     tenders,
     trade_fact_sheets,
 )
@@ -175,6 +177,8 @@ class PublicGateway:
         self.sec_http = lru_cache(maxsize=4)(self.directory_http)
         self.ownership_registry = None
         self.tender_cache = {}
+        self.announcement_cache = {}
+        self.cpi_result = None
         self.ownership_cache = {}
         self.ownership_xml = http or partial(
             publisher_bytes, accept="application/xml,text/xml"
@@ -414,6 +418,60 @@ class PublicGateway:
             )
         return pdf_passages(row, raw)
 
+    def _cpi(self, cutoff):
+        if self.cpi_result is not None:
+            return self.cpi_result
+        found, failures = [], {}
+        for period, urls in statcan_cpi.release_groups(self.task.question, day(cutoff)):
+            manifest = (
+                self.directory
+                / f"consumer-prices-{period[0]}-{period[1]}-{cutoff}.json"
+            )
+            if manifest.is_file():
+                row = json.loads(manifest.read_bytes())
+                if row["url"] not in urls:
+                    raise CaseError(
+                        "Saved price index URL differs from requested vintage"
+                    )
+                saved = self._saved_pdf(row, cutoff)
+                if statcan_cpi.cover_period(saved) != period:
+                    raise CaseError("Saved CPI print differs from requested month")
+                found.extend(saved)
+                continue
+            for url in urls:
+                row = direct_edition(url, cutoff)
+                if row is None:
+                    continue
+                try:
+                    raw = self.publisher_http(url, max_bytes=3_000_000)
+                    row["sha256"] = digest(raw)
+                    pages = pdf_passages(row, raw)
+                    if statcan_cpi.cover_period(pages) != period:
+                        continue
+                except (
+                    OSError,
+                    HTTPException,
+                    ValueError,
+                    RuntimeError,
+                    PyPdfError,
+                ) as exc:
+                    reason = getattr(exc, "code", type(exc).__name__)
+                    if reason not in (404, 410):
+                        failures[url] = reason
+                    if reason in (403, 429) or isinstance(
+                        exc, (TimeoutError, ConnectionError)
+                    ):
+                        self.cpi_result = found, failures
+                        return self.cpi_result
+                    continue
+                publish(self.directory / (row["sha256"] + ".pdf"), raw)
+                publish(manifest, json_bytes(row))
+                self.publisher_attempts[url] = row
+                found.extend(pages)
+                break
+        self.cpi_result = found, failures
+        return self.cpi_result
+
     def _accounts(self, cutoff):
         if self.accounts_result is not None:
             return self.accounts_result
@@ -641,8 +699,29 @@ class PublicGateway:
                     "failures": errors,
                 }
             )
-        if jobs and tenders.TOPIC.search(self.task.question):
+        if jobs and statcan_cpi.relevant(self.task.question):
+            prices, failures = self._cpi(cutoff)
+            passages.extend(prices)
+            self.health.append(
+                {
+                    "source": "Statistics Canada monthly CPI",
+                    "direct_editions": len({p.edition for p in prices}),
+                    "failures": failures,
+                }
+            )
+        for route, lookup, enabled in (
+            (
+                issuer_events,
+                self.announcement_cache,
+                issuer_events.relevant(self.task.question),
+            ),
+            (tenders, self.tender_cache, tenders.TOPIC.search(self.task.question)),
+        ):
+            if not jobs or not enabled:
+                continue
             titles = tuple(dict.fromkeys(t for job in jobs for t in job.titles))
+            if route is issuer_events:
+                titles = issuer_events.hints(titles, self.task.question)
             if self.ownership_registry is None:
                 try:
                     self.ownership_registry = json.loads(
@@ -651,7 +730,7 @@ class PublicGateway:
                 except (OSError, HTTPException, ValueError) as exc:
                     self.health.append(
                         {
-                            "source": tenders.SOURCE,
+                            "source": route.SOURCE,
                             "originals": [],
                             "failures": {
                                 "directory": getattr(exc, "code", type(exc).__name__)
@@ -663,8 +742,8 @@ class PublicGateway:
                     self.ownership_registry, titles, self.task.question
                 ):
                     try:
-                        if cik not in self.tender_cache:
-                            self.tender_cache[cik] = tenders.search(
+                        if cik not in lookup:
+                            lookup[cik] = route.search(
                                 cik,
                                 self.task.question,
                                 cutoff,
@@ -672,7 +751,7 @@ class PublicGateway:
                                 self.filing_html,
                                 self.directory,
                             )
-                        found, receipt = self.tender_cache[cik]
+                        found, receipt = lookup[cik]
                         passages.extend(found)
                         self.health.append(receipt)
                     except (OSError, HTTPException, KeyError, ValueError) as exc:
@@ -680,7 +759,7 @@ class PublicGateway:
                             raise
                         self.health.append(
                             {
-                                "source": tenders.SOURCE,
+                                "source": route.SOURCE,
                                 "originals": [],
                                 "failures": {
                                     "lookup": getattr(exc, "code", type(exc).__name__)

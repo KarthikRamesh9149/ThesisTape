@@ -9,7 +9,7 @@ from scripts.disney_hulu_case import CaseError, read_saved_file
 from scripts.run_checkpoint import publish
 from scripts.sol_baseline import json_bytes
 
-from . import ownership, tenders, trade_fact_sheets
+from . import issuer_events, ownership, tenders, trade_fact_sheets
 from .evidence import Passage, clean, day, digest
 from .gateway import PublicGateway
 
@@ -105,6 +105,9 @@ def restore_passages(envelope, cutoff, directory=None, question=None):
     passages = [Passage(**p) for p in rows]
     validate_passages(passages, cutoff)
     verify_ownership(passages, envelope.get("search_health", []), cutoff, directory)
+    issuer_events.verify(
+        passages, envelope.get("search_health", []), cutoff, directory, question
+    )
     tenders.verify(
         passages, envelope.get("search_health", []), cutoff, directory, question
     )

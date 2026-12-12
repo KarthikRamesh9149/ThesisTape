@@ -1,0 +1,429 @@
+"""Bounded SEC discovery for earnings and transaction announcements in linked 8-K exhibits."""
+
+import json
+import re
+from datetime import UTC, datetime, timedelta
+from html.parser import HTMLParser
+from http.client import HTTPException
+
+from scripts.disney_hulu_case import CaseError, read_saved_file
+from scripts.edgar_exhibits import ExhibitProse
+from scripts.focused_archive import anchored, passages
+from scripts.run_checkpoint import publish
+from scripts.temporal_web import blocks_of
+
+from . import ownership
+from .evidence import Passage, clean, day, digest, tokens
+
+KIND = "sec_current_report"
+SOURCE = "SEC 8-K announcement"
+EARNINGS = re.compile(
+    r"\b(?:earnings|comparable sales|financial results|(?:[a-z]+[ -]quarter|Q[1-4]|quarterly).{0,64}(?:revenue|profit|sales|margin|performance|EPS)|(?:revenue|sales|profit|margin).{0,64}(?:quarter|Q[1-4]|FY\d{2,4}|guidance))\b",
+    re.IGNORECASE,
+)
+DEAL = re.compile(
+    r"\b(?:merger|acquir\w*|acquisition|business combination|exchange ratio|all.stock|buyout)\b",
+    re.IGNORECASE,
+)
+FILENAME = re.compile(r"[A-Za-z0-9_][\w.-]{0,150}\.html?", re.IGNORECASE | re.ASCII)
+FIELDS = (
+    "accessionNumber",
+    "form",
+    "filingDate",
+    "acceptanceDateTime",
+    "primaryDocument",
+    "items",
+)
+CUE = re.compile(
+    r"\b(?:(?:news|media|press|earnings) release|financial results|quarter\w* results)\b",
+    re.IGNORECASE,
+)
+
+
+def relevant(question):
+    return bool(EARNINGS.search(question) or DEAL.search(question))
+
+
+def identity(row, cutoff):
+    cik, acc, form, filed, accepted, name, _ = row
+    if not (
+        re.fullmatch(r"[1-9]\d{0,9}", cik)
+        and ownership.ACCESSION.fullmatch(acc)
+        and form in ("8-K", "8-K/A")
+        and FILENAME.fullmatch(name)
+    ):
+        raise ValueError("Invalid filing identity")
+    timestamp = datetime.fromisoformat(accepted)
+    if timestamp.tzinfo is None:
+        raise ValueError("Undated SEC acceptance")
+    published = max(day(filed), timestamp.astimezone(UTC).date())
+    if not day(cutoff) - timedelta(days=105) <= day(filed) <= published <= day(cutoff):
+        raise ValueError("Ineligible current report")
+    return ownership.ARCHIVES + cik + "/" + acc.replace(
+        "-", ""
+    ) + "/", published.isoformat()
+
+
+def recent(raw, cik, cutoff, question):
+    data = json.loads(raw)
+    if str(data["cik"]).lstrip("0") != cik:
+        raise ValueError("Wrong issuer")
+    rec = data["filings"]["recent"]
+    found = []
+    for values in zip(*(rec[k] for k in FIELDS), strict=True):
+        row = [cik, *values]
+        if row[2] not in ("8-K", "8-K/A") or row[3] > cutoff:
+            continue
+        items = {field.strip() for field in row[-1].split(",")}
+        earnings = EARNINGS.search(question) and "2.02" in items
+        deal = DEAL.search(question) and ({"8.01", "1.01"} & items)
+        if not (earnings or deal):
+            continue
+        try:
+            identity(row, cutoff)
+        except ValueError:
+            continue
+        found.append(row)
+    ranked = sorted(found, key=lambda r: (r[3], r[4], r[1]), reverse=True)
+    return ranked[: 3 if DEAL.search(question) else 1]
+
+
+class Contents(HTMLParser):
+    """Parse same-folder links and compact operating tables in printed order."""
+
+    def __init__(self, html):
+        super().__init__()
+        self.href = None
+        self.tags = {}
+        self.cik = []
+        self.identity_tag = False
+        self.tables = []
+        self.current = None
+        self.row = None
+        self.depth = self.skip = 0
+        self.feed(html)
+        self.close()
+
+    def handle_starttag(self, tag, attrs):
+        attr = dict(attrs)
+        if tag in ("script", "style"):
+            self.skip += 1
+        if self.skip:
+            return
+        if tag == "ix:nonnumeric" and attr.get("name") == "dei:EntityCentralIndexKey":
+            self.identity_tag = True
+        if tag == "a":
+            name = attr.get("href") or ""
+            self.href = name if FILENAME.fullmatch(name) else None
+        if tag == "table":
+            self.depth += 1
+            self.current = [] if self.depth == 1 else None
+        if self.current is not None and tag == "tr":
+            self.row = []
+        if self.row is not None and tag in ("td", "th", "br"):
+            self.row.append(" ")
+
+    def handle_endtag(self, tag):
+        if tag in ("script", "style"):
+            self.skip = max(self.skip - 1, 0)
+        if self.skip:
+            return
+        if tag == "ix:nonnumeric":
+            self.identity_tag = False
+        if tag == "a":
+            self.href = None
+        if tag == "tr" and self.row is not None and self.current is not None:
+            line = clean("".join(self.row))
+            if line:
+                self.current.append(line)
+            self.row = None
+        if tag == "table":
+            if self.depth == 1 and self.current:
+                self.tables.append(self.current)
+            self.current = self.row = None
+            self.depth = max(self.depth - 1, 0)
+
+    def handle_data(self, text):
+        if self.skip:
+            return
+        if self.identity_tag and text.strip():
+            self.cik.append(text.strip().lstrip("0"))
+        if self.href:
+            self.tags[self.href] = self.tags.get(self.href, "") + text
+        if self.row is not None:
+            self.row.append(text)
+
+
+def announcements(raw, row):
+    body = raw.decode("utf-8", "replace")
+    parser = Contents(body)
+    if (
+        set(parser.cik) != {row[0]}
+        or "</body>" not in body.lower()
+        or not re.search(
+            r"(?i)name=[\"']dei:DocumentType[\"'][^>]*>\s*"
+            + re.escape(row[2])
+            + r"\s*<",
+            body,
+        )
+    ):
+        raise ValueError("Issuer or form on the 8-K differs from the filing index")
+    return [name for name, label in parser.tags.items() if CUE.search(clean(label))][:2]
+
+
+def tables(body, question):
+    """Keep entire short tables with titles, bases and comparison columns. Never infer a missing unit."""
+    asked = set(tokens(question))
+    if re.search(r"traffic|ticket|comparable sales|footfall", question, re.IGNORECASE):
+        asked.update({"transactions", "transaction", "comparable"})
+    hits = []
+    for rows in Contents(body).tables:
+        text = clean(" | ".join(rows))
+        if not 2 <= len(rows) <= 14 or not 80 <= len(text) <= 1050:
+            continue
+        if not (
+            re.search(r"\b(?:19|20)\d\d\b", text)
+            and re.search(
+                r"\d[.)\d]*\s*%|million|billion|shares|units", text, re.IGNORECASE
+            )
+        ):
+            continue
+        score = len(asked & tokens(text))
+        if score >= 2:
+            hits.append((-score, text))
+    return [text for _, text in sorted(hits)[:2]]
+
+
+def excerpts(raw, parent, row, cutoff, name, question):
+    base, available = identity(row, cutoff)
+    if name not in announcements(parent, row):
+        raise ValueError("Unlinked release")
+    body = raw.decode("utf-8", "replace")
+    header = re.match(
+        r"\s*<DOCUMENT>\s*<TYPE>(EX-99(?:\.\d{1,2})?)\s*<SEQUENCE>\d+\s*<FILENAME>(\S+)\s+",
+        body,
+    )
+    if (
+        not header
+        or header[2] != name
+        or body.count("<DOCUMENT>") != 1
+        or not re.search(r"(?i)</body>\s*</html>\s*</TEXT>\s*</DOCUMENT>\s*$", body)
+    ):
+        raise ValueError("Missing or mismatched release header")
+    names = re.findall(
+        rb'(?i)name=["\x27]dei:EntityRegistrantName["\x27][^>]*>([^<]+)', parent
+    )
+    blocks = blocks_of(ExhibitProse(body).paragraphs)
+    core = {
+        w.lower()
+        for n in names
+        for w in re.findall("[a-zA-Z]{3,}", n.decode("utf-8", "replace"))
+    }
+    core -= {
+        "corp",
+        "corporation",
+        "common",
+        "inc",
+        "incorporated",
+        "group",
+        "class",
+        "com",
+        "ltd",
+        "limited",
+        "holdings",
+        "the",
+        "plc",
+        "and",
+        "financial",
+        "company",
+        "services",
+        "enterprises",
+    }
+    if not core.intersection(re.findall(r"[a-z]+", question.lower())).intersection(
+        re.findall(r"[a-z]+", " ".join(blocks).lower())
+    ):
+        return []
+    deal = DEAL.search(question)
+    query = (
+        "all-stock exchange consideration premium regulatory approvals transaction close network synergies savings integration shareholders"
+        if deal
+        else "comparable sales gross operating margin revenue outlook guidance expects quarter earnings costs"
+    )
+    # Many issuers use one-row tables as bullet lists. Keep these as separate blocks
+    # so a quote cannot cross into an unrelated paragraph or a neighbouring table.
+    bullets = [
+        r[0]
+        for r in Contents(body).tables
+        if len(r) == 1 and r[0].startswith(("•", "●"))
+    ]
+    points = (
+        (
+            r"per share|each share|shares for|exchange ratio",
+            r"network synergies|transaction volume|merchant acceptance",
+            r"expense synergies|cost savings",
+            r"expected to close|subject to.{0,50}approval",
+        )
+        if deal
+        else (
+            r"comparable sales.{0,38}(?:declined|increased|decreased|fell)",
+            r"(?:quarter|Q[1-4]).{0,100}(?:operating (?:income )?margin|gross margin)",
+            r"expects.{0,60}(?:sales|revenue)|revenue is expected",
+            r"(?:sales|revenue).{0,45}(?:grew|increased|up [0-9])",
+            r"operating income (?:increased|was|decreased)",
+        )
+    )
+    asked = tokens(question)
+    selected = []
+    for pattern in points:
+        hits = [
+            s
+            for s in [*blocks, *bullets]
+            if re.search(pattern, s, re.IGNORECASE)
+            and re.search(r"\d", s)
+            and len(s) <= 1150
+        ]
+        if hits:
+            best = max(hits, key=lambda s: (len(asked & tokens(s)), -len(s)))
+            selected.append(best)
+            # A segment can dominate ranking and displace the consolidated
+            # number it must be compared against. Keep the opening comparator.
+            if not deal and hits[0] != best and re.search(r"sales|revenue", pattern):
+                selected.append(hits[0])
+    filtered = [
+        s
+        for s in blocks
+        if not re.search(
+            r"forward.looking statement|financial advisor|contact:|conference call|investor relations|non.gaap financial measures|all other rates",
+            s,
+            re.IGNORECASE,
+        )
+    ]
+    # Do not make adjacent quotes out of disjoint source paragraphs.
+    ranking = passages(filtered, query, question, limit=10)
+    selected.extend(
+        s for block in ranking for s in filtered if s in block and len(s) <= 1150
+    )
+    material = [(s, "release") for s in list(dict.fromkeys(selected))[:9]]
+    material.extend((table, "table") for table in tables(body, question))
+    url = base + name
+    return [
+        Passage(
+            "SEC " + row[2] + " · " + header[1] + " " + section,
+            anchored({"url": url, "proof": {}}, text)["url"]
+            if section == "release"
+            else url,
+            url,
+            "SEC EDGAR",
+            available,
+            KIND,
+            header[1] + " " + section + " · " + row[1],
+            text,
+        )
+        for block, section in material
+        if (text := clean(block))
+    ]
+
+
+def original(directory, sha):
+    if (
+        directory is None
+        or not isinstance(sha, str)
+        or not re.fullmatch("[0-9a-f]{64}", sha)
+    ):
+        raise CaseError("Missing announcement proof")
+    return directory / ("announcement-" + sha + ".htm")
+
+
+def retain(directory, body):
+    sha = digest(body)
+    path = original(directory, sha)
+    if not path.exists():
+        publish(path, body)
+    if read_saved_file(path) != body:
+        raise CaseError("Announcement original changed")
+    return sha
+
+
+def search(cik, question, cutoff, http, html, directory):
+    raw = http(ownership.SUBMISSIONS + f"CIK{int(cik):010d}.json", max_bytes=12_000_000)
+    status = {
+        "source": SOURCE,
+        "index_sha256": digest(raw),
+        "originals": [],
+        "failures": {},
+    }
+    result = []
+    for row in recent(raw, cik, cutoff, question):
+        base, _ = identity(row, cutoff)
+        try:
+            parent = html(base + row[5], max_bytes=4_000_000)
+            links = announcements(parent, row)
+        except (OSError, HTTPException, ValueError) as exc:
+            if isinstance(exc, CaseError):
+                raise
+            status["failures"][row[1]] = getattr(exc, "code", type(exc).__name__)
+            continue
+        for name in links:
+            try:
+                child = html(base + name, max_bytes=4_000_000)
+                found = excerpts(child, parent, row, cutoff, name, question)
+            except (OSError, HTTPException, ValueError) as exc:
+                if isinstance(exc, CaseError):
+                    raise
+                status["failures"][row[1] + "/" + name] = getattr(
+                    exc, "code", type(exc).__name__
+                )
+                continue
+            if found:
+                status["originals"].append(
+                    [row, retain(directory, parent), name, retain(directory, child)]
+                )
+                result.extend(found)
+        if result:
+            break
+    return result, status
+
+
+def verify(items, health, cutoff, directory, question):
+    actual = [p for p in items if p.kind == KIND]
+    expected = []
+    for entry in health:
+        if entry.get("source") != SOURCE:
+            continue
+        for row, sha, name, child_sha in entry["originals"]:
+            parent = read_saved_file(original(directory, sha))
+            child = read_saved_file(original(directory, child_sha))
+            if digest(parent) != sha or digest(child) != child_sha or not question:
+                raise CaseError("Changed announcement proof")
+            try:
+                found = excerpts(child, parent, row, cutoff, name, question)
+            except (ValueError, TypeError) as exc:
+                raise CaseError("Invalid announcement parent, date or exhibit") from exc
+            if not found:
+                raise CaseError("Missing announcement text")
+            expected.extend(found)
+    if set(actual) != set(expected):
+        raise CaseError("Announcement passage differs from its filing")
+
+
+def hints(titles, question):
+    """Reduce a document title to its literal issuer prefix. No fuzzy issuer matches."""
+    names = []
+    for t in titles:
+        prefix = re.split(
+            r"\s+(?:Q[1-4]\b|FY\s*\d|20\d{2}\b|Form\s+\d|Earnings\b|Annual Report\b|Press Release\b)",
+            t,
+            maxsplit=1,
+            flags=re.IGNORECASE,
+        )[0]
+        if prefix != t and len(prefix) > 2:
+            names.append(prefix)
+    for m in re.finditer(
+        r"\b([A-Z][\w.&-]*(?:\s+[A-Z][\w.&-]*){0,4})[’']s\b", question
+    ):
+        name = re.sub(
+            r"^(?:In|At|For|How|Was|Is|Did|On|Will|Can|Could|Does|What)\s+", "", m[1]
+        )
+        if len(name) > 2:
+            names.append(name)
+    return tuple(dict.fromkeys([*titles, *names]))

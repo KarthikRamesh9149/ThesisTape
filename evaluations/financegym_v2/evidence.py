@@ -22,7 +22,7 @@ from scripts.focused_archive import check_source, terms
 from scripts.run_checkpoint import publish
 from scripts.temporal_web import DELAYS, NEXT, RATE_LOCK, NoRedirect
 
-from . import release_tables, statcan_accounts
+from . import release_tables, statcan_accounts, statcan_cpi
 from .filing_pages import (
     INTENTS,
     disclosure_rows,
@@ -354,6 +354,26 @@ def select(candidates, queries, cutoff, *, limit=16, chars=11500):
             )
             score += 4 * sum(phrase in row.text.lower() for phrase in pairs)
             text_lower = row.text.lower()
+            if row.kind == "sec_current_report":
+                score *= 1.9
+                if " table " in row.locator and re.search(
+                    r"transaction|traffic|comparable", text_lower
+                ):
+                    score += 9
+                if re.search(
+                    r"expected to close|share(s)? for each|synergies|operating income margin|expects a comparable",
+                    text_lower,
+                ):
+                    score += 6
+            if (
+                row.kind == "publisher_pdf"
+                and row.publisher == "Statistics Canada"
+                and statcan_cpi.relevant(" ".join(queries))
+            ):
+                if statcan_cpi.cover_period([row]):
+                    score *= 2
+                elif "gasoline" in text_lower or "shelter" in text_lower:
+                    score *= 1.4
             if row.kind == "sec_tender":
                 if text_lower.startswith(
                     (
@@ -540,6 +560,25 @@ def find_primary(initial, candidates, question, cutoff, *, chars=3600):
         if not any(
             p.edition == old.edition and p.locator == old.locator and p.text in old.text
             for old in initial.values()
+        ):
+            history.append(p)
+            chars -= len(p.text)
+    for p in statcan_cpi.selected(candidates, initial, question, end, chars):
+        history.append(p)
+        chars -= len(p.text)
+    # Prefer the named reporter's actual operating bridge and transaction terms
+    # over another generic lead from the same crowded news release.
+    for p in dict.fromkeys(candidates):
+        if (
+            p.kind == "sec_current_report"
+            and day(p.available) <= end
+            and len(p.text) <= chars
+            and p not in initial.values()
+            and re.search(
+                r"number of transactions|synergies|shares for each|expected to close|operating income margin|expects a comparable|revenue is expected|segment (?:sales|operating income)",
+                p.text,
+                re.IGNORECASE,
+            )
         ):
             history.append(p)
             chars -= len(p.text)

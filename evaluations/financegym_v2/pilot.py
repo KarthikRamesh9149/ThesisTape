@@ -60,6 +60,8 @@ def registration():
             "publisher_search.py",
             "statcan_accounts.py",
             "issuer_releases.py",
+            "issuer_events.py",
+            "statcan_cpi.py",
             "ownership.py",
             "tenders.py",
             "web_session.py",
