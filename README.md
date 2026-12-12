@@ -8,7 +8,7 @@ Give ThesisTape a financial question, an information cutoff and a spending limit
 
 ## FinanceGym submission
 
-ThesisTape submitted reports for all **400 questions** on **20 November 2026**. The maintainers reported **15.9 overall (±0.6 SE), 23.0 pre-cutoff and 4.7 post-cutoff**. The next candidate has a separate [pilot scorecard and 400-question runbook](evaluations/financegym_v2/research/paid-readiness.md). [FinanceGym leaderboard](https://financegym.github.io/#leaderboard)
+ThesisTape submitted reports for all **400 questions** on **20 November 2026**. The maintainers reported **15.9 overall (±0.6 SE), 23.0 pre-cutoff and 4.7 post-cutoff**. V2 has no official score. On nine separate development events, 17 of 30 attempts delivered a report. The [readiness review](evaluations/financegym_v2/research/preparation/README.md) recommends holding the next paid run. [Architecture](evaluations/financegym_v2/research/preparation/architecture.md) · [Development reports and failures](evaluations/financegym_v2/research/preparation/development.md) · [Offline verification and runbook](evaluations/financegym_v2/research/preparation/validation.md) · [FinanceGym leaderboard](https://financegym.github.io/#leaderboard)
 
 | Recorded result | Value |
 | --- | ---: |
@@ -53,7 +53,7 @@ Open the desk at [127.0.0.1:8765](http://127.0.0.1:8765/). To start a live inves
 2. **Research and review.** The run can use a single analyst or a team with separate evidence, calculation and review roles. The team checks material claims against source passages and can flag unresolved gaps in the memo.
 3. **Save the evidence.** Reports retain citations, dated source references and measured model usage. Portable records let a reviewer replay the result offline.
 
-[Architecture and model costs](ThesisTape-Architecture.pdf) · [Research workflow diagram](ThesisTape-Architecture.png) · [How the FinanceGym candidate was selected](evaluations/financegym/selection.md)
+[Original architecture and model costs](ThesisTape-Architecture.pdf) · [Original workflow diagram](ThesisTape-Architecture.png) · [V2 workflow and routing](evaluations/financegym_v2/research/preparation/architecture.md) · [How the FinanceGym candidate was selected](evaluations/financegym/selection.md)
 
 ## Verify the submission
 
