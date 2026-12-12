@@ -104,6 +104,14 @@ def direct_edition(url, cutoff, raw=None):
         or parts.netloc != parts.hostname
     ):
         return None
+    if lead := publisher_search.macro_lead(url, cutoff):
+        if not raw or not raw.startswith(b"%PDF-"):
+            return None
+        pages = PdfReader(BytesIO(raw)).pages
+        if not pages:
+            return None
+        header = " ".join((pages[0].extract_text() or "").split())
+        return publisher_search.macro_edition(url, cutoff, lead, header)
     if issuer_releases.pdf_route(url, cutoff):
         return issuer_releases.edition(url, cutoff, raw)
     month = bea_lead(url, cutoff)
@@ -266,6 +274,7 @@ class PublicGateway:
             if (
                 not row
                 and not bea_lead(url, cutoff)
+                and not publisher_search.macro_lead(url, cutoff)
                 and not issuer_releases.pdf_route(url, cutoff)
             ):
                 return False
@@ -722,6 +731,9 @@ class PublicGateway:
             titles = tuple(dict.fromkeys(t for job in jobs for t in job.titles))
             if route is issuer_events:
                 titles = issuer_events.hints(titles, self.task.question)
+                # Without a name or ticker the registry cannot supply an eligible exhibit.
+                if not titles and not re.search(r"\$[A-Z]|\([A-Z]", self.task.question):
+                    continue
             if self.ownership_registry is None:
                 try:
                     self.ownership_registry = json.loads(

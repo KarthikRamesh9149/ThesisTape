@@ -37,7 +37,7 @@ class Plan(StrictOutput):
 
 INSTRUCTIONS = (
     verified_arithmetic.INSTRUCTIONS
-    + """ For a multi-year average of a financial ratio, first
+    + """ For an offset question compute both changes on the same period basis in dollars, then the uncovered difference and share offset when meaningful. Prefer the original table to rounded media figures. Use the quarter columns instead of the year-to-date columns for a single quarter. For a multi-year average of a financial ratio, first
 compute each period's ratio using its own numerator and denominator. Then request mean with the distinct
 earlier C identifiers in inputs. Use the same unit for every period. The calculator counts the periods. For an explicitly requested magnitude (such as cash dividends paid from a signed cash flow), use absolute with one sourced left operand and null right; preserve the original sign otherwise."""
 )

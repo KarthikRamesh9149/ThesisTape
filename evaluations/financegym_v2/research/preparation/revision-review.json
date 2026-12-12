@@ -1,0 +1,59 @@
+{
+  "assessment": "Developer inspection, unblinded. The seven checks and cited lines follow the frozen case and forecast order. The sign is the released base case. Zero is assigned to every unsuccessful attempt.",
+  "version": "revision",
+  "grades": {
+    "payments/team": {
+      "marks": [
+        4,
+        4,
+        4,
+        4,
+        4,
+        3,
+        3
+      ],
+      "lines": [
+        9,
+        7,
+        13,
+        17,
+        25,
+        27,
+        33
+      ],
+      "call": "late",
+      "reason": "L7–17 set out network fees, offer terms and the timetable risk. L13 connects debit and credit migration to the network savings estimate. L25–33 weigh the effects on card competition against a larger rival network. The reversal depends on approvals rather than an earlier indicator.",
+      "material": false
+    },
+    "retail/adaptive": {
+      "marks": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "lines": [],
+      "call": "absent",
+      "reason": "The new table was found. The initial verifier could not bind the operating drivers to the percentage row. Lacking a local citation for mix in a new answer, the repair was withheld. Later code accepts both original component values.",
+      "material": false
+    },
+    "prices/single": {
+      "marks": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "lines": [],
+      "call": "absent",
+      "reason": "The new April release and detailed energy table were present. The verifier rejected shared units. The revision also tried to date a meeting more precisely than the question and source permitted and inferred a narrow majority from a lower bound.",
+      "material": false
+    }
+  }
+}

@@ -356,6 +356,8 @@ def select(candidates, queries, cutoff, *, limit=16, chars=11500):
             text_lower = row.text.lower()
             if row.kind == "sec_current_report":
                 score *= 1.9
+                if " statement " in row.locator:
+                    score += 8
                 if " table " in row.locator and re.search(
                     r"transaction|traffic|comparable", text_lower
                 ):
@@ -566,6 +568,15 @@ def find_primary(initial, candidates, question, cutoff, *, chars=3600):
     for p in statcan_cpi.selected(candidates, initial, question, end, chars):
         history.append(p)
         chars -= len(p.text)
+    # An employment headline can disagree with the revisions or the household
+    # survey. An MPC vote alone leaves out the evidence on domestic inflation.
+    from . import publisher_search
+
+    for chosen in publisher_search.macro_context(
+        candidates, question, cutoff, initial, chars
+    ):
+        history.append(chosen)
+        chars -= len(chosen.text)
     # Prefer the named reporter's actual operating bridge and transaction terms
     # over another generic lead from the same crowded news release.
     for p in dict.fromkeys(candidates):
@@ -575,7 +586,7 @@ def find_primary(initial, candidates, question, cutoff, *, chars=3600):
             and len(p.text) <= chars
             and p not in initial.values()
             and re.search(
-                r"number of transactions|synergies|shares for each|expected to close|operating income margin|expects a comparable|revenue is expected|segment (?:sales|operating income)",
+                r"statements? of (?:operations|earnings|income)|number of transactions|synergies|shares for each|expected to close|operating income margin|expects a comparable|revenue is expected|segment (?:sales|operating income)",
                 p.text,
                 re.IGNORECASE,
             )

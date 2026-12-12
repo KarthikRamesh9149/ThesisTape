@@ -1,0 +1,128 @@
+{
+  "assessment": "Developer inspection, unblinded. The seven checks and cited lines follow the frozen case and forecast order. The sign is the released base case. Zero is assigned to every unsuccessful attempt.",
+  "version": "challenge",
+  "grades": {
+    "devices/adaptive": {
+      "marks": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "lines": [],
+      "call": "absent",
+      "reason": "The release was found but its long statement was missing. The draft relied on rounded press figures and its proposed reversal reinforced the base case.",
+      "material": false
+    },
+    "devices/single": {
+      "marks": [
+        2,
+        2,
+        2,
+        4,
+        4,
+        3,
+        3
+      ],
+      "lines": [
+        7,
+        7,
+        11,
+        15,
+        27,
+        29,
+        35
+      ],
+      "call": "yes",
+      "reason": "L7 gives both pairs in millions but omits the dollar changes, residual and offset ratio. L9–15 gets the group decline and margin mix right. L21 and L27–35 correctly distinguish group guidance from the segment hurdle but lack June comparison bases.",
+      "material": false
+    },
+    "sterling/team": {
+      "marks": [
+        4,
+        4,
+        2,
+        4,
+        4,
+        3,
+        4
+      ],
+      "lines": [
+        7,
+        11,
+        11,
+        13,
+        21,
+        23,
+        29
+      ],
+      "call": "down",
+      "reason": "L7–13 explains the vote and the increase in services inflation. Pay is described as sticky without the private sector wage print. L21–29 links easing to a slowdown in persistent services inflation and cites an observable reversal.",
+      "material": false
+    },
+    "sterling/adaptive": {
+      "marks": [
+        4,
+        4,
+        3,
+        4,
+        4,
+        4,
+        4
+      ],
+      "lines": [
+        7,
+        11,
+        11,
+        13,
+        21,
+        23,
+        29
+      ],
+      "call": "down",
+      "reason": "L7–13 distinguishes the vote, 5.6% services inflation and the slower 5.1% regular pay measure. It does not identify the scope of that wage series or distinguish the MPC's private sector figure. L21–29 connects the survey and subsequent wage data to pricing and the next decision.",
+      "material": false
+    },
+    "employment/single": {
+      "marks": [
+        4,
+        4,
+        4,
+        3,
+        4,
+        3,
+        3
+      ],
+      "lines": [
+        7,
+        11,
+        13,
+        17,
+        25,
+        27,
+        33
+      ],
+      "call": "below",
+      "reason": "L7–17 separates concentration and negative revisions from a claim that the initial count itself was wrong. L17 weighs household evidence with less detail. L25–33 distinguishes low layoffs from hiring, with a directional rather than a quantified reversal.",
+      "material": false
+    },
+    "employment/team": {
+      "marks": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "lines": [],
+      "call": "absent",
+      "reason": "The repair again implied narrow hiring from a list of expanding sectors. It offered the eventual release itself as the reversal, with no advance discriminator.",
+      "material": false
+    }
+  }
+}

@@ -18,7 +18,7 @@ from .evidence import Passage, clean, day, digest, tokens
 KIND = "sec_current_report"
 SOURCE = "SEC 8-K announcement"
 EARNINGS = re.compile(
-    r"\b(?:earnings|comparable sales|financial results|(?:[a-z]+[ -]quarter|Q[1-4]|quarterly).{0,64}(?:revenue|profit|sales|margin|performance|EPS)|(?:revenue|sales|profit|margin).{0,64}(?:quarter|Q[1-4]|FY\d{2,4}|guidance))\b",
+    r"\b(?:earnings(?!\s+per\s+share)|comparable sales|financial results|(?:[a-z]+[ -]quarter|Q[1-4]|quarterly).{0,64}(?:revenue|profit|sales|margin|performance|EPS)|(?:revenue|sales|profit|margin).{0,64}(?:quarter|Q[1-4]|FY\d{2,4}|guidance))\b",
     re.IGNORECASE,
 )
 DEAL = re.compile(
@@ -98,6 +98,8 @@ class Contents(HTMLParser):
         self.cik = []
         self.identity_tag = False
         self.tables = []
+        self.contexts = []
+        self.context = ""
         self.current = None
         self.row = None
         self.depth = self.skip = 0
@@ -140,12 +142,17 @@ class Contents(HTMLParser):
         if tag == "table":
             if self.depth == 1 and self.current:
                 self.tables.append(self.current)
+                self.contexts.append(clean(self.context))
+            if self.depth == 1:
+                self.context = ""
             self.current = self.row = None
             self.depth = max(self.depth - 1, 0)
 
     def handle_data(self, text):
         if self.skip:
             return
+        if self.depth == 0:
+            self.context = (self.context + " " + text)[-512:]
         if self.identity_tag and text.strip():
             self.cik.append(text.strip().lstrip("0"))
         if self.href:
@@ -305,6 +312,9 @@ def excerpts(raw, parent, row, cutoff, name, question):
     )
     material = [(s, "release") for s in list(dict.fromkeys(selected))[:9]]
     material.extend((table, "table") for table in tables(body, question))
+    material.extend(
+        (table, "statement") for table in statement_sections(body, question)
+    )
     url = base + name
     return [
         Passage(
@@ -426,6 +436,11 @@ def hints(titles, question):
         )
         if len(name) > 2:
             names.append(name)
+    for m in re.finditer(
+        r"\b[A-Z][\w.&-]*(?:\s+[A-Z][\w.&-]*){0,3}\s+(?:Inc|Corp|Corporation|Ltd|plc)\b",
+        question,
+    ):
+        names.append(m[0])
     return tuple(dict.fromkeys([*titles, *names]))
 
 
@@ -502,3 +517,112 @@ def driver_basis(p, literal, quotes):
         if not low - half <= signed(y) <= high + half:
             return None
     return total
+
+
+def statement_sections(body, question):
+    """Keep the scale, exception, period order and intact statement section together."""
+    parsed = Contents(body)
+    wanted = tokens(question)
+    scored = []
+    for context, rows in zip(parsed.contexts, parsed.tables, strict=True):
+        header = re.search(
+            r"(?:consolidated\s+)?statements? of (?:operations|earnings|income|profit or loss)[^|]{0,90}?\(in (?:millions|thousands|billions)[^()]{0,136}\)$",
+            context,
+            re.IGNORECASE,
+        )
+        if not header or not 12 <= len(rows) <= 150:
+            continue
+        if not re.search(
+            r"\b(?:months?|weeks?|quarter)s? ended\b", rows[0], re.IGNORECASE
+        ):
+            continue
+        if len(re.findall(r"\b(?:19|20)\d{2}\b", rows[1])) < 2:
+            continue
+        # Keep the opening profitability bridge through operating income.
+        end = next(
+            (
+                k + 1
+                for k, row in enumerate(rows)
+                if re.match(
+                    r"(?:operating (?:income|profit|loss)|income from operations)\b",
+                    row,
+                    re.IGNORECASE,
+                )
+            ),
+            None,
+        )
+        if end and end <= 22:
+            summary = clean(" | ".join([header[0], *rows[:end]]))
+            if len(summary) <= 1550:
+                scored.append((len(wanted & tokens(summary)), summary))
+        # Only a complete category breakdown through its own printed total.
+        for index, row in enumerate(rows[2:], 2):
+            if not re.search(
+                r"(?:sales|revenue)s? by (?:category|product|region|segment|reportable segment|geograph\w*)",
+                row,
+                re.IGNORECASE,
+            ):
+                continue
+            subtotal = next(
+                (
+                    n + 1
+                    for n in range(index + 1, len(rows))
+                    if re.match(
+                        r"total (?:net )?(?:sales|revenues?)\b", rows[n], re.IGNORECASE
+                    )
+                ),
+                None,
+            )
+            if not subtotal or subtotal - index > 18:
+                continue
+            section = clean(
+                " | ".join([header[0], *rows[:2], "…", *rows[index:subtotal]])
+            )
+            if len(section) <= 1550:
+                scored.append((len(wanted & tokens(section)), section))
+    return [
+        t
+        for score, t in sorted(scored, key=lambda pair: (-pair[0], pair[1]))[:3]
+        if score >= 2
+    ]
+
+
+def statement_basis(p, literal):
+    """Resolve only a monetary cell from the bounded operating statement, excluding share rows."""
+    if p.get("kind") != KIND or " statement " not in p.get("locator", ""):
+        return None
+    pieces = p["text"].split(" | ")
+    if len(pieces) < 5:
+        return None
+    header = re.search(
+        r"\(In (millions|billions|thousands)(?:, except (?:number of shares, which are reflected in (?:millions|thousands), and )?(?:per-share|per share) (?:amounts|data))?\)$",
+        pieces[0],
+        re.IGNORECASE,
+    )
+    columns = len(re.findall(r"\b(?:19|20)\d\d\b", pieces[2]))
+    if (
+        not header
+        or columns < 2
+        or not re.fullmatch(r"\(?\d[\d,]*(?:\.\d+)?\)?", literal)
+    ):
+        return None
+    matched = False
+    for i, piece in enumerate(pieces):
+        if literal not in piece.split():
+            continue
+        cells = re.findall(r"(?:^| )(\(?\d[\d,]*(?:\.\d+)?\)?)(?= |$)", piece)
+        if (
+            i < 3
+            or re.search(
+                r"shares? (?:used|outstanding)|per.share|earnings per|%|million|thousand|billion|units sold|[£€¥]",
+                piece,
+                re.IGNORECASE,
+            )
+            or len(cells) != columns
+            or literal not in cells
+        ):
+            return None
+        matched = True
+    if not matched or not re.search(r"\$ \d", " ".join(pieces[3:])):
+        return None
+    return header[0], header[1]

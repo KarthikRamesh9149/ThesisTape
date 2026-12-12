@@ -280,3 +280,145 @@ class Release(unittest.TestCase):
         )
         self.assertIn("Example Co", hints)
         self.assertIn("Another Corporation", hints)
+
+    def test_operations_exception_and_context(self):
+        from evaluations.financegym_v2 import operand_units
+
+        section = "Statements of income (In millions, except number of shares, which are reflected in thousands, and per-share amounts)"
+        witness = "Widgets $ 1,400 1,300"
+        table = (
+            section
+            + " | Quarter ended | March 2023 March 2022 | "
+            + witness
+            + " | Shares outstanding 120 115 | Earnings per share 1.12 1.05"
+        )
+        p = {
+            "kind": events.KIND,
+            "locator": "SEC statement A",
+            "url": "https://example.org/statement",
+            "text": table,
+        }
+        self.assertEqual(
+            operand_units.input_unit("P1:1,400", {"P1": p}, {}),
+            operand_units.unit("$ million"),
+        )
+        for bad in ["120", "115", "1.12", "1.05", "2023", "1,401"]:
+            with self.assertRaises(ValueError):
+                operand_units.input_unit("P1:" + bad, {"P1": p}, {})
+        for wrong in [
+            table.replace("1,300", "1,300 1,200"),
+            table.replace("1.05", "1,400"),
+            table.replace("millions", "units"),
+        ]:
+            self.assertIsNone(events.statement_basis({**p, "text": wrong}, "1,400"))
+        claim = w.Claim(
+            mode="fact",
+            text="Widgets sold for ${{P1|1,400}} million.",
+            citations=[{"passage": "P1", "quote": witness}],
+        )
+        task = w.Task(QUESTION, DAY)
+        w.compile_claim(claim, task, {"P1": p}, {})
+        for wrong in (
+            "€{{P1|1,400}} million",
+            "£{{P1|1,400}} million",
+            "{{P1|1,400}} thousand",
+            "{{P1|1,400}}%",
+        ):
+            claim.text = "Widgets sold for " + wrong + "."
+            with self.assertRaises(ValueError):
+                w.compile_claim(claim, task, {"P1": p}, {})
+
+    def test_mpc_release_day_is_not_meeting_day(self):
+        from evaluations.financegym_v2 import publisher_search as ps
+
+        query = "Bank of England decision and wage growth"
+        url = ps.calendar_urls(ps.BANK, query, date(2024, 6, 24))[0]
+        hdr = "Monetary Policy Summary and minutes of the Monetary Policy Committee meeting ending on 19 June 2024 20 June 2024"
+        lead = ps.macro_lead(url, "2024-06-20")
+        self.assertIsNone(ps.macro_lead(url + "?edition=late", "2024-06-20"))
+        self.assertIsNone(ps.macro_edition(url, "2024-06-19", lead, hdr))
+        self.assertIsNone(
+            ps.macro_edition(url, "2024-07-30", lead, hdr.replace("20 June", "20 July"))
+        )
+        self.assertEqual(
+            ps.macro_edition(url, "2024-06-20", lead, hdr)["date"], "2024-06-20"
+        )
+        p = Passage(
+            "Minutes",
+            url + "#page=2",
+            url,
+            "Bank of England",
+            "2024-06-20",
+            "publisher_pdf",
+            "p. 2",
+            "Private sector regular pay growth eased slightly.",
+        )
+        self.assertEqual(list(ps.macro_context([p], query, "2024-06-20", {}, 100)), [p])
+        self.assertFalse(list(ps.macro_context([p], query, "2024-06-19", {}, 100)))
+        self.assertFalse(
+            list(ps.macro_context([p], query, "2024-06-20", {"P1": p}, 100))
+        )
+        self.assertFalse(list(ps.macro_context([p], query, "2024-06-20", {}, 5)))
+
+    def test_jobs_report_must_match_its_embargo(self):
+        from evaluations.financegym_v2 import publisher_search as ps
+
+        q = "US employment report and revisions"
+        url = ps.calendar_urls(ps.LABOUR, q, date(2024, 7, 9))[0]
+        lead = ps.macro_lead(url, "2024-07-09")
+        self.assertIsNone(ps.macro_lead(url, "2024-07-04"))
+        hdr = "Embargoed until 8:30 July 5, 2024 THE EMPLOYMENT SITUATION"
+        self.assertEqual(
+            ps.macro_edition(url, "2024-07-05", lead, hdr)["date"], "2024-07-05"
+        )
+        for wrong in [
+            hdr.replace("July 5", "July 4"),
+            hdr.replace("2024", "2025"),
+            hdr.replace("EMPLOYMENT", "PRICE"),
+        ]:
+            self.assertIsNone(ps.macro_edition(url, "2024-07-05", lead, wrong))
+
+    def test_separate_sections_of_one_archived_report(self):
+        from evaluations.financegym_v2 import calculations
+        from evaluations.financegym_v2 import operand_units as u
+        from scripts.verified_arithmetic import Calculation
+
+        header = "(dollars in millions): Three Months Ended March 31, 2024 March 31, 2023 Change Net sales by category: "
+        row = "Equipment $ 7,402 $ 6,112 21 % Subscriptions 5,400 5,100 6 %"
+        f = {
+            "kind": "wayback",
+            "edition": "https://example.org/archive",
+            "locator": "document",
+            "text": header + row,
+        }
+        another = {**f, "text": "Outstanding shares (in thousands) 9,000 10,000"}
+        parts = {"P1": f, "P2": another}
+        op = Calculation(
+            metric="Service gain",
+            unit="USD millions",
+            left="P1:5,400",
+            right="P1:5,100",
+            operator="subtract",
+        )
+        values, errors = calculations.compile_plan(
+            [op], parts, w.Task(QUESTION, DAY).rule
+        )
+        self.assertFalse(errors)
+        self.assertEqual(values["C1"]["value"], "300")
+        self.assertEqual(u.unit(values["C1"]["unit"]), u.Unit("$", 6))
+        self.assertNotIn("USD", values["C1"]["unit"])
+        for bad in ("Shares", "EPS", "Units", "Volumes", "CAD", "€", "AUD"):
+            with self.assertRaises(ValueError):
+                u.input_unit(
+                    "P1:5,400",
+                    {
+                        **parts,
+                        "P1": {**f, "text": f["text"].replace("Subscriptions", bad)},
+                    },
+                    {},
+                )
+        for bad in ("5,400 %", "5,400 shares", "5,400 1,000 5,400", "5,400 million"):
+            self.assertIsNone(
+                u.operating_amount(header + row.replace("5,400", bad), "5,400")
+            )
+        self.assertIsNone(u.operating_amount(header + row, "21"))

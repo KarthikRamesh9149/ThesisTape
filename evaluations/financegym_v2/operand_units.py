@@ -153,13 +153,74 @@ def printed_operands(op, opened):
     return op.model_copy(update=updates) if updates else op
 
 
+def operating_amount(text, number):
+    """Resolve a flattened sales or cost row locally, never across a share exception or a rate column."""
+    if not re.fullmatch(r"\d{1,3}(?:,\d{3})+", number):
+        return None
+    hits = [
+        m
+        for m in NUMBER.finditer(text)
+        if m[0].replace(",", "") == number.replace(",", "")
+    ]
+    if len(hits) != 1 or hits[0][0] != number:
+        return None
+    left, right = text[: hits[0].start()], text[hits[0].end() :]
+    header = re.search(
+        r"\((?:dollars in|in) (millions|billions|thousands)(?:, except (?:number of shares, which are reflected in (?:thousands|millions), and )?per-share amounts)?\):? ((?:three|six|nine|twelve|fifty.two|thirteen|quarter|year)\b.{0,100}?\bended\b.+)$",
+        left,
+        re.IGNORECASE,
+    )
+    if (
+        not header
+        or len(header[2]) > 1700
+        or not re.search(r"(?:sales|revenues?):", header[2], re.IGNORECASE)
+        and not re.search(
+            r"(?:net )?(?:sales|revenue) by [a-z ]{2,38}:", header[2], re.IGNORECASE
+        )
+    ):
+        return None
+    # Stop at the end of this table, including share-based, prose and separately scaled lines.
+    if (
+        not re.search(r"\$ \d", header[2] + number)
+        or len(re.findall(r"\b(?:19|20)\d{2}\b", header[2])) < 2
+        or re.search(
+            r"shares?|per[ -]share|\bEPS\b|(?:\bin |of )"
+            + SCALE
+            + r"|[£€¥]|\b(?:USD|CAD|AUD|CNY|EUR|GBP|units?|volumes?|employees?)\b|[AC]\$|[.]\s",
+            header[2],
+            re.IGNORECASE,
+        )
+        or re.match(
+            r"\s*(?:%|percent|bp|shares?|units?|" + SCALE + r")", right, re.IGNORECASE
+        )
+        or re.match(r"\s*(?:£|€|¥|[AC]\$)", right)
+        or not re.search(r"(?:\d,\d{3} (?:\$ )?$)", left)
+        and not re.match(r" (?:\$ )?\d{1,3},\d{3}\b", right)
+    ):
+        return None
+    return unit("$ " + header[1])
+
+
 def input_unit(spec, passages, computed):
     if spec in computed:
         u = unit(computed[spec]["unit"])
         return Unit(u.kind, u.power if u.power is not None else 0)
     pid, _, num = spec.partition(":")
     passage = passages[pid]
+    if passage.get("kind") == "sec_current_report" and " statement " in passage.get(
+        "locator", ""
+    ):
+        from .issuer_events import statement_basis
+
+        result = statement_basis(passage, num)
+        if not result:
+            raise ValueError("Unresolved financial statement cell, unit or exception")
+        return unit("$ " + result[1])
     text = numeric_text(passage["text"])
+    if passage.get("kind") in {"wayback", "publisher_pdf"}:
+        local_amount = operating_amount(text, num)
+        if local_amount:
+            return local_amount
     seen = set()
     page = page_key(passage)
     headers = {
@@ -288,6 +349,17 @@ def checked(op, passages, opened, computed, rule):
     numbers = [arithmetic.operands(s, opened, computed) for s in specs]
     units = [input_unit(s, passages, computed) for s in specs]
     out = unit(op.unit)
+    # Preserve an explicitly printed generic dollar unit. A requested ISO
+    # expansion is not evidence for that currency. No currency conversion.
+    if (
+        op.operator in {"add", "subtract"}
+        and out.kind == "USD"
+        and all(u.kind == "$" and u.power is not None for u in units)
+    ):
+        generic = re.sub(r"\bUSD\b", "dollars", op.unit, flags=re.IGNORECASE)
+        if unit(generic) == Unit("$", out.power):
+            op = op.model_copy(update={"unit": generic})
+            out = unit(generic)
     out_power = out.power if out.power is not None else 0
     typ = op.operator
     comparable = typ in {

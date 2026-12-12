@@ -1,0 +1,32 @@
+{
+  "design": "Direct development only, no official tasks. Empty public gateway for each attempt. No paid retry or substitution.",
+  "version": "recovery",
+  "per_case": "0.32",
+  "workflow": "eba80cea2acd19776d8a3765c57787cd3ce3c5de24a82005f8535920f8e7de05",
+  "cases": [
+    {
+      "id": "devices",
+      "cutoff": "2024-05-10",
+      "question": "In Apple’s March 2024 quarter, how far did the increase in Services revenue offset the fall in iPhone revenue in dollars? Explain what this meant for group sales and margins. In the next reported quarter, do you expect the year-over-year dollar gain in Services to exceed any iPhone decline? State what would change your view.",
+      "arms": [
+        "adaptive"
+      ]
+    },
+    {
+      "id": "retail",
+      "cutoff": "2024-03-13",
+      "question": "In Target Corporation’s fourth quarter of fiscal 2023, how could profitability recover while comparable sales were weak? Distinguish traffic, ticket and costs. Will first-quarter comparable sales grow or shrink year over year, and what would reverse your view?",
+      "arms": [
+        "team"
+      ]
+    },
+    {
+      "id": "prices",
+      "cutoff": "2024-05-24",
+      "question": "What did Statistics Canada’s April 2024 inflation release imply for the next Bank of Canada rate decision? Reconcile the headline change with shelter and energy prices. Give a base case for the next decision and the strongest reason it might be wrong.",
+      "arms": [
+        "single"
+      ]
+    }
+  ]
+}

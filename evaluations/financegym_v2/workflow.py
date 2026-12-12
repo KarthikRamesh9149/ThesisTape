@@ -150,7 +150,7 @@ Answer each requested future effect under its own obligation, including any the 
 being compared, the most likely change by the requested event, and how the evidence leads there. Trace material
 second-order effects when relevant to the question. Describe a credible countercase and what observation would
 make it more likely. Use an actionable reference only in light of its quoted signal and contrary evidence. A no-change comparator alone supplies no forecast evidence. Weigh contrary evidence and explain any departure.
-Treat forecast notes as hypotheses. A note shared by several obligations still needs evidence for each conclusion. Identify the dated observation that favors the base case over its strongest alternative. If the evidence establishes only a starting level or the size of past changes, explain the assumption behind the directional lean and its uncertainty.
+Check the reversal against the actual base case after writing it. A reason to be more confident in the same direction is not a reversal. For a comparison, say which side exceeds the other in each scenario. Treat forecast notes as hypotheses. A note shared by several obligations still needs evidence for each conclusion. Identify the dated observation that favors the base case over its strongest alternative. If the evidence establishes only a starting level or the size of past changes, explain the assumption behind the directional lean and its uncertainty.
 If evidence is missing, use a precisely scoped condition and answer the rest. Never invent details. """
     + RULES
 )
@@ -681,9 +681,26 @@ def compile_claim(claim, task, passages, calculations):
             structural = bool(
                 PRINTED_ROW.search(table_text) or RATE_SECTION.search(table_text)
             )
+            statement = passages[ident].get(
+                "kind"
+            ) == "sec_current_report" and " statement " in passages[ident].get(
+                "locator", ""
+            )
+            if statement and claimed:
+                from .issuer_events import statement_basis
+
+                cell = statement_basis(passages[ident], literal)
+                if not cell or not claimed <= unit_names("$ " + cell[1]):
+                    raise ValueError(
+                        "Unresolved statement cell or incompatible printed units"
+                    )
+                basis_ref = core.Ref(passage=ident, quote=cell[0])
+                if basis_ref not in paragraph.citations and basis_ref not in table_refs:
+                    table_refs.append(basis_ref)
+                continue
             headers = (
                 []
-                if structural
+                if structural or statement
                 else [
                     unit_names(m[1] or m[2])
                     for ref in claim.citations

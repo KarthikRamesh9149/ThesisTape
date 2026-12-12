@@ -6,6 +6,11 @@ from calendar import monthrange
 from datetime import datetime, timedelta
 from urllib.parse import urlencode, urlsplit
 
+BANK = "www.bankofengland.co.uk"
+BANK_PATH = "/-/media/boe/files/monetary-policy-summary-and-minutes/"
+LABOUR = "www.bls.gov"
+JOBS_PATH = "/news.release/archives/empsit_"
+
 ROUTES = (
     (
         r"\bberkshire(?: hathaway)?\b|\bbrk[. -][ab]\b",
@@ -27,6 +32,12 @@ ROUTES = (
         r"\b(?:bureau of economic analysis|BEA)\b|\b(?:US|U\.S\.|United States|American)\s+(?:real\s+)?(?:GDP|gross domestic product)\b",
         "www.bea.gov",
         "/sites/default/files/",
+    ),
+    (r"\bbank of england\b|\bUK\b.{0,38}\b(?:bank rate|MPC)\b", BANK, BANK_PATH),
+    (
+        r"\b(?:nonfarm payrolls?|bureau of labor statistics)\b|\b(?:US|U\.S\.|United States|American)\b.{0,52}\b(?:employment report|payrolls?|jobs report)\b",
+        LABOUR,
+        JOBS_PATH,
     ),
 )
 EARNINGS = re.compile(
@@ -108,6 +119,27 @@ def calendar_dates(text, end):
 
 def calendar_urls(host, query, end):
     """Bounded searches of public release series, including when search indexes return no links."""
+    if host == BANK:
+        first = end.replace(day=1)
+        return [
+            f"https://{BANK}{BANK_PATH}{month:%Y}/monetary-policy-summary-and-minutes-{month.strftime('%B').lower()}-{month:%Y}.pdf"
+            for month in [first, (first - timedelta(days=1)).replace(day=1)]
+        ]
+    if host == LABOUR:
+        first = end.replace(day=1)
+        leads = []
+        for month in (first, (first - timedelta(days=1)).replace(day=1)):
+            friday = month + timedelta(days=(4 - month.weekday()) % 7)
+            leads.extend(
+                f"https://{LABOUR}{JOBS_PATH}{d:%m%d%Y}.pdf"
+                for d in (
+                    friday,
+                    friday + timedelta(days=7),
+                    friday - timedelta(days=1),
+                )
+                if d <= end and d.month == month.month
+            )
+        return leads
     if host == "www.federalreserve.gov" and re.search(
         r"FOMC|policy rate|funds|rate decision|target range|monetary policy",
         query,
@@ -195,3 +227,133 @@ def substantive(host, query, passages):
         and re.search(r"\d[\d,.]+", p.text)
         for p in passages
     )
+
+
+def macro_lead(url, cutoff):
+    """Identify a publication series. A month in a URL does not supply a release day."""
+    parsed = urlsplit(url)
+    if (
+        parsed.scheme != "https"
+        or parsed.query
+        or parsed.fragment
+        or parsed.hostname != parsed.netloc
+    ):
+        return None
+    try:
+        if parsed.hostname == BANK:
+            match = re.fullmatch(
+                BANK_PATH
+                + r"(20\d\d)/monetary-policy-summary-and-minutes-([a-z]+)-\1\.pdf",
+                parsed.path,
+            )
+            if match:
+                month = datetime.strptime(match[2] + " " + match[1], "%B %Y").date()
+                return month if month.isoformat() <= cutoff else None
+        if parsed.hostname == LABOUR:
+            match = re.fullmatch(re.escape(JOBS_PATH) + r"(\d{8})\.pdf", parsed.path)
+            if match:
+                d = datetime.strptime(match[1], "%m%d%Y").date()
+                return d if d.isoformat() <= cutoff else None
+    except ValueError:
+        return None
+    return None
+
+
+def macro_edition(url, cutoff, lead, header):
+    """Read actual release date, not the earlier MPC meeting or the payroll reference month."""
+    host = urlsplit(url).hostname
+    if host == BANK:
+        owner, zone = "Bank of England", "Europe/London"
+        match = re.fullmatch(
+            r"Monetary Policy Summary and minutes of the Monetary Policy Committee meeting ending on (\d{1,2} [A-Za-z]+ 20\d\d) (\d{1,2} [A-Za-z]+ 20\d\d)",
+            header,
+        )
+        if not match:
+            return None
+        try:
+            meeting, pub = [
+                datetime.strptime(x, "%d %B %Y").date() for x in match.groups()
+            ]
+        except ValueError:
+            return None
+        if not meeting <= pub or pub.replace(day=1) != lead:
+            return None
+    elif host == LABOUR:
+        owner, zone = "Bureau of Labor Statistics", "America/New_York"
+        pub = lead
+        if not (
+            re.search(
+                r"embargoed until.{1,95}\b"
+                + pub.strftime("%B ")
+                + str(pub.day)
+                + ", "
+                + str(pub.year)
+                + r"\b",
+                header[:300],
+                re.IGNORECASE,
+            )
+            and re.search(r"THE EMPLOYMENT SITUATION", header[:850], re.IGNORECASE)
+        ):
+            return None
+    else:
+        return None
+    if pub.isoformat() > cutoff:
+        return None
+    return {
+        "id": url.rsplit("/", 1)[-1],
+        "date": pub.isoformat(),
+        "available": pub.isoformat(),
+        "title": f"{owner} release of {pub}",
+        "url": url,
+        "zone": zone,
+        "publisher": owner,
+    }
+
+
+def macro_context(candidates, question, cutoff, initial, chars):
+    """Select distinct clauses from the latest eligible policy and employment editions."""
+    specs = {
+        BANK: (
+            r"weekly earnings|regular pay|wage growth",
+            r"services (?:CPI )?(?:price )?inflation",
+            r"voted by|voted unanimously",
+        ),
+        LABOUR: (
+            r"months? combined|revised down|revised up",
+            r"total nonfarm payroll employment",
+            r"household survey|unemployment rate",
+            r"employment in (?:government|health care)",
+        ),
+    }
+    seen = list(initial.values())
+    for host, patterns in specs.items():
+        if not any(name == host for name, _ in routes(question)):
+            continue
+        eligible = [
+            p
+            for p in candidates
+            if p.kind == "publisher_pdf"
+            and p.available <= cutoff
+            and urlsplit(p.edition).hostname == host
+            and macro_lead(p.edition, cutoff)
+        ]
+        if not eligible:
+            continue
+        latest = max(p.available for p in eligible)
+        for pattern in patterns:
+
+            def relevant(p, pattern=pattern, latest=latest, host=host):
+                return (
+                    p.available == latest
+                    and urlsplit(p.edition).hostname == host
+                    and re.search(pattern, p.text, re.IGNORECASE)
+                )
+
+            if any(relevant(p) for p in seen):
+                continue
+            for p in eligible:
+                if relevant(p) and len(p.text) <= chars and p not in seen:
+                    seen.append(p)
+                    chars -= len(p.text)
+                    yield p
+                    break
