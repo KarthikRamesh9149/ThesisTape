@@ -354,3 +354,21 @@ class DecisionOrder(unittest.TestCase):
                 [arg.args[1].split("/")[-1] for arg in fetch.call_args_list],
                 ["0.pdf", "3.pdf"],
             )
+
+    def test_archive_does_not_reopen_a_volatile_capture(self):
+        from evaluations.financegym_v2.cma_documents import capture_reader
+
+        url = "https://web.archive.org/web/20211211000500id_/https://www.gov.uk/cma-cases/merger"
+        reads = []
+
+        def http(link, **kw):
+            reads.append([link, kw])
+            return b"ok"
+
+        get = capture_reader(http)
+        self.assertEqual(get(url), get(url, max_bytes=2500000))
+        self.assertEqual(len(reads), 1)
+        get(url, max_bytes=500)
+        get(url.replace("11000500", "11000501"))
+        capture_reader(http)(url)
+        self.assertEqual(len(reads), 4)

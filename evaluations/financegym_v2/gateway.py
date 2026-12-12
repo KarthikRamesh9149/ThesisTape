@@ -177,6 +177,8 @@ class PublicGateway:
     def __init__(self, task, directory, edition_cache, *, http=None):
         self.task, self.directory, self.cache = task, Path(directory), edition_cache
         self.http = http or PublicHttp()
+        if cma_documents.is_case(task.question):
+            self.http = cma_documents.capture_reader(self.http)
         self.publisher_http = http or publisher_bytes
         self.directory_http = http or partial(
             publisher_bytes, accept="application/json"

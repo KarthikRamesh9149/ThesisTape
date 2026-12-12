@@ -2,6 +2,7 @@
 
 import re
 from dataclasses import replace
+from functools import lru_cache
 from html.parser import HTMLParser
 from http.client import HTTPException
 from io import BytesIO
@@ -73,6 +74,26 @@ class Attachments(HTMLParser):
             ):
                 self.links[self.url] = label.split(" (PDF")[0]
             self.url = ""
+
+
+def capture_reader(http):
+    """Reuse the exact snapshot opened for the receipt, scoped to this gateway only."""
+
+    @lru_cache(maxsize=4)
+    def get(url):
+        return http(url, max_bytes=2_500_000)
+
+    def read(url, **options):
+        if not re.fullmatch(
+            r"https://web\.archive\.org/web/\d{14}id_/https://www\.gov\.uk/(?:government/news|cma-cases)/[a-z0-9-]+",
+            url,
+        ):
+            return http(url, **options)
+        if options.get("max_bytes", 2_500_000) < 2_500_000:
+            return http(url, **options)
+        return get(url)
+
+    return read
 
 
 def is_case(question):
