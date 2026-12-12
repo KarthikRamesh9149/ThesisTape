@@ -1,0 +1,208 @@
+{
+  "arithmetic": {
+    "aggregate_sha256": "fcdbc8563cd787c9b57ed13e504db88ee478c69f12ced5f7f2f4a2818bfbb028",
+    "comparison": {
+      "overall": {
+        "interval": [
+          0.0,
+          0.5
+        ],
+        "lower_one_sided": 0.16666666666666666,
+        "mean": 0.3333333333333333,
+        "n": 3,
+        "se": 0.16666666666666666
+      },
+      "post": {
+        "interval": [
+          0.0,
+          0.4166666666666667
+        ],
+        "lower_one_sided": 0.0,
+        "mean": 0.1388888888888889,
+        "n": 3,
+        "se": 0.13888888888888892
+      },
+      "pre": {
+        "interval": [
+          0.0,
+          0.75
+        ],
+        "lower_one_sided": 0.25,
+        "mean": 0.5,
+        "n": 3,
+        "se": 0.25
+      }
+    },
+    "paired": {
+      "interval": [
+        -0.25,
+        0.5
+      ],
+      "lower_one_sided": -0.16666666666666666,
+      "mean": 0.08333333333333331,
+      "n": 3,
+      "se": 0.22047927592204924
+    },
+    "public_undefined_skipped": true,
+    "scope": "Arithmetic fixtures only. No generated grades or hidden criteria."
+  },
+  "development": {
+    "calls": 2,
+    "outstanding_usd": "0",
+    "remaining_incremental_usd": "4.9954943",
+    "remaining_prior_ceiling_usd": "0.009110400",
+    "settled_estimate_usd": "0.0045057",
+    "status": "closed"
+  },
+  "filing_selection": {
+    "baseline": "25e808f329ba2e0c5de01d8e147acf7627f8d9669cf25ec4f177da713a19ea76",
+    "candidate": "2b62df0fee89f37b91c013faad92b542b8aed6283d3e37883152e667be964f22",
+    "checked_margin": "2.8",
+    "current": {
+      "cases": 150,
+      "companies": 32,
+      "paired_change_interval_by_issuer": [
+        0.339,
+        0.541
+      ],
+      "previous": {
+        "all": 61,
+        "all_text_witnesses": 40,
+        "any": 77,
+        "chars": 2455811,
+        "full_page_text_ceiling": 58,
+        "initial_pages": 69,
+        "pages": 82
+      },
+      "references": 187,
+      "revised": {
+        "all": 126,
+        "all_text_witnesses": 101,
+        "any": 131,
+        "chars": 2722902,
+        "full_page_text_ceiling": 117,
+        "initial_pages": 147,
+        "pages": 157
+      }
+    },
+    "entry": "27426de9832de244050850b2e7c4ea35efe04572859a70badb62abb77d3b3731",
+    "groups": {
+      "new_companies": {
+        "cases": 22,
+        "companies": 8,
+        "paired_change_interval_by_issuer": [
+          0.643,
+          0.917
+        ],
+        "previous": {
+          "all": 5,
+          "all_text_witnesses": 2,
+          "any": 8,
+          "chars": 377898,
+          "full_page_text_ceiling": 5,
+          "initial_pages": 7,
+          "pages": 9
+        },
+        "references": 29,
+        "revised": {
+          "all": 22,
+          "all_text_witnesses": 20,
+          "any": 22,
+          "chars": 425945,
+          "full_page_text_ceiling": 22,
+          "initial_pages": 27,
+          "pages": 29
+        }
+      },
+      "other_questions_same_companies": {
+        "cases": 104,
+        "companies": 24,
+        "paired_change_interval_by_issuer": [
+          0.246,
+          0.456
+        ],
+        "previous": {
+          "all": 45,
+          "all_text_witnesses": 34,
+          "any": 57,
+          "chars": 1685740,
+          "full_page_text_ceiling": 42,
+          "initial_pages": 51,
+          "pages": 59
+        },
+        "references": 130,
+        "revised": {
+          "all": 80,
+          "all_text_witnesses": 62,
+          "any": 85,
+          "chars": 1855171,
+          "full_page_text_ceiling": 73,
+          "initial_pages": 97,
+          "pages": 100
+        }
+      },
+      "prior_24": {
+        "cases": 24,
+        "companies": 24,
+        "paired_change_interval_by_issuer": [
+          0.333,
+          0.75
+        ],
+        "previous": {
+          "all": 11,
+          "all_text_witnesses": 4,
+          "any": 12,
+          "chars": 392173,
+          "full_page_text_ceiling": 11,
+          "initial_pages": 11,
+          "pages": 14
+        },
+        "references": 28,
+        "revised": {
+          "all": 24,
+          "all_text_witnesses": 19,
+          "any": 24,
+          "chars": 441786,
+          "full_page_text_ceiling": 22,
+          "initial_pages": 23,
+          "pages": 28
+        }
+      }
+    },
+    "prior": {
+      "all": 125,
+      "all_text_witnesses": 100,
+      "any": 130,
+      "chars": 2722913,
+      "full_page_text_ceiling": 116,
+      "initial_pages": 147,
+      "pages": 156
+    }
+  },
+  "planner_replay": {
+    "gpt-6-luna": {
+      "original": {
+        "affected_obligations": 1,
+        "jobs": 2,
+        "queries_with_unprompted_amount_or_year": 1
+      },
+      "replayed": {
+        "affected_obligations": 0,
+        "jobs": 2,
+        "queries_with_unprompted_amount_or_year": 0
+      }
+    },
+    "gpt-6.2-sol": {
+      "original": {
+        "affected_obligations": 2,
+        "jobs": 2,
+        "queries_with_unprompted_amount_or_year": 2
+      },
+      "replayed": {
+        "affected_obligations": 0,
+        "jobs": 2,
+        "queries_with_unprompted_amount_or_year": 0
+      }
+    }
+  }
+}

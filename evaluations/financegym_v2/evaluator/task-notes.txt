@@ -1,0 +1,400 @@
+1 EU airlines Air France-KLM/SAS/TAP|control timeline;strategic capacity;TAP funding
+2 US/JP FX DTCC/Fed|strike clustering;rate expectations;spot and volatility
+3 US chips AMD/OpenAI/Nvidia|design partnership;data centre growth;competitive substitution
+4 US macro Conference Board|expectations divergence;leading index;recession exposure
+5 US logistics ILA/USMX|contract constraints;operator margins;automation capex
+6 JP/NA electronics Panasonic|expansion versus cuts;capital priorities;profitability
+7 US software Palantir/Karp|sale context;growth evidence;contract exposure
+8 IN telecom Jio/Reliance|IPO terms;valuation;capital mix
+9 US/CN AI DeepSeek/OpenAI|cost disruption;incumbent premium;spending durability
+10 AU rates RBA/Bullock|easing path;terminal rate;inflation timing
+11 US metals auto/aerospace|tariff exemptions;input costs;margin transmission
+12 US agriculture CFTC/corn|position reversal;fundamentals;volatility
+13 KR telecom SK Telecom|licence setback;AI investment returns;5G offset
+14 JP/US AI SoftBank/Vision Fund|project commitments;capital intensity;risk comparison
+15 US waste Clean Harbors|segment split;broker and insider signals;valuation
+16 IN rates RBI|policy sequence;growth versus inflation;bond yields
+17 HU energy Hungary/Druzhba|energy dependence;fiscal controls;sovereign risk
+18 US chips Intel/Altera/Silver Lake/Nvidia|liquidity;competitive gap;capital sufficiency
+19 CA/US FX Fed/BoC|timing divergence;rate parity;trade finance
+20 JP/US AI SoftBank/OpenAI/Arm/T-Mobile|funding needs;legacy asset tradeoffs
+21 US chips Lattice Semiconductor|positioning versus sales;leadership;segment contraction
+22 US funds SOXL/Nvidia/Broadcom/AMD|unit flows;leveraged performance;volatility
+23 US property AvalonBay|institutional lag;downgrades and selling;valuation
+24 PA mining Panama/Cobre Panama|restart conditions;canal concessions;fiscal and credit effects
+25 FR sovereign France/Bayrou/Fitch|confidence vote;consolidation;rating risk
+26 UK/US FX Fed/GBP-USD|support break;rate and volatility drivers;recovery durability
+27 CH/US pharma Roche/Genentech|portfolio shift;biosimilar assumptions;revenue
+28 SA energy Aramco|gas investment;crude sensitivity;fiscal transfer capacity
+29 global oil IEA/non-OPEC+|balance revisions;profitability;capex
+30 US/CN biotech Legend Biotech|fund exits;clinical data;pipeline valuation
+31 US crypto Bitcoin/Nasdaq|policy and ETF flows;correlation;portfolio role
+32 EU/JP pharma Eisai|access by market;forecast cut;sales offset
+33 UK food Tate & Lyle/CP Kelco|integration benefits;structural decline;target credibility
+34 BE biotech Galapagos/Gilead|leadership;split execution;partnership value
+35 DE/US autos Mercedes-Benz|EV exposure;tariffs;localisation and savings
+36 DK/US utilities Ørsted|project withdrawals;rights dilution;offshore execution
+37 US biotech Insmed/Lewis|disposal motive;regulatory catalyst;signal strength
+38 US banking Capital One/Discover|buyer activity;network economics;approval risks
+39 CA oil Cenovus/MEG|bid and ownership;meeting timing;completion pressure
+40 UK fintech FCA/Klarna|compliance costs;operating viability;valuation recovery
+41 US funds XBI/Altimmune/Summit|holder changes;pipeline exposure;valuation sentiment
+42 US funds FLOT|reported positions;floating carry;bill comparison
+43 US autos Rivian|gross margin quality;options positioning;net profitability
+44 US biotech Vaxcyte|infant readout;programme comparison;resource allocation
+45 US/CH biotech Novartis/Regulus/Sanofi|payment structure;lost partnership;clinical milestones
+46 US funds XLU/Constellation/AES|weight drift;relative performance;recovery attribution
+47 NA retail Savers Value Village/Ares|float and insiders;leverage;valuation and liquidity
+48 KZ oil Kazakhstan/OPEC+/Chevron/Eni|quota tension;fiscal exposure;partner risk
+49 ML mining Barrick/Resolute|settlement comparison;valuation discount;operating rights
+50 US travel Carnival|margin and investment;institutional expectations;net payout
+51 US/CN energy China/Iran/US|retaliation;trade diversion;target feasibility
+52 US food Kraft Heinz/Celsius|relative performance;growth versus defence
+53 US luxury Tapestry/Capri/Michael Kors|failed sale;standalone strategy;revenue stabilisation
+54 UK/BW mining Anglo American/De Beers/Debswana|portfolio change;JV terms;separation value
+55 US retail Albertsons/Sprouts|leadership;competitive strategy;peer margins
+56 US crypto JPMorgan/Bitcoin ETFs/SoSoValue|collateral policy;credibility;net flow variation
+57 US/CH biotech MoonLake/Hercules/Merck|financing versus interest;clinical risk;holder sentiment
+58 US/CA mining Lithium Americas/DOE/Orion|financing conditions;delay exposure;valuation
+59 US fintech PayPal/Venmo/JetBlue|merchant adoption;service economics;revenue target
+60 US solar Nextracker|insider trades;broker disagreement;holder demand and valuation
+61 BR banking Itaú Unibanco|earnings and digital investment;short interest;fund exits
+62 MY telecom CelcomDigi/Maxis/U Mobile/YTL|network split;infrastructure returns;leverage
+63 UK retail Tesco/Barclays|sale and efficiency;competition;capital returns
+64 CN autos NIO/BYD/XPeng|brand mix;distribution model;margins and share
+65 US airlines Southwest/Elliott|activist concerns;seating and routes;operational resilience
+66 CA/CL mining Teck/JPMorgan/RBC|earnings and project costs;broker revisions;copper valuation
+67 CA macro Statistics Canada|GDP and permits;demand versus Q4;retail and labour
+68 CN/US retail PDD/Temu|import rules;international growth;consolidated margins
+69 US autos Autoliv/BorgWarner/Dana/Tesla/Rivian|analyst revisions;suppliers versus EV makers
+70 CN media TME/Krane/JPMorgan|position divergence;revenue and ratings;portfolio view
+71 US autos Copart|cash and returns;fund sales;insider timing
+72 US property Toll Brothers|ownership divergence;inventory mix;margin and valuation
+73 US oil ConocoPhillips/Marathon|integration output;model versus broker values
+74 TH/MY energy PTTEP/Jadestone|portfolio changes;Erawan recovery;production bridge
+75 CN hotels H World|segment divergence;franchise mix;margin durability
+76 CA/global travel Viking/CPPIB/Hagen|secondary sales versus dilution;control and float;market liquidity
+77 US crypto MicroStrategy|funding plan;Bitcoin KPI basis;asset premium
+78 BR fintech StoneCo/PagSeguro/DLocal|holder inflows;peer PEG comparison;valuation persistence
+79 US utilities Exelon/XLU|ownership shift;broker actions;rerating versus momentum
+80 US hardware Zebra Technologies|earnings surprise;debt risk;segment slowdown and targets
+81 US macro BEA|imports and consumption;growth forecasts;rate expectations
+82 US retail Target/Walmart/Sprouts/BofA|target revisions;relative retail outlook
+83 CN/US biotech Ascentage Pharma|IPO and placement;commercial scale;pipeline funding
+84 US software Microsoft|Azure growth;option trade interpretation;valuation versus infrastructure costs
+85 MX/US macro INEGI/Mexico|growth baseline;tariff timing;corn and crude trade
+86 BR energy TechnipFMC/Petrobras|order conversion;subsea margins;EBITDA versus estimates
+87 US/EU aerospace RTX/Raytheon|segment baseline;contract timing;revenue and profitability
+88 DE autos Mercedes-Benz|discount and yield;inventory;EV supply dependence
+89 BR utilities SABESP/ARSESP|leadership and inflows;regulatory decision;valuation versus momentum
+90 UK/FR services Rentokil/HIG|divestiture mix;holder changes;earnings multiple
+91 US biotech Apogee Therapeutics|institutional divergence;insider motives;trial catalyst
+92 US gaming Caesars Entertainment|digital versus Las Vegas;holder timing;earnings miss
+93 US funds VRP|position concentration;rate exposure;bank credit
+94 US/DK pharma Eli Lilly/Novo Nordisk|trial versus expectations;competition;sales hurdle
+95 US healthcare Encompass Health|expansion economics;earnings premium;holder exits
+96 FR/global energy TotalEnergies|portfolio rotation;low carbon spend;cash return cover
+97 EU/US aerospace Airbus/Spirit AeroSystems|credit and asset transfer;integration;production ramp
+98 US exchanges Cboe|segment growth;broker and insider signals;valuation durability
+99 US/EU FX Fed/ECB|rate paths;currency stability;bond premia
+100 US distribution POOL/Berkshire/Wellington|holder divergence;insider trades;short exposure
+101 US pharma Eli Lilly/Hims & Hers|supply and compounding;indications;franchise value
+102 US crypto MARA/MicroStrategy/Riot|funding structure;mining versus treasury;relative risk
+103 US rates Fed/FOMC|meeting repricing;macro signals;terminal rate
+104 IT aerospace Leonardo|short interest;rating divergence;operating drivers
+105 US/AE chips Cerebras/G42|customer concentration;security and export approvals;IPO timing
+106 US insurance Lincoln National/Bain|investment terms;capital adequacy;yield and credit risk
+107 CH/US apparel On Holding/Nike|share gains;EPS bridge;brand risk
+108 US pharma United Therapeutics/Liquidia|sale chronology;legal timeline;competitive effect
+109 global pharma Eisai/Biogen/Eli Lilly|market access differences;competitive entry;peak sales and rollout
+110 NO/BR shipping DOF/Petrobras/Fredriksen|charter backlog;credit versus peers;concentration mitigation
+111 US banking Senate Banking Committee/Fed|legislative status;bank incentives;inflation and policy
+112 US retail Dollar Tree/Family Dollar|disposal economics;operating margins;capital deployment
+113 US healthcare DaVita/Berkshire|sector returns;stake reduction;value versus concentration
+114 global shipping Xeneta|lane rate changes;index contracts;revenue stability
+115 US pharma Eli Lilly/Imbruvica|trial comparison;CLL market position;oncology value
+116 US equities S&P 500|valuation expansion;market breadth;target and support risks
+117 RU energy Novatek/Arctic LNG 2|shipping availability;seasonality;cash consequences
+118 US automation Symbotic|insiders versus institutions;broker revisions;premium durability
+119 US healthcare Molina/CBO|enrolment pressure;cost trend;revenue and margins
+120 US apparel Gap/Old Navy/Athleta/Abercrombie/Urban Outfitters|downgrades and trades;brand recovery;peer comparison
+121 West-Africa energy Golar LNG/Gimi|refinancing terms;commissioning;liquidity and leverage
+122 CH/US rates SNB|tariff exposure;currency pressure;negative rate risk
+123 US software AppLovin/Tesla/Nasdaq|return measurement;market sensitivity;fundamental divergence
+124 JP rates BoJ/Tamura/Ueda|targets versus conditional policy;normalisation path
+125 US/global hardware Apple/Counterpoint|sell-through versus shipments;tariff pricing;revenue and margins
+126 US/CN agriculture cmdtyView/China|cash price response;commitments versus delivered demand
+127 CH rates SNB/Schlegel|franc and inflation;pension constraints;negative rate triggers
+128 US AI Nvidia/CoreWeave|ownership and IPO;backlog conversion;infrastructure risk
+129 US/global packaging Amcor/Berry|debt replacement;combined leverage;competitive position
+130 US/CN agriculture US soybeans/China|commitment reversal;cash price;export volumes
+131 BR funds EWZ/SPY|flow timing;equity fundamentals;currency contribution
+132 US/IN/RU energy India/Russia|tariff conditions;import substitution;commodity flows
+133 US healthcare Centene/Harris Associates|stake maths;insider timing;margin risk versus portfolio motives
+134 UK/NO energy SLB/ChampionX|vertical synergies;review status;remedies versus termination
+135 US biotech Biohaven/Childs|director purchases;trial record;decision risk
+136 FR/NA rail Alstom|equity proceeds;deleveraging;backlog execution
+137 UK retail Marks and Spencer|sales disruption;turnaround;index standing
+138 US biotech Agios/Jefferies/Commodore|filing stage;holder and insider timing;risk-adjusted value
+139 global medtech Omnipod/Abbott/Dexcom|market expansion;analyst targets;holder exits
+140 UK tobacco British American Tobacco|profit bridge;inflows and ratings;product transition
+141 US media IAC/Corvex/Southeastern|loss drivers;accumulation;broker revisions
+142 CN logistics ZTO|quarterly performance;volume guidance;freight weakness versus targets
+143 EU/global crypto Tether/Ripple|delisting scope;liquidity;settlement competition
+144 global infrastructure GE Vernova/Comfort Systems/IEA/IDC|power versus cooling;order conversion;relative positioning
+145 US retail Target/Best Buy/Walmart/Costco|EPS revisions;discretionary versus staples;consumer split
+146 US hardware HPE/Juniper/Nvidia/Dell/SMCI|transaction status;AI mix;multiples and peer standing
+147 global aerospace StandardAero/GIC|capacity expansion;debt and stake sales;long-run valuation
+148 US software Dropbox|executive sale context;AI transition;earnings quality
+149 global services Accenture/umlaut/Arca/S&P Global|acquisitions and training;growth attribution;institutional demand
+150 US materials RPM International/Star Brands/Ready Seal|consumer mix;valuation changes;insider and holder sentiment
+151 UK property Unite/Empiric/Rothesay|recycling and refinancing;acquisition capacity;project funding
+152 US property BXP/Boston Partners|leasing fundamentals;institutional buying;target cuts
+153 CN/global autos BYD/Tesla|delivery and revenue basis;overseas production;storage diversification
+154 US funds VCLT|holder shifts;duration and credit appetite
+155 US chips Monolithic Power/Nvidia|insider and holder changes;conditional share loss;valuation impact
+156 IE/US aerospace AerCap|institutional positions;tariff exposure;broker valuations
+157 US oil Marathon Petroleum/Wellington|buyer seller mix;broker divergence;valuation
+158 US utilities Edison International|fundamentals versus sales;wildfire liabilities;performance outlook
+159 MX property VTMX|ownership rotation;technicals versus value;nearshoring
+160 DE/US chemicals BASF/Dow/Eastman|project economics;margin recovery;relative value
+161 US finance PGIM/Prudential/Affirm/SoFi|platform consolidation;AUM flows;fee profitability
+162 UK autos Aston Martin|recalls and workforce;investment needs;loss funding
+163 KR electronics LG Electronics/Bear Robotics/Microsoft|business mix;partnership contribution;growth and value
+164 US medtech PACB/SoftBank/Millennium|funding shock;institutional versus insider trades;consensus strength
+165 UK/global pharma AstraZeneca|regional mix;pricing risk;EPS bridge
+166 US autos Cruise/GM/Waymo/Tesla|restart status;budget pressure;commercialisation versus peers
+167 US/EU solar Enphase|demand by market;purchase timing;target revisions
+168 US retail Tractor Supply/Vanguard/Wellington|institutional versus insider positions;earnings and targets
+169 US property Howard Hughes/Ackman/Israel|control and roles;capital deployment;valuation versus targets
+170 US biotech Janux/Avalon/RA Capital|conflicting trades;pipeline prospects;takeover optionality
+171 global funds OIH/Citadel/JPMorgan|valuation versus technicals;investor group divergence
+172 IT/US autos Tesla/Italy|sales baseline;trade negotiations;regulatory and demand risk
+173 NZ rates RBNZ/Hawkesby|policy signals;trade sensitivity;terminal rate comparison
+174 US mining Lithium Americas/Thacker Pass|loan and equity terms;dilution;partner risk
+175 FR sovereign INSEE/Fitch|macro trajectory;fiscal tests;downgrade risk
+176 US medtech Dexcom/Abbott/Baird|approval risks;competitive share;valuation versus target
+177 UK aerospace BAE Systems|order visibility;book premium;growth multiple
+178 CA/CD mining Ivanhoe Mines/QIA|placement terms;throughput;target cuts
+179 BR/CA aerospace Embraer/Porter|commercial versus executive deliveries;guidance;segment profitability
+180 US retail Albertsons/Sprouts/C&S|leadership record;operations;inflation and peer positioning
+181 US software Palantir|adoption evidence;options sentiment;earnings revisions and alternatives
+182 US crypto Circle/Arc|launch and law status;payments adoption;relative advantage
+183 US/IE pharma Alkermes/Avadel|deal economics;pipeline overlap;patient coverage
+184 US mining Newmont/S&P 500|portfolio changes;relative performance;gold price confounding
+185 UK macro UK Treasury/Capital Economics|budget assumptions;business investment;hiring
+186 US media Nexstar/Tegna/FCC|ownership rules;political risk;timeline and deal value
+187 JP autos Nissan/Honda|standalone plan;loss reduction;solvency and value
+188 US banking Wells Fargo|consent order status;growth spending;peer position
+189 US medtech Globus Medical/Nevro|margin dilution;synergies;integration risk
+190 US automation Emerson/AspenTech|remaining stake;segment growth;margin mix
+191 US restaurants Shake Shack/PENN/Wendy’s/Brinker|licensing economics;operating margins;peer valuation
+192 US rail Association of American Railroads|weekly versus cumulative volume;growth persistence;valuation
+193 CA/US agriculture Nutrien/Arrowstreet|fund position;tariff exposure versus potash demand
+194 NA equities S&P 500|policy timeline;RSI reliability;recovery downside
+195 US media Disney/ESPN/NFL|ownership economics;asset transfer;fantasy integration
+196 US property NNN REIT|distribution cover;executive sales;target cuts
+197 US food FTC/PepsiCo/Walmart|case status;enforcement shift;settlement and valuation
+198 US finance Freddie Mac/Pershing Square|conservatorship scenario;offering dilution;position value
+199 US software Varonis|target spread;institutional demand;subscription and AI transition
+200 US pharma Pfizer/Metsera|pipeline rationale;execution risk;price justification
+201 US commodities CPM Group/Fed|identify underlying;policy and positioning;target conditions
+202 EU aerospace Airbus/EASA|guidance revision;capacity restart;compliance versus ramp
+203 US machinery Caterpillar|option interpretation;order quality;demand resilience
+204 US retail FTC/Amazon|separate proceedings;policy continuity;retail and valuation risk
+205 US rates Fed/Powell/Hassett|succession assumption;rate expectations;independence
+206 CA hardware Celestica/Mionis|sale chronology;segment growth;customer concentration
+207 US funds XLK/Microsoft/Nvidia|factor definitions;stability;relative risk-adjusted returns
+208 US/CN macro Michigan sentiment/China PMI|index comparability;consumption versus production;global risk
+209 US retail Nordstrom/JWN|family proposal;Rack economics;buyout feasibility
+210 unspecified biotech PTC Therapeutics/ImmunityBio|regulatory jurisdiction;trial overhead;financing
+211 US/CH pharma Novartis/Regulus|milestone economics;clinical risk;renal franchise
+212 US/SA energy Nabors/Parker/SANAD/Aramco|debt burden;deal and JV cash generation;peer returns
+213 DK/US biotech Novo Nordisk/Metsera|clinical comparability;buy versus build;strategic value
+214 US telecom Viasat/Inmarsat|integration;year-on-year loss bridge;profitability
+215 US luxury Capri/Versace/Michael Kors|sale timing;brand turnaround;group margins
+216 US sovereign Fitch/US|forecast revisions;tariff sensitivity;rating versus outlook
+217 DE/CN autos Volkswagen|China sales and share;German savings;margin offset
+218 IE healthcare ICON|earnings versus price;AI contribution;holder rotation
+219 US allocation Gold/Bitcoin/Fed|inflation and fiscal regime;hedging properties;portfolio tradeoff
+220 US oil EIA/WTI|inventory surprise;price discovery;predictive consistency
+221 US funds PLTU/Palantir/Citron|target assumption;daily leverage path;liquidation exposure
+222 US finance MSCI/Intapp/Moody’s|relative returns;ownership divergence;private assets strategy
+223 US medtech Globus Medical/NuVasive|operating leverage;debt status;synergies and EPS
+224 US biotech Apellis|commercial base;trial costs;capital runway and profitability
+225 US/CN chips AMD|export status;revenue conversion;data centre margins
+226 US crypto MicroStrategy/STRK|financing cost;option sentiment;solvency exposure
+227 NO/EU energy Aker Solutions/Vår Energi/BalWin|contract mix;margin stability;competitive position
+228 US/global equities Consumer Discretionary/Take-Two/Sony/Carnival|earnings versus returns;constituent dispersion
+229 US services ADP|labour series versus issuer earnings;valuation;holders and analysts
+230 US AI SMCI/GEV/RGTI|ROA and cash flow;company differences;sentiment gap
+231 US electronics Axon/Isner|segment and annual growth;insider sale timing;cycle durability
+232 US pharma PTC Therapeutics/Cantor|target revision;resubmission risk;valuation
+233 US property MBA/Fed|labour and prices;buyer demand;MBS recovery risk
+234 IT/NO energy Saipem/Aker BP|extension versus charter;capital commitments;operating leverage
+235 US airlines FAA/United Airlines|capacity constraints;unit revenue;retirement schedule
+236 DK biotech Genmab|trial stage and filing;regulatory prospects;commercial outlook
+237 US electronics Goldman Sachs/Tesla/Jabil/Belden/Flex|delivery and valuation revisions;sector readthrough
+238 US property US housing/Yun/Lautz|affordability;regional volumes;price outlook
+239 IT/UK energy Eni/Plenitude/Ithaca|asset proceeds;LNG expansion;production targets
+240 US/EU FX Fed/USD/EUR|policy and independence;reserve alternatives;recovery durability
+241 DK medtech Coloplast/Kerecis|leadership and guidance;recalls versus growth;margin stability
+242 CH/US rates Parmelin/SNB|trade mission;export growth;policy response
+243 US software HashiCorp/IBM|deal stage;holder and insider shifts;price and completion
+244 US finance Blue Owl/IPI|platform economics;earnings multiple;target revisions
+245 US funds KBE/Renasant/Trustmark|RSI and positioning;constituent fundamentals;valuation
+246 US medtech Globus Medical/NuVasive|market position;financial performance;synergy execution
+247 BR funds EWZ/SPY|flow drivers;performance decomposition;causal limits
+248 US funds IVW/Nvidia|institutional rotation;weight and multiple;momentum risk
+249 US energy Kinder Morgan|relative performance;capacity versus revenue target;revision risk
+250 US machinery Generac/Jagdfeld|executive sale;relative valuation;growth durability
+251 US/CN equities S&P 500/Nasdaq/Nvidia/Microsoft|correction timeline;AI repricing;trade policy effects
+252 US electronics TE Connectivity|insiders versus funds;broker views;segment outlook
+253 US rates Fed/Hammack|guidance reversal;restriction duration;terminal rate
+254 US healthcare Arkansas/CVS|law scope;pharmacy exposure;other states
+255 US finance TransUnion/Monevo/CFPB|rule status;revenue offset;offers strategy
+256 US/CN biotech BeiGene/Wang|insider disposals;approval economics;valuation peak
+257 IN pharma Dr Reddy’s/Mayne|integration evidence;margin offset;broker disagreement
+258 DK/CN medtech Coloplast|leadership and units;recall drag;growth versus margin
+259 US crypto MicroStrategy|convertible terms;premium to holdings;credit sensitivity
+260 US AI Coatue/SMCI/Nvidia/AMD/Broadcom/CoreWeave|exit timing;portfolio weights;value chain rotation
+261 US funds QQQ/Nasdaq 100|industry concentration;volatility;tracking error
+262 UK banking Nationwide/Virgin Money/FICO|credit integration;housing exposure;relative position
+263 US software SolarWinds/Wellington/Alpinvest|takeout versus targets;executive sales;holder rotation
+264 DE/US pharma Bayer/Monsanto|generic exposure;free cash flow;liability cover
+265 UK/US aerospace Rolls-Royce|investment commitments;profit guidance;distribution capacity
+266 US biotech Exelixis/Morgan Stanley|trial timing;broker revisions;franchise dependency
+267 US travel Oxford Economics/Tourism Economics|tariff and labour assumptions;travel growth reconciliation
+268 US crypto MicroStrategy/STRF|preferred economics;capital cost;holder risk
+269 AU rates RBA/Bullock|meeting expectations;pace versus direction;rate path
+270 UK fintech FCA/Klarna|regulatory timeline;bank economics;profitability and valuation
+271 US software ServiceNow|strategy credibility;option interpretation;earnings risks
+272 US biotech Roivant/Ramaswamy|trade chronology;clinical catalyst;sentiment and value
+273 US media Netflix/Warner Bros Discovery|deal speculation;content costs;capital allocation
+274 US/CH biotech CRISPR Therapeutics/Vertex|profit split;rollout and losses;break-even conditions
+275 US utilities Fed/NRG/Entergy/VPU|output versus data centre load;growth;relative premium
+276 US pharma AbbVie|guidance and trials;launch timing;erosion offset
+277 US media Disney/ESPN|pricing and distribution;sports margins;subscriber substitution
+278 CN/US agriculture NBS/China/US|macro demand;procurement substitution;futures risk
+279 US media Comcast/NBCUniversal/Warner Bros Discovery|deal assumption;streaming and studios;spinoff capacity
+280 US biotech Biohaven/Childs|trade dates;resubmission history;commercial prospects
+281 US/JP pharma FDA/AstraZeneca/Daiichi Sankyo|trial and review stages;standard of care;revenue
+282 CA rates BoC|pause and inflation;currency impact;policy expectations
+283 FR/global cosmetics L’Oréal/Nvidia/Oddity/indē wild|AI adoption;relative share;valuation
+284 US retail Chewy/Singh/Mehta|executive incentives;transaction context;customer metrics
+285 US services Booz Allen/Goldman Sachs|earnings timeline;downgrade rationale;target and market reaction
+286 US funds VGHCX/Sykes/Apellis/Eli Lilly/Qiagen|holdings rotation;sector weights;portfolio risk
+287 US healthcare Kenvue/Tylenol|projected sales;brand concentration;regulatory valuation scenario
+288 US property SL Green Realty|revenue hurdle;early shortfall;market concentration
+289 ML mining Barrick/B2Gold|dispute terms;production guidance;relative discount
+290 JP gaming Nintendo/Goldman Sachs|earnings base;launch momentum;revenue and target feasibility
+291 PA mining Panama/First Quantum|fiscal and geopolitical motives;restart bargaining
+292 US funds VTWO/Sprouts/Insmed|institutional stakes;holdings exposures;small versus large cap
+293 US oil EIA/WTI|forecast vintages;inventory volatility;portfolio risk
+294 US healthcare Brookdale/Diversified Healthcare/Welltower|acquisition economics;institutional stakes;peer multiples
+295 US equities Nasdaq/Nvidia/Apple|drawdown timing;tariff attribution;constituent effects
+296 CD mining DR Congo/KoBold/Lobito|investment and conflict;mineral pricing;supply security
+297 US hardware Apple|pledge versus spend;gross margin;launch and sourcing risk
+298 US FX DXY|level chronology;geopolitical and trade shocks;technical range
+299 US/JP FX Scotiabank/USD-JPY|consolidation range;break conditions;fundamental drivers
+300 global crypto Metaplanet/JPMorgan/Bitcoin|treasury adoption;lending and liquidity;gold comparison
+301 US medtech Medtronic/Martha|distributor timing;segment portfolio;organic growth
+302 US property Prologis/Moody’s|rating basis;holder and broker divergence;peer valuation
+303 NL biotech Merus/Needham|trial and share response;competitive evidence;target versus milestones
+304 US biotech Cytokinetics/Barclays|clinical versus regulatory status;target revision;commercial outlook
+305 US pharma Jazz/Cozadd|sale pattern;product durability;competitive position
+306 CA airlines Air Canada/CUPE|strike scenario;margin transmission;growth capacity
+307 AU/MZ mining South32/Mozal|operating loss;EPS revisions;rating divergence
+308 US biotech Intellia|trial durability;stage risk;competitive valuation
+309 US chips US Commerce Department/CHIPS recipients|policy status;operational exposure;capex plans
+310 US rail AAR/Class I railroads|weekly noise versus trend;macro signal;profitability
+311 US macro ISM/S&P Global/Fed|survey divergence;resilience;policy implications
+312 JP/US FX Fed/BoJ|rate differential;volatility;carry unwinding
+313 global insurance Aon/NFP|capital mix;operating efficiency;synergies versus debt costs
+314 UK/global food Unilever/Greenfield|governance claims;buyback scenario;spinoff value and execution
+315 US finance CFPB/Fed|leadership and funding;enforcement capacity;institution risk
+316 US funds BITO|institutional positions;futures structure;options versus demand
+317 US allocation S&P 500/Gold/Nvidia|coincident peaks;correlation regime;concentration attribution
+318 US/global services Tetra Tech/USACE|growth durability;contract conversion;regional concentration
+319 CA/UK mining Anglo American/Teck|divestments and payout;insider activity;negative multiple versus targets
+320 UK banking NatWest|privatisation status;digital efficiency;valuation bridge
+321 US machinery Snap-on/Pagliari|insider timing;margin versus sales;segment mix
+322 US autos Lear|workforce and automation;segment sales;margin path
+323 US allocation Berkshire/Invesco/Bridgewater|positions versus narratives;structural peak versus rotation
+324 IN equities Sensex|foreign flows;oil and geopolitics;valuation stability
+325 US distribution Beacon/QXO/Goldman Sachs|defensive terms;financing and clearance;settlement scenarios
+326 ES/LatAm airlines Iberia/Airbus/IAG|fleet utilisation;market share;long-haul profit
+327 US fintech Webull/Robinhood/BlackRock/Kalshi|listing and product status;deposit growth;share capture
+328 US medtech Morgan Stanley/10x Genomics/Illumina/Hologic/Natera|revision timing;end markets;valuation divergence
+329 West-Africa energy Golar LNG/Gimi|commissioning;leaseback cash flows;EBITDA and deleveraging
+330 CA/US apparel Lululemon/McDonald|fundamental screens;sale terms;consumer and execution risks
+331 JP pharma Daiichi Sankyo|trial endpoints;portfolio value;competitive standing
+332 US biotech Structure Therapeutics/Novo Nordisk/Eli Lilly|holder demand;targets;clinical comparison
+333 US software Amazon/AWS|options interpretation;AI investment versus growth;profit hurdle
+334 DK biotech Genmab/ProfoundBio|royalties versus retention;institutional changes;relative targets
+335 US funds XSD/Microchip/Synaptics|flow timing;weighting method;concentration versus breadth
+336 US biotech Viking Therapeutics|programme timelines;capital needs;competitive viability
+337 US biotech Viridian Therapeutics|runway and holdings;broker cuts;trial exposure
+338 US energy Williams/Transco|holder and insider activity;expansion economics;valuation
+339 BR banking Bradesco/Drex/Pix|holding dates;digital deployment;rerating attribution
+340 US media Omnicom/Flywheel/IPG|transaction milestones;broker revisions;institutional timing
+341 US property AGNC/Fed/Wells Fargo|rate and portfolio assumptions;spread;book value
+342 CA software Dye & Durham|restatement and transactions;financial health;refinancing
+343 AT/CEE banking Erste Group|platform adoption;covered bond funding;share gains
+344 global payments Fed/China/India/Brazil|legislative versus pilot status;settlement adoption;dollar influence
+345 US software Amazon/Duolingo|use cases;net margin impact;investment allocation
+346 US agriculture USDA/feed and livestock processors|supply revisions;beef pricing;cost pass-through
+347 US/EU autos UAW/Volkswagen/Stellantis|labour events;margin pressure;flexibility
+348 US aerospace Lockheed Martin/Boeing|contract schedule;segment earnings;JV valuation
+349 US macro ISM/Fed|PMI trend;currency implications;policy pricing
+350 US/CN biotech BeiGene/Wu|sale timing;commercial uptake;competitive risk
+351 US regulation FTC/PBM/tech/grocery|leadership shift;sector enforcement;premia and deal flow
+352 global logistics DHL Express|fleet and hubs;labour costs;customs offset
+353 US mobility Uber/Nebius/Avride|pilot versus investment;partner reliance;capital deployment
+354 US software CrowdStrike/Microsoft|outage and EPS revision;competitive pressure;growth and share
+355 global pharma ViiV/GSK/Pfizer/Shionogi|ownership economics;portfolio uptake;competition
+356 US chemicals Air Products/Citigroup|insider history;target change;valuation ceiling
+357 US infrastructure Stargate/Meta/Vertiv/Comfort Systems|spending commitments;grid limits;power and cooling demand
+358 US media Experiences/Snow White|segment comparability;theatrical losses;margin offset
+359 JP telecom Fujitsu|hardware versus software;international share;profit mix
+360 US electronics TE Connectivity/Amphenol|analysts and holder activity;insider sales;relative competitiveness
+361 US pharma Rezdiffra/USPTO|launch revenue and patents;holder versus executive timing
+362 CA retail Dollarama/UBS/Desjardins|executive disposals;earnings versus targets;multiple support
+363 US insurance TRV/Norges/JPMorgan|ownership turnover;upgrades versus selling;relative returns
+364 US pharma FDA/Bristol Myers Squibb|leadership scope;label expansion;filing timing by product
+365 US automation Emerson/Aspen Technology|ownership economics;software positioning;segment synergies
+366 US trucking JB Hunt/Simpson|transaction timing;peer standing;demand and margins
+367 FR services Bureau Veritas/SGS/Contec|merger termination;governance;buyback versus smaller deals
+368 CH/DE automation ABB/Siemens|separation terms;valuation;competitive infrastructure exposure
+369 MX/US trade USMCA/Mexico|rules of origin;tariff protection;review risk
+370 global trade WTO/China/Canada/US|dispute stage;appeal constraints;escalation and GDP
+371 DE telecom Deutsche Telekom|deployment versus monetisation;EBITDA;capital intensity
+372 US metals Glencore/Century Aluminum|stake versus control;related party exposure;cost and portfolio risk
+373 US hardware SMCI/Nasdaq|filing status;balance sheet ratios;residual reporting risk
+374 CA/US/CN agriculture Statistics Canada/China|purchase policy;planting and stocks;liquidation and pricing
+375 US electronics TE Connectivity/Mitts|transaction timing;target dispersion;earnings and valuation
+376 US/CN/MX retail Best Buy|import exposure;marketplace economics;comparable sales offset
+377 US finance Raymond James/Shoukry|leadership;client revenue;investment banking sensitivity
+378 DE cosmetics Beiersdorf/Nivea|guidance cut;launch pipeline;cyclical versus structural
+379 US/global crypto Tether/Bitcoin|reserve mix;liquidity stress;regulatory exposure
+380 US banking Flagstar/Pinnacle/Extell|loss trajectory;litigation recovery;returns versus targets
+381 US biotech BARDA/Moderna/Emergent|award versus advocacy;revenue durability;pipeline exposure
+382 US pharma United Therapeutics/Liquidia|concentration;legal and competitive risk;expansion value
+383 US medtech TPG/Blackstone/Hologic|offer premium;contingent economics;regulatory balance
+384 UK/EU airlines Boeing/Ryanair|delivery delays;route growth;capital returns
+385 US aerospace Lockheed Martin/Sikorsky|production timing;segment margins;consolidated revenue
+386 US property Texas Pacific Land/Price T Rowe/BlackRock|holder changes;executive trades;portfolio implications
+387 global metals silver/gold/USD|industrial demand;currency pressure;breakout conditions
+388 US energy KMI/XLE|institutional stakes;index weight;data centre demand conversion
+389 US pharma Ironwood/FDA/Goldman Sachs|trial requirement;strategic alternatives;standalone sales
+390 US oil EIA|production and demand revisions;inventory changes;portfolio scenarios
+391 CA/CN agriculture Statistics Canada/China|inventories versus commitments;export competition;prices
+392 US pharma Amgen/Regeneron|judgment scope;growth versus legal exposure;franchise value
+393 US leisure Planet Fitness/Peloton|earnings and returns;format recovery;relative value and risk
+394 US equities S&P 500/Nvidia/Microsoft|drawdown and recovery;tariff timeline;index contribution
+395 CN/DE autos XPeng/Volkswagen/BYD|partnership economics;vehicle margin;research efficiency
+396 KZ/RU oil Lukoil/Tengizchevroil|ownership and sanctions;compliance scope;export continuity
+397 JP autos Toyota/Nvidia/Pony AI|AI partnerships;EV plan and production risks;valuation
+398 CN/US chips Nvidia/CAC|allegations and regulatory scope;demand;valuation durability
+399 UK banking Lloyds|cloud and branch savings;profit drag;operational resilience
+400 US pharma ACIP/Pfizer/GSK|committee timeline;coverage mandates;manufacturer revenues

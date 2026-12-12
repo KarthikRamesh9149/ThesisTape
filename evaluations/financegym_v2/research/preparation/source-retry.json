@@ -1,0 +1,200 @@
+{
+  "cases": [
+    {
+      "cutoff": "2025-06-25",
+      "id": "6a03ef0efa21f81d852c0bb4",
+      "offer_terms_in_initial_selection": null,
+      "order": 196,
+      "receipts": [
+        {
+          "cik": "751364",
+          "failures": {},
+          "filings_examined": 12,
+          "originals": [
+            {
+              "accession": "0000950170-25-061880",
+              "available": "2025-05-01",
+              "filed": "2025-05-01",
+              "raw_url": "https://www.sec.gov/Archives/edgar/data/751364/000095017025061880/ownership.xml",
+              "sha256": "76fabeef890497b3b86f2649f1027ac4b23089cdb3c3359d24012da576565a8c"
+            },
+            {
+              "accession": "0000950170-25-061876",
+              "available": "2025-05-01",
+              "filed": "2025-05-01",
+              "raw_url": "https://www.sec.gov/Archives/edgar/data/751364/000095017025061876/ownership.xml",
+              "sha256": "25a6ec9af88eb606ae6ff36fe810490fa415861461f2406c1e50115826761f7e"
+            },
+            {
+              "accession": "0000950170-25-061870",
+              "available": "2025-05-01",
+              "filed": "2025-05-01",
+              "raw_url": "https://www.sec.gov/Archives/edgar/data/751364/000095017025061870/ownership.xml",
+              "sha256": "94932dffa498c5f214b77a760e4e4975abf4fbe69439d507356b3cb8674b3067"
+            },
+            {
+              "accession": "0000950170-25-061861",
+              "available": "2025-05-01",
+              "filed": "2025-05-01",
+              "raw_url": "https://www.sec.gov/Archives/edgar/data/751364/000095017025061861/ownership.xml",
+              "sha256": "deb7ee33b0d3b4f3bad914b05449aac92d22c09a8e6b380bdde1cb5201055d23"
+            },
+            {
+              "accession": "0000950170-25-061858",
+              "available": "2025-05-01",
+              "filed": "2025-05-01",
+              "raw_url": "https://www.sec.gov/Archives/edgar/data/751364/000095017025061858/ownership.xml",
+              "sha256": "949ac8a4cd9709fd25a27197e6fc076e000c50fe79658bfee82fdb522bef0496"
+            },
+            {
+              "accession": "0000950170-25-061846",
+              "available": "2025-05-01",
+              "filed": "2025-05-01",
+              "raw_url": "https://www.sec.gov/Archives/edgar/data/751364/000095017025061846/ownership.xml",
+              "sha256": "9392a0dfe24434fda7033d44d5dbda6af50d7778e4e0b73d20dc94f778c7e862"
+            },
+            {
+              "accession": "0000950170-25-061843",
+              "available": "2025-05-01",
+              "filed": "2025-05-01",
+              "raw_url": "https://www.sec.gov/Archives/edgar/data/751364/000095017025061843/ownership.xml",
+              "sha256": "3c0ea09815b7d8b898d08a494ea054ca2a69b4985c4ffd72081163315e750b6d"
+            },
+            {
+              "accession": "0000950170-25-041247",
+              "available": "2025-03-18",
+              "filed": "2025-03-18",
+              "raw_url": "https://www.sec.gov/Archives/edgar/data/751364/000095017025041247/ownership.xml",
+              "sha256": "95067b241831de3a301790b16ee13cd372c698ff603bd5fca04f86d33ab015c6"
+            },
+            {
+              "accession": "0000950170-25-023205",
+              "available": "2025-02-19",
+              "filed": "2025-02-19",
+              "raw_url": "https://www.sec.gov/Archives/edgar/data/751364/000095017025023205/ownership.xml",
+              "sha256": "16d195c5f6b637a51808ed68b2e9e10d48e9e76164181cf74d74715f72dd65e7"
+            },
+            {
+              "accession": "0000950170-25-023198",
+              "available": "2025-02-19",
+              "filed": "2025-02-19",
+              "raw_url": "https://www.sec.gov/Archives/edgar/data/751364/000095017025023198/ownership.xml",
+              "sha256": "d89ba55d182bf5498badfece65ea3fe5eced48b373e744db2efe4e116120b9d7"
+            },
+            {
+              "accession": "0000950170-25-023194",
+              "available": "2025-02-19",
+              "filed": "2025-02-19",
+              "raw_url": "https://www.sec.gov/Archives/edgar/data/751364/000095017025023194/ownership.xml",
+              "sha256": "2e2bfac123f1b7a6c07a29a86425af3397ded067f0b0cb65adade19624d5046d"
+            },
+            {
+              "accession": "0000950170-25-023185",
+              "available": "2025-02-19",
+              "filed": "2025-02-19",
+              "raw_url": "https://www.sec.gov/Archives/edgar/data/751364/000095017025023185/ownership.xml",
+              "sha256": "16736a4235beaea8465a429fdb373e4ab9017315acd3ba6de7884c392649e5bb"
+            }
+          ],
+          "source": "SEC Form 4",
+          "transaction_window": [
+            "2025-01-01",
+            "2025-04-30"
+          ]
+        }
+      ],
+      "trace": {
+        "decision_sha256": "75df69d4f790d301e236a340f0b9e66d7702855547979b89e9eb2eace625d86d",
+        "distinct_editions": 12,
+        "packet_sha256": "123e139201400ae361a1b49e1b0192d116994ea5c451a3cc802bca4544f05644",
+        "pool": 19,
+        "queries": 1,
+        "source_kinds": [
+          "sec_ownership"
+        ],
+        "stages": [
+          "orchestrator.plan",
+          "research.evidence",
+          "forecast.analyze",
+          "lead.memo",
+          "review.initial"
+        ],
+        "writer_passages": 19
+      }
+    },
+    {
+      "cutoff": "2025-03-16",
+      "id": "6a04cfe2a3882eb36cfc936c",
+      "offer_terms_in_initial_selection": {
+        "antitrust": true,
+        "financing": false,
+        "negotiating": true,
+        "poison pill": true
+      },
+      "order": 325,
+      "receipts": [
+        {
+          "failures": {},
+          "index_sha256": "2aaf45d952ae5ac6d7341cd2c4a689d5943707db7508f9aedf05eaaed1363998",
+          "originals": [
+            [
+              [
+                "1236275",
+                "0001140361-25-001940",
+                "SC TO-T",
+                "2025-01-27",
+                "2025-01-27T12:14:48.000Z",
+                "ny20042047x1_sctot.htm"
+              ],
+              "f3ce5a31699551f012569973cab76b161716a0c885b2455c3c9a6960e6011b0f"
+            ],
+            [
+              [
+                "1236275",
+                "0000950142-25-000745",
+                "SC TO-T/A",
+                "2025-03-14",
+                "2025-03-14T21:26:06.000Z",
+                "eh250603847_totoa18.htm"
+              ],
+              "7ccab384ada99219dfbf8d5ebe9564002e6149fc86cc47efda2a068a6fcec3b8"
+            ],
+            [
+              [
+                "1236275",
+                "0000950142-25-000746",
+                "DFAN14A",
+                "2025-03-14",
+                "2025-03-14T21:26:30.000Z",
+                "eh250603848_dfan14a.htm"
+              ],
+              "272d39fd733ed8abb9b44036419d9f6f7eca974ae9e76a58f0cf92439efdf5b2"
+            ]
+          ],
+          "source": "SEC tender and solicitation filings"
+        }
+      ],
+      "trace": {
+        "decision_sha256": "aee33a9e4c0d297f22b5e9bd662cb2534be04720c2338e4cbd7efede438e81aa",
+        "distinct_editions": 3,
+        "packet_sha256": "6501639275a5ccb16918eef4ee39a186a5ee627601ee7d47b908787967c6f5ae",
+        "pool": 13,
+        "queries": 1,
+        "source_kinds": [
+          "sec_tender"
+        ],
+        "stages": [
+          "orchestrator.plan",
+          "research.evidence",
+          "forecast.analyze",
+          "lead.memo",
+          "review.initial"
+        ],
+        "writer_passages": 13
+      }
+    }
+  ],
+  "model_calls": 0,
+  "registry_sha256": "9686b6800610bd6b4543eddc010a08b78dba37ee2ea87d6533e5ab3091e3f186",
+  "scope": "Question-only SEC source retest with no planner hints. Writer handoff uses an empty fixture. No issuer or answer preselected."
+}

@@ -1,0 +1,680 @@
+{
+  "additional_full_repair_reservation": "0.10950",
+  "at_all_attempt_mean_400": "56.2189960",
+  "at_maximum_observed_400": "76.5231200",
+  "at_released_mean_400": "57.0005800",
+  "at_reviewed_mean_400": "59.613067",
+  "at_reviewed_mean_and_100_repairs": "70.563067",
+  "cap_floor_stress": {
+    "0.25/0.15": {
+      "every_case": 1,
+      "maximum_observed": 400,
+      "one_in_four": 4
+    },
+    "0.25/0.18": {
+      "every_case": 1,
+      "maximum_observed": 400,
+      "one_in_four": 4
+    },
+    "0.25/0.19": {
+      "every_case": 1,
+      "maximum_observed": 400,
+      "one_in_four": 4
+    },
+    "0.30/0.15": {
+      "every_case": 6,
+      "maximum_observed": 400,
+      "one_in_four": 16
+    },
+    "0.30/0.18": {
+      "every_case": 6,
+      "maximum_observed": 400,
+      "one_in_four": 16
+    },
+    "0.30/0.19": {
+      "every_case": 6,
+      "maximum_observed": 400,
+      "one_in_four": 16
+    },
+    "0.32/0.15": {
+      "every_case": 219,
+      "maximum_observed": 400,
+      "one_in_four": 400
+    },
+    "0.32/0.18": {
+      "every_case": 143,
+      "maximum_observed": 400,
+      "one_in_four": 400
+    },
+    "0.32/0.19": {
+      "every_case": 99,
+      "maximum_observed": 400,
+      "one_in_four": 400
+    }
+  },
+  "held_usd": "0.008229375",
+  "plans": {
+    "60": {
+      "average_available": "0.15",
+      "extra_recovery_capacity_at_mean": 3,
+      "minimum_new_project_cap": "220.93",
+      "required_funds_including_reserve_and_hold": "78.008229375",
+      "slots_funded_expensive_recovery_every_case": 0,
+      "slots_funded_repeating_history": 400,
+      "slots_funded_repeating_max": 0,
+      "spare_at_reviewed_mean": "0.386933"
+    },
+    "67.50": {
+      "average_available": "0.16875",
+      "extra_recovery_capacity_at_mean": 72,
+      "minimum_new_project_cap": "228.43",
+      "required_funds_including_reserve_and_hold": "85.508229375",
+      "slots_funded_expensive_recovery_every_case": 1,
+      "slots_funded_repeating_history": 400,
+      "slots_funded_repeating_max": 181,
+      "spare_at_reviewed_mean": "7.886933"
+    },
+    "70": {
+      "average_available": "0.175",
+      "extra_recovery_capacity_at_mean": 94,
+      "minimum_new_project_cap": "230.93",
+      "required_funds_including_reserve_and_hold": "88.008229375",
+      "slots_funded_expensive_recovery_every_case": 1,
+      "slots_funded_repeating_history": 400,
+      "slots_funded_repeating_max": 241,
+      "spare_at_reviewed_mean": "10.386933"
+    },
+    "80": {
+      "average_available": "0.2",
+      "extra_recovery_capacity_at_mean": 186,
+      "minimum_new_project_cap": "240.93",
+      "required_funds_including_reserve_and_hold": "98.008229375",
+      "slots_funded_expensive_recovery_every_case": 1,
+      "slots_funded_repeating_history": 400,
+      "slots_funded_repeating_max": 400,
+      "spare_at_reviewed_mean": "20.386933"
+    },
+    "82": {
+      "average_available": "0.205",
+      "extra_recovery_capacity_at_mean": 204,
+      "minimum_new_project_cap": "242.93",
+      "required_funds_including_reserve_and_hold": "100.008229375",
+      "slots_funded_expensive_recovery_every_case": 1,
+      "slots_funded_repeating_history": 400,
+      "slots_funded_repeating_max": 400,
+      "spare_at_reviewed_mean": "22.386933"
+    },
+    "85": {
+      "average_available": "0.2125",
+      "extra_recovery_capacity_at_mean": 231,
+      "minimum_new_project_cap": "245.93",
+      "required_funds_including_reserve_and_hold": "103.008229375",
+      "slots_funded_expensive_recovery_every_case": 1,
+      "slots_funded_repeating_history": 400,
+      "slots_funded_repeating_max": 400,
+      "spare_at_reviewed_mean": "25.386933"
+    }
+  },
+  "preparation": {
+    "calls": 2,
+    "outstanding_usd": "0",
+    "remaining_incremental_usd": "4.9954943",
+    "remaining_prior_ceiling_usd": "0.009110400",
+    "settled_estimate_usd": "0.0045057",
+    "status": "closed"
+  },
+  "prior_estimated_usd": "142.9210245",
+  "rates": {
+    "gpt-6-luna": {
+      "cache_write_30m": "0.125",
+      "cached_input": "0.01",
+      "ordinary_input": "0.10",
+      "output": "0.50"
+    },
+    "gpt-6.1-terra": {
+      "cache_write_30m": "1.25",
+      "cached_input": "0.05",
+      "ordinary_input": "1.00",
+      "output": "5.00"
+    },
+    "gpt-6.2-astra": {
+      "cache_write_30m": "10.00",
+      "cached_input": "0.40",
+      "ordinary_input": "8.00",
+      "output": "40.00"
+    },
+    "gpt-6.2-sol": {
+      "cache_write_30m": "2.50",
+      "cached_input": "0.10",
+      "ordinary_input": "2.00",
+      "output": "10.00"
+    }
+  },
+  "stage_distribution": {
+    "forecast.analyze": {
+      "billed_estimate": {
+        "max": "0.027676",
+        "mean": "0.023453600",
+        "median": "0.023247",
+        "n": 10,
+        "p90": "0.027196"
+      },
+      "cached": {
+        "max": "0",
+        "mean": "0.0",
+        "median": "0.0",
+        "n": 10,
+        "p90": "0"
+      },
+      "elapsed_ms": {
+        "max": "18777",
+        "mean": "15818.9",
+        "median": "16238.5",
+        "n": 10,
+        "p90": "17643"
+      },
+      "input": {
+        "max": "8028",
+        "mean": "6281.8",
+        "median": "6236.0",
+        "n": 10,
+        "p90": "7798"
+      },
+      "output_including_reasoning": {
+        "max": "1254",
+        "mean": "1089.0",
+        "median": "1146.5",
+        "n": 10,
+        "p90": "1215"
+      },
+      "reasoning": {
+        "max": "0",
+        "mean": "0.0",
+        "median": "0.0",
+        "n": 10,
+        "p90": "0"
+      },
+      "reserved": {
+        "max": "0.03457",
+        "mean": "0.030204500",
+        "median": "0.030090",
+        "n": 10,
+        "p90": "0.033995"
+      }
+    },
+    "lead.memo": {
+      "billed_estimate": {
+        "max": "0.036286",
+        "mean": "0.032490800",
+        "median": "0.032651",
+        "n": 10,
+        "p90": "0.03591"
+      },
+      "cached": {
+        "max": "0",
+        "mean": "0.0",
+        "median": "0.0",
+        "n": 10,
+        "p90": "0"
+      },
+      "elapsed_ms": {
+        "max": "28386",
+        "mean": "22955.2",
+        "median": "22079.5",
+        "n": 10,
+        "p90": "28135"
+      },
+      "input": {
+        "max": "9248",
+        "mean": "6883.4",
+        "median": "6515.5",
+        "n": 10,
+        "p90": "8104"
+      },
+      "output_including_reasoning": {
+        "max": "2319",
+        "mean": "1872.4",
+        "median": "1804.0",
+        "n": 10,
+        "p90": "2233"
+      },
+      "reasoning": {
+        "max": "0",
+        "mean": "0.0",
+        "median": "0.0",
+        "n": 10,
+        "p90": "0"
+      },
+      "reserved": {
+        "max": "0.06312",
+        "mean": "0.057208500",
+        "median": "0.05628875",
+        "n": 10,
+        "p90": "0.06026"
+      }
+    },
+    "lead.memo.format": {
+      "billed_estimate": {
+        "max": "0.03162",
+        "mean": "0.031620000",
+        "median": "0.03162",
+        "n": 1,
+        "p90": "0.03162"
+      },
+      "cached": {
+        "max": "0",
+        "mean": "0.0",
+        "median": "0",
+        "n": 1,
+        "p90": "0"
+      },
+      "elapsed_ms": {
+        "max": "23708",
+        "mean": "23708.0",
+        "median": "23708",
+        "n": 1,
+        "p90": "23708"
+      },
+      "input": {
+        "max": "6590",
+        "mean": "6590.0",
+        "median": "6590",
+        "n": 1,
+        "p90": "6590"
+      },
+      "output_including_reasoning": {
+        "max": "1844",
+        "mean": "1844.0",
+        "median": "1844",
+        "n": 1,
+        "p90": "1844"
+      },
+      "reasoning": {
+        "max": "0",
+        "mean": "0.0",
+        "median": "0",
+        "n": 1,
+        "p90": "0"
+      },
+      "reserved": {
+        "max": "0.056475",
+        "mean": "0.056475000",
+        "median": "0.056475",
+        "n": 1,
+        "p90": "0.056475"
+      }
+    },
+    "lead.revise": {
+      "billed_estimate": {
+        "max": "0.031628",
+        "mean": "0.027005111",
+        "median": "0.02775",
+        "n": 9,
+        "p90": "0.031628"
+      },
+      "cached": {
+        "max": "0",
+        "mean": "0.0",
+        "median": "0",
+        "n": 9,
+        "p90": "0"
+      },
+      "elapsed_ms": {
+        "max": "14012",
+        "mean": "9436.888888889",
+        "median": "8977",
+        "n": 9,
+        "p90": "14012"
+      },
+      "input": {
+        "max": "11605",
+        "mean": "9918.111111111",
+        "median": "10180",
+        "n": 9,
+        "p90": "11605"
+      },
+      "output_including_reasoning": {
+        "max": "1101",
+        "mean": "716.888888889",
+        "median": "712",
+        "n": 9,
+        "p90": "1101"
+      },
+      "reasoning": {
+        "max": "0",
+        "mean": "0.0",
+        "median": "0",
+        "n": 9,
+        "p90": "0"
+      },
+      "reserved": {
+        "max": "0.0590125",
+        "mean": "0.054795278",
+        "median": "0.05545",
+        "n": 9,
+        "p90": "0.0590125"
+      }
+    },
+    "orchestrator.plan": {
+      "billed_estimate": {
+        "max": "0.0004975",
+        "mean": "0.000415920",
+        "median": "0.0004197",
+        "n": 10,
+        "p90": "0.0004677"
+      },
+      "cached": {
+        "max": "0",
+        "mean": "0.0",
+        "median": "0.0",
+        "n": 10,
+        "p90": "0"
+      },
+      "elapsed_ms": {
+        "max": "7391",
+        "mean": "6046.3",
+        "median": "5804.0",
+        "n": 10,
+        "p90": "7144"
+      },
+      "input": {
+        "max": "498",
+        "mean": "463.2",
+        "median": "460.5",
+        "n": 10,
+        "p90": "479"
+      },
+      "output_including_reasoning": {
+        "max": "905",
+        "mean": "739.2",
+        "median": "742.0",
+        "n": 10,
+        "p90": "849"
+      },
+      "reasoning": {
+        "max": "368",
+        "mean": "216.6",
+        "median": "214.0",
+        "n": 10,
+        "p90": "252"
+      },
+      "reserved": {
+        "max": "0.00086225",
+        "mean": "0.000857900",
+        "median": "0.0008575625",
+        "n": 10,
+        "p90": "0.000859875"
+      }
+    },
+    "research.arithmetic": {
+      "billed_estimate": {
+        "max": "0.0006847",
+        "mean": "0.000684700",
+        "median": "0.0006847",
+        "n": 1,
+        "p90": "0.0006847"
+      },
+      "cached": {
+        "max": "0",
+        "mean": "0.0",
+        "median": "0",
+        "n": 1,
+        "p90": "0"
+      },
+      "elapsed_ms": {
+        "max": "2565",
+        "mean": "2565.0",
+        "median": "2565",
+        "n": 1,
+        "p90": "2565"
+      },
+      "input": {
+        "max": "5842",
+        "mean": "5842.0",
+        "median": "5842",
+        "n": 1,
+        "p90": "5842"
+      },
+      "output_including_reasoning": {
+        "max": "201",
+        "mean": "201.0",
+        "median": "201",
+        "n": 1,
+        "p90": "201"
+      },
+      "reasoning": {
+        "max": "154",
+        "mean": "154.0",
+        "median": "154",
+        "n": 1,
+        "p90": "154"
+      },
+      "reserved": {
+        "max": "0.00123025",
+        "mean": "0.001230250",
+        "median": "0.00123025",
+        "n": 1,
+        "p90": "0.00123025"
+      }
+    },
+    "research.arithmetic_repair": {
+      "billed_estimate": {
+        "max": "0.0005629",
+        "mean": "0.000562900",
+        "median": "0.0005629",
+        "n": 1,
+        "p90": "0.0005629"
+      },
+      "cached": {
+        "max": "0",
+        "mean": "0.0",
+        "median": "0",
+        "n": 1,
+        "p90": "0"
+      },
+      "elapsed_ms": {
+        "max": "3386",
+        "mean": "3386.0",
+        "median": "3386",
+        "n": 1,
+        "p90": "3386"
+      },
+      "input": {
+        "max": "3834",
+        "mean": "3834.0",
+        "median": "3834",
+        "n": 1,
+        "p90": "3834"
+      },
+      "output_including_reasoning": {
+        "max": "359",
+        "mean": "359.0",
+        "median": "359",
+        "n": 1,
+        "p90": "359"
+      },
+      "reasoning": {
+        "max": "219",
+        "mean": "219.0",
+        "median": "219",
+        "n": 1,
+        "p90": "219"
+      },
+      "reserved": {
+        "max": "0.00097925",
+        "mean": "0.000979250",
+        "median": "0.00097925",
+        "n": 1,
+        "p90": "0.00097925"
+      }
+    },
+    "research.evidence": {
+      "billed_estimate": {
+        "max": "0.0008054",
+        "mean": "0.000717410",
+        "median": "0.0007412",
+        "n": 10,
+        "p90": "0.0007989"
+      },
+      "cached": {
+        "max": "0",
+        "mean": "0.0",
+        "median": "0.0",
+        "n": 10,
+        "p90": "0"
+      },
+      "elapsed_ms": {
+        "max": "5148",
+        "mean": "4461.7",
+        "median": "4507.5",
+        "n": 10,
+        "p90": "4848"
+      },
+      "input": {
+        "max": "5789",
+        "mean": "4826.1",
+        "median": "5010.5",
+        "n": 10,
+        "p90": "5552"
+      },
+      "output_including_reasoning": {
+        "max": "619",
+        "mean": "469.6",
+        "median": "475.5",
+        "n": 10,
+        "p90": "541"
+      },
+      "reasoning": {
+        "max": "262",
+        "mean": "171.9",
+        "median": "182.0",
+        "n": 10,
+        "p90": "213"
+      },
+      "reserved": {
+        "max": "0.001423625",
+        "mean": "0.001303262",
+        "median": "0.0013263125",
+        "n": 10,
+        "p90": "0.001394"
+      }
+    },
+    "review.initial": {
+      "billed_estimate": {
+        "max": "0.035642",
+        "mean": "0.030688667",
+        "median": "0.030576",
+        "n": 9,
+        "p90": "0.035642"
+      },
+      "cached": {
+        "max": "0",
+        "mean": "0.0",
+        "median": "0",
+        "n": 9,
+        "p90": "0"
+      },
+      "elapsed_ms": {
+        "max": "16694",
+        "mean": "15535.111111111",
+        "median": "15998",
+        "n": 9,
+        "p90": "16694"
+      },
+      "input": {
+        "max": "11706",
+        "mean": "9387.666666667",
+        "median": "9824",
+        "n": 9,
+        "p90": "11706"
+      },
+      "output_including_reasoning": {
+        "max": "1321",
+        "mean": "1191.333333333",
+        "median": "1223",
+        "n": 9,
+        "p90": "1321"
+      },
+      "reasoning": {
+        "max": "0",
+        "mean": "0.0",
+        "median": "0",
+        "n": 9,
+        "p90": "0"
+      },
+      "reserved": {
+        "max": "0.056265",
+        "mean": "0.050469167",
+        "median": "0.05156",
+        "n": 9,
+        "p90": "0.056265"
+      }
+    },
+    "review.recheck": {
+      "billed_estimate": {
+        "max": "0.035778",
+        "mean": "0.031398444",
+        "median": "0.030094",
+        "n": 9,
+        "p90": "0.035778"
+      },
+      "cached": {
+        "max": "0",
+        "mean": "0.0",
+        "median": "0",
+        "n": 9,
+        "p90": "0"
+      },
+      "elapsed_ms": {
+        "max": "18460",
+        "mean": "15136.333333333",
+        "median": "14222",
+        "n": 9,
+        "p90": "18460"
+      },
+      "input": {
+        "max": "12039",
+        "mean": "9874.777777778",
+        "median": "9860",
+        "n": 9,
+        "p90": "12039"
+      },
+      "output_including_reasoning": {
+        "max": "1340",
+        "mean": "1164.888888889",
+        "median": "1170",
+        "n": 9,
+        "p90": "1340"
+      },
+      "reasoning": {
+        "max": "0",
+        "mean": "0.0",
+        "median": "0",
+        "n": 9,
+        "p90": "0"
+      },
+      "reserved": {
+        "max": "0.0570975",
+        "mean": "0.051686944",
+        "median": "0.05165",
+        "n": 9,
+        "p90": "0.0570975"
+      }
+    }
+  },
+  "team_cost": {
+    "max": "0.1913078",
+    "mean": "0.140547490",
+    "median": "0.1492878",
+    "n": 10,
+    "p90": "0.1521404"
+  },
+  "team_peak": {
+    "max": "0.2105813",
+    "mean": "0.161532540",
+    "median": "0.1695418",
+    "n": 10,
+    "p90": "0.1733169"
+  },
+  "warning": "Cost-only stress test. Repeated observed paths ignore the production stop on withholding. No release-rate inference."
+}

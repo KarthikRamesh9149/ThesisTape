@@ -1,0 +1,3756 @@
+{
+  "best_buy_development_check": {
+    "case": "financebench_id_02608",
+    "previous": null,
+    "public_reference": "2.8%",
+    "revised": {
+      "annual_margins_percent": [
+        "3.116513971017435220668477020",
+        "2.269277474195506982392228294",
+        "3.056595354371699843823595032"
+      ],
+      "checked_sentence": "The average net profit margin was 2.8%.",
+      "fiscal_years": [
+        2017,
+        2016,
+        2015
+      ],
+      "original_rows": [
+        "Net earnings attributable to Best Buy Co., Inc. shareholders $ 1,228 $ 897 $ 1,233",
+        "Revenue $ 39,403 $ 39,528 $ 40,339"
+      ],
+      "page": 56,
+      "rounded_percent": "2.8"
+    },
+    "revised_matches_reference": true
+  },
+  "candidate": "2b62df0fee89f37b91c013faad92b542b8aed6283d3e37883152e667be964f22",
+  "control": "25e808f329ba2e0c5de01d8e147acf7627f8d9669cf25ec4f177da713a19ea76",
+  "groups": {
+    "new_companies": {
+      "cases": 22,
+      "companies": 8,
+      "paired_change_interval_by_issuer": [
+        0.643,
+        0.917
+      ],
+      "previous": {
+        "all": 5,
+        "all_text_witnesses": 2,
+        "any": 8,
+        "chars": 377898,
+        "full_page_text_ceiling": 5,
+        "initial_pages": 7,
+        "pages": 9
+      },
+      "references": 29,
+      "revised": {
+        "all": 22,
+        "all_text_witnesses": 20,
+        "any": 22,
+        "chars": 425945,
+        "full_page_text_ceiling": 22,
+        "initial_pages": 27,
+        "pages": 29
+      }
+    },
+    "other_questions_same_companies": {
+      "cases": 104,
+      "companies": 24,
+      "paired_change_interval_by_issuer": [
+        0.246,
+        0.456
+      ],
+      "previous": {
+        "all": 45,
+        "all_text_witnesses": 34,
+        "any": 57,
+        "chars": 1685740,
+        "full_page_text_ceiling": 42,
+        "initial_pages": 51,
+        "pages": 59
+      },
+      "references": 130,
+      "revised": {
+        "all": 80,
+        "all_text_witnesses": 62,
+        "any": 85,
+        "chars": 1855171,
+        "full_page_text_ceiling": 73,
+        "initial_pages": 97,
+        "pages": 100
+      }
+    },
+    "prior_24": {
+      "cases": 24,
+      "companies": 24,
+      "paired_change_interval_by_issuer": [
+        0.333,
+        0.75
+      ],
+      "previous": {
+        "all": 11,
+        "all_text_witnesses": 4,
+        "any": 12,
+        "chars": 392173,
+        "full_page_text_ceiling": 11,
+        "initial_pages": 11,
+        "pages": 14
+      },
+      "references": 28,
+      "revised": {
+        "all": 24,
+        "all_text_witnesses": 19,
+        "any": 24,
+        "chars": 441786,
+        "full_page_text_ceiling": 22,
+        "initial_pages": 23,
+        "pages": 28
+      }
+    }
+  },
+  "inputs_sha256": "f030cadb64fa921e19ed350d4969b0f715441b5225b2618e912d909309fd2ad8",
+  "model_api_calls": 0,
+  "overall": {
+    "cases": 150,
+    "companies": 32,
+    "paired_change_interval_by_issuer": [
+      0.339,
+      0.541
+    ],
+    "previous": {
+      "all": 61,
+      "all_text_witnesses": 40,
+      "any": 77,
+      "chars": 2455811,
+      "full_page_text_ceiling": 58,
+      "initial_pages": 69,
+      "pages": 82
+    },
+    "references": 187,
+    "revised": {
+      "all": 126,
+      "all_text_witnesses": 101,
+      "any": 131,
+      "chars": 2722902,
+      "full_page_text_ceiling": 117,
+      "initial_pages": 147,
+      "pages": 157
+    }
+  },
+  "payout_development_check": {
+    "cash_row": "Dividends (7,616) (7,252) (7,047)",
+    "earnings_row": "Net Income Attributable to Shareowners of The Coca-Cola Company $ 9,542",
+    "locators": [
+      "p. 66",
+      "p. 63"
+    ],
+    "rounded_ratio": "0.80"
+  },
+  "rows": [
+    {
+      "case": "financebench_id_00005",
+      "company": "Corning",
+      "previous": {
+        "all": 0,
+        "all_text_witnesses": 0,
+        "any": 0,
+        "chars": 17661,
+        "full_page_text_ceiling": 0,
+        "initial_pages": 0,
+        "pages": 0
+      },
+      "refs": 1,
+      "revised": {
+        "all": 1,
+        "all_text_witnesses": 1,
+        "any": 1,
+        "chars": 20167,
+        "full_page_text_ceiling": 1,
+        "initial_pages": 1,
+        "pages": 1
+      },
+      "split": "other_questions_same_companies"
+    },
+    {
+      "case": "financebench_id_00070",
+      "company": "American Water Works",
+      "previous": {
+        "all": 0,
+        "all_text_witnesses": 0,
+        "any": 0,
+        "chars": 17750,
+        "full_page_text_ceiling": 0,
+        "initial_pages": 0,
+        "pages": 0
+      },
+      "refs": 2,
+      "revised": {
+        "all": 1,
+        "all_text_witnesses": 1,
+        "any": 1,
+        "chars": 19532,
+        "full_page_text_ceiling": 1,
+        "initial_pages": 2,
+        "pages": 2
+      },
+      "split": "new_companies"
+    },
+    {
+      "case": "financebench_id_00080",
+      "company": "Paypal",
+      "previous": {
+        "all": 0,
+        "all_text_witnesses": 0,
+        "any": 0,
+        "chars": 17659,
+        "full_page_text_ceiling": 0,
+        "initial_pages": 0,
+        "pages": 0
+      },
+      "refs": 1,
+      "revised": {
+        "all": 1,
+        "all_text_witnesses": 1,
+        "any": 1,
+        "chars": 19197,
+        "full_page_text_ceiling": 1,
+        "initial_pages": 1,
+        "pages": 1
+      },
+      "split": "new_companies"
+    },
+    {
+      "case": "financebench_id_00206",
+      "company": "JPMorgan",
+      "previous": {
+        "all": 0,
+        "all_text_witnesses": 0,
+        "any": 0,
+        "chars": 17706,
+        "full_page_text_ceiling": 0,
+        "initial_pages": 0,
+        "pages": 0
+      },
+      "refs": 1,
+      "revised": {
+        "all": 0,
+        "all_text_witnesses": 0,
+        "any": 0,
+        "chars": 20513,
+        "full_page_text_ceiling": 0,
+        "initial_pages": 0,
+        "pages": 0
+      },
+      "split": "other_questions_same_companies"
+    },
+    {
+      "case": "financebench_id_00215",
+      "company": "Verizon",
+      "previous": {
+        "all": 0,
+        "all_text_witnesses": 0,
+        "any": 1,
+        "chars": 15728,
+        "full_page_text_ceiling": 0,
+        "initial_pages": 0,
+        "pages": 1
+      },
+      "refs": 2,
+      "revised": {
+        "all": 0,
+        "all_text_witnesses": 0,
+        "any": 1,
+        "chars": 15879,
+        "full_page_text_ceiling": 0,
+        "initial_pages": 1,
+        "pages": 1
+      },
+      "split": "other_questions_same_companies"
+    },
+    {
+      "case": "financebench_id_00216",
+      "company": "Verizon",
+      "previous": {
+        "all": 0,
+        "all_text_witnesses": 0,
+        "any": 0,
+        "chars": 17550,
+        "full_page_text_ceiling": 0,
+        "initial_pages": 0,
+        "pages": 0
+      },
+      "refs": 1,
+      "revised": {
+        "all": 1,
+        "all_text_witnesses": 1,
+        "any": 1,
+        "chars": 19584,
+        "full_page_text_ceiling": 1,
+        "initial_pages": 1,
+        "pages": 1
+      },
+      "split": "other_questions_same_companies"
+    },
+    {
+      "case": "financebench_id_00222",
+      "company": "AMD",
+      "previous": {
+        "all": 0,
+        "all_text_witnesses": 0,
+        "any": 0,
+        "chars": 17602,
+        "full_page_text_ceiling": 0,
+        "initial_pages": 0,
+        "pages": 0
+      },
+      "refs": 1,
+      "revised": {
+        "all": 1,
+        "all_text_witnesses": 1,
+        "any": 1,
+        "chars": 19945,
+        "full_page_text_ceiling": 1,
+        "initial_pages": 1,
+        "pages": 1
+      },
+      "split": "other_questions_same_companies"
+    },
+    {
+      "case": "financebench_id_00283",
+      "company": "Pfizer",
+      "previous": {
+        "all": 1,
+        "all_text_witnesses": 1,
+        "any": 1,
+        "chars": 15473,
+        "full_page_text_ceiling": 1,
+        "initial_pages": 1,
+        "pages": 1
+      },
+      "refs": 1,
+      "revised": {
+        "all": 1,
+        "all_text_witnesses": 1,
+        "any": 1,
+        "chars": 15596,
+        "full_page_text_ceiling": 1,
+        "initial_pages": 1,
+        "pages": 1
+      },
+      "split": "other_questions_same_companies"
+    },
+    {
+      "case": "financebench_id_00288",
+      "company": "Best Buy",
+      "previous": {
+        "all": 1,
+        "all_text_witnesses": 0,
+        "any": 1,
+        "chars": 15700,
+        "full_page_text_ceiling": 1,
+        "initial_pages": 1,
+        "pages": 1
+      },
+      "refs": 1,
+      "revised": {
+        "all": 1,
+        "all_text_witnesses": 0,
+        "any": 1,
+        "chars": 15049,
+        "full_page_text_ceiling": 1,
+        "initial_pages": 1,
+        "pages": 1
+      },
+      "split": "other_questions_same_companies"
+    },
+    {
+      "case": "financebench_id_00299",
+      "company": "JPMorgan",
+      "previous": {
+        "all": 1,
+        "all_text_witnesses": 1,
+        "any": 1,
+        "chars": 15720,
+        "full_page_text_ceiling": 1,
+        "initial_pages": 0,
+        "pages": 1
+      },
+      "refs": 1,
+      "revised": {
+        "all": 1,
+        "all_text_witnesses": 0,
+        "any": 1,
+        "chars": 19145,
+        "full_page_text_ceiling": 1,
+        "initial_pages": 0,
+        "pages": 1
+      },
+      "split": "other_questions_same_companies"
+    },
+    {
+      "case": "financebench_id_00302",
+      "company": "Pfizer",
+      "previous": {
+        "all": 0,
+        "all_text_witnesses": 0,
+        "any": 0,
+        "chars": 15705,
+        "full_page_text_ceiling": 0,
+        "initial_pages": 0,
+        "pages": 0
+      },
+      "refs": 1,
+      "revised": {
+        "all": 1,
+        "all_text_witnesses": 1,
+        "any": 1,
+        "chars": 18385,
+        "full_page_text_ceiling": 1,
+        "initial_pages": 1,
+        "pages": 1
+      },
+      "split": "prior_24"
+    },
+    {
+      "case": "financebench_id_00382",
+      "company": "MGM Resorts",
+      "previous": {
+        "all": 1,
+        "all_text_witnesses": 1,
+        "any": 1,
+        "chars": 15458,
+        "full_page_text_ceiling": 1,
+        "initial_pages": 1,
+        "pages": 1
+      },
+      "refs": 1,
+      "revised": {
+        "all": 1,
+        "all_text_witnesses": 1,
+        "any": 1,
+        "chars": 17146,
+        "full_page_text_ceiling": 1,
+        "initial_pages": 1,
+        "pages": 1
+      },
+      "split": "other_questions_same_companies"
+    },
+    {
+      "case": "financebench_id_00394",
+      "company": "JPMorgan",
+      "previous": {
+        "all": 0,
+        "all_text_witnesses": 0,
+        "any": 0,
+        "chars": 17729,
+        "full_page_text_ceiling": 0,
+        "initial_pages": 0,
+        "pages": 0
+      },
+      "refs": 1,
+      "revised": {
+        "all": 0,
+        "all_text_witnesses": 0,
+        "any": 0,
+        "chars": 21307,
+        "full_page_text_ceiling": 0,
+        "initial_pages": 0,
+        "pages": 0
+      },
+      "split": "other_questions_same_companies"
+    },
+    {
+      "case": "financebench_id_00407",
+      "company": "MGM Resorts",
+      "previous": {
+        "all": 1,
+        "all_text_witnesses": 1,
+        "any": 1,
+        "chars": 15722,
+        "full_page_text_ceiling": 1,
+        "initial_pages": 1,
+        "pages": 1
+      },
+      "refs": 1,
+      "revised": {
+        "all": 1,
+        "all_text_witnesses": 1,
+        "any": 1,
+        "chars": 15746,
+        "full_page_text_ceiling": 1,
+        "initial_pages": 1,
+        "pages": 1
+      },
+      "split": "other_questions_same_companies"
+    },
+    {
+      "case": "financebench_id_00438",
+      "company": "Adobe",
+      "previous": {
+        "all": 0,
+        "all_text_witnesses": 0,
+        "any": 0,
+        "chars": 17501,
+        "full_page_text_ceiling": 0,
+        "initial_pages": 0,
+        "pages": 0
+      },
+      "refs": 1,
+      "revised": {
+        "all": 1,
+        "all_text_witnesses": 1,
+        "any": 1,
+        "chars": 18761,
+        "full_page_text_ceiling": 1,
+        "initial_pages": 1,
+        "pages": 1
+      },
+      "split": "other_questions_same_companies"
+    },
+    {
+      "case": "financebench_id_00460",
+      "company": "Best Buy",
+      "previous": {
+        "all": 1,
+        "all_text_witnesses": 1,
+        "any": 1,
+        "chars": 15675,
+        "full_page_text_ceiling": 1,
+        "initial_pages": 1,
+        "pages": 1
+      },
+      "refs": 1,
+      "revised": {
+        "all": 1,
+        "all_text_witnesses": 1,
+        "any": 1,
+        "chars": 15630,
+        "full_page_text_ceiling": 1,
+        "initial_pages": 1,
+        "pages": 1
+      },
+      "split": "other_questions_same_companies"
+    },
+    {
+      "case": "financebench_id_00464",
+      "company": "Boeing",
+      "previous": {
+        "all": 1,
+        "all_text_witnesses": 0,
+        "any": 1,
+        "chars": 15695,
+        "full_page_text_ceiling": 1,
+        "initial_pages": 1,
+        "pages": 1
+      },
+      "refs": 1,
+      "revised": {
+        "all": 1,
+        "all_text_witnesses": 0,
+        "any": 1,
+        "chars": 15855,
+        "full_page_text_ceiling": 1,
+        "initial_pages": 1,
+        "pages": 1
+      },
+      "split": "other_questions_same_companies"
+    },
+    {
+      "case": "financebench_id_00476",
+      "company": "American Express",
+      "previous": {
+        "all": 1,
+        "all_text_witnesses": 1,
+        "any": 1,
+        "chars": 15386,
+        "full_page_text_ceiling": 1,
+        "initial_pages": 1,
+        "pages": 1
+      },
+      "refs": 1,
+      "revised": {
+        "all": 1,
+        "all_text_witnesses": 1,
+        "any": 1,
+        "chars": 15865,
+        "full_page_text_ceiling": 1,
+        "initial_pages": 1,
+        "pages": 1
+      },
+      "split": "new_companies"
+    },
+    {
+      "case": "financebench_id_00494",
+      "company": "Boeing",
+      "previous": {
+        "all": 1,
+        "all_text_witnesses": 1,
+        "any": 1,
+        "chars": 15655,
+        "full_page_text_ceiling": 1,
+        "initial_pages": 1,
+        "pages": 1
+      },
+      "refs": 1,
+      "revised": {
+        "all": 1,
+        "all_text_witnesses": 1,
+        "any": 1,
+        "chars": 17962,
+        "full_page_text_ceiling": 1,
+        "initial_pages": 1,
+        "pages": 1
+      },
+      "split": "prior_24"
+    },
+    {
+      "case": "financebench_id_00499",
+      "company": "3M",
+      "previous": {
+        "all": 0,
+        "all_text_witnesses": 0,
+        "any": 0,
+        "chars": 15684,
+        "full_page_text_ceiling": 0,
+        "initial_pages": 0,
+        "pages": 0
+      },
+      "refs": 3,
+      "revised": {
+        "all": 0,
+        "all_text_witnesses": 0,
+        "any": 0,
+        "chars": 15795,
+        "full_page_text_ceiling": 0,
+        "initial_pages": 0,
+        "pages": 0
+      },
+      "split": "other_questions_same_companies"
+    },
+    {
+      "case": "financebench_id_00517",
+      "company": "Boeing",
+      "previous": {
+        "all": 0,
+        "all_text_witnesses": 0,
+        "any": 0,
+        "chars": 15680,
+        "full_page_text_ceiling": 0,
+        "initial_pages": 0,
+        "pages": 0
+      },
+      "refs": 1,
+      "revised": {
+        "all": 0,
+        "all_text_witnesses": 0,
+        "any": 0,
+        "chars": 18418,
+        "full_page_text_ceiling": 0,
+        "initial_pages": 0,
+        "pages": 0
+      },
+      "split": "other_questions_same_companies"
+    },
+    {
+      "case": "financebench_id_00521",
+      "company": "Ulta Beauty",
+      "previous": {
+        "all": 0,
+        "all_text_witnesses": 0,
+        "any": 0,
+        "chars": 15723,
+        "full_page_text_ceiling": 0,
+        "initial_pages": 0,
+        "pages": 0
+      },
+      "refs": 1,
+      "revised": {
+        "all": 0,
+        "all_text_witnesses": 0,
+        "any": 0,
+        "chars": 15910,
+        "full_page_text_ceiling": 0,
+        "initial_pages": 0,
+        "pages": 0
+      },
+      "split": "other_questions_same_companies"
+    },
+    {
+      "case": "financebench_id_00540",
+      "company": "AES Corporation",
+      "previous": {
+        "all": 0,
+        "all_text_witnesses": 0,
+        "any": 0,
+        "chars": 17369,
+        "full_page_text_ceiling": 0,
+        "initial_pages": 0,
+        "pages": 0
+      },
+      "refs": 2,
+      "revised": {
+        "all": 0,
+        "all_text_witnesses": 0,
+        "any": 1,
+        "chars": 20444,
+        "full_page_text_ceiling": 0,
+        "initial_pages": 1,
+        "pages": 1
+      },
+      "split": "other_questions_same_companies"
+    },
+    {
+      "case": "financebench_id_00552",
+      "company": "Microsoft",
+      "previous": {
+        "all": 1,
+        "all_text_witnesses": 0,
+        "any": 1,
+        "chars": 15573,
+        "full_page_text_ceiling": 1,
+        "initial_pages": 0,
+        "pages": 1
+      },
+      "refs": 1,
+      "revised": {
+        "all": 1,
+        "all_text_witnesses": 1,
+        "any": 1,
+        "chars": 16524,
+        "full_page_text_ceiling": 1,
+        "initial_pages": 1,
+        "pages": 1
+      },
+      "split": "prior_24"
+    },
+    {
+      "case": "financebench_id_00563",
+      "company": "AMD",
+      "previous": {
+        "all": 1,
+        "all_text_witnesses": 1,
+        "any": 1,
+        "chars": 17730,
+        "full_page_text_ceiling": 1,
+        "initial_pages": 1,
+        "pages": 1
+      },
+      "refs": 1,
+      "revised": {
+        "all": 1,
+        "all_text_witnesses": 1,
+        "any": 1,
+        "chars": 20295,
+        "full_page_text_ceiling": 1,
+        "initial_pages": 1,
+        "pages": 1
+      },
+      "split": "other_questions_same_companies"
+    },
+    {
+      "case": "financebench_id_00566",
+      "company": "Verizon",
+      "previous": {
+        "all": 0,
+        "all_text_witnesses": 0,
+        "any": 0,
+        "chars": 15701,
+        "full_page_text_ceiling": 0,
+        "initial_pages": 0,
+        "pages": 0
+      },
+      "refs": 1,
+      "revised": {
+        "all": 0,
+        "all_text_witnesses": 0,
+        "any": 0,
+        "chars": 18322,
+        "full_page_text_ceiling": 0,
+        "initial_pages": 0,
+        "pages": 0
+      },
+      "split": "other_questions_same_companies"
+    },
+    {
+      "case": "financebench_id_00585",
+      "company": "Boeing",
+      "previous": {
+        "all": 0,
+        "all_text_witnesses": 0,
+        "any": 0,
+        "chars": 15035,
+        "full_page_text_ceiling": 0,
+        "initial_pages": 0,
+        "pages": 0
+      },
+      "refs": 1,
+      "revised": {
+        "all": 1,
+        "all_text_witnesses": 1,
+        "any": 1,
+        "chars": 16569,
+        "full_page_text_ceiling": 1,
+        "initial_pages": 1,
+        "pages": 1
+      },
+      "split": "other_questions_same_companies"
+    },
+    {
+      "case": "financebench_id_00591",
+      "company": "Adobe",
+      "previous": {
+        "all": 0,
+        "all_text_witnesses": 0,
+        "any": 0,
+        "chars": 15622,
+        "full_page_text_ceiling": 0,
+        "initial_pages": 0,
+        "pages": 0
+      },
+      "refs": 1,
+      "revised": {
+        "all": 1,
+        "all_text_witnesses": 1,
+        "any": 1,
+        "chars": 18318,
+        "full_page_text_ceiling": 1,
+        "initial_pages": 1,
+        "pages": 1
+      },
+      "split": "prior_24"
+    },
+    {
+      "case": "financebench_id_00601",
+      "company": "Ulta Beauty",
+      "previous": {
+        "all": 1,
+        "all_text_witnesses": 1,
+        "any": 1,
+        "chars": 14709,
+        "full_page_text_ceiling": 1,
+        "initial_pages": 1,
+        "pages": 1
+      },
+      "refs": 1,
+      "revised": {
+        "all": 1,
+        "all_text_witnesses": 1,
+        "any": 1,
+        "chars": 14927,
+        "full_page_text_ceiling": 1,
+        "initial_pages": 1,
+        "pages": 1
+      },
+      "split": "other_questions_same_companies"
+    },
+    {
+      "case": "financebench_id_00603",
+      "company": "Ulta Beauty",
+      "previous": {
+        "all": 1,
+        "all_text_witnesses": 1,
+        "any": 1,
+        "chars": 14821,
+        "full_page_text_ceiling": 1,
+        "initial_pages": 1,
+        "pages": 1
+      },
+      "refs": 1,
+      "revised": {
+        "all": 1,
+        "all_text_witnesses": 1,
+        "any": 1,
+        "chars": 15733,
+        "full_page_text_ceiling": 1,
+        "initial_pages": 1,
+        "pages": 1
+      },
+      "split": "other_questions_same_companies"
+    },
+    {
+      "case": "financebench_id_00605",
+      "company": "Ulta Beauty",
+      "previous": {
+        "all": 0,
+        "all_text_witnesses": 0,
+        "any": 0,
+        "chars": 14200,
+        "full_page_text_ceiling": 0,
+        "initial_pages": 0,
+        "pages": 0
+      },
+      "refs": 1,
+      "revised": {
+        "all": 1,
+        "all_text_witnesses": 1,
+        "any": 1,
+        "chars": 17116,
+        "full_page_text_ceiling": 1,
+        "initial_pages": 0,
+        "pages": 1
+      },
+      "split": "prior_24"
+    },
+    {
+      "case": "financebench_id_00606",
+      "company": "Ulta Beauty",
+      "previous": {
+        "all": 1,
+        "all_text_witnesses": 1,
+        "any": 1,
+        "chars": 14719,
+        "full_page_text_ceiling": 1,
+        "initial_pages": 1,
+        "pages": 1
+      },
+      "refs": 1,
+      "revised": {
+        "all": 1,
+        "all_text_witnesses": 1,
+        "any": 1,
+        "chars": 14657,
+        "full_page_text_ceiling": 1,
+        "initial_pages": 1,
+        "pages": 1
+      },
+      "split": "other_questions_same_companies"
+    },
+    {
+      "case": "financebench_id_00651",
+      "company": "Johnson & Johnson",
+      "previous": {
+        "all": 1,
+        "all_text_witnesses": 1,
+        "any": 1,
+        "chars": 14565,
+        "full_page_text_ceiling": 1,
+        "initial_pages": 1,
+        "pages": 1
+      },
+      "refs": 1,
+      "revised": {
+        "all": 1,
+        "all_text_witnesses": 1,
+        "any": 1,
+        "chars": 14303,
+        "full_page_text_ceiling": 1,
+        "initial_pages": 1,
+        "pages": 1
+      },
+      "split": "other_questions_same_companies"
+    },
+    {
+      "case": "financebench_id_00669",
+      "company": "Johnson & Johnson",
+      "previous": {
+        "all": 0,
+        "all_text_witnesses": 0,
+        "any": 0,
+        "chars": 17557,
+        "full_page_text_ceiling": 0,
+        "initial_pages": 0,
+        "pages": 0
+      },
+      "refs": 1,
+      "revised": {
+        "all": 0,
+        "all_text_witnesses": 0,
+        "any": 0,
+        "chars": 20257,
+        "full_page_text_ceiling": 0,
+        "initial_pages": 0,
+        "pages": 0
+      },
+      "split": "other_questions_same_companies"
+    },
+    {
+      "case": "financebench_id_00678",
+      "company": "Boeing",
+      "previous": {
+        "all": 0,
+        "all_text_witnesses": 0,
+        "any": 0,
+        "chars": 17760,
+        "full_page_text_ceiling": 0,
+        "initial_pages": 0,
+        "pages": 0
+      },
+      "refs": 1,
+      "revised": {
+        "all": 1,
+        "all_text_witnesses": 1,
+        "any": 1,
+        "chars": 20364,
+        "full_page_text_ceiling": 1,
+        "initial_pages": 1,
+        "pages": 1
+      },
+      "split": "other_questions_same_companies"
+    },
+    {
+      "case": "financebench_id_00684",
+      "company": "Amcor",
+      "previous": {
+        "all": 0,
+        "all_text_witnesses": 0,
+        "any": 0,
+        "chars": 17502,
+        "full_page_text_ceiling": 0,
+        "initial_pages": 0,
+        "pages": 0
+      },
+      "refs": 1,
+      "revised": {
+        "all": 1,
+        "all_text_witnesses": 1,
+        "any": 1,
+        "chars": 19039,
+        "full_page_text_ceiling": 1,
+        "initial_pages": 1,
+        "pages": 1
+      },
+      "split": "other_questions_same_companies"
+    },
+    {
+      "case": "financebench_id_00685",
+      "company": "Best Buy",
+      "previous": {
+        "all": 0,
+        "all_text_witnesses": 0,
+        "any": 0,
+        "chars": 17326,
+        "full_page_text_ceiling": 0,
+        "initial_pages": 0,
+        "pages": 0
+      },
+      "refs": 1,
+      "revised": {
+        "all": 1,
+        "all_text_witnesses": 1,
+        "any": 1,
+        "chars": 19511,
+        "full_page_text_ceiling": 1,
+        "initial_pages": 1,
+        "pages": 1
+      },
+      "split": "other_questions_same_companies"
+    },
+    {
+      "case": "financebench_id_00702",
+      "company": "Pfizer",
+      "previous": {
+        "all": 0,
+        "all_text_witnesses": 0,
+        "any": 0,
+        "chars": 15727,
+        "full_page_text_ceiling": 0,
+        "initial_pages": 0,
+        "pages": 0
+      },
+      "refs": 1,
+      "revised": {
+        "all": 1,
+        "all_text_witnesses": 0,
+        "any": 1,
+        "chars": 18360,
+        "full_page_text_ceiling": 1,
+        "initial_pages": 1,
+        "pages": 1
+      },
+      "split": "other_questions_same_companies"
+    },
+    {
+      "case": "financebench_id_00705",
+      "company": "PepsiCo",
+      "previous": {
+        "all": 1,
+        "all_text_witnesses": 1,
+        "any": 1,
+        "chars": 14212,
+        "full_page_text_ceiling": 1,
+        "initial_pages": 1,
+        "pages": 1
+      },
+      "refs": 1,
+      "revised": {
+        "all": 1,
+        "all_text_witnesses": 1,
+        "any": 1,
+        "chars": 14793,
+        "full_page_text_ceiling": 1,
+        "initial_pages": 1,
+        "pages": 1
+      },
+      "split": "other_questions_same_companies"
+    },
+    {
+      "case": "financebench_id_00711",
+      "company": "Johnson & Johnson",
+      "previous": {
+        "all": 0,
+        "all_text_witnesses": 0,
+        "any": 1,
+        "chars": 17220,
+        "full_page_text_ceiling": 0,
+        "initial_pages": 0,
+        "pages": 1
+      },
+      "refs": 2,
+      "revised": {
+        "all": 1,
+        "all_text_witnesses": 1,
+        "any": 1,
+        "chars": 19763,
+        "full_page_text_ceiling": 1,
+        "initial_pages": 1,
+        "pages": 2
+      },
+      "split": "other_questions_same_companies"
+    },
+    {
+      "case": "financebench_id_00720",
+      "company": "American Express",
+      "previous": {
+        "all": 0,
+        "all_text_witnesses": 0,
+        "any": 0,
+        "chars": 17831,
+        "full_page_text_ceiling": 0,
+        "initial_pages": 0,
+        "pages": 0
+      },
+      "refs": 1,
+      "revised": {
+        "all": 1,
+        "all_text_witnesses": 1,
+        "any": 1,
+        "chars": 21242,
+        "full_page_text_ceiling": 1,
+        "initial_pages": 1,
+        "pages": 1
+      },
+      "split": "new_companies"
+    },
+    {
+      "case": "financebench_id_00723",
+      "company": "American Express",
+      "previous": {
+        "all": 0,
+        "all_text_witnesses": 0,
+        "any": 0,
+        "chars": 17835,
+        "full_page_text_ceiling": 0,
+        "initial_pages": 0,
+        "pages": 0
+      },
+      "refs": 1,
+      "revised": {
+        "all": 1,
+        "all_text_witnesses": 1,
+        "any": 1,
+        "chars": 20600,
+        "full_page_text_ceiling": 1,
+        "initial_pages": 1,
+        "pages": 1
+      },
+      "split": "new_companies"
+    },
+    {
+      "case": "financebench_id_00724",
+      "company": "Pfizer",
+      "previous": {
+        "all": 0,
+        "all_text_witnesses": 0,
+        "any": 0,
+        "chars": 15721,
+        "full_page_text_ceiling": 0,
+        "initial_pages": 0,
+        "pages": 0
+      },
+      "refs": 1,
+      "revised": {
+        "all": 1,
+        "all_text_witnesses": 1,
+        "any": 1,
+        "chars": 18147,
+        "full_page_text_ceiling": 1,
+        "initial_pages": 1,
+        "pages": 1
+      },
+      "split": "other_questions_same_companies"
+    },
+    {
+      "case": "financebench_id_00735",
+      "company": "PepsiCo",
+      "previous": {
+        "all": 0,
+        "all_text_witnesses": 0,
+        "any": 0,
+        "chars": 15167,
+        "full_page_text_ceiling": 0,
+        "initial_pages": 0,
+        "pages": 0
+      },
+      "refs": 1,
+      "revised": {
+        "all": 0,
+        "all_text_witnesses": 0,
+        "any": 0,
+        "chars": 15498,
+        "full_page_text_ceiling": 0,
+        "initial_pages": 0,
+        "pages": 0
+      },
+      "split": "other_questions_same_companies"
+    },
+    {
+      "case": "financebench_id_00746",
+      "company": "Ulta Beauty",
+      "previous": {
+        "all": 1,
+        "all_text_witnesses": 1,
+        "any": 1,
+        "chars": 15653,
+        "full_page_text_ceiling": 1,
+        "initial_pages": 1,
+        "pages": 1
+      },
+      "refs": 1,
+      "revised": {
+        "all": 1,
+        "all_text_witnesses": 1,
+        "any": 1,
+        "chars": 15762,
+        "full_page_text_ceiling": 1,
+        "initial_pages": 1,
+        "pages": 1
+      },
+      "split": "other_questions_same_companies"
+    },
+    {
+      "case": "financebench_id_00757",
+      "company": "AMD",
+      "previous": {
+        "all": 0,
+        "all_text_witnesses": 0,
+        "any": 0,
+        "chars": 14610,
+        "full_page_text_ceiling": 0,
+        "initial_pages": 0,
+        "pages": 0
+      },
+      "refs": 1,
+      "revised": {
+        "all": 0,
+        "all_text_witnesses": 0,
+        "any": 0,
+        "chars": 14630,
+        "full_page_text_ceiling": 0,
+        "initial_pages": 0,
+        "pages": 0
+      },
+      "split": "other_questions_same_companies"
+    },
+    {
+      "case": "financebench_id_00790",
+      "company": "CVS Health",
+      "previous": {
+        "all": 0,
+        "all_text_witnesses": 0,
+        "any": 0,
+        "chars": 15357,
+        "full_page_text_ceiling": 0,
+        "initial_pages": 0,
+        "pages": 0
+      },
+      "refs": 2,
+      "revised": {
+        "all": 0,
+        "all_text_witnesses": 0,
+        "any": 0,
+        "chars": 15485,
+        "full_page_text_ceiling": 0,
+        "initial_pages": 0,
+        "pages": 0
+      },
+      "split": "other_questions_same_companies"
+    },
+    {
+      "case": "financebench_id_00799",
+      "company": "Amcor",
+      "previous": {
+        "all": 0,
+        "all_text_witnesses": 0,
+        "any": 0,
+        "chars": 17629,
+        "full_page_text_ceiling": 0,
+        "initial_pages": 0,
+        "pages": 0
+      },
+      "refs": 1,
+      "revised": {
+        "all": 1,
+        "all_text_witnesses": 1,
+        "any": 1,
+        "chars": 18447,
+        "full_page_text_ceiling": 1,
+        "initial_pages": 1,
+        "pages": 1
+      },
+      "split": "other_questions_same_companies"
+    },
+    {
+      "case": "financebench_id_00807",
+      "company": "3M",
+      "previous": {
+        "all": 0,
+        "all_text_witnesses": 0,
+        "any": 0,
+        "chars": 17819,
+        "full_page_text_ceiling": 0,
+        "initial_pages": 0,
+        "pages": 0
+      },
+      "refs": 1,
+      "revised": {
+        "all": 1,
+        "all_text_witnesses": 1,
+        "any": 1,
+        "chars": 18944,
+        "full_page_text_ceiling": 1,
+        "initial_pages": 1,
+        "pages": 1
+      },
+      "split": "other_questions_same_companies"
+    },
+    {
+      "case": "financebench_id_00822",
+      "company": "Foot Locker",
+      "previous": {
+        "all": 1,
+        "all_text_witnesses": 1,
+        "any": 1,
+        "chars": 7804,
+        "full_page_text_ceiling": 1,
+        "initial_pages": 1,
+        "pages": 1
+      },
+      "refs": 1,
+      "revised": {
+        "all": 1,
+        "all_text_witnesses": 1,
+        "any": 1,
+        "chars": 7804,
+        "full_page_text_ceiling": 1,
+        "initial_pages": 1,
+        "pages": 1
+      },
+      "split": "other_questions_same_companies"
+    },
+    {
+      "case": "financebench_id_00839",
+      "company": "Foot Locker",
+      "previous": {
+        "all": 1,
+        "all_text_witnesses": 0,
+        "any": 1,
+        "chars": 14323,
+        "full_page_text_ceiling": 1,
+        "initial_pages": 1,
+        "pages": 1
+      },
+      "refs": 1,
+      "revised": {
+        "all": 1,
+        "all_text_witnesses": 0,
+        "any": 1,
+        "chars": 14811,
+        "full_page_text_ceiling": 1,
+        "initial_pages": 1,
+        "pages": 1
+      },
+      "split": "prior_24"
+    },
+    {
+      "case": "financebench_id_00859",
+      "company": "Verizon",
+      "previous": {
+        "all": 1,
+        "all_text_witnesses": 1,
+        "any": 1,
+        "chars": 17707,
+        "full_page_text_ceiling": 1,
+        "initial_pages": 1,
+        "pages": 1
+      },
+      "refs": 1,
+      "revised": {
+        "all": 1,
+        "all_text_witnesses": 1,
+        "any": 1,
+        "chars": 18159,
+        "full_page_text_ceiling": 1,
+        "initial_pages": 1,
+        "pages": 1
+      },
+      "split": "prior_24"
+    },
+    {
+      "case": "financebench_id_00882",
+      "company": "PepsiCo",
+      "previous": {
+        "all": 1,
+        "all_text_witnesses": 1,
+        "any": 1,
+        "chars": 15186,
+        "full_page_text_ceiling": 1,
+        "initial_pages": 1,
+        "pages": 1
+      },
+      "refs": 1,
+      "revised": {
+        "all": 1,
+        "all_text_witnesses": 1,
+        "any": 1,
+        "chars": 17825,
+        "full_page_text_ceiling": 1,
+        "initial_pages": 1,
+        "pages": 1
+      },
+      "split": "other_questions_same_companies"
+    },
+    {
+      "case": "financebench_id_00917",
+      "company": "AMD",
+      "previous": {
+        "all": 1,
+        "all_text_witnesses": 1,
+        "any": 1,
+        "chars": 17473,
+        "full_page_text_ceiling": 1,
+        "initial_pages": 1,
+        "pages": 1
+      },
+      "refs": 1,
+      "revised": {
+        "all": 1,
+        "all_text_witnesses": 1,
+        "any": 1,
+        "chars": 20441,
+        "full_page_text_ceiling": 1,
+        "initial_pages": 1,
+        "pages": 1
+      },
+      "split": "other_questions_same_companies"
+    },
+    {
+      "case": "financebench_id_00941",
+      "company": "3M",
+      "previous": {
+        "all": 1,
+        "all_text_witnesses": 1,
+        "any": 1,
+        "chars": 15721,
+        "full_page_text_ceiling": 1,
+        "initial_pages": 1,
+        "pages": 1
+      },
+      "refs": 1,
+      "revised": {
+        "all": 1,
+        "all_text_witnesses": 1,
+        "any": 1,
+        "chars": 15647,
+        "full_page_text_ceiling": 1,
+        "initial_pages": 1,
+        "pages": 1
+      },
+      "split": "other_questions_same_companies"
+    },
+    {
+      "case": "financebench_id_00956",
+      "company": "Johnson & Johnson",
+      "previous": {
+        "all": 0,
+        "all_text_witnesses": 0,
+        "any": 0,
+        "chars": 14769,
+        "full_page_text_ceiling": 0,
+        "initial_pages": 0,
+        "pages": 0
+      },
+      "refs": 1,
+      "revised": {
+        "all": 1,
+        "all_text_witnesses": 1,
+        "any": 1,
+        "chars": 17290,
+        "full_page_text_ceiling": 1,
+        "initial_pages": 0,
+        "pages": 1
+      },
+      "split": "prior_24"
+    },
+    {
+      "case": "financebench_id_00995",
+      "company": "AMD",
+      "previous": {
+        "all": 1,
+        "all_text_witnesses": 1,
+        "any": 1,
+        "chars": 15604,
+        "full_page_text_ceiling": 1,
+        "initial_pages": 1,
+        "pages": 1
+      },
+      "refs": 1,
+      "revised": {
+        "all": 1,
+        "all_text_witnesses": 1,
+        "any": 1,
+        "chars": 15548,
+        "full_page_text_ceiling": 1,
+        "initial_pages": 1,
+        "pages": 1
+      },
+      "split": "other_questions_same_companies"
+    },
+    {
+      "case": "financebench_id_01009",
+      "company": "PepsiCo",
+      "previous": {
+        "all": 0,
+        "all_text_witnesses": 0,
+        "any": 1,
+        "chars": 15331,
+        "full_page_text_ceiling": 0,
+        "initial_pages": 1,
+        "pages": 1
+      },
+      "refs": 2,
+      "revised": {
+        "all": 0,
+        "all_text_witnesses": 0,
+        "any": 1,
+        "chars": 17210,
+        "full_page_text_ceiling": 0,
+        "initial_pages": 1,
+        "pages": 1
+      },
+      "split": "other_questions_same_companies"
+    },
+    {
+      "case": "financebench_id_01028",
+      "company": "American Express",
+      "previous": {
+        "all": 0,
+        "all_text_witnesses": 0,
+        "any": 0,
+        "chars": 15574,
+        "full_page_text_ceiling": 0,
+        "initial_pages": 0,
+        "pages": 0
+      },
+      "refs": 1,
+      "revised": {
+        "all": 1,
+        "all_text_witnesses": 0,
+        "any": 1,
+        "chars": 17382,
+        "full_page_text_ceiling": 1,
+        "initial_pages": 0,
+        "pages": 1
+      },
+      "split": "new_companies"
+    },
+    {
+      "case": "financebench_id_01077",
+      "company": "Best Buy",
+      "previous": {
+        "all": 1,
+        "all_text_witnesses": 1,
+        "any": 1,
+        "chars": 15597,
+        "full_page_text_ceiling": 1,
+        "initial_pages": 1,
+        "pages": 1
+      },
+      "refs": 1,
+      "revised": {
+        "all": 1,
+        "all_text_witnesses": 1,
+        "any": 1,
+        "chars": 15884,
+        "full_page_text_ceiling": 1,
+        "initial_pages": 1,
+        "pages": 1
+      },
+      "split": "other_questions_same_companies"
+    },
+    {
+      "case": "financebench_id_01079",
+      "company": "Amcor",
+      "previous": {
+        "all": 0,
+        "all_text_witnesses": 0,
+        "any": 0,
+        "chars": 14782,
+        "full_page_text_ceiling": 0,
+        "initial_pages": 0,
+        "pages": 0
+      },
+      "refs": 1,
+      "revised": {
+        "all": 0,
+        "all_text_witnesses": 0,
+        "any": 0,
+        "chars": 14993,
+        "full_page_text_ceiling": 0,
+        "initial_pages": 0,
+        "pages": 0
+      },
+      "split": "other_questions_same_companies"
+    },
+    {
+      "case": "financebench_id_01091",
+      "company": "Boeing",
+      "previous": {
+        "all": 0,
+        "all_text_witnesses": 0,
+        "any": 0,
+        "chars": 14494,
+        "full_page_text_ceiling": 0,
+        "initial_pages": 0,
+        "pages": 0
+      },
+      "refs": 1,
+      "revised": {
+        "all": 0,
+        "all_text_witnesses": 0,
+        "any": 0,
+        "chars": 15682,
+        "full_page_text_ceiling": 0,
+        "initial_pages": 0,
+        "pages": 0
+      },
+      "split": "other_questions_same_companies"
+    },
+    {
+      "case": "financebench_id_01107",
+      "company": "CVS Health",
+      "previous": {
+        "all": 0,
+        "all_text_witnesses": 0,
+        "any": 0,
+        "chars": 15725,
+        "full_page_text_ceiling": 0,
+        "initial_pages": 0,
+        "pages": 0
+      },
+      "refs": 2,
+      "revised": {
+        "all": 0,
+        "all_text_witnesses": 0,
+        "any": 0,
+        "chars": 15909,
+        "full_page_text_ceiling": 0,
+        "initial_pages": 0,
+        "pages": 0
+      },
+      "split": "other_questions_same_companies"
+    },
+    {
+      "case": "financebench_id_01148",
+      "company": "Amcor",
+      "previous": {
+        "all": 1,
+        "all_text_witnesses": 0,
+        "any": 1,
+        "chars": 15421,
+        "full_page_text_ceiling": 1,
+        "initial_pages": 1,
+        "pages": 1
+      },
+      "refs": 1,
+      "revised": {
+        "all": 1,
+        "all_text_witnesses": 0,
+        "any": 1,
+        "chars": 15818,
+        "full_page_text_ceiling": 1,
+        "initial_pages": 1,
+        "pages": 1
+      },
+      "split": "prior_24"
+    },
+    {
+      "case": "financebench_id_01163",
+      "company": "Nike",
+      "previous": {
+        "all": 1,
+        "all_text_witnesses": 1,
+        "any": 1,
+        "chars": 17806,
+        "full_page_text_ceiling": 1,
+        "initial_pages": 1,
+        "pages": 1
+      },
+      "refs": 1,
+      "revised": {
+        "all": 1,
+        "all_text_witnesses": 1,
+        "any": 1,
+        "chars": 20428,
+        "full_page_text_ceiling": 1,
+        "initial_pages": 1,
+        "pages": 1
+      },
+      "split": "other_questions_same_companies"
+    },
+    {
+      "case": "financebench_id_01198",
+      "company": "AMD",
+      "previous": {
+        "all": 1,
+        "all_text_witnesses": 0,
+        "any": 1,
+        "chars": 14842,
+        "full_page_text_ceiling": 1,
+        "initial_pages": 0,
+        "pages": 1
+      },
+      "refs": 1,
+      "revised": {
+        "all": 1,
+        "all_text_witnesses": 0,
+        "any": 1,
+        "chars": 18314,
+        "full_page_text_ceiling": 1,
+        "initial_pages": 0,
+        "pages": 1
+      },
+      "split": "prior_24"
+    },
+    {
+      "case": "financebench_id_01226",
+      "company": "3M",
+      "previous": {
+        "all": 1,
+        "all_text_witnesses": 0,
+        "any": 1,
+        "chars": 17603,
+        "full_page_text_ceiling": 1,
+        "initial_pages": 1,
+        "pages": 1
+      },
+      "refs": 1,
+      "revised": {
+        "all": 1,
+        "all_text_witnesses": 1,
+        "any": 1,
+        "chars": 20294,
+        "full_page_text_ceiling": 1,
+        "initial_pages": 1,
+        "pages": 1
+      },
+      "split": "prior_24"
+    },
+    {
+      "case": "financebench_id_01244",
+      "company": "CVS Health",
+      "previous": {
+        "all": 1,
+        "all_text_witnesses": 1,
+        "any": 1,
+        "chars": 14857,
+        "full_page_text_ceiling": 1,
+        "initial_pages": 1,
+        "pages": 1
+      },
+      "refs": 1,
+      "revised": {
+        "all": 1,
+        "all_text_witnesses": 1,
+        "any": 1,
+        "chars": 17187,
+        "full_page_text_ceiling": 1,
+        "initial_pages": 1,
+        "pages": 1
+      },
+      "split": "prior_24"
+    },
+    {
+      "case": "financebench_id_01254",
+      "company": "MGM Resorts",
+      "previous": {
+        "all": 1,
+        "all_text_witnesses": 1,
+        "any": 1,
+        "chars": 15618,
+        "full_page_text_ceiling": 1,
+        "initial_pages": 1,
+        "pages": 1
+      },
+      "refs": 1,
+      "revised": {
+        "all": 1,
+        "all_text_witnesses": 1,
+        "any": 1,
+        "chars": 18355,
+        "full_page_text_ceiling": 1,
+        "initial_pages": 1,
+        "pages": 1
+      },
+      "split": "other_questions_same_companies"
+    },
+    {
+      "case": "financebench_id_01275",
+      "company": "Best Buy",
+      "previous": {
+        "all": 1,
+        "all_text_witnesses": 1,
+        "any": 1,
+        "chars": 17559,
+        "full_page_text_ceiling": 1,
+        "initial_pages": 1,
+        "pages": 1
+      },
+      "refs": 1,
+      "revised": {
+        "all": 1,
+        "all_text_witnesses": 1,
+        "any": 1,
+        "chars": 19570,
+        "full_page_text_ceiling": 1,
+        "initial_pages": 1,
+        "pages": 1
+      },
+      "split": "other_questions_same_companies"
+    },
+    {
+      "case": "financebench_id_01279",
+      "company": "AMD",
+      "previous": {
+        "all": 1,
+        "all_text_witnesses": 1,
+        "any": 1,
+        "chars": 17694,
+        "full_page_text_ceiling": 1,
+        "initial_pages": 1,
+        "pages": 1
+      },
+      "refs": 1,
+      "revised": {
+        "all": 1,
+        "all_text_witnesses": 1,
+        "any": 1,
+        "chars": 19675,
+        "full_page_text_ceiling": 1,
+        "initial_pages": 1,
+        "pages": 1
+      },
+      "split": "other_questions_same_companies"
+    },
+    {
+      "case": "financebench_id_01290",
+      "company": "Boeing",
+      "previous": {
+        "all": 0,
+        "all_text_witnesses": 0,
+        "any": 1,
+        "chars": 15692,
+        "full_page_text_ceiling": 0,
+        "initial_pages": 1,
+        "pages": 1
+      },
+      "refs": 3,
+      "revised": {
+        "all": 0,
+        "all_text_witnesses": 0,
+        "any": 1,
+        "chars": 15713,
+        "full_page_text_ceiling": 0,
+        "initial_pages": 1,
+        "pages": 1
+      },
+      "split": "other_questions_same_companies"
+    },
+    {
+      "case": "financebench_id_01319",
+      "company": "AES Corporation",
+      "previous": {
+        "all": 0,
+        "all_text_witnesses": 0,
+        "any": 0,
+        "chars": 17693,
+        "full_page_text_ceiling": 0,
+        "initial_pages": 0,
+        "pages": 0
+      },
+      "refs": 1,
+      "revised": {
+        "all": 1,
+        "all_text_witnesses": 1,
+        "any": 1,
+        "chars": 20441,
+        "full_page_text_ceiling": 1,
+        "initial_pages": 1,
+        "pages": 1
+      },
+      "split": "prior_24"
+    },
+    {
+      "case": "financebench_id_01328",
+      "company": "PepsiCo",
+      "previous": {
+        "all": 1,
+        "all_text_witnesses": 0,
+        "any": 1,
+        "chars": 17479,
+        "full_page_text_ceiling": 1,
+        "initial_pages": 1,
+        "pages": 1
+      },
+      "refs": 1,
+      "revised": {
+        "all": 1,
+        "all_text_witnesses": 0,
+        "any": 1,
+        "chars": 20631,
+        "full_page_text_ceiling": 1,
+        "initial_pages": 1,
+        "pages": 1
+      },
+      "split": "other_questions_same_companies"
+    },
+    {
+      "case": "financebench_id_01346",
+      "company": "Corning",
+      "previous": {
+        "all": 1,
+        "all_text_witnesses": 1,
+        "any": 1,
+        "chars": 14873,
+        "full_page_text_ceiling": 1,
+        "initial_pages": 1,
+        "pages": 1
+      },
+      "refs": 1,
+      "revised": {
+        "all": 1,
+        "all_text_witnesses": 1,
+        "any": 1,
+        "chars": 16502,
+        "full_page_text_ceiling": 1,
+        "initial_pages": 1,
+        "pages": 1
+      },
+      "split": "prior_24"
+    },
+    {
+      "case": "financebench_id_01351",
+      "company": "American Express",
+      "previous": {
+        "all": 0,
+        "all_text_witnesses": 0,
+        "any": 0,
+        "chars": 15527,
+        "full_page_text_ceiling": 0,
+        "initial_pages": 0,
+        "pages": 0
+      },
+      "refs": 1,
+      "revised": {
+        "all": 1,
+        "all_text_witnesses": 1,
+        "any": 1,
+        "chars": 18315,
+        "full_page_text_ceiling": 1,
+        "initial_pages": 1,
+        "pages": 1
+      },
+      "split": "new_companies"
+    },
+    {
+      "case": "financebench_id_01474",
+      "company": "PepsiCo",
+      "previous": {
+        "all": 1,
+        "all_text_witnesses": 1,
+        "any": 1,
+        "chars": 14161,
+        "full_page_text_ceiling": 1,
+        "initial_pages": 1,
+        "pages": 1
+      },
+      "refs": 1,
+      "revised": {
+        "all": 1,
+        "all_text_witnesses": 1,
+        "any": 1,
+        "chars": 16694,
+        "full_page_text_ceiling": 1,
+        "initial_pages": 1,
+        "pages": 1
+      },
+      "split": "other_questions_same_companies"
+    },
+    {
+      "case": "financebench_id_01476",
+      "company": "PepsiCo",
+      "previous": {
+        "all": 1,
+        "all_text_witnesses": 1,
+        "any": 1,
+        "chars": 14324,
+        "full_page_text_ceiling": 1,
+        "initial_pages": 1,
+        "pages": 1
+      },
+      "refs": 1,
+      "revised": {
+        "all": 1,
+        "all_text_witnesses": 1,
+        "any": 1,
+        "chars": 16857,
+        "full_page_text_ceiling": 1,
+        "initial_pages": 1,
+        "pages": 1
+      },
+      "split": "other_questions_same_companies"
+    },
+    {
+      "case": "financebench_id_01482",
+      "company": "PepsiCo",
+      "previous": {
+        "all": 1,
+        "all_text_witnesses": 1,
+        "any": 1,
+        "chars": 4659,
+        "full_page_text_ceiling": 1,
+        "initial_pages": 1,
+        "pages": 1
+      },
+      "refs": 1,
+      "revised": {
+        "all": 1,
+        "all_text_witnesses": 1,
+        "any": 1,
+        "chars": 4659,
+        "full_page_text_ceiling": 1,
+        "initial_pages": 1,
+        "pages": 1
+      },
+      "split": "other_questions_same_companies"
+    },
+    {
+      "case": "financebench_id_01484",
+      "company": "Johnson & Johnson",
+      "previous": {
+        "all": 0,
+        "all_text_witnesses": 0,
+        "any": 0,
+        "chars": 14098,
+        "full_page_text_ceiling": 0,
+        "initial_pages": 0,
+        "pages": 0
+      },
+      "refs": 1,
+      "revised": {
+        "all": 0,
+        "all_text_witnesses": 0,
+        "any": 0,
+        "chars": 16581,
+        "full_page_text_ceiling": 0,
+        "initial_pages": 0,
+        "pages": 0
+      },
+      "split": "other_questions_same_companies"
+    },
+    {
+      "case": "financebench_id_01487",
+      "company": "Johnson & Johnson",
+      "previous": {
+        "all": 1,
+        "all_text_witnesses": 1,
+        "any": 1,
+        "chars": 15249,
+        "full_page_text_ceiling": 1,
+        "initial_pages": 1,
+        "pages": 1
+      },
+      "refs": 1,
+      "revised": {
+        "all": 1,
+        "all_text_witnesses": 1,
+        "any": 1,
+        "chars": 17355,
+        "full_page_text_ceiling": 1,
+        "initial_pages": 1,
+        "pages": 1
+      },
+      "split": "other_questions_same_companies"
+    },
+    {
+      "case": "financebench_id_01488",
+      "company": "Johnson & Johnson",
+      "previous": {
+        "all": 1,
+        "all_text_witnesses": 1,
+        "any": 1,
+        "chars": 14552,
+        "full_page_text_ceiling": 1,
+        "initial_pages": 1,
+        "pages": 1
+      },
+      "refs": 1,
+      "revised": {
+        "all": 1,
+        "all_text_witnesses": 1,
+        "any": 1,
+        "chars": 16912,
+        "full_page_text_ceiling": 1,
+        "initial_pages": 1,
+        "pages": 1
+      },
+      "split": "other_questions_same_companies"
+    },
+    {
+      "case": "financebench_id_01490",
+      "company": "Johnson & Johnson",
+      "previous": {
+        "all": 1,
+        "all_text_witnesses": 1,
+        "any": 1,
+        "chars": 15532,
+        "full_page_text_ceiling": 1,
+        "initial_pages": 1,
+        "pages": 1
+      },
+      "refs": 1,
+      "revised": {
+        "all": 1,
+        "all_text_witnesses": 1,
+        "any": 1,
+        "chars": 18180,
+        "full_page_text_ceiling": 1,
+        "initial_pages": 1,
+        "pages": 1
+      },
+      "split": "other_questions_same_companies"
+    },
+    {
+      "case": "financebench_id_01491",
+      "company": "Johnson & Johnson",
+      "previous": {
+        "all": 1,
+        "all_text_witnesses": 1,
+        "any": 1,
+        "chars": 15629,
+        "full_page_text_ceiling": 1,
+        "initial_pages": 1,
+        "pages": 1
+      },
+      "refs": 1,
+      "revised": {
+        "all": 1,
+        "all_text_witnesses": 1,
+        "any": 1,
+        "chars": 17293,
+        "full_page_text_ceiling": 1,
+        "initial_pages": 1,
+        "pages": 1
+      },
+      "split": "other_questions_same_companies"
+    },
+    {
+      "case": "financebench_id_01858",
+      "company": "3M",
+      "previous": {
+        "all": 0,
+        "all_text_witnesses": 0,
+        "any": 0,
+        "chars": 15669,
+        "full_page_text_ceiling": 0,
+        "initial_pages": 0,
+        "pages": 0
+      },
+      "refs": 1,
+      "revised": {
+        "all": 0,
+        "all_text_witnesses": 0,
+        "any": 0,
+        "chars": 18420,
+        "full_page_text_ceiling": 0,
+        "initial_pages": 0,
+        "pages": 0
+      },
+      "split": "other_questions_same_companies"
+    },
+    {
+      "case": "financebench_id_01865",
+      "company": "3M",
+      "previous": {
+        "all": 0,
+        "all_text_witnesses": 0,
+        "any": 0,
+        "chars": 17510,
+        "full_page_text_ceiling": 0,
+        "initial_pages": 0,
+        "pages": 0
+      },
+      "refs": 1,
+      "revised": {
+        "all": 1,
+        "all_text_witnesses": 0,
+        "any": 1,
+        "chars": 20962,
+        "full_page_text_ceiling": 1,
+        "initial_pages": 0,
+        "pages": 1
+      },
+      "split": "other_questions_same_companies"
+    },
+    {
+      "case": "financebench_id_01902",
+      "company": "Best Buy",
+      "previous": {
+        "all": 0,
+        "all_text_witnesses": 0,
+        "any": 0,
+        "chars": 15431,
+        "full_page_text_ceiling": 0,
+        "initial_pages": 0,
+        "pages": 0
+      },
+      "refs": 1,
+      "revised": {
+        "all": 0,
+        "all_text_witnesses": 0,
+        "any": 0,
+        "chars": 16870,
+        "full_page_text_ceiling": 0,
+        "initial_pages": 0,
+        "pages": 0
+      },
+      "split": "other_questions_same_companies"
+    },
+    {
+      "case": "financebench_id_01911",
+      "company": "MGM Resorts",
+      "previous": {
+        "all": 1,
+        "all_text_witnesses": 0,
+        "any": 1,
+        "chars": 14159,
+        "full_page_text_ceiling": 1,
+        "initial_pages": 1,
+        "pages": 1
+      },
+      "refs": 1,
+      "revised": {
+        "all": 1,
+        "all_text_witnesses": 0,
+        "any": 1,
+        "chars": 14666,
+        "full_page_text_ceiling": 1,
+        "initial_pages": 1,
+        "pages": 1
+      },
+      "split": "other_questions_same_companies"
+    },
+    {
+      "case": "financebench_id_01912",
+      "company": "MGM Resorts",
+      "previous": {
+        "all": 0,
+        "all_text_witnesses": 0,
+        "any": 1,
+        "chars": 15047,
+        "full_page_text_ceiling": 0,
+        "initial_pages": 1,
+        "pages": 1
+      },
+      "refs": 2,
+      "revised": {
+        "all": 1,
+        "all_text_witnesses": 1,
+        "any": 1,
+        "chars": 17182,
+        "full_page_text_ceiling": 1,
+        "initial_pages": 1,
+        "pages": 2
+      },
+      "split": "prior_24"
+    },
+    {
+      "case": "financebench_id_01928",
+      "company": "Amcor",
+      "previous": {
+        "all": 1,
+        "all_text_witnesses": 1,
+        "any": 1,
+        "chars": 15289,
+        "full_page_text_ceiling": 1,
+        "initial_pages": 1,
+        "pages": 1
+      },
+      "refs": 1,
+      "revised": {
+        "all": 1,
+        "all_text_witnesses": 1,
+        "any": 1,
+        "chars": 15036,
+        "full_page_text_ceiling": 1,
+        "initial_pages": 1,
+        "pages": 1
+      },
+      "split": "other_questions_same_companies"
+    },
+    {
+      "case": "financebench_id_01930",
+      "company": "Amcor",
+      "previous": {
+        "all": 0,
+        "all_text_witnesses": 0,
+        "any": 0,
+        "chars": 15421,
+        "full_page_text_ceiling": 0,
+        "initial_pages": 0,
+        "pages": 0
+      },
+      "refs": 1,
+      "revised": {
+        "all": 0,
+        "all_text_witnesses": 0,
+        "any": 0,
+        "chars": 15119,
+        "full_page_text_ceiling": 0,
+        "initial_pages": 0,
+        "pages": 0
+      },
+      "split": "other_questions_same_companies"
+    },
+    {
+      "case": "financebench_id_01935",
+      "company": "Amcor",
+      "previous": {
+        "all": 1,
+        "all_text_witnesses": 1,
+        "any": 1,
+        "chars": 13373,
+        "full_page_text_ceiling": 1,
+        "initial_pages": 1,
+        "pages": 1
+      },
+      "refs": 1,
+      "revised": {
+        "all": 1,
+        "all_text_witnesses": 1,
+        "any": 1,
+        "chars": 13373,
+        "full_page_text_ceiling": 1,
+        "initial_pages": 1,
+        "pages": 1
+      },
+      "split": "other_questions_same_companies"
+    },
+    {
+      "case": "financebench_id_01936",
+      "company": "Amcor",
+      "previous": {
+        "all": 1,
+        "all_text_witnesses": 1,
+        "any": 1,
+        "chars": 15668,
+        "full_page_text_ceiling": 1,
+        "initial_pages": 1,
+        "pages": 1
+      },
+      "refs": 1,
+      "revised": {
+        "all": 1,
+        "all_text_witnesses": 1,
+        "any": 1,
+        "chars": 16698,
+        "full_page_text_ceiling": 1,
+        "initial_pages": 1,
+        "pages": 1
+      },
+      "split": "other_questions_same_companies"
+    },
+    {
+      "case": "financebench_id_01964",
+      "company": "American Express",
+      "previous": {
+        "all": 0,
+        "all_text_witnesses": 0,
+        "any": 0,
+        "chars": 15489,
+        "full_page_text_ceiling": 0,
+        "initial_pages": 0,
+        "pages": 0
+      },
+      "refs": 1,
+      "revised": {
+        "all": 1,
+        "all_text_witnesses": 1,
+        "any": 1,
+        "chars": 18184,
+        "full_page_text_ceiling": 1,
+        "initial_pages": 1,
+        "pages": 1
+      },
+      "split": "new_companies"
+    },
+    {
+      "case": "financebench_id_01981",
+      "company": "American Express",
+      "previous": {
+        "all": 1,
+        "all_text_witnesses": 0,
+        "any": 1,
+        "chars": 15703,
+        "full_page_text_ceiling": 1,
+        "initial_pages": 1,
+        "pages": 1
+      },
+      "refs": 1,
+      "revised": {
+        "all": 1,
+        "all_text_witnesses": 0,
+        "any": 1,
+        "chars": 17513,
+        "full_page_text_ceiling": 1,
+        "initial_pages": 1,
+        "pages": 1
+      },
+      "split": "new_companies"
+    },
+    {
+      "case": "financebench_id_02024",
+      "company": "Verizon",
+      "previous": {
+        "all": 1,
+        "all_text_witnesses": 0,
+        "any": 1,
+        "chars": 15694,
+        "full_page_text_ceiling": 1,
+        "initial_pages": 1,
+        "pages": 2
+      },
+      "refs": 2,
+      "revised": {
+        "all": 1,
+        "all_text_witnesses": 0,
+        "any": 1,
+        "chars": 16577,
+        "full_page_text_ceiling": 1,
+        "initial_pages": 2,
+        "pages": 2
+      },
+      "split": "other_questions_same_companies"
+    },
+    {
+      "case": "financebench_id_02049",
+      "company": "JPMorgan",
+      "previous": {
+        "all": 1,
+        "all_text_witnesses": 1,
+        "any": 1,
+        "chars": 15661,
+        "full_page_text_ceiling": 1,
+        "initial_pages": 1,
+        "pages": 1
+      },
+      "refs": 1,
+      "revised": {
+        "all": 1,
+        "all_text_witnesses": 1,
+        "any": 1,
+        "chars": 15838,
+        "full_page_text_ceiling": 1,
+        "initial_pages": 1,
+        "pages": 1
+      },
+      "split": "other_questions_same_companies"
+    },
+    {
+      "case": "financebench_id_02119",
+      "company": "JPMorgan",
+      "previous": {
+        "all": 0,
+        "all_text_witnesses": 0,
+        "any": 0,
+        "chars": 17670,
+        "full_page_text_ceiling": 0,
+        "initial_pages": 0,
+        "pages": 0
+      },
+      "refs": 1,
+      "revised": {
+        "all": 1,
+        "all_text_witnesses": 1,
+        "any": 1,
+        "chars": 20930,
+        "full_page_text_ceiling": 1,
+        "initial_pages": 0,
+        "pages": 1
+      },
+      "split": "prior_24"
+    },
+    {
+      "case": "financebench_id_02416",
+      "company": "Pfizer",
+      "previous": {
+        "all": 0,
+        "all_text_witnesses": 0,
+        "any": 1,
+        "chars": 15502,
+        "full_page_text_ceiling": 0,
+        "initial_pages": 0,
+        "pages": 1
+      },
+      "refs": 2,
+      "revised": {
+        "all": 0,
+        "all_text_witnesses": 0,
+        "any": 0,
+        "chars": 15569,
+        "full_page_text_ceiling": 0,
+        "initial_pages": 0,
+        "pages": 0
+      },
+      "split": "other_questions_same_companies"
+    },
+    {
+      "case": "financebench_id_02419",
+      "company": "Pfizer",
+      "previous": {
+        "all": 0,
+        "all_text_witnesses": 0,
+        "any": 0,
+        "chars": 14855,
+        "full_page_text_ceiling": 0,
+        "initial_pages": 0,
+        "pages": 0
+      },
+      "refs": 1,
+      "revised": {
+        "all": 0,
+        "all_text_witnesses": 0,
+        "any": 0,
+        "chars": 17340,
+        "full_page_text_ceiling": 0,
+        "initial_pages": 0,
+        "pages": 0
+      },
+      "split": "other_questions_same_companies"
+    },
+    {
+      "case": "financebench_id_02608",
+      "company": "Best Buy",
+      "previous": {
+        "all": 0,
+        "all_text_witnesses": 0,
+        "any": 0,
+        "chars": 17598,
+        "full_page_text_ceiling": 0,
+        "initial_pages": 0,
+        "pages": 0
+      },
+      "refs": 1,
+      "revised": {
+        "all": 1,
+        "all_text_witnesses": 0,
+        "any": 1,
+        "chars": 19470,
+        "full_page_text_ceiling": 0,
+        "initial_pages": 1,
+        "pages": 1
+      },
+      "split": "prior_24"
+    },
+    {
+      "case": "financebench_id_02981",
+      "company": "Corning",
+      "previous": {
+        "all": 1,
+        "all_text_witnesses": 0,
+        "any": 1,
+        "chars": 17629,
+        "full_page_text_ceiling": 0,
+        "initial_pages": 1,
+        "pages": 1
+      },
+      "refs": 1,
+      "revised": {
+        "all": 1,
+        "all_text_witnesses": 0,
+        "any": 1,
+        "chars": 19922,
+        "full_page_text_ceiling": 0,
+        "initial_pages": 1,
+        "pages": 1
+      },
+      "split": "other_questions_same_companies"
+    },
+    {
+      "case": "financebench_id_02987",
+      "company": "Activision Blizzard",
+      "previous": {
+        "all": 0,
+        "all_text_witnesses": 0,
+        "any": 0,
+        "chars": 17709,
+        "full_page_text_ceiling": 0,
+        "initial_pages": 0,
+        "pages": 0
+      },
+      "refs": 2,
+      "revised": {
+        "all": 1,
+        "all_text_witnesses": 1,
+        "any": 1,
+        "chars": 20450,
+        "full_page_text_ceiling": 1,
+        "initial_pages": 2,
+        "pages": 2
+      },
+      "split": "other_questions_same_companies"
+    },
+    {
+      "case": "financebench_id_03029",
+      "company": "3M",
+      "previous": {
+        "all": 0,
+        "all_text_witnesses": 0,
+        "any": 0,
+        "chars": 17827,
+        "full_page_text_ceiling": 0,
+        "initial_pages": 0,
+        "pages": 0
+      },
+      "refs": 1,
+      "revised": {
+        "all": 1,
+        "all_text_witnesses": 1,
+        "any": 1,
+        "chars": 20503,
+        "full_page_text_ceiling": 1,
+        "initial_pages": 1,
+        "pages": 1
+      },
+      "split": "other_questions_same_companies"
+    },
+    {
+      "case": "financebench_id_03031",
+      "company": "Lockheed Martin",
+      "previous": {
+        "all": 1,
+        "all_text_witnesses": 1,
+        "any": 1,
+        "chars": 17722,
+        "full_page_text_ceiling": 1,
+        "initial_pages": 1,
+        "pages": 1
+      },
+      "refs": 1,
+      "revised": {
+        "all": 1,
+        "all_text_witnesses": 1,
+        "any": 1,
+        "chars": 20533,
+        "full_page_text_ceiling": 1,
+        "initial_pages": 1,
+        "pages": 1
+      },
+      "split": "new_companies"
+    },
+    {
+      "case": "financebench_id_03069",
+      "company": "AMD",
+      "previous": {
+        "all": 0,
+        "all_text_witnesses": 0,
+        "any": 1,
+        "chars": 17720,
+        "full_page_text_ceiling": 0,
+        "initial_pages": 1,
+        "pages": 1
+      },
+      "refs": 2,
+      "revised": {
+        "all": 0,
+        "all_text_witnesses": 0,
+        "any": 1,
+        "chars": 20258,
+        "full_page_text_ceiling": 0,
+        "initial_pages": 1,
+        "pages": 1
+      },
+      "split": "other_questions_same_companies"
+    },
+    {
+      "case": "financebench_id_03282",
+      "company": "Netflix",
+      "previous": {
+        "all": 0,
+        "all_text_witnesses": 0,
+        "any": 0,
+        "chars": 17761,
+        "full_page_text_ceiling": 0,
+        "initial_pages": 0,
+        "pages": 0
+      },
+      "refs": 1,
+      "revised": {
+        "all": 1,
+        "all_text_witnesses": 1,
+        "any": 1,
+        "chars": 19285,
+        "full_page_text_ceiling": 1,
+        "initial_pages": 1,
+        "pages": 1
+      },
+      "split": "prior_24"
+    },
+    {
+      "case": "financebench_id_03471",
+      "company": "General Mills",
+      "previous": {
+        "all": 0,
+        "all_text_witnesses": 0,
+        "any": 0,
+        "chars": 17517,
+        "full_page_text_ceiling": 0,
+        "initial_pages": 0,
+        "pages": 0
+      },
+      "refs": 1,
+      "revised": {
+        "all": 1,
+        "all_text_witnesses": 1,
+        "any": 1,
+        "chars": 19121,
+        "full_page_text_ceiling": 1,
+        "initial_pages": 1,
+        "pages": 1
+      },
+      "split": "other_questions_same_companies"
+    },
+    {
+      "case": "financebench_id_03473",
+      "company": "Coca-Cola",
+      "previous": {
+        "all": 0,
+        "all_text_witnesses": 0,
+        "any": 0,
+        "chars": 17782,
+        "full_page_text_ceiling": 0,
+        "initial_pages": 0,
+        "pages": 0
+      },
+      "refs": 2,
+      "revised": {
+        "all": 1,
+        "all_text_witnesses": 1,
+        "any": 1,
+        "chars": 20230,
+        "full_page_text_ceiling": 1,
+        "initial_pages": 2,
+        "pages": 2
+      },
+      "split": "new_companies"
+    },
+    {
+      "case": "financebench_id_03531",
+      "company": "Nike",
+      "previous": {
+        "all": 0,
+        "all_text_witnesses": 0,
+        "any": 0,
+        "chars": 17659,
+        "full_page_text_ceiling": 0,
+        "initial_pages": 0,
+        "pages": 0
+      },
+      "refs": 1,
+      "revised": {
+        "all": 1,
+        "all_text_witnesses": 1,
+        "any": 1,
+        "chars": 18742,
+        "full_page_text_ceiling": 1,
+        "initial_pages": 1,
+        "pages": 1
+      },
+      "split": "prior_24"
+    },
+    {
+      "case": "financebench_id_03620",
+      "company": "PepsiCo",
+      "previous": {
+        "all": 1,
+        "all_text_witnesses": 0,
+        "any": 1,
+        "chars": 17613,
+        "full_page_text_ceiling": 1,
+        "initial_pages": 2,
+        "pages": 2
+      },
+      "refs": 2,
+      "revised": {
+        "all": 1,
+        "all_text_witnesses": 1,
+        "any": 1,
+        "chars": 20632,
+        "full_page_text_ceiling": 1,
+        "initial_pages": 2,
+        "pages": 2
+      },
+      "split": "prior_24"
+    },
+    {
+      "case": "financebench_id_03718",
+      "company": "Lockheed Martin",
+      "previous": {
+        "all": 0,
+        "all_text_witnesses": 0,
+        "any": 0,
+        "chars": 17286,
+        "full_page_text_ceiling": 0,
+        "initial_pages": 0,
+        "pages": 0
+      },
+      "refs": 1,
+      "revised": {
+        "all": 1,
+        "all_text_witnesses": 1,
+        "any": 1,
+        "chars": 18695,
+        "full_page_text_ceiling": 1,
+        "initial_pages": 1,
+        "pages": 1
+      },
+      "split": "new_companies"
+    },
+    {
+      "case": "financebench_id_03838",
+      "company": "Block",
+      "previous": {
+        "all": 0,
+        "all_text_witnesses": 0,
+        "any": 0,
+        "chars": 17580,
+        "full_page_text_ceiling": 0,
+        "initial_pages": 0,
+        "pages": 0
+      },
+      "refs": 1,
+      "revised": {
+        "all": 1,
+        "all_text_witnesses": 0,
+        "any": 1,
+        "chars": 18709,
+        "full_page_text_ceiling": 0,
+        "initial_pages": 1,
+        "pages": 1
+      },
+      "split": "prior_24"
+    },
+    {
+      "case": "financebench_id_03849",
+      "company": "MGM Resorts",
+      "previous": {
+        "all": 0,
+        "all_text_witnesses": 0,
+        "any": 0,
+        "chars": 17774,
+        "full_page_text_ceiling": 0,
+        "initial_pages": 0,
+        "pages": 0
+      },
+      "refs": 2,
+      "revised": {
+        "all": 1,
+        "all_text_witnesses": 0,
+        "any": 1,
+        "chars": 20534,
+        "full_page_text_ceiling": 0,
+        "initial_pages": 2,
+        "pages": 2
+      },
+      "split": "other_questions_same_companies"
+    },
+    {
+      "case": "financebench_id_03856",
+      "company": "Adobe",
+      "previous": {
+        "all": 0,
+        "all_text_witnesses": 0,
+        "any": 1,
+        "chars": 17672,
+        "full_page_text_ceiling": 0,
+        "initial_pages": 1,
+        "pages": 1
+      },
+      "refs": 2,
+      "revised": {
+        "all": 1,
+        "all_text_witnesses": 1,
+        "any": 1,
+        "chars": 19828,
+        "full_page_text_ceiling": 1,
+        "initial_pages": 2,
+        "pages": 2
+      },
+      "split": "other_questions_same_companies"
+    },
+    {
+      "case": "financebench_id_03882",
+      "company": "Amcor",
+      "previous": {
+        "all": 0,
+        "all_text_witnesses": 0,
+        "any": 0,
+        "chars": 17484,
+        "full_page_text_ceiling": 0,
+        "initial_pages": 0,
+        "pages": 0
+      },
+      "refs": 1,
+      "revised": {
+        "all": 1,
+        "all_text_witnesses": 1,
+        "any": 1,
+        "chars": 19439,
+        "full_page_text_ceiling": 1,
+        "initial_pages": 1,
+        "pages": 1
+      },
+      "split": "other_questions_same_companies"
+    },
+    {
+      "case": "financebench_id_04080",
+      "company": "Nike",
+      "previous": {
+        "all": 1,
+        "all_text_witnesses": 0,
+        "any": 1,
+        "chars": 17468,
+        "full_page_text_ceiling": 1,
+        "initial_pages": 0,
+        "pages": 2
+      },
+      "refs": 2,
+      "revised": {
+        "all": 1,
+        "all_text_witnesses": 1,
+        "any": 1,
+        "chars": 20398,
+        "full_page_text_ceiling": 1,
+        "initial_pages": 2,
+        "pages": 2
+      },
+      "split": "other_questions_same_companies"
+    },
+    {
+      "case": "financebench_id_04103",
+      "company": "General Mills",
+      "previous": {
+        "all": 1,
+        "all_text_witnesses": 0,
+        "any": 1,
+        "chars": 17595,
+        "full_page_text_ceiling": 1,
+        "initial_pages": 1,
+        "pages": 2
+      },
+      "refs": 2,
+      "revised": {
+        "all": 1,
+        "all_text_witnesses": 1,
+        "any": 1,
+        "chars": 19564,
+        "full_page_text_ceiling": 1,
+        "initial_pages": 2,
+        "pages": 2
+      },
+      "split": "prior_24"
+    },
+    {
+      "case": "financebench_id_04171",
+      "company": "MGM Resorts",
+      "previous": {
+        "all": 0,
+        "all_text_witnesses": 0,
+        "any": 0,
+        "chars": 17240,
+        "full_page_text_ceiling": 0,
+        "initial_pages": 0,
+        "pages": 0
+      },
+      "refs": 1,
+      "revised": {
+        "all": 1,
+        "all_text_witnesses": 1,
+        "any": 1,
+        "chars": 20167,
+        "full_page_text_ceiling": 1,
+        "initial_pages": 1,
+        "pages": 1
+      },
+      "split": "other_questions_same_companies"
+    },
+    {
+      "case": "financebench_id_04209",
+      "company": "Costco",
+      "previous": {
+        "all": 1,
+        "all_text_witnesses": 0,
+        "any": 1,
+        "chars": 17609,
+        "full_page_text_ceiling": 1,
+        "initial_pages": 0,
+        "pages": 1
+      },
+      "refs": 1,
+      "revised": {
+        "all": 1,
+        "all_text_witnesses": 1,
+        "any": 1,
+        "chars": 20042,
+        "full_page_text_ceiling": 1,
+        "initial_pages": 1,
+        "pages": 1
+      },
+      "split": "new_companies"
+    },
+    {
+      "case": "financebench_id_04254",
+      "company": "American Water Works",
+      "previous": {
+        "all": 1,
+        "all_text_witnesses": 0,
+        "any": 1,
+        "chars": 17837,
+        "full_page_text_ceiling": 1,
+        "initial_pages": 2,
+        "pages": 2
+      },
+      "refs": 2,
+      "revised": {
+        "all": 1,
+        "all_text_witnesses": 1,
+        "any": 1,
+        "chars": 18957,
+        "full_page_text_ceiling": 1,
+        "initial_pages": 2,
+        "pages": 2
+      },
+      "split": "new_companies"
+    },
+    {
+      "case": "financebench_id_04302",
+      "company": "Nike",
+      "previous": {
+        "all": 0,
+        "all_text_witnesses": 0,
+        "any": 0,
+        "chars": 17310,
+        "full_page_text_ceiling": 0,
+        "initial_pages": 0,
+        "pages": 0
+      },
+      "refs": 1,
+      "revised": {
+        "all": 1,
+        "all_text_witnesses": 1,
+        "any": 1,
+        "chars": 20092,
+        "full_page_text_ceiling": 1,
+        "initial_pages": 1,
+        "pages": 1
+      },
+      "split": "other_questions_same_companies"
+    },
+    {
+      "case": "financebench_id_04412",
+      "company": "Lockheed Martin",
+      "previous": {
+        "all": 0,
+        "all_text_witnesses": 0,
+        "any": 0,
+        "chars": 17606,
+        "full_page_text_ceiling": 0,
+        "initial_pages": 0,
+        "pages": 0
+      },
+      "refs": 2,
+      "revised": {
+        "all": 1,
+        "all_text_witnesses": 1,
+        "any": 1,
+        "chars": 20443,
+        "full_page_text_ceiling": 1,
+        "initial_pages": 2,
+        "pages": 2
+      },
+      "split": "new_companies"
+    },
+    {
+      "case": "financebench_id_04417",
+      "company": "Best Buy",
+      "previous": {
+        "all": 0,
+        "all_text_witnesses": 0,
+        "any": 0,
+        "chars": 17861,
+        "full_page_text_ceiling": 0,
+        "initial_pages": 0,
+        "pages": 0
+      },
+      "refs": 1,
+      "revised": {
+        "all": 1,
+        "all_text_witnesses": 0,
+        "any": 1,
+        "chars": 18795,
+        "full_page_text_ceiling": 0,
+        "initial_pages": 1,
+        "pages": 1
+      },
+      "split": "other_questions_same_companies"
+    },
+    {
+      "case": "financebench_id_04458",
+      "company": "Netflix",
+      "previous": {
+        "all": 0,
+        "all_text_witnesses": 0,
+        "any": 0,
+        "chars": 17448,
+        "full_page_text_ceiling": 0,
+        "initial_pages": 0,
+        "pages": 0
+      },
+      "refs": 2,
+      "revised": {
+        "all": 1,
+        "all_text_witnesses": 1,
+        "any": 1,
+        "chars": 19294,
+        "full_page_text_ceiling": 1,
+        "initial_pages": 2,
+        "pages": 2
+      },
+      "split": "other_questions_same_companies"
+    },
+    {
+      "case": "financebench_id_04481",
+      "company": "PepsiCo",
+      "previous": {
+        "all": 0,
+        "all_text_witnesses": 0,
+        "any": 1,
+        "chars": 17834,
+        "full_page_text_ceiling": 0,
+        "initial_pages": 0,
+        "pages": 1
+      },
+      "refs": 2,
+      "revised": {
+        "all": 1,
+        "all_text_witnesses": 0,
+        "any": 1,
+        "chars": 20638,
+        "full_page_text_ceiling": 1,
+        "initial_pages": 2,
+        "pages": 2
+      },
+      "split": "other_questions_same_companies"
+    },
+    {
+      "case": "financebench_id_04660",
+      "company": "Block",
+      "previous": {
+        "all": 1,
+        "all_text_witnesses": 0,
+        "any": 1,
+        "chars": 17625,
+        "full_page_text_ceiling": 0,
+        "initial_pages": 1,
+        "pages": 1
+      },
+      "refs": 1,
+      "revised": {
+        "all": 1,
+        "all_text_witnesses": 0,
+        "any": 1,
+        "chars": 19916,
+        "full_page_text_ceiling": 0,
+        "initial_pages": 1,
+        "pages": 1
+      },
+      "split": "other_questions_same_companies"
+    },
+    {
+      "case": "financebench_id_04672",
+      "company": "3M",
+      "previous": {
+        "all": 0,
+        "all_text_witnesses": 0,
+        "any": 0,
+        "chars": 17667,
+        "full_page_text_ceiling": 0,
+        "initial_pages": 0,
+        "pages": 0
+      },
+      "refs": 1,
+      "revised": {
+        "all": 1,
+        "all_text_witnesses": 1,
+        "any": 1,
+        "chars": 19143,
+        "full_page_text_ceiling": 1,
+        "initial_pages": 1,
+        "pages": 1
+      },
+      "split": "other_questions_same_companies"
+    },
+    {
+      "case": "financebench_id_04700",
+      "company": "Microsoft",
+      "previous": {
+        "all": 0,
+        "all_text_witnesses": 0,
+        "any": 0,
+        "chars": 17700,
+        "full_page_text_ceiling": 0,
+        "initial_pages": 0,
+        "pages": 0
+      },
+      "refs": 1,
+      "revised": {
+        "all": 1,
+        "all_text_witnesses": 1,
+        "any": 1,
+        "chars": 21226,
+        "full_page_text_ceiling": 1,
+        "initial_pages": 1,
+        "pages": 1
+      },
+      "split": "other_questions_same_companies"
+    },
+    {
+      "case": "financebench_id_04735",
+      "company": "Adobe",
+      "previous": {
+        "all": 0,
+        "all_text_witnesses": 0,
+        "any": 1,
+        "chars": 17678,
+        "full_page_text_ceiling": 0,
+        "initial_pages": 1,
+        "pages": 1
+      },
+      "refs": 2,
+      "revised": {
+        "all": 1,
+        "all_text_witnesses": 0,
+        "any": 1,
+        "chars": 20156,
+        "full_page_text_ceiling": 1,
+        "initial_pages": 2,
+        "pages": 2
+      },
+      "split": "other_questions_same_companies"
+    },
+    {
+      "case": "financebench_id_04784",
+      "company": "Walmart",
+      "previous": {
+        "all": 0,
+        "all_text_witnesses": 0,
+        "any": 0,
+        "chars": 17463,
+        "full_page_text_ceiling": 0,
+        "initial_pages": 0,
+        "pages": 0
+      },
+      "refs": 1,
+      "revised": {
+        "all": 1,
+        "all_text_witnesses": 1,
+        "any": 1,
+        "chars": 20119,
+        "full_page_text_ceiling": 1,
+        "initial_pages": 1,
+        "pages": 1
+      },
+      "split": "prior_24"
+    },
+    {
+      "case": "financebench_id_04854",
+      "company": "General Mills",
+      "previous": {
+        "all": 1,
+        "all_text_witnesses": 1,
+        "any": 1,
+        "chars": 17721,
+        "full_page_text_ceiling": 1,
+        "initial_pages": 1,
+        "pages": 1
+      },
+      "refs": 1,
+      "revised": {
+        "all": 1,
+        "all_text_witnesses": 1,
+        "any": 1,
+        "chars": 18453,
+        "full_page_text_ceiling": 1,
+        "initial_pages": 1,
+        "pages": 1
+      },
+      "split": "other_questions_same_companies"
+    },
+    {
+      "case": "financebench_id_04980",
+      "company": "PepsiCo",
+      "previous": {
+        "all": 1,
+        "all_text_witnesses": 0,
+        "any": 1,
+        "chars": 17755,
+        "full_page_text_ceiling": 1,
+        "initial_pages": 1,
+        "pages": 1
+      },
+      "refs": 1,
+      "revised": {
+        "all": 1,
+        "all_text_witnesses": 1,
+        "any": 1,
+        "chars": 20560,
+        "full_page_text_ceiling": 1,
+        "initial_pages": 1,
+        "pages": 1
+      },
+      "split": "other_questions_same_companies"
+    },
+    {
+      "case": "financebench_id_05718",
+      "company": "American Water Works",
+      "previous": {
+        "all": 0,
+        "all_text_witnesses": 0,
+        "any": 0,
+        "chars": 17658,
+        "full_page_text_ceiling": 0,
+        "initial_pages": 0,
+        "pages": 0
+      },
+      "refs": 1,
+      "revised": {
+        "all": 1,
+        "all_text_witnesses": 1,
+        "any": 1,
+        "chars": 19637,
+        "full_page_text_ceiling": 1,
+        "initial_pages": 1,
+        "pages": 1
+      },
+      "split": "new_companies"
+    },
+    {
+      "case": "financebench_id_05915",
+      "company": "CVS Health",
+      "previous": {
+        "all": 0,
+        "all_text_witnesses": 0,
+        "any": 0,
+        "chars": 17795,
+        "full_page_text_ceiling": 0,
+        "initial_pages": 0,
+        "pages": 0
+      },
+      "refs": 2,
+      "revised": {
+        "all": 1,
+        "all_text_witnesses": 0,
+        "any": 1,
+        "chars": 19976,
+        "full_page_text_ceiling": 0,
+        "initial_pages": 2,
+        "pages": 2
+      },
+      "split": "other_questions_same_companies"
+    },
+    {
+      "case": "financebench_id_06247",
+      "company": "Walmart",
+      "previous": {
+        "all": 0,
+        "all_text_witnesses": 0,
+        "any": 0,
+        "chars": 17819,
+        "full_page_text_ceiling": 0,
+        "initial_pages": 0,
+        "pages": 0
+      },
+      "refs": 2,
+      "revised": {
+        "all": 1,
+        "all_text_witnesses": 1,
+        "any": 1,
+        "chars": 19539,
+        "full_page_text_ceiling": 1,
+        "initial_pages": 2,
+        "pages": 2
+      },
+      "split": "other_questions_same_companies"
+    },
+    {
+      "case": "financebench_id_06272",
+      "company": "Coca-Cola",
+      "previous": {
+        "all": 0,
+        "all_text_witnesses": 0,
+        "any": 1,
+        "chars": 17663,
+        "full_page_text_ceiling": 0,
+        "initial_pages": 1,
+        "pages": 1
+      },
+      "refs": 2,
+      "revised": {
+        "all": 1,
+        "all_text_witnesses": 1,
+        "any": 1,
+        "chars": 20331,
+        "full_page_text_ceiling": 1,
+        "initial_pages": 2,
+        "pages": 2
+      },
+      "split": "new_companies"
+    },
+    {
+      "case": "financebench_id_06655",
+      "company": "Amazon",
+      "previous": {
+        "all": 0,
+        "all_text_witnesses": 0,
+        "any": 1,
+        "chars": 17663,
+        "full_page_text_ceiling": 0,
+        "initial_pages": 1,
+        "pages": 1
+      },
+      "refs": 2,
+      "revised": {
+        "all": 1,
+        "all_text_witnesses": 1,
+        "any": 1,
+        "chars": 19669,
+        "full_page_text_ceiling": 1,
+        "initial_pages": 2,
+        "pages": 2
+      },
+      "split": "new_companies"
+    },
+    {
+      "case": "financebench_id_06741",
+      "company": "Walmart",
+      "previous": {
+        "all": 0,
+        "all_text_witnesses": 0,
+        "any": 1,
+        "chars": 17708,
+        "full_page_text_ceiling": 0,
+        "initial_pages": 1,
+        "pages": 1
+      },
+      "refs": 2,
+      "revised": {
+        "all": 1,
+        "all_text_witnesses": 1,
+        "any": 1,
+        "chars": 19643,
+        "full_page_text_ceiling": 1,
+        "initial_pages": 2,
+        "pages": 2
+      },
+      "split": "other_questions_same_companies"
+    },
+    {
+      "case": "financebench_id_07507",
+      "company": "Adobe",
+      "previous": {
+        "all": 0,
+        "all_text_witnesses": 0,
+        "any": 0,
+        "chars": 17640,
+        "full_page_text_ceiling": 0,
+        "initial_pages": 0,
+        "pages": 0
+      },
+      "refs": 1,
+      "revised": {
+        "all": 1,
+        "all_text_witnesses": 1,
+        "any": 1,
+        "chars": 19615,
+        "full_page_text_ceiling": 1,
+        "initial_pages": 1,
+        "pages": 1
+      },
+      "split": "other_questions_same_companies"
+    },
+    {
+      "case": "financebench_id_07661",
+      "company": "Block",
+      "previous": {
+        "all": 1,
+        "all_text_witnesses": 0,
+        "any": 1,
+        "chars": 17735,
+        "full_page_text_ceiling": 0,
+        "initial_pages": 1,
+        "pages": 1
+      },
+      "refs": 1,
+      "revised": {
+        "all": 1,
+        "all_text_witnesses": 0,
+        "any": 1,
+        "chars": 19350,
+        "full_page_text_ceiling": 0,
+        "initial_pages": 1,
+        "pages": 1
+      },
+      "split": "other_questions_same_companies"
+    },
+    {
+      "case": "financebench_id_07966",
+      "company": "Activision Blizzard",
+      "previous": {
+        "all": 0,
+        "all_text_witnesses": 0,
+        "any": 0,
+        "chars": 17344,
+        "full_page_text_ceiling": 0,
+        "initial_pages": 0,
+        "pages": 0
+      },
+      "refs": 2,
+      "revised": {
+        "all": 1,
+        "all_text_witnesses": 1,
+        "any": 1,
+        "chars": 20032,
+        "full_page_text_ceiling": 1,
+        "initial_pages": 2,
+        "pages": 2
+      },
+      "split": "prior_24"
+    },
+    {
+      "case": "financebench_id_08135",
+      "company": "Amazon",
+      "previous": {
+        "all": 0,
+        "all_text_witnesses": 0,
+        "any": 0,
+        "chars": 17714,
+        "full_page_text_ceiling": 0,
+        "initial_pages": 0,
+        "pages": 0
+      },
+      "refs": 1,
+      "revised": {
+        "all": 1,
+        "all_text_witnesses": 1,
+        "any": 1,
+        "chars": 19460,
+        "full_page_text_ceiling": 1,
+        "initial_pages": 1,
+        "pages": 1
+      },
+      "split": "new_companies"
+    },
+    {
+      "case": "financebench_id_08286",
+      "company": "Amazon",
+      "previous": {
+        "all": 0,
+        "all_text_witnesses": 0,
+        "any": 0,
+        "chars": 17432,
+        "full_page_text_ceiling": 0,
+        "initial_pages": 0,
+        "pages": 0
+      },
+      "refs": 1,
+      "revised": {
+        "all": 1,
+        "all_text_witnesses": 1,
+        "any": 1,
+        "chars": 19956,
+        "full_page_text_ceiling": 1,
+        "initial_pages": 1,
+        "pages": 1
+      },
+      "split": "new_companies"
+    },
+    {
+      "case": "financebench_id_09724",
+      "company": "Coca-Cola",
+      "previous": {
+        "all": 0,
+        "all_text_witnesses": 0,
+        "any": 0,
+        "chars": 17792,
+        "full_page_text_ceiling": 0,
+        "initial_pages": 0,
+        "pages": 0
+      },
+      "refs": 1,
+      "revised": {
+        "all": 1,
+        "all_text_witnesses": 1,
+        "any": 1,
+        "chars": 20401,
+        "full_page_text_ceiling": 1,
+        "initial_pages": 1,
+        "pages": 1
+      },
+      "split": "new_companies"
+    },
+    {
+      "case": "financebench_id_10130",
+      "company": "Corning",
+      "previous": {
+        "all": 0,
+        "all_text_witnesses": 0,
+        "any": 1,
+        "chars": 17471,
+        "full_page_text_ceiling": 0,
+        "initial_pages": 1,
+        "pages": 1
+      },
+      "refs": 2,
+      "revised": {
+        "all": 1,
+        "all_text_witnesses": 0,
+        "any": 1,
+        "chars": 20148,
+        "full_page_text_ceiling": 0,
+        "initial_pages": 2,
+        "pages": 2
+      },
+      "split": "other_questions_same_companies"
+    },
+    {
+      "case": "financebench_id_10136",
+      "company": "General Mills",
+      "previous": {
+        "all": 0,
+        "all_text_witnesses": 0,
+        "any": 1,
+        "chars": 17798,
+        "full_page_text_ceiling": 0,
+        "initial_pages": 1,
+        "pages": 1
+      },
+      "refs": 2,
+      "revised": {
+        "all": 1,
+        "all_text_witnesses": 1,
+        "any": 1,
+        "chars": 20169,
+        "full_page_text_ceiling": 1,
+        "initial_pages": 2,
+        "pages": 2
+      },
+      "split": "other_questions_same_companies"
+    },
+    {
+      "case": "financebench_id_10285",
+      "company": "Boeing",
+      "previous": {
+        "all": 1,
+        "all_text_witnesses": 0,
+        "any": 1,
+        "chars": 17635,
+        "full_page_text_ceiling": 1,
+        "initial_pages": 1,
+        "pages": 1
+      },
+      "refs": 1,
+      "revised": {
+        "all": 1,
+        "all_text_witnesses": 1,
+        "any": 1,
+        "chars": 20529,
+        "full_page_text_ceiling": 1,
+        "initial_pages": 1,
+        "pages": 1
+      },
+      "split": "other_questions_same_companies"
+    },
+    {
+      "case": "financebench_id_10420",
+      "company": "AES Corporation",
+      "previous": {
+        "all": 0,
+        "all_text_witnesses": 0,
+        "any": 0,
+        "chars": 17583,
+        "full_page_text_ceiling": 0,
+        "initial_pages": 0,
+        "pages": 0
+      },
+      "refs": 2,
+      "revised": {
+        "all": 1,
+        "all_text_witnesses": 0,
+        "any": 1,
+        "chars": 20299,
+        "full_page_text_ceiling": 1,
+        "initial_pages": 2,
+        "pages": 2
+      },
+      "split": "other_questions_same_companies"
+    },
+    {
+      "case": "financebench_id_10499",
+      "company": "Kraft Heinz",
+      "previous": {
+        "all": 0,
+        "all_text_witnesses": 0,
+        "any": 1,
+        "chars": 17380,
+        "full_page_text_ceiling": 0,
+        "initial_pages": 0,
+        "pages": 1
+      },
+      "refs": 2,
+      "revised": {
+        "all": 1,
+        "all_text_witnesses": 1,
+        "any": 1,
+        "chars": 19761,
+        "full_page_text_ceiling": 1,
+        "initial_pages": 1,
+        "pages": 2
+      },
+      "split": "new_companies"
+    }
+  ],
+  "selection_sha256": [
+    "716b96620aa0279d94d6f4ead28f11a3144f25d9a62f6462544031caf589297b",
+    "8413dac3330de42a11b51a79ac4707a5d37ba4eef5962313c68d94b3f8e09419"
+  ]
+}

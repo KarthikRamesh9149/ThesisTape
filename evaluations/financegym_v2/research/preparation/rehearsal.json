@@ -1,0 +1,180 @@
+{
+  "by_question_signal": {
+    "adoption": {
+      "forecast_routed": 51,
+      "median_fixture_editions": 7.5,
+      "n": 66,
+      "only_wiki_in_fixture": 4,
+      "without_answer": 14,
+      "without_outlook": 15
+    },
+    "analysts": {
+      "forecast_routed": 71,
+      "median_fixture_editions": 5,
+      "n": 81,
+      "only_wiki_in_fixture": 11,
+      "without_answer": 24,
+      "without_outlook": 26
+    },
+    "clinical": {
+      "forecast_routed": 29,
+      "median_fixture_editions": 6.0,
+      "n": 38,
+      "only_wiki_in_fixture": 3,
+      "without_answer": 9,
+      "without_outlook": 14
+    },
+    "financing": {
+      "forecast_routed": 29,
+      "median_fixture_editions": 6.5,
+      "n": 38,
+      "only_wiki_in_fixture": 7,
+      "without_answer": 7,
+      "without_outlook": 9
+    },
+    "governance": {
+      "forecast_routed": 60,
+      "median_fixture_editions": 6,
+      "n": 71,
+      "only_wiki_in_fixture": 10,
+      "without_answer": 22,
+      "without_outlook": 19
+    },
+    "insiders": {
+      "forecast_routed": 43,
+      "median_fixture_editions": 5.0,
+      "n": 52,
+      "only_wiki_in_fixture": 11,
+      "without_answer": 21,
+      "without_outlook": 18
+    },
+    "markets": {
+      "forecast_routed": 155,
+      "median_fixture_editions": 6,
+      "n": 191,
+      "only_wiki_in_fixture": 24,
+      "without_answer": 57,
+      "without_outlook": 58
+    },
+    "other": {
+      "forecast_routed": 14,
+      "median_fixture_editions": 7.0,
+      "n": 16,
+      "only_wiki_in_fixture": 0,
+      "without_answer": 7,
+      "without_outlook": 4
+    },
+    "ownership": {
+      "forecast_routed": 67,
+      "median_fixture_editions": 5,
+      "n": 87,
+      "only_wiki_in_fixture": 13,
+      "without_answer": 27,
+      "without_outlook": 31
+    },
+    "performance": {
+      "forecast_routed": 122,
+      "median_fixture_editions": 6.0,
+      "n": 136,
+      "only_wiki_in_fixture": 11,
+      "without_answer": 40,
+      "without_outlook": 34
+    },
+    "policy": {
+      "forecast_routed": 35,
+      "median_fixture_editions": 7,
+      "n": 37,
+      "only_wiki_in_fixture": 4,
+      "without_answer": 7,
+      "without_outlook": 11
+    },
+    "recovery": {
+      "forecast_routed": 12,
+      "median_fixture_editions": 5.0,
+      "n": 14,
+      "only_wiki_in_fixture": 3,
+      "without_answer": 4,
+      "without_outlook": 2
+    },
+    "regulation": {
+      "forecast_routed": 42,
+      "median_fixture_editions": 7,
+      "n": 51,
+      "only_wiki_in_fixture": 5,
+      "without_answer": 11,
+      "without_outlook": 11
+    },
+    "supply": {
+      "forecast_routed": 36,
+      "median_fixture_editions": 7,
+      "n": 43,
+      "only_wiki_in_fixture": 5,
+      "without_answer": 9,
+      "without_outlook": 11
+    },
+    "trade": {
+      "forecast_routed": 26,
+      "median_fixture_editions": 7.5,
+      "n": 28,
+      "only_wiki_in_fixture": 2,
+      "without_answer": 4,
+      "without_outlook": 8
+    },
+    "transactions": {
+      "forecast_routed": 59,
+      "median_fixture_editions": 6.0,
+      "n": 78,
+      "only_wiki_in_fixture": 11,
+      "without_answer": 17,
+      "without_outlook": 29
+    }
+  },
+  "fixture_export": {
+    "answers_sha256": "e250ec1afffb03a4036fc20fc80e8ee7ad903e98788579e9ef460b8eb0b346d8",
+    "rows": 400,
+    "shares_original_order": true
+  },
+  "model_generated_reports": 0,
+  "negative_exports_rejected": [
+    "missing",
+    "duplicate",
+    "reordered",
+    "partial"
+  ],
+  "original_rows": 400,
+  "original_sha256": "5daeb98a17509bda30fa5f394ab3fc5ed440a22ceb1a407dbe0ff70165ab1057",
+  "outlooks_after_window": 0,
+  "overall": {
+    "forecast_routed": 326,
+    "median_fixture_editions": 6.0,
+    "n": 400,
+    "only_wiki_in_fixture": 41,
+    "without_answer": 106,
+    "without_outlook": 120
+  },
+  "provider_calls": 0,
+  "reached_writer": 398,
+  "real_400_candidate_scores": 0,
+  "registrations": {
+    "adaptive": "fc0e01ca9b78c33510faafdf22b5015d0e4f1028b688f6ace451df383daf51d6",
+    "single": "5f0a695a0a1723875cf5e270ee9c83d4790bf9a45f4c908d2e2f9339d0da5356",
+    "team": "d5060315444d46ecd9cf1669ddbb9a08e9d254083640e34f1d55c202cea9c40c"
+  },
+  "replay_sha256": "a8bc3d55b1872d359fab498406f54693ca6d652559d5004e4c87565920d20be0",
+  "rows_over_12000": 20,
+  "scheduler": {
+    "forced_prefix_reloads": 10,
+    "journal_sha256": "adbc3a96506950e6d7bb2e5e340c5eb0ce7d00ea33e0704510d87eb9625247af",
+    "simulated_maximum_usd": "82.00",
+    "slots": 400
+  },
+  "scope": "V1 archives with fixture plans and deliberately empty candidate answers. No recommendation or score.",
+  "stage_counts": {
+    "forecast.analyze": 326,
+    "lead.memo": 398,
+    "orchestrator.plan": 400,
+    "research.evidence": 398,
+    "review.initial": 398
+  },
+  "workflow_sha256": "2b62df0fee89f37b91c013faad92b542b8aed6283d3e37883152e667be964f22"
+}
