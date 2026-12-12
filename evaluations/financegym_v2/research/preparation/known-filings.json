@@ -28,7 +28,7 @@
       "no_page": 0
     }
   },
-  "candidate": "2b62df0fee89f37b91c013faad92b542b8aed6283d3e37883152e667be964f22",
+  "candidate": "b2a3040e66e1599a6fb562881ae2d4aa18de88d74c10a56ff1fffd257678245a",
   "median_document_pages": 147.0,
   "median_selected_pages": 14.0,
   "rows": [
@@ -249,7 +249,7 @@
       "type": "metrics-generated"
     }
   ],
-  "selection_sha256": "82e17e28e05ea03b851ef2b0ee981a79bf9740acd28f686a4ddb95d3c41668ec",
+  "selection_sha256": "ccb54e4868c96451c30dafbe08f2af8591711874c3205e441ae49b4b1672570e",
   "total": {
     "all_pages": 24,
     "annotated_pages": 28,
