@@ -1,0 +1,204 @@
+"""One closed development authority. This file contains no provider or launch path."""
+
+import argparse
+from decimal import Decimal as D
+from pathlib import Path
+
+from scripts.run_checkpoint import publish
+from scripts.sol_baseline import PROJECT_ROOT, json_bytes
+from scripts.sol_provider import LUNA, MODEL, reservation_cost, usage_cost
+
+from ....financegym import spend
+from ... import pilot, preparation_spend, test_spend
+from ...evidence import digest
+from ...quality_account import pinned, require
+
+DOCS = Path(__file__).resolve().parents[2] / "research/repair21"
+ID = "TT-21-20261212"
+MANIFEST = "2a0920140012e6df0e9b2ff4568d6ca7a1b2d0a2958ac2067b64f8250566c2aa"
+TREE = "e933215ad18c9ec577f0f8a948abdc992af8cc1dd5b74a210b6fa9079565125a"
+OLD = D("146.360122600")
+BOUND = min(OLD + D(5), D("151.360122600"))
+
+
+def plan():
+    rules = pinned(DOCS / "manifest.json", MANIFEST)
+    require(
+        rules["version"] == ID and rules["registration"] == pilot.registration(),
+        "Changed plan or workflow",
+    )
+    slots = {}
+    for event in rules["events"]:
+        for arm in event["order"]:
+            slot = "/".join((event["wave"], event["name"], arm))
+            require(
+                slot not in slots and event["wave"] in rules["maximum"],
+                "Invalid test assignment",
+            )
+            slots[slot] = digest(
+                json_bytes(
+                    [ID, slot, event["question"], event["date"], rules["registration"]]
+                )
+            )
+    require(len(slots) == 15 and len(set(slots.values())) == 15, "Duplicate slot")
+    return rules, slots
+
+
+def locked_summary():
+    """Caller holds the original exclusive project and paired-test locks."""
+    rules, slots = plan()
+    prior = (
+        spend.report(),
+        test_spend.report(require_terminal=True),
+        preparation_spend.report(),
+    )
+    amounts = [D(p["settled_estimate_usd"]) for p in prior]
+    holds = [D(p["outstanding_usd"]) for p in prior]
+    require(
+        amounts == list(map(D, ["138.9301349", "3.9863839", "3.4340723"]))
+        and holds == list(map(D, ["0.008229375", "0", "0.001302125"]))
+        and sum(amounts) + sum(holds) == OLD
+        and prior[2]["status"] == "closed_with_hold",
+        "Opening journals changed",
+    )
+    try:
+        preparation_spend.require_reconciled()
+    except ValueError as exc:
+        if (
+            str(exc)
+            != "Reconcile the open preparation dispatch before any new funded work"
+        ):
+            raise
+        reason = str(exc)
+    else:
+        raise ValueError("Conditions changed. Closed authority may never be reopened")
+    return {
+        "id": ID,
+        "checkout_sha256": TREE,
+        "manifest_sha256": MANIFEST,
+        "engine": rules["engine"],
+        "registration": rules["registration"],
+        "state": "closed",
+        "block": reason,
+        "results": {
+            k: {"identity": identity, "status": "unattempted", "pair_result": None}
+            for k, identity in slots.items()
+        },
+        "opening": str(OLD),
+        "ceiling": str(BOUND),
+        "settled_prior": str(sum(amounts)),
+        "reserved_prior": [str(holds[0]), str(holds[2])],
+        "generation_count": 0,
+        "charges": [],
+        "settled": "0",
+        "open_commitments": "0",
+        "unused_retired": "5.00",
+        "remaining_authority": "0",
+        "closing": str(OLD),
+    }
+
+
+def seal():
+    """Recheck existing records. Never grant, top up, clear or modify a reservation."""
+    require(
+        digest(str(PROJECT_ROOT.resolve()).encode()) == TREE,
+        "Not the original checkout",
+    )
+    with test_spend.project_guard():
+        data = json_bytes(locked_summary())
+        local = test_spend.RUNS / (ID + "-closed.json")
+        for dest in (local, DOCS / "closed.json"):
+            require(not dest.is_symlink(), "Unexpected ledger path")
+            if not dest.exists():
+                publish(dest, data)
+            require(
+                dest.read_bytes() == data, "Already sealed with a different history"
+            )
+        return digest(data)
+
+
+def exposure(slots, rules, rows):
+    """Offline consistency proof for hypothetical reservations. No storage or dispatch."""
+    seen = set()
+    waves = {w: D(0) for w in rules["maximum"]}
+    receipts = set()
+    for slot, row in rows.items():
+        require(
+            slot in slots and row["identity"] == slots[slot] and slot not in seen,
+            "Not on the frozen schedule",
+        )
+        seen.add(slot)
+        cap = D(rules["usd_per_assignment"])
+        charged = D(0)
+        unresolved = False
+        stages = set()
+        for call in row["calls"]:
+            stage = call["stage"]
+            require(
+                not unresolved
+                and stage not in stages
+                and stage
+                in {
+                    "orchestrator.plan",
+                    "orchestrator.correct",
+                    "orchestrator.additions",
+                    "research.evidence",
+                    "research.arithmetic",
+                    "research.arithmetic_repair",
+                    "forecast.analyze",
+                    "lead.memo",
+                    "lead.revise",
+                    "review.initial",
+                    "review.recheck",
+                },
+                "Unknown or duplicate stage or unresolved call",
+            )
+            stages.add(stage)
+            model = (
+                LUNA
+                if slot.endswith("/adaptive")
+                and stage.startswith(("orchestrator.", "research."))
+                else MODEL
+            )
+            require(
+                model == call["model"]
+                and set(call) == {"model", "stage", "input", "output", "response"},
+                "Unexpected model, tool or charge",
+            )
+            upper = reservation_cost(call["input"], call["output"], model)
+            require(charged + upper <= cap, "Cap exceeded")
+            response = call["response"]
+            if not response:
+                charged += upper
+                unresolved = True
+            else:
+                amount = usage_cost(response, expected_model=model)
+                uid = response["id"]
+                require(
+                    uid
+                    and uid not in receipts
+                    and response["status"] == "completed"
+                    and response["usage"]["output_tokens"] <= call["output"]
+                    and response["usage"]["input_tokens"] <= call["input"]
+                    and amount <= upper,
+                    "Unsettled or duplicate generation",
+                )
+                receipts.add(uid)
+                charged += amount
+        require(row["state"] in {"open", "closed"}, "Unknown state")
+        if row["state"] == "closed":
+            require(stages and not unresolved, "No confirmed settlement")
+        waves[slot[0]] += charged if row["state"] == "closed" else cap
+    require(
+        all(a <= D(rules["maximum"][w]) for w, a in waves.items())
+        and OLD + sum(waves.values()) <= BOUND,
+        "Excess exposure",
+    )
+    return sum(waves.values())
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--verify-closed", action="store_true", required=True)
+    parser.parse_args()
+    print(seal())

@@ -1,0 +1,262 @@
+{
+  "by_type": {
+    "domain-relevant": {
+      "all_pages": 8,
+      "annotated_pages": 8,
+      "any_page": 8,
+      "cases": 8,
+      "expanded_page_hits": 8,
+      "first_page_hits": 6,
+      "no_page": 0
+    },
+    "metrics-generated": {
+      "all_pages": 8,
+      "annotated_pages": 11,
+      "any_page": 8,
+      "cases": 8,
+      "expanded_page_hits": 11,
+      "first_page_hits": 11,
+      "no_page": 0
+    },
+    "novel-generated": {
+      "all_pages": 8,
+      "annotated_pages": 9,
+      "any_page": 8,
+      "cases": 8,
+      "expanded_page_hits": 9,
+      "first_page_hits": 6,
+      "no_page": 0
+    }
+  },
+  "candidate": "02b930ddfbc27c5075e3fd26ff9f1e08a807a6f0ca7bbf2e13c52a0e679cbea0",
+  "median_document_pages": 147.0,
+  "median_selected_pages": 15.0,
+  "rows": [
+    {
+      "case": "financebench_id_00839",
+      "expanded_hits": 1,
+      "first_hits": 1,
+      "gold_pages": 1,
+      "selected_pages": 9,
+      "total_pages": 31,
+      "type": "novel-generated"
+    },
+    {
+      "case": "financebench_id_00591",
+      "expanded_hits": 1,
+      "first_hits": 1,
+      "gold_pages": 1,
+      "selected_pages": 13,
+      "total_pages": 99,
+      "type": "novel-generated"
+    },
+    {
+      "case": "financebench_id_02608",
+      "expanded_hits": 1,
+      "first_hits": 1,
+      "gold_pages": 1,
+      "selected_pages": 19,
+      "total_pages": 109,
+      "type": "metrics-generated"
+    },
+    {
+      "case": "financebench_id_03620",
+      "expanded_hits": 2,
+      "first_hits": 2,
+      "gold_pages": 2,
+      "selected_pages": 24,
+      "total_pages": 503,
+      "type": "metrics-generated"
+    },
+    {
+      "case": "financebench_id_00494",
+      "expanded_hits": 1,
+      "first_hits": 1,
+      "gold_pages": 1,
+      "selected_pages": 13,
+      "total_pages": 190,
+      "type": "novel-generated"
+    },
+    {
+      "case": "financebench_id_00302",
+      "expanded_hits": 1,
+      "first_hits": 1,
+      "gold_pages": 1,
+      "selected_pages": 19,
+      "total_pages": 143,
+      "type": "novel-generated"
+    },
+    {
+      "case": "financebench_id_01148",
+      "expanded_hits": 1,
+      "first_hits": 1,
+      "gold_pages": 1,
+      "selected_pages": 16,
+      "total_pages": 156,
+      "type": "domain-relevant"
+    },
+    {
+      "case": "financebench_id_01226",
+      "expanded_hits": 1,
+      "first_hits": 1,
+      "gold_pages": 1,
+      "selected_pages": 18,
+      "total_pages": 252,
+      "type": "domain-relevant"
+    },
+    {
+      "case": "financebench_id_01346",
+      "expanded_hits": 1,
+      "first_hits": 1,
+      "gold_pages": 1,
+      "selected_pages": 12,
+      "total_pages": 159,
+      "type": "domain-relevant"
+    },
+    {
+      "case": "financebench_id_00605",
+      "expanded_hits": 1,
+      "first_hits": 0,
+      "gold_pages": 1,
+      "selected_pages": 8,
+      "total_pages": 9,
+      "type": "novel-generated"
+    },
+    {
+      "case": "financebench_id_00552",
+      "expanded_hits": 1,
+      "first_hits": 1,
+      "gold_pages": 1,
+      "selected_pages": 15,
+      "total_pages": 116,
+      "type": "domain-relevant"
+    },
+    {
+      "case": "financebench_id_01198",
+      "expanded_hits": 1,
+      "first_hits": 0,
+      "gold_pages": 1,
+      "selected_pages": 17,
+      "total_pages": 121,
+      "type": "domain-relevant"
+    },
+    {
+      "case": "financebench_id_02119",
+      "expanded_hits": 1,
+      "first_hits": 0,
+      "gold_pages": 1,
+      "selected_pages": 18,
+      "total_pages": 179,
+      "type": "novel-generated"
+    },
+    {
+      "case": "financebench_id_01244",
+      "expanded_hits": 1,
+      "first_hits": 1,
+      "gold_pages": 1,
+      "selected_pages": 11,
+      "total_pages": 213,
+      "type": "domain-relevant"
+    },
+    {
+      "case": "financebench_id_01912",
+      "expanded_hits": 2,
+      "first_hits": 1,
+      "gold_pages": 2,
+      "selected_pages": 9,
+      "total_pages": 15,
+      "type": "novel-generated"
+    },
+    {
+      "case": "financebench_id_03531",
+      "expanded_hits": 1,
+      "first_hits": 1,
+      "gold_pages": 1,
+      "selected_pages": 10,
+      "total_pages": 104,
+      "type": "metrics-generated"
+    },
+    {
+      "case": "financebench_id_04784",
+      "expanded_hits": 1,
+      "first_hits": 1,
+      "gold_pages": 1,
+      "selected_pages": 14,
+      "total_pages": 155,
+      "type": "metrics-generated"
+    },
+    {
+      "case": "financebench_id_04103",
+      "expanded_hits": 2,
+      "first_hits": 2,
+      "gold_pages": 2,
+      "selected_pages": 15,
+      "total_pages": 140,
+      "type": "metrics-generated"
+    },
+    {
+      "case": "financebench_id_00956",
+      "expanded_hits": 1,
+      "first_hits": 0,
+      "gold_pages": 1,
+      "selected_pages": 16,
+      "total_pages": 151,
+      "type": "domain-relevant"
+    },
+    {
+      "case": "financebench_id_00859",
+      "expanded_hits": 1,
+      "first_hits": 1,
+      "gold_pages": 1,
+      "selected_pages": 9,
+      "total_pages": 120,
+      "type": "novel-generated"
+    },
+    {
+      "case": "financebench_id_01319",
+      "expanded_hits": 1,
+      "first_hits": 1,
+      "gold_pages": 1,
+      "selected_pages": 21,
+      "total_pages": 257,
+      "type": "domain-relevant"
+    },
+    {
+      "case": "financebench_id_07966",
+      "expanded_hits": 2,
+      "first_hits": 2,
+      "gold_pages": 2,
+      "selected_pages": 18,
+      "total_pages": 198,
+      "type": "metrics-generated"
+    },
+    {
+      "case": "financebench_id_03838",
+      "expanded_hits": 1,
+      "first_hits": 1,
+      "gold_pages": 1,
+      "selected_pages": 20,
+      "total_pages": 158,
+      "type": "metrics-generated"
+    },
+    {
+      "case": "financebench_id_03282",
+      "expanded_hits": 1,
+      "first_hits": 1,
+      "gold_pages": 1,
+      "selected_pages": 13,
+      "total_pages": 73,
+      "type": "metrics-generated"
+    }
+  ],
+  "selection_sha256": "6f50325ef8bd3fae2fddf8c08216fe1bfd0c87dc2848bb51c52a935ba3ed45d6",
+  "total": {
+    "all_pages": 24,
+    "annotated_pages": 28,
+    "any_page": 24,
+    "cases": 24,
+    "expanded_page_hits": 28,
+    "first_page_hits": 23,
+    "no_page": 0
+  }
+}

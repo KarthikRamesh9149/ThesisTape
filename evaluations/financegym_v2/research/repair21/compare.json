@@ -1,0 +1,69 @@
+{
+  "after": {
+    "accepted_pairs": 25,
+    "claims": 563,
+    "drafts": 51,
+    "equal_historical_text": 42
+  },
+  "before": {
+    "accepted_pairs": 24,
+    "claims": 561,
+    "drafts": 51,
+    "equal_historical_text": 44
+  },
+  "candidate": "02b930ddfbc27c5075e3fd26ff9f1e08a807a6f0ca7bbf2e13c52a0e679cbea0",
+  "changed": {
+    "challenge/adaptive/devices/adaptive/0": {
+      "R1": {
+        "added": [
+          "5c7bbcb87fd7c26dc5a3981c473e0f94aa46a3b99f19a10d908448400d3f1dcb"
+        ],
+        "after": [
+          "Missing monetary bridge. Show the two like-period changes and the amount left over, or a directly sourced net dollar offset."
+        ],
+        "before": [
+          "Invalid question marker 'Apple’s March 2024 quarter'. Use the exact dated source for a fact. Use a question-only number solely as an explicit conditional premise.",
+          "No directly checkable answer"
+        ],
+        "lost": []
+      }
+    },
+    "challenge/single/devices/single/0": {
+      "R1": {
+        "added": [],
+        "after": [
+          "Missing monetary bridge. Show the two like-period changes and the amount left over, or a directly sourced net dollar offset."
+        ],
+        "before": [],
+        "lost": []
+      }
+    },
+    "challenge/single/devices/single/1": {
+      "R1": {
+        "added": [],
+        "after": [
+          "Missing monetary bridge. Show the two like-period changes and the amount left over, or a directly sourced net dollar offset."
+        ],
+        "before": [],
+        "lost": []
+      }
+    },
+    "revision/single/prices/single/0": {
+      "R4": {
+        "added": [
+          "b7cdb218b46792f5504e8c846c8d9fb27d581bd53eb844b1128a6787fdf9c747"
+        ],
+        "after": [
+          "Conditional premise is absent from question"
+        ],
+        "before": [
+          "Conditional premise is absent from question",
+          "Scale or unit differs from dated numeric witness P12|2.9. Cite its printed row and the unit declaration for that row.",
+          "No directly checkable answer"
+        ],
+        "lost": []
+      }
+    }
+  },
+  "old": "35914737fb4b58f5a2f0927c80a3451e29110b79"
+}

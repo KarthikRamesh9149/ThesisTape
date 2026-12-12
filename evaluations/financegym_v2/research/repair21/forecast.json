@@ -1,0 +1,70 @@
+{
+  "additional_provider_calls": 0,
+  "cases": [
+    {
+      "case": "nintendo-2024h1",
+      "original_checkpoint": "a7801d2cb2ea97088df29f13e019eb714b4028cd553f69dac17999313762ebfd",
+      "original_code": "9482eec491cb0f42765d5f6a738d2f8fc54978b4",
+      "original_writer_scopes": [],
+      "proposed_scopes": [
+        "R1, R2",
+        "R3, R4"
+      ],
+      "revised_writer_scopes": [
+        "R3, R4"
+      ]
+    },
+    {
+      "case": "airline",
+      "original_checkpoint": "1167ddd5e46927d62df96e32e67bee985ef35548f81d4a35560cd07c5563e5e5",
+      "original_code": "478c90b2278b642d4c76e22d227c1f9d1223dad3",
+      "original_writer_scopes": [],
+      "proposed_scopes": [
+        "R1",
+        "R2, R3, R4"
+      ],
+      "revised_writer_scopes": [
+        "R2, R3, R4"
+      ]
+    },
+    {
+      "case": "cpi",
+      "original_checkpoint": "8f7aec8c83a358450c8cdbd87df8aa9f5a10713ec3866b0d4a465c435a1af4c5",
+      "original_code": "478c90b2278b642d4c76e22d227c1f9d1223dad3",
+      "original_writer_scopes": [],
+      "proposed_scopes": [
+        "R1, R2",
+        "R3, R4, R5"
+      ],
+      "revised_writer_scopes": [
+        "R3, R4, R5"
+      ]
+    },
+    {
+      "case": "bea-advance-2023q3",
+      "original_checkpoint": "a33149a213e14e2c4a4803c9598fee16496599c7f16296767afc6c98635c498e",
+      "original_code": "a35280e02955a25d04141a5e0de5cd3f81fcbbe4",
+      "original_writer_scopes": [],
+      "proposed_scopes": [
+        "R1, R2",
+        "R3, outlook",
+        "R4, R5, R6"
+      ],
+      "revised_writer_scopes": []
+    },
+    {
+      "case": "event-0d14640891fe",
+      "original_checkpoint": "b6b713cb5335e9b694e2554c0993e1e1510cf46ad03618452c1f03376b4afa07",
+      "original_code": "8e32a6a2fb528faa0ef9a24b41a0e2a3b3a08969",
+      "original_writer_scopes": [],
+      "proposed_scopes": [
+        "R1, R2, R6",
+        "R3, R4, R5"
+      ],
+      "revised_writer_scopes": [
+        "R3, R4, R5"
+      ]
+    }
+  ],
+  "measures_forecast_accuracy": false
+}

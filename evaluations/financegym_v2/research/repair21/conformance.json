@@ -1,0 +1,222 @@
+{
+  "arithmetic": {
+    "aggregate_sha256": "fcdbc8563cd787c9b57ed13e504db88ee478c69f12ced5f7f2f4a2818bfbb028",
+    "comparison": {
+      "overall": {
+        "interval": [
+          0.0,
+          0.5
+        ],
+        "lower_one_sided": 0.16666666666666666,
+        "mean": 0.3333333333333333,
+        "n": 3,
+        "se": 0.16666666666666666
+      },
+      "post": {
+        "interval": [
+          0.0,
+          0.4166666666666667
+        ],
+        "lower_one_sided": 0.0,
+        "mean": 0.1388888888888889,
+        "n": 3,
+        "se": 0.13888888888888892
+      },
+      "pre": {
+        "interval": [
+          0.0,
+          0.75
+        ],
+        "lower_one_sided": 0.25,
+        "mean": 0.5,
+        "n": 3,
+        "se": 0.25
+      }
+    },
+    "paired": {
+      "interval": [
+        -0.25,
+        0.5
+      ],
+      "lower_one_sided": -0.16666666666666666,
+      "mean": 0.08333333333333331,
+      "n": 3,
+      "se": 0.22047927592204924
+    },
+    "public_undefined_skipped": true,
+    "scope": "Arithmetic fixtures only. No generated grades or hidden criteria."
+  },
+  "development": {
+    "assignments": 30,
+    "by_revision_usd": {
+      "challenge": "0.5939158",
+      "discovery": "1.0009157",
+      "extension": "1.1682680",
+      "recovery": "0.2927111",
+      "revision": "0.3737560"
+    },
+    "calls": 193,
+    "closing_exposure_usd": "146.360122600",
+    "contract_probes_usd": "0.0045057",
+    "legacy_hold_usd": "0.008229375",
+    "maximum_preparation_exposure_usd": "3.435374425",
+    "opening_exposure_usd": "142.924748175",
+    "outstanding_usd": "0.001302125",
+    "permitted_new_spend_usd": "0",
+    "remaining_incremental_usd": "1.564625575",
+    "restricted_ceiling_usd": "147.924748175",
+    "settled_estimate_usd": "3.4340723",
+    "status": "closed_with_hold"
+  },
+  "filing_selection": {
+    "baseline": "25e808f329ba2e0c5de01d8e147acf7627f8d9669cf25ec4f177da713a19ea76",
+    "candidate": "02b930ddfbc27c5075e3fd26ff9f1e08a807a6f0ca7bbf2e13c52a0e679cbea0",
+    "checked_margin": "2.8",
+    "current": {
+      "cases": 150,
+      "companies": 32,
+      "paired_change_interval_by_issuer": [
+        0.513,
+        0.681
+      ],
+      "previous": {
+        "all": 61,
+        "all_text_witnesses": 40,
+        "any": 77,
+        "chars": 2455811,
+        "full_page_text_ceiling": 58,
+        "initial_pages": 69,
+        "pages": 82
+      },
+      "references": 187,
+      "revised": {
+        "all": 150,
+        "all_text_witnesses": 141,
+        "any": 150,
+        "chars": 3251155,
+        "full_page_text_ceiling": 141,
+        "initial_pages": 147,
+        "pages": 187
+      }
+    },
+    "entry": "27426de9832de244050850b2e7c4ea35efe04572859a70badb62abb77d3b3731",
+    "groups": {
+      "new_companies": {
+        "cases": 22,
+        "companies": 8,
+        "paired_change_interval_by_issuer": [
+          0.643,
+          0.917
+        ],
+        "previous": {
+          "all": 5,
+          "all_text_witnesses": 2,
+          "any": 8,
+          "chars": 377898,
+          "full_page_text_ceiling": 5,
+          "initial_pages": 7,
+          "pages": 9
+        },
+        "references": 29,
+        "revised": {
+          "all": 22,
+          "all_text_witnesses": 22,
+          "any": 22,
+          "chars": 512074,
+          "full_page_text_ceiling": 22,
+          "initial_pages": 27,
+          "pages": 29
+        }
+      },
+      "other_questions_same_companies": {
+        "cases": 104,
+        "companies": 24,
+        "paired_change_interval_by_issuer": [
+          0.471,
+          0.688
+        ],
+        "previous": {
+          "all": 45,
+          "all_text_witnesses": 34,
+          "any": 57,
+          "chars": 1685740,
+          "full_page_text_ceiling": 42,
+          "initial_pages": 51,
+          "pages": 59
+        },
+        "references": 130,
+        "revised": {
+          "all": 104,
+          "all_text_witnesses": 97,
+          "any": 104,
+          "chars": 2233946,
+          "full_page_text_ceiling": 97,
+          "initial_pages": 97,
+          "pages": 130
+        }
+      },
+      "prior_24": {
+        "cases": 24,
+        "companies": 24,
+        "paired_change_interval_by_issuer": [
+          0.333,
+          0.75
+        ],
+        "previous": {
+          "all": 11,
+          "all_text_witnesses": 4,
+          "any": 12,
+          "chars": 392173,
+          "full_page_text_ceiling": 11,
+          "initial_pages": 11,
+          "pages": 14
+        },
+        "references": 28,
+        "revised": {
+          "all": 24,
+          "all_text_witnesses": 22,
+          "any": 24,
+          "chars": 505135,
+          "full_page_text_ceiling": 22,
+          "initial_pages": 23,
+          "pages": 28
+        }
+      }
+    },
+    "prior": {
+      "all": 125,
+      "all_text_witnesses": 100,
+      "any": 130,
+      "chars": 2722913,
+      "full_page_text_ceiling": 116,
+      "initial_pages": 147,
+      "pages": 156
+    }
+  },
+  "planner_replay": {
+    "gpt-6-luna": {
+      "original": {
+        "affected_obligations": 1,
+        "jobs": 2,
+        "queries_with_unprompted_amount_or_year": 1
+      },
+      "replayed": {
+        "affected_obligations": 0,
+        "jobs": 2,
+        "queries_with_unprompted_amount_or_year": 0
+      }
+    },
+    "gpt-6.2-sol": {
+      "original": {
+        "affected_obligations": 2,
+        "jobs": 2,
+        "queries_with_unprompted_amount_or_year": 2
+      },
+      "replayed": {
+        "affected_obligations": 0,
+        "jobs": 2,
+        "queries_with_unprompted_amount_or_year": 0
+      }
+    }
+  }
+}

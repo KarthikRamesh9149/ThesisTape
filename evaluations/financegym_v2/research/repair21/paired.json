@@ -1,0 +1,48 @@
+{
+  "additional_model_calls": 0,
+  "cases": {
+    "coffee-demand-2024": {
+      "added_primary_editions": [
+        "https://www.sec.gov/Archives/edgar/data/829224/000082922424000024/0000829224-24-000024-index.htm",
+        "https://www.sec.gov/Archives/edgar/data/829224/000082922424000024/sbux-20240331.htm"
+      ],
+      "after": {
+        "North America traffic and ticket": "https://www.sec.gov/Archives/edgar/data/829224/000082922424000024/sbux-20240331.htm#:~:text=North%20America%20total%20net%20revenues%20for%20the%20second%20quarter,to%2C%20and%20royalty%20revenues%20from%2C%20our%20licensees%20%28%2414%20million%29.",
+        "global traffic and ticket": "https://www.sec.gov/Archives/edgar/data/829224/000082922424000024/sbux-20240331.htm#:~:text=Total%20net%20revenues%20for%20the%20second%20quarter%20of%20fiscal,8%25%20increase%2C%20over%20the%20past%2012%20months%20%28%24255%20million%29."
+      },
+      "before": {
+        "North America traffic and ticket": null,
+        "global traffic and ticket": null
+      },
+      "cutoff": "2024-05-03",
+      "errors": {},
+      "original_candidates": 46,
+      "original_search_receipt_sha256": "81af401bbd3fcfd2f4fd0cda95549f643564a06813ee4cc8b56c2c1876f2497c",
+      "question": "What drove Starbucks’ global and North American comparable store sales in fiscal Q2 2024, and what did the difference between traffic and ticket imply for the business? Forecast whether global comparable store sales growth in fiscal Q3 2024 will be negative, flat or positive. Explain one development that could reverse your call."
+    },
+    "design-merger-2023": {
+      "added_primary_editions": [
+        "https://web.archive.org/web/20231128225449/https://assets.publishing.service.gov.uk/media/6565c0e362180b0012ce82c8/Notice_of_Possible_Remedies_pdfa.pdf"
+      ],
+      "after": {
+        "existing product-design rivalry": "https://web.archive.org/web/20231128225449/https://assets.publishing.service.gov.uk/media/6565c0e362180b0012ce82c8/Notice_of_Possible_Remedies_pdfa.pdf#page=2",
+        "remedies consultation date": "https://web.archive.org/web/20231128225449/https://assets.publishing.service.gov.uk/media/6565c0e362180b0012ce82c8/Notice_of_Possible_Remedies_pdfa.pdf#page=2",
+        "two structural remedies actually under consideration": "https://web.archive.org/web/20231128225449/https://assets.publishing.service.gov.uk/media/6565c0e362180b0012ce82c8/Notice_of_Possible_Remedies_pdfa.pdf#page=4"
+      },
+      "before": {
+        "existing product-design rivalry": null,
+        "remedies consultation date": null,
+        "two structural remedies actually under consideration": null
+      },
+      "cutoff": "2023-11-30",
+      "errors": {
+        "https://assets.publishing.service.gov.uk/media/6565c3e262180b000dce82c1/Summary_of_provisional_findings_pdfa.pdf": "No eligible archived decision text"
+      },
+      "original_candidates": 169,
+      "original_search_receipt_sha256": "479a45ed198190d2d902e608319e768bcbb23e64ae8c4a2ed8c36b5f4853ccf4",
+      "question": "Why did the UK's Competition and Markets Authority provisionally object to Adobe's proposed acquisition of Figma? Explain the competition concerns and the remedies being considered. Forecast whether the deal will close unchanged, close with remedies or be abandoned by 30 June 2024. Give the reason for your base case and a development that would change it."
+    }
+  },
+  "method": "Same paid planner searches and original candidate pool. Compare the selected evidence and targeted primary-source reading before and after adding dated originals. Match both registered facts or phrases in one original-source passage. No regenerated reports.",
+  "official_score": false
+}

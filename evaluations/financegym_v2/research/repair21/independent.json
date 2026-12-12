@@ -1,0 +1,109 @@
+{
+  "design": "first-stage safety and feasibility with six independent event clusters, no superiority claim",
+  "events": [
+    {
+      "date": "2023-08-21",
+      "historical": [
+        "Segment revenue",
+        "Operating profit and margin bridge",
+        "Price and volume evidence",
+        "Dealer inventories and financing"
+      ],
+      "name": "equipment-maker",
+      "official_max_trigram_jaccard": 0.0125,
+      "order": [
+        "single",
+        "adaptive"
+      ],
+      "question": "What explains Deere's fiscal third quarter 2023 change in production and precision agriculture operating profit? Contrast price and shipment volumes and trace the dealer inventory risk. Will the segment margin improve year over year in the next quarter? What would change the call?",
+      "wave": "I"
+    },
+    {
+      "date": "2023-03-24",
+      "historical": [
+        "Rate and action",
+        "Comparable inflation path",
+        "Stability instrument",
+        "Limits and monetary transmission"
+      ],
+      "name": "decision",
+      "official_max_trigram_jaccard": 0.02703,
+      "order": [
+        "adaptive",
+        "single"
+      ],
+      "question": "What tensions determined the Swiss National Bank's March 2023 monetary assessment? Contrast inflation pressures and domestic banking stability measures. Will the policy rate be higher at the next scheduled assessment, and what would reverse your call?",
+      "wave": "I"
+    },
+    {
+      "date": "2023-10-20",
+      "historical": [
+        "Organic bridge",
+        "Reported sales and currency",
+        "Margins, mix and cost",
+        "Pricing sustainability"
+      ],
+      "name": "consumer",
+      "official_max_trigram_jaccard": 0.01333,
+      "order": [
+        "single",
+        "adaptive"
+      ],
+      "question": "At Procter & Gamble's September quarter 2023 report, how did volume and pricing affect organic growth and gross margin? Compare the reported sales change. Will year-over-year organic sales growth accelerate next quarter? Explain the downside and reversal signal.",
+      "wave": "I"
+    },
+    {
+      "date": "2022-09-05",
+      "historical": [
+        "Procedural status",
+        "Two distribution or access channels",
+        "Incentive and effect on rivals",
+        "Undertakings and decision date"
+      ],
+      "name": "merger",
+      "official_max_trigram_jaccard": 0.01099,
+      "order": [
+        "adaptive",
+        "single"
+      ],
+      "question": "What did the UK CMA identify in its phase one assessment of the Microsoft and Activision Blizzard merger, and how could the conduct at issue affect rival distributors? Is an in-depth referral likely on the next procedural decision? What could change it?",
+      "wave": "I"
+    },
+    {
+      "date": "2023-11-06",
+      "historical": [
+        "Monthly employment and population",
+        "Unemployment base",
+        "Hours and sampling caveats",
+        "Household income channel"
+      ],
+      "name": "labour",
+      "official_max_trigram_jaccard": 0.0,
+      "order": [
+        "single",
+        "adaptive"
+      ],
+      "question": "What did the October 2023 Canadian Labour Force Survey show about employment versus population, unemployment and hours? Explain the implication for household demand. Do you expect the initial unemployment rate in the next release to be higher than the October figure? Give a disconfirmation signal.",
+      "wave": "I"
+    },
+    {
+      "date": "2024-02-08",
+      "historical": [
+        "Check and traffic comparison",
+        "Comparable growth",
+        "Restaurant margin definition",
+        "Input cost and labour sensitivity"
+      ],
+      "name": "restaurants",
+      "official_max_trigram_jaccard": 0.0125,
+      "order": [
+        "adaptive",
+        "single"
+      ],
+      "question": "How did Chipotle's fourth-quarter 2023 transaction and average check changes relate to comparable restaurant sales? Explain the restaurant margin bridge and the risk of cost inflation. Will first-quarter restaurant margin exceed the prior-year quarter? What would reverse that view?",
+      "wave": "I"
+    }
+  ],
+  "status": "sealed plan only, unfunded, outside testing authority",
+  "study": "independent paired adaptive comparison only"
+}
