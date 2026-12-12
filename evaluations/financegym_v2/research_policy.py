@@ -7,6 +7,7 @@ from urllib.parse import urlsplit
 from scripts.sol_baseline import json_bytes
 
 from .evidence import day, digest, tokens
+from .question_horizon import MONTH
 
 
 @dataclass(frozen=True)
@@ -122,6 +123,7 @@ UNCERTAINTY = re.compile(
 PRIMARY = {
     "sec_xbrl",
     "publisher_pdf",
+    "stats_nz_quarterly",
     "sec_filing",
     "issuer_release",
     "sec_ownership",
@@ -229,8 +231,35 @@ def trace(needs, evidence, blocks, review, failures, forward):
     }
 
 
+_DEMAND = re.compile(
+    r"\b(?:(?:consumer|household)s?[’']? (?:demand|consumption|spending)|"
+    r"private consumption|retail sales volumes?)\b",
+    re.IGNORECASE,
+)
+_SPENDING = re.compile(
+    r"\b(?:(?:consumer|household)s?[’']? (?:consumption|spending)|"
+    r"private consumption|retail sales volumes?)\b",
+    re.IGNORECASE,
+)
+_DEMAND_GAP = "household spending private consumption retail sales volumes"
+_OTHER_MEASURES = re.compile(
+    r"\b(?:mortgages?|wages?|loans?|inflation|prices?|cpi|employment)\b", re.IGNORECASE
+)
+
+
+def demand_gap(anchor, evidence):
+    """Household financing pressures alone are not an observation of real activity."""
+    return bool(
+        _DEMAND.search(anchor)
+        and re.search(r"\b(?:inflation|prices?|cpi)\b", anchor, re.IGNORECASE)
+        and not any(_DEMAND.search(p.text) for p in evidence.values())
+    )
+
+
 def missing_basis(need, evidence):
     """A lexical primary hit without both requested measurements is still a search lead."""
+    if demand_gap(need.anchor, evidence):
+        return _DEMAND_GAP
     rows = [evidence[k] for k in matches(need, evidence) if evidence[k].kind in PRIMARY]
     if not rows:
         return "primary source"
@@ -251,9 +280,34 @@ def missing_basis(need, evidence):
 
 
 def followups(needs, evidence, previous, suggestions, question):
-    """Keep specialist leads first, spend a remaining slot on a weak or secondary-only branch."""
+    """Reserve an existing search slot for an absent comparator, retaining specialist leads."""
     jobs = {}
     seen = {" ".join(q.casefold().split()) for q in previous}
+    suggestions = list(suggestions)
+    spending = [job for job in suggestions if _SPENDING.search(job.query)]
+    # Do not count an omnibus search spanning several other measures as a
+    # focused attempt. Substitute in its slot so other specialist leads survive.
+    focused = any(
+        len(set(_OTHER_MEASURES.findall(job.query.lower()))) < 2 for job in spending
+    )
+    if not focused and not any(_SPENDING.search(q) for q in seen):
+        for need in needs.values():
+            if not demand_gap(need.anchor, evidence):
+                continue
+            titles = [
+                s for s in need.search.titles if s.casefold() in question.casefold()
+            ]
+            periods = MONTH.findall(question)
+            context = " ".join(titles) or question[:92]
+            query = " ".join(
+                f"{context[:110]} {periods[0] if len(periods) == 1 else ''} {_DEMAND_GAP}".split()
+            )[:240]
+            jobs[query.casefold()] = need.search.model_copy(
+                update={"query": query, "titles": titles, "filing_terms": ""}
+            )
+            if spending:
+                suggestions.remove(spending[0])
+            break
     for job in suggestions:
         key = " ".join(job.query.casefold().split())
         if key not in seen:
@@ -262,7 +316,7 @@ def followups(needs, evidence, previous, suggestions, question):
         if len(jobs) >= 3:
             break
         gap = missing_basis(need, evidence)
-        if not gap:
+        if not gap or gap == _DEMAND_GAP:
             continue
         labels = lenses(need.anchor + " " + need.question) or lenses(question)
         if not labels and gap == "primary source":

@@ -32,6 +32,7 @@ from . import (
     publisher_search,
     statcan_accounts,
     statcan_cpi,
+    stats_nz,
     tenders,
     trade_fact_sheets,
 )
@@ -209,6 +210,11 @@ class PublicGateway:
         self.publisher_attempts = {}
         self.blocked_publishers = {}
         self.accounts_result = None
+        self.nz_result = None
+        self.workbook_http = http or partial(
+            publisher_bytes,
+            accept="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        )
 
     def _archive_search(self, job, cutoff):
         options = {
@@ -700,6 +706,14 @@ class PublicGateway:
         if self.library is None:
             self.library = local_passages(cutoff, self.cache)
         passages = list(self.library)
+        if jobs and stats_nz.series(self.task.question):
+            if self.nz_result is None:
+                self.nz_result = stats_nz.search(
+                    self.task.question, cutoff, self.directory, self.workbook_http
+                )
+            workbooks, proof = self.nz_result
+            passages.extend(workbooks)
+            self.health.append(proof)
         if jobs and statcan_accounts.relevant(self.task.question):
             accounts, errors = self._accounts(cutoff)
             passages.extend(accounts)

@@ -284,16 +284,65 @@ def tokens(text):
     return frozenset(terms(text) | set(re.findall(r"(?<!\d)\d+\.\d+%?(?!\d)", text)))
 
 
+_DELIVERY_QUERY = re.compile(
+    r"\b(?:browser|livestream|webcast|release calendar|announcement time|"
+    r"publication schedule|how often|when (?:does|will|is|are)|what time|frequency)\b",
+    re.IGNORECASE,
+)
+_ARCHIVE_NOTICE = re.compile(
+    r"(?:our (?:web)?site does not support the browser you are using\.|"
+    r"(?:for a better browsing experience )?update (?:your browser|to a compatible browser[^.]*?)\.|"
+    r"(?:we publish our )?(?:monetary )?policy statement (?:\([a-z]+\) )?quarterly\.|"
+    r"this page provides a timeline of [^.]{1,60} decisions, with links to the related media releases\.|"
+    r"(?:media|press) conference starts at \d{1,2}(?::\d\d)?\s*[ap]m\.|"
+    r"(?:we will (?:put|post) a )?link to the livestream(?: here before it starts)?\.|"
+    r"announcements are made to financial markets at \d{1,2}\s*[ap]m[^.]{0,110}\.|"
+    r"we reserve the right to make changes to timing [^.]{0,72}\.|"
+    r"in that unlikely event, [^.]{0,80} warning as possible\.)",
+    re.IGNORECASE,
+)
+
+
+def archive_notice_only(text):
+    """Screen navigation for ranking only. Keep any accompanying statement or data intact."""
+    if re.search(r"[%$£€¥]|\d(?!\d|:|\s*[ap]m\b)", text, re.IGNORECASE):
+        return False
+    rest, removed = _ARCHIVE_NOTICE.subn(" ", text)
+    return bool(removed) and all(
+        part.casefold()
+        in {
+            "our",
+            "about",
+            "the",
+            "and",
+            "of",
+            "central",
+            "bank",
+            "monetary",
+            "policy",
+            "statement",
+            "ocr",
+            "decisions",
+            "media",
+            "release",
+        }
+        for part in re.findall(r"[a-zA-Z]+", rest)
+    )
+
+
 def select(candidates, queries, cutoff, *, limit=16, chars=11500):
     """One relevant passage per requested angle first, then rotate. Stable across input order."""
     cutoff_day = day(cutoff)
     if not queries or not all(clean(q) for q in queries) or limit < 1 or chars < 1:
         raise ValueError("Invalid retrieval request")
     unique = {}
+    delivery = any(_DELIVERY_QUERY.search(q) for q in queries)
     for p in candidates:
         if p.kind == release_tables.TABLE_KIND or day(p.available) > cutoff_day:
             continue
         if urlsplit(p.url).scheme != "https" or not urlsplit(p.url).hostname:
+            continue
+        if not delivery and p.kind == "wayback" and archive_notice_only(p.text):
             continue
         key = (p.edition, p.locator, p.text)
         if key not in unique or p.url < unique[key].url:
@@ -551,6 +600,7 @@ def find_primary(initial, candidates, question, cutoff, *, chars=3600):
         federal_register,
         ownership,
         policy_documents,
+        stats_nz,
         trade_fact_sheets,
     )
 
@@ -558,6 +608,16 @@ def find_primary(initial, candidates, question, cutoff, *, chars=3600):
     budget = chars
     end = day(cutoff)
     history = []
+    if stats_nz.series(question):
+        for p in dict.fromkeys(candidates):
+            if (
+                p.kind == stats_nz.KIND
+                and day(p.available) <= end
+                and p not in initial.values()
+                and len(p.text) <= chars
+            ):
+                history.append(p)
+                chars -= len(p.text)
     for p in statcan_accounts.selected(candidates, question, end, chars):
         if not any(
             p.edition == old.edition and p.locator == old.locator and p.text in old.text

@@ -281,14 +281,17 @@ def check_commitment(relative, remaining, root=RUNS, archive=ARCHIVE):
         # same remaining project headroom as the sealed development tranche.
         from evaluations.financegym.spend import report as historical
 
-        from . import preparation_spend
+        from . import comparison_spend, preparation_spend
 
         history = historical()
+        comparison = comparison_spend.report()
         exposure = (
             Decimal(history["settled_estimate_usd"])
             + Decimal(history["outstanding_usd"])
             + settled
             + Decimal(preparation_spend.require_reconciled()["settled_estimate_usd"])
+            + Decimal(comparison["settled_estimate_usd"])
+            + Decimal(comparison["outstanding_usd"])
         )
         if exposure + remaining > Decimal("142.938364275"):
             raise ValueError(

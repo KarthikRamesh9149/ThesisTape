@@ -10,7 +10,7 @@ from scripts.run_checkpoint import load
 from scripts.sol_baseline import json_bytes
 from scripts.sol_provider import MODEL, MODEL_RATES, reservation_cost
 
-from .. import batch, preparation_spend, test_spend
+from .. import batch, comparison_spend, preparation_spend, test_spend
 from ..__main__ import offline
 from ..evidence import ROOT
 
@@ -107,6 +107,7 @@ def report():
     data = load(ROOT / "research/public-web-cost.json")
     team = [r for r in data["attempts"] if r["arm"] == "team"]
     settled, held = batch._prior_exposure()
+    comparison = comparison_spend.report()
     rows = [D(r["settled_usd"]) for r in team]
     completed_review = [D(r["settled_usd"]) for r in team if r["recorded_reviews"]]
     expensive = max(team, key=lambda r: D(r["settled_usd"]))
@@ -192,6 +193,7 @@ def report():
         "prior_estimated_usd": str(settled),
         "held_usd": str(held),
         "preparation": preparation_spend.report(),
+        "paired_development": comparison,
         "team_cost": stats(rows),
         "team_peak": stats([D(r["peak_required_usd"]) for r in team]),
         "at_all_attempt_mean_400": str(sum(rows) * 40),

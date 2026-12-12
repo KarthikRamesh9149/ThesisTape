@@ -1,5 +1,7 @@
 # ThesisTape V2.1 | Decision before spending again
 
+**13 December update.** A [separately authorised comparison](../paired-check/README.md) subsequently ran on two non-benchmark events. It released two of four reports. The figures below describe the original, retired window.
+
 **HOLD both the $2 comparison and the 400-question run. Proceed with independent reading at $0.** The previous project stop is still in force. This development window closed before any generation. There is no live V2.1 quality result.
 
 The biggest change is that the system can find substantially more of the evidence in a long filing. The unanswered question is whether that evidence becomes useful analysis in the final report. The previous release could locate Apple's revenue table, quote the numbers and still fail to say how far one business offset another. That is the failure a new comparison has to expose.

@@ -436,4 +436,4 @@ class BatchTests(unittest.TestCase):
                 return_value={"settled_estimate_usd": "2", "outstanding_usd": "0.5"},
             ),
         ):
-            self.assertEqual(batch._prior_exposure(), (Decimal("13.4340723"), Decimal("1.501302125")))
+            self.assertEqual(batch._prior_exposure(), (Decimal("13.9627742"), Decimal("1.501302125")))

@@ -20,3 +20,9 @@
 The archived submission check rejected a first implementation that changed the V1 runtime. Those files are back at their registered hashes. All 400 original reports replayed, including 471 retained attempts and 1,729 confirmed generations. The [V2 transport](../../dispatch_trace.py) now writes a private client ID before a generation and captures a usable server ID on rejection. A lookup record cannot alter a charge. Eleven [offline tests](../../../../tests/test_financegym_dispatch_trace.py) covered failed requests, concurrent work, interrupted writes, recovery and privacy.
 
 The V2 registration starts with `c0186388abba`. With zero model calls, the 400-row rehearsal produced the original per-row replay hash, 398 writer handoffs, ten forced reloads and four rejected invalid exports. The verification summary changed only in the registration field. These checks measure the mechanics of the workflow. No fresh reports were graded. The earlier ten requests still lack provider confirmation and no independent grade sheet has been accepted. Paid work remains on hold.
+
+## 13 December 2026 · Closed two-event comparison
+
+The [separate development comparison](../paired-check/README.md) used paid candidate 5a7602c. Four assignments, 27 confirmed generations, $0.5287019 estimated, zero new holds, $0 authority remaining. Two reports released and one met the historical local usefulness test. No external marks. The previous window and all ten historical holds remain intact.
+
+Revised workflow a0f03c90d628 recovered twelve claim occurrences across eight saved draft snapshots and delivered two dated official table extracts to both New Zealand writer prompts during offline inspection. The repaired candidate has no paid quality result. The full local suite passed 698 tests. The next evidence required is independent reader feedback and confirmation of historical billing. HOLD funded validation, 400 generation and publication.

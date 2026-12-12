@@ -21,6 +21,7 @@ from . import (
     financial_drivers,
     forecasting,
     ownership,
+    question_horizon,
     research_policy,
     review_budget,
     table_claims,
@@ -364,6 +365,7 @@ PERIOD_WORD = (
 )
 COMPOUND_PERIOD = re.compile(
     rf"(?:(?:fiscal|calendar) {PERIOD_CODE} (?:FY\s*)?{YEAR}"
+    rf"|(?:fiscal|calendar) (?:first|second|third|fourth)[ -]quarter (?:of )?{YEAR}"
     rf"|{PERIOD_CODE} FY\s*{YEAR}|(?:the )?{PERIOD_WORD} (?:of )?(?:FY\s*|fiscal |calendar )?{YEAR}"
     rf"|(?:[A-Za-z]+[’']s )?(?:January|February|March|April|May|June|July|August|September|October|November|December) {YEAR} quarter)",
     re.IGNORECASE,
@@ -571,9 +573,13 @@ def compile_claim(claim, task, passages, calculations):
         core.evidence_id(ref, passages)
         witnesses.setdefault(ref.passage, []).append(clean(ref.quote))
 
-    paragraph = paragraph.model_copy(
-        update={"text": bind_product_codes(paragraph.text, witnesses)}
+    text = question_horizon.relative_quarter(
+        paragraph.text, claim.mode, task.question, adjacent_units
     )
+    text = question_horizon.month_of_decision(
+        text, claim.mode, task.question, task.cutoff, witnesses, passages
+    )
+    paragraph = paragraph.model_copy(update={"text": bind_product_codes(text, witnesses)})
     table_refs = []
     prose_counts = {}
 
@@ -1631,6 +1637,12 @@ def research(task, discover, ask, *, arm="team", allow_repair=True):
         else {}
     )
     if adaptive:
+        if research_policy.demand_gap(task.question, evidence):
+            ctx["comparison_check"] = (
+                "Verify both activity and prices separately. A higher loan payment describes "
+                "pressure on budgets, not measured consumption. If direct evidence is missing, "
+                "state what can be inferred from a dated proxy and what would reverse that inference."
+            )
         ctx["evidence_leads_to_verify"] = {
             k: research_policy.matches(n, evidence)[:3] for k, n in needs.items()
         }

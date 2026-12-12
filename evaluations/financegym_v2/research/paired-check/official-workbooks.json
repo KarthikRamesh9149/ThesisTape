@@ -1,0 +1,82 @@
+[
+  {
+    "accepted_on": "2023-05-24",
+    "passage": {
+      "available": "2023-05-24",
+      "edition": "https://www.stats.govt.nz/assets/Uploads/Retail-trade-survey/Retail-trade-survey-March-2023-quarter/Download-data/retail-trade-survey-march-2023-quarter.xlsx",
+      "kind": "stats_nz_quarterly",
+      "locator": "Tables 3 and 4 U46",
+      "publisher": "Stats NZ",
+      "text": "New Zealand. Retail trade survey: March 2023 quarter. Table extract. Seasonally adjusted retail sales, all industries total. Percentage change from previous quarter. Retail sales volumes -1.4%. Sales values -0.3%. Published by Stats NZ 24 May 2023.",
+      "title": "Retail trade survey: March 2023 quarter",
+      "url": "https://www.stats.govt.nz/assets/Uploads/Retail-trade-survey/Retail-trade-survey-March-2023-quarter/Download-data/retail-trade-survey-march-2023-quarter.xlsx"
+    },
+    "proof": {
+      "period": "2023-03-31",
+      "series": "Retail-trade-survey",
+      "sha256": "08d642fdc01332e911b74fb89eb3d73b33b5b816348d77419b5ddec9792bc8c0",
+      "url": "https://www.stats.govt.nz/assets/Uploads/Retail-trade-survey/Retail-trade-survey-March-2023-quarter/Download-data/retail-trade-survey-march-2023-quarter.xlsx"
+    },
+    "rejected_day_before": true
+  },
+  {
+    "accepted_on": "2023-04-20",
+    "passage": {
+      "available": "2023-04-20",
+      "edition": "https://www.stats.govt.nz/assets/Uploads/Consumers-price-index/Consumers-price-index-March-2023-quarter/Download-data/consumers-price-index-march-2023-quarter.xlsx",
+      "kind": "stats_nz_quarterly",
+      "locator": "Table 1 Q45 and S45",
+      "publisher": "Stats NZ",
+      "text": "New Zealand. Consumers price index: March 2023 quarter. Table extract. All groups CPI. Percentage change from previous quarter 1.2%. From same quarter of previous year 6.7%. Published by Stats NZ 20 April 2023.",
+      "title": "Consumers price index: March 2023 quarter",
+      "url": "https://www.stats.govt.nz/assets/Uploads/Consumers-price-index/Consumers-price-index-March-2023-quarter/Download-data/consumers-price-index-march-2023-quarter.xlsx"
+    },
+    "proof": {
+      "period": "2023-03-31",
+      "series": "Consumers-price-index",
+      "sha256": "5c3dcc2521c718cb0383c7311cd0e954e731274b6a57e7035e2d3f12c543daae",
+      "url": "https://www.stats.govt.nz/assets/Uploads/Consumers-price-index/Consumers-price-index-March-2023-quarter/Download-data/consumers-price-index-march-2023-quarter.xlsx"
+    },
+    "rejected_day_before": true
+  },
+  {
+    "accepted_on": "2023-02-27",
+    "passage": {
+      "available": "2023-02-27",
+      "edition": "https://www.stats.govt.nz/assets/Uploads/Retail-trade-survey/Retail-trade-survey-December-2022-quarter/Download-data/retail-trade-survey-december-2022-quarter.xlsx",
+      "kind": "stats_nz_quarterly",
+      "locator": "Tables 3 and 4 U46",
+      "publisher": "Stats NZ",
+      "text": "New Zealand. Retail trade survey: December 2022 quarter. Table extract. Seasonally adjusted retail sales, all industries total. Percentage change from previous quarter. Retail sales volumes -0.6%. Sales values 1.7%. Published by Stats NZ 27 February 2023.",
+      "title": "Retail trade survey: December 2022 quarter",
+      "url": "https://www.stats.govt.nz/assets/Uploads/Retail-trade-survey/Retail-trade-survey-December-2022-quarter/Download-data/retail-trade-survey-december-2022-quarter.xlsx"
+    },
+    "proof": {
+      "period": "2022-12-31",
+      "series": "Retail-trade-survey",
+      "sha256": "96ebcb681dfc0de2b0085c20da78e44e23fb6c4a36e7ad60df1274b053adb59b",
+      "url": "https://www.stats.govt.nz/assets/Uploads/Retail-trade-survey/Retail-trade-survey-December-2022-quarter/Download-data/retail-trade-survey-december-2022-quarter.xlsx"
+    },
+    "rejected_day_before": true
+  },
+  {
+    "accepted_on": "2023-01-25",
+    "passage": {
+      "available": "2023-01-25",
+      "edition": "https://www.stats.govt.nz/assets/Uploads/Consumers-price-index/Consumers-price-index-December-2022-quarter/Download-data/Consumers-price-index-December-2022-quarter.xlsx",
+      "kind": "stats_nz_quarterly",
+      "locator": "Table 1 Q45 and S45",
+      "publisher": "Stats NZ",
+      "text": "New Zealand. Consumers price index: December 2022 quarter. Table extract. All groups CPI. Percentage change from previous quarter 1.4%. From same quarter of previous year 7.2%. Published by Stats NZ 25 January 2023.",
+      "title": "Consumers price index: December 2022 quarter",
+      "url": "https://www.stats.govt.nz/assets/Uploads/Consumers-price-index/Consumers-price-index-December-2022-quarter/Download-data/Consumers-price-index-December-2022-quarter.xlsx"
+    },
+    "proof": {
+      "period": "2022-12-31",
+      "series": "Consumers-price-index",
+      "sha256": "72fde353fd059162205155414785bbbaaed435e28417c56059ae5fed5dc891d1",
+      "url": "https://www.stats.govt.nz/assets/Uploads/Consumers-price-index/Consumers-price-index-December-2022-quarter/Download-data/Consumers-price-index-December-2022-quarter.xlsx"
+    },
+    "rejected_day_before": true
+  }
+]
