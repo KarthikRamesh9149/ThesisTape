@@ -427,3 +427,78 @@ def hints(titles, question):
         if len(name) > 2:
             names.append(name)
     return tuple(dict.fromkeys([*titles, *names]))
+
+
+def driver_basis(p, literal, quotes):
+    """A two-factor rate bridge must reconcile across *all* printed columns, within rounding."""
+    from decimal import Decimal as D
+
+    if p.get("kind") != KIND or " table " not in p.get("locator", ""):
+        return None
+    pieces = p["text"].split(" | ")
+    if len(pieces) < 5:
+        return None
+    *head, total, drivers, left, right = pieces
+    marker = re.fullmatch(r"Drivers of change in ([\w -]+):", drivers, re.IGNORECASE)
+    if not marker or not any(total in q for q in quotes):
+        return None
+    metric = marker[1].lower()
+    if not total.lower().startswith(metric + " change ") or len(total) > 190:
+        return None
+    if not re.match(
+        r"^(?:number of )?(?:transactions|purchases|units sold|orders) [\d(]",
+        left,
+        re.IGNORECASE,
+    ):
+        return None
+    if not re.match(
+        r"^average (?:transaction amount|order value|selling price|ticket|purchase amount) [\d(]",
+        right,
+        re.IGNORECASE,
+    ):
+        return None
+    number = r"(?:\(\d{1,2}\.\d\)|\d{1,2}\.\d)"
+
+    def series(row, rate):
+        values = re.search(
+            r"(?<!\w)("
+            + number
+            + (r" %" if rate else "")
+            + r"(?: "
+            + number
+            + (r" %" if rate else "")
+            + r"){1,7})$",
+            row,
+        )
+        if not values or re.search(r"[\d$%()]", row[: values.start()]):
+            return []
+        return re.findall(number, values[1])
+
+    counts, amounts, net = (
+        series(left, False),
+        series(right, False),
+        series(total, True),
+    )
+    if not (len(counts) == len(amounts) == len(net) >= 2):
+        return None
+    if len(re.findall(r"\b(?:19|20)\d\d\b", " ".join(head))) != len(net):
+        return None
+    if not any(
+        literal in cells and any(row in q for q in quotes)
+        for row, cells in [(left, counts), (right, amounts)]
+    ):
+        return None
+
+    def signed(s):
+        return -D(s[1:-1]) if s.startswith("(") else D(s)
+
+    for n, a, y in zip(counts, amounts, net, strict=True):
+        x, z = signed(n), signed(a)
+        # Each printed cell rounds to one decimal place. Test overlap of
+        # the product interval with the reported total's rounding interval.
+        half = D(".05")
+        low = (100 + x - half) * (100 + z - half) / 100 - 100
+        high = (100 + x + half) * (100 + z + half) / 100 - 100
+        if not low - half <= signed(y) <= high + half:
+            return None
+    return total

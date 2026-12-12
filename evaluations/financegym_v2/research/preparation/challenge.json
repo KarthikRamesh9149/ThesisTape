@@ -1,0 +1,35 @@
+{
+  "design": "Direct development only, no official tasks. Empty public gateway for each attempt. No paid retry or substitution.",
+  "version": "challenge",
+  "per_case": "0.32",
+  "workflow": "70830d88c66926a3304b94fc3be0f043b703bb640a53808af7bf5f8e11b606d6",
+  "cases": [
+    {
+      "id": "devices",
+      "cutoff": "2024-05-10",
+      "question": "In Apple’s March 2024 quarter, how far did the increase in Services revenue offset the fall in iPhone revenue in dollars? Explain what this meant for group sales and margins. In the next reported quarter, do you expect the year-over-year dollar gain in Services to exceed any iPhone decline? State what would change your view.",
+      "arms": [
+        "adaptive",
+        "single"
+      ]
+    },
+    {
+      "id": "sterling",
+      "cutoff": "2024-09-20",
+      "question": "Why did the Bank of England hold Bank Rate in September 2024 despite the recent disinflation? Contrast the evidence on services and pay with the case for easier policy. Which way is Bank Rate most likely to move at the next scheduled meeting, and what would overturn that assessment?",
+      "arms": [
+        "team",
+        "adaptive"
+      ]
+    },
+    {
+      "id": "employment",
+      "cutoff": "2024-07-09",
+      "question": "Did the initial US June 2024 employment report overstate the strength of hiring? Weigh payroll composition and earlier revisions against the unemployment signal. Will the first published July payroll gain exceed June’s initially reported gain? Explain the strongest reason your call could be wrong.",
+      "arms": [
+        "single",
+        "team"
+      ]
+    }
+  ]
+}

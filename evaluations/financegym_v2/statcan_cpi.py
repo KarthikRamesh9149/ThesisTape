@@ -119,3 +119,103 @@ def selected(candidates, initial, question, cutoff, budget):
             picked.append(replace(p, text=portion))
             budget -= len(portion)
     return picked
+
+
+def annual_basis(p, pid, literal, quotes, display):
+    """Resolve the last annual column only on a quoted Canadian CPI table."""
+    if (
+        p.get("kind") != "publisher_pdf"
+        or not p["edition"].startswith(HOST + "/")
+        or not re.fullmatch(r"-?\d+\.\d", literal)
+    ):
+        return None
+    text = p["text"]
+    marker = "{{" + pid + "|" + literal + "}}"
+    prefix, sep, suffix = display.partition(marker)
+    if not sep:
+        return None
+    before = re.split(r"[.;]\s+", prefix)[-1]
+    claim = before + " " + re.split(r"[.;]\s+", suffix)[0]
+    annual = r"(?:year.over.year|12.month|annual)"
+    same = bool(
+        re.search(r"same basis", claim, re.IGNORECASE)
+        and re.search(annual, prefix, re.IGNORECASE)
+    )
+    if not same and not re.search(annual, claim, re.IGNORECASE):
+        return None
+    if re.search(r"month.over.month|monthly|seasonally adjusted", claim, re.IGNORECASE):
+        return None
+    if (
+        "major components and special aggregates, Canada" in text
+        and "Not seasonally adjusted" in text
+    ):
+        match = re.search(r"Relative .*?% \(2002=100\) % change", text)
+        if not match or not any(match[0] in q for q in quotes):
+            return None
+        header = match[0]
+        months = re.findall(r"\b(?:" + "|".join(MONTHS) + r")\b", header.lower())
+        years = list(map(int, re.findall(r"\b20\d\d\b", header.partition("%")[0])))
+        if len(months) != 7 or len(years) != 6:
+            return None
+        m = months[0]
+        end = date(years[-1], MONTHS[m], 1)
+        prior = end - timedelta(days=1)
+        prev = month_name[prior.month].lower()
+        if months != [m, prev, m, prev, m, m, m] or years not in (
+            [end.year - 1, prior.year, end.year, end.year, end.year - 1, end.year],
+            [end.year - 1, end.year - 1, prior.year, end.year, end.year, end.year],
+        ):
+            return None
+        if not same and not re.search(r"\b" + m + r"\b", claim, re.IGNORECASE):
+            return None
+        for row in quotes:
+            label = re.fullmatch(
+                r"([a-zA-Z][a-zA-Z ,'-]+?)\d?((?: -?\d+(?:\.\d+)?){6})", row
+            )
+            if not label or label[2].split()[-1] != literal:
+                continue
+            if not re.search(
+                r"\b" + re.escape(label[1]) + r"\b", before, re.IGNORECASE
+            ):
+                continue
+            if text.count(row) != 1 or row not in text[match.end() :]:
+                continue
+            prior_text, _, rest = text[match.end() :].partition(row)
+            if re.search(r"Table \d+", prior_text) or re.match(r"[.\d]| -?\d", rest):
+                continue
+            return header
+    if not re.search(
+        r"Main contributors to the 12.month and 1.month change in the Consumer Price Index",
+        text,
+    ):
+        return None
+    for q in quotes:
+        match = re.match(
+            PERIOD
+            + r" to "
+            + PERIOD
+            + r" % change Main contributors to the 12.month change Main (?:upward|downward) contributors",
+            q,
+            re.IGNORECASE,
+        )
+        if (
+            not match
+            or q not in text
+            or match[1] != match[3]
+            or int(match[2]) + 1 != int(match[4])
+        ):
+            continue
+        if not re.search(r"\b" + match[3] + r"\b", display, re.IGNORECASE):
+            continue
+        section = q[match.end() :]
+        if re.search(r"\b(?:Table \d|1.month change|% change)", section, re.IGNORECASE):
+            continue
+        for cells in re.finditer(
+            r"([a-zA-Z][a-zA-Z ,'-]*?) (-?\d+\.\d)(?= |$)", section
+        ):
+            label = cells[1].strip().lower()
+            if cells[2] == literal and re.search(
+                r"\b" + re.escape(label) + r"s?\b", before, re.IGNORECASE
+            ):
+                return match[0]
+    return None

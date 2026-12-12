@@ -196,3 +196,87 @@ class Release(unittest.TestCase):
             claim.text = "In the {{Q|" + other + "}}, margin improved."
             with self.assertRaises(ValueError):
                 w.compile_claim(claim, task, p, {})
+
+    def test_shared_percent_unit_requires_conserved_drivers(self):
+        row = "Comparable sales change (3.0) % 2.0 %"
+        units = "Number of transactions (1.0) 1.0"
+        amount = "Average transaction amount (2.0) 1.0"
+        source = {
+            "kind": events.KIND,
+            "locator": "EX-99 table · demo",
+            "text": f"Sales September 2023 September 2022 | {row} | Drivers of change in comparable sales: | {units} | {amount}",
+        }
+        for literal in ["(1.0)", "(2.0)"]:
+            self.assertEqual(
+                events.driver_basis(source, literal, [row, units, amount]), row
+            )
+        for old, new in [
+            ("2.0 %", "8.0 %"),
+            ("Drivers of change", "Components"),
+            ("2023", "this year"),
+            ("amount", "cost"),
+            (" %", " USD"),
+        ]:
+            altered = source["text"].replace(old, new)
+            self.assertIsNone(
+                events.driver_basis({**source, "text": altered}, "(1.0)", [altered])
+            )
+        self.assertIsNone(
+            events.driver_basis(source, "1.0", [row, units.replace(" 1.0", "")])
+        )
+        self.assertIsNone(events.driver_basis(source, "(1.0)", [units, amount]))
+
+    def test_statistical_release_change_column_cannot_be_mislabelled(self):
+        hdr = "Relative importance1,2 July 2022 June 2023 July 2023 June to July 2023 July 2022 to July 2023 % (2002=100) % change"
+        row = "Energy3 6.78 206.0 204.7 215.2 5.1 4.5"
+        p = {
+            "kind": "publisher_pdf",
+            "edition": statcan_cpi.HOST + "/230815/dq230815a-eng.pdf",
+            "text": "Consumer Price Index, major components and special aggregates, Canada – Not seasonally adjusted "
+            + hdr
+            + " "
+            + row,
+        }
+
+        def check(
+            literal="4.5",
+            claim="Energy rose {{P1|4.5}}% year over year in July.",
+            header=hdr,
+        ):
+            return statcan_cpi.annual_basis(
+                {**p, "text": p["text"].replace(hdr, header)},
+                "P1",
+                literal,
+                [header, row],
+                claim,
+            )
+
+        self.assertEqual(check(), hdr)
+        self.assertIsNone(
+            check("5.1", "Energy rose {{P1|5.1}}% year over year in July.")
+        )
+        for bad in [
+            "Energy rose {{P1|4.5}}% monthly in July.",
+            "Energy rose {{P1|4.5}}% year over year in June.",
+            "Food rose {{P1|4.5}}% year over year in July.",
+        ]:
+            self.assertIsNone(check(claim=bad))
+        self.assertIsNone(check(header=hdr.replace("July 2022", "July 2021")))
+        self.assertIsNone(check(header=hdr.replace("% change", "index level")))
+        self.assertIsNone(
+            statcan_cpi.annual_basis(
+                {**p, "text": p["text"] + " 7.1"},
+                "P1",
+                "4.5",
+                [hdr, row],
+                "Energy rose {{P1|4.5}}% year over year in July.",
+            )
+        )
+
+    def test_issuer_prefix_is_an_unverified_lead(self):
+        hints = events.hints(
+            ["Example Co Q3 earnings"],
+            "In Another Corporation’s reporting quarter, did earnings rise?",
+        )
+        self.assertIn("Example Co", hints)
+        self.assertIn("Another Corporation", hints)
