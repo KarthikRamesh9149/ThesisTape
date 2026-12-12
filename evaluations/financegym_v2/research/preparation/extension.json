@@ -1,0 +1,38 @@
+{
+  "design": "Direct development only, no official tasks. Empty public gateway for each attempt. No paid retry or substitution.",
+  "version": "extension",
+  "per_case": "0.32",
+  "workflow": "bf5814ace95986816a33549cdd3d4741e0b55ef16f69de97267b99bb3dd0b24c",
+  "cases": [
+    {
+      "id": "retail",
+      "cutoff": "2024-03-13",
+      "question": "In Target Corporation’s fourth quarter of fiscal 2023, how could profitability recover while comparable sales were weak? Distinguish traffic, ticket and costs. Will first-quarter comparable sales grow or shrink year over year, and what would reverse your view?",
+      "arms": [
+        "adaptive",
+        "single",
+        "team"
+      ]
+    },
+    {
+      "id": "payments",
+      "cutoff": "2024-02-26",
+      "question": "What would Capital One gain by acquiring Discover Financial Services rather than simply expanding its card loan book? Explain the offer, payment network economics and the main approval risk. Do you expect the transaction to close by the end of 2024? Give a reason to change your view.",
+      "arms": [
+        "team",
+        "adaptive",
+        "single"
+      ]
+    },
+    {
+      "id": "prices",
+      "cutoff": "2024-05-24",
+      "question": "What did Statistics Canada’s April 2024 inflation release imply for the next Bank of Canada rate decision? Reconcile the headline change with shelter and energy prices. Give a base case for the next decision and the strongest reason it might be wrong.",
+      "arms": [
+        "single",
+        "team",
+        "adaptive"
+      ]
+    }
+  ]
+}

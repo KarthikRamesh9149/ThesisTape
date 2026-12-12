@@ -8,7 +8,7 @@ from pathlib import Path
 
 from evaluations.financegym import runner
 
-from .. import consequences, coverage
+from .. import consequences, coverage, financial_drivers
 from .. import research_policy as policy
 from ..evidence import ROOT, digest
 
@@ -66,6 +66,7 @@ def describe(row, note, index):
         if re.search(rf"\b(?:{pattern})\b", q, re.IGNORECASE)
     ]
     domains = policy.lenses(q)
+    hypotheses = financial_drivers.hypotheses(q, domains)
     focus = [policy.LENSES[k] for k in domains]
     # Do not route using the notes. This is a separate description of the work implied by a question.
     dates = distinct(PERIOD.findall(q))
@@ -147,6 +148,12 @@ def describe(row, note, index):
         "forecast_window": "resolve stated period or next dated catalyst"
         if dates
         else "state a supported decision horizon",
+        "hypotheses_to_challenge": hypotheses,
+        "decision_test": (
+            f"Trace {parts[0]} through {parts[1]} to {parts[-1]} for {actors[0]}."
+            if len(parts) > 2
+            else f"Test whether {parts[0]} changes {parts[-1]} for {actors[0]}."
+        ),
         "causal_check": " → ".join(parts) + " (test, do not assume)",
         "comparison": "align named actors and comparators"
         if len(actors) > 1 or "comparative" in topics
@@ -214,6 +221,7 @@ def summary(rows):
             k + "_count": hist(len(r[k]) for r in rows)
             for k in ("analytical_parts", "actors", "domains", "document_leads")
         },
+        "first_channel": hist(next(iter(r["hypotheses_to_challenge"])) for r in rows),
         "total_analytical_parts": sum(len(r["analytical_parts"]) for r in rows),
         "multiple_named_actors_or_groups": sum(len(r["actors"]) > 1 for r in rows),
         "dated_cutoffs": len({r["cutoff"] for r in rows}),

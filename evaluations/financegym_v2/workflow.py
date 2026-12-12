@@ -18,6 +18,7 @@ from . import calculations as arithmetic_tools
 from . import (
     consequences,
     coverage,
+    financial_drivers,
     forecasting,
     ownership,
     research_policy,
@@ -167,7 +168,7 @@ Use up to three distinct hypotheses. Omit a hypothesis you cannot support. """
 )
 REVIEW = """Independently grade the exact final memo against the complete original question and the dated
 original passages. Reconstruct each requested part from scratch to detect a planner omission. For each listed
-item return direct, partial, missing or wrong. A direct grade requires an exact verbatim witness in that item's
+item return direct, partial, missing or wrong. Grade calculations within their answer item, never as a separate C-number. A direct grade requires an exact verbatim witness in that item's
 visible text. Grade an item in unanswered_items as missing. If useful wording appears elsewhere, quote it as
 a repair lead and explain what the missing answer needs. Check direction, figures, units, periods, actors, estimates versus outcomes, calculations, and the
 scope of caveats. If a requested derived comparison needs arithmetic on dated operands, include “Calculation needed:” in the failed reason and identify the inputs and their passage IDs. Use a directly reported figure when it answers the request. Verify material claims actually follow from each cited passage. A watchlist, heading, empty
@@ -353,7 +354,7 @@ PERIOD_WORD = (
 )
 COMPOUND_PERIOD = re.compile(
     rf"(?:(?:fiscal|calendar) {PERIOD_CODE} (?:FY\s*)?{YEAR}"
-    rf"|{PERIOD_CODE} FY\s*{YEAR}|(?:the )?{PERIOD_WORD} (?:of )?{YEAR}"
+    rf"|{PERIOD_CODE} FY\s*{YEAR}|(?:the )?{PERIOD_WORD} (?:of )?(?:FY\s*)?{YEAR}"
     rf"|(?:January|February|March|April|May|June|July|August|September|October|November|December) {YEAR} quarter)",
     re.IGNORECASE,
 )
@@ -510,6 +511,36 @@ def check_comparable_claim(claim, witnesses):
         )
 
 
+PRODUCT_CODE = re.compile(r"(?<![\w.$€£¥+\-])([A-Z]{1,3}\d{2,4}[A-Z]?)(?![\w%])")
+PRODUCT_CONTEXT = re.compile(
+    r"(?i)^(?: +(?:platform|family|series|chip|accelerator|processor|server|system|model|gpu|device|aircraft|engine)s?)\b"
+)
+
+
+def bind_product_codes(text, witnesses):
+    """A product name such as a model code must itself appear in a product context."""
+
+    def replace(match):
+        if match[0].startswith("{{"):
+            return match[0]
+        name = match[0]
+        if re.match(r"(?:FY|USD|EUR|JPY|CAD|AUD|GBP|CNY|[PQC])\d", name):
+            return name
+        if adjacent_units(text[: match.start()], name, text[match.end() :]):
+            return name
+        hits = {
+            pid
+            for pid, quotes in witnesses.items()
+            for quote in quotes
+            for m in re.finditer(rf"(?<![\w.\-]){name}(?![\w%])", quote)
+            if PRODUCT_CONTEXT.match(quote[m.end() :])
+        }
+        return "{{" + next(iter(hits)) + "|" + name + "}}" if len(hits) == 1 else name
+
+    # Never inspect or rewrite a pre-existing literal marker or its source ID.
+    return re.sub(r"\{\{[^{}\n]*\}\}|" + PRODUCT_CODE.pattern, replace, text)
+
+
 def compile_claim(claim, task, passages, calculations):
     paragraph = core.Paragraph(
         section="Answer", text=claim.text, citations=claim.citations
@@ -519,6 +550,9 @@ def compile_claim(claim, task, passages, calculations):
         core.evidence_id(ref, passages)
         witnesses.setdefault(ref.passage, []).append(clean(ref.quote))
 
+    paragraph = paragraph.model_copy(
+        update={"text": bind_product_codes(paragraph.text, witnesses)}
+    )
     table_refs = []
     prose_counts = {}
 
@@ -535,6 +569,10 @@ def compile_claim(claim, task, passages, calculations):
             wrapped = "(" + literal + ")"
             prose_counts[wrapped] = prose_counts.get(wrapped, 0) + 1
             return "{{" + ident + "|" + wrapped + "}}"
+        if ident == "Q" and re.fullmatch(PERIOD_WORD, literal, re.IGNORECASE):
+            if not exact_period(literal, task.question):
+                raise ValueError("Period absent from the question")
+            return literal
         if ident != "Q" or not re.search(r"\d", literal):
             return match[0]
         claimed = adjacent_units(
@@ -835,14 +873,38 @@ def assemble(task, needs, draft, evidence, calculations):
 
 def witnessed(witness, item, memo_lines):
     """Bind a review quote to a single item and the exact rendered lines, including citations."""
-    parts = re.split(r"\n{1,2}", witness.strip())
+    quote = witness.strip()
+    parts = re.split(r"\n{1,2}", quote)
+    # A reviewer may copy complete sentences from adjacent claims separated by one space.
+    # Reconstruct just those exact boundaries and pass the original render proof.
+    # No fuzzy matching, cross-item search, partial sentence join or gap skipping.
+    if len(parts) == 1 and len(item) > 1:
+        for i, claim in enumerate(item[:-1]):
+            if not quote.startswith(claim["text"] + " "):
+                continue
+            chain = [claim["text"]]
+            for j in range(i + 1, len(item)):
+                following = item[j]["text"]
+                start = " ".join(chain) + " "
+                if not quote.startswith(start):
+                    break
+                tail = quote[len(start) :]
+                if (
+                    tail == following
+                    or (
+                        tail.endswith((".", "!", "?"))
+                        and following.startswith(tail + " ")
+                    )
+                ) and witnessed("\n".join([*chain, tail]), item[i : j + 1], memo_lines):
+                    return True
+                chain.append(following)
     if any(len(part) < 12 or "\n" in part for part in parts):
         return False
     for start in range(len(item) - len(parts) + 1):
         group = item[start : start + len(parts)]
         first = group[0]["line_number"]
         if not all(
-            block["line_number"] == first + 2 * i
+            0 <= block["line_number"] == first + 2 * i
             and block["line_number"] < len(memo_lines)
             and memo_lines[block["line_number"]] == block["rendered"]
             and (i == 0 or memo_lines[block["line_number"] - 1] == "")
@@ -1038,9 +1100,33 @@ def decode(output, schema, payload):
             else [v.item for v in obj.checks]
         )
         allowed = set(payload["needs"]) | (set(FIELDS) if schema is Review else set())
+        if schema is Review and set(ids) - allowed and len(set(ids)) == len(ids):
+            # An extra attestation to a printed formula is redundant. It can never
+            # answer a required item, excuse a disputed formula or add a new result.
+            extras = [c for c in obj.checks if c.item not in allowed]
+            if set(ids) >= allowed and all(
+                re.fullmatch(r"C[1-9]\d*", c.item)
+                and c.grade == "direct"
+                and (
+                    quoted_calculation(
+                        c.witness,
+                        payload.get("exact_memo", "").splitlines(),
+                        payload.get("calculations", {}),
+                    )
+                    or ""
+                ).split(" ")[0]
+                == c.item
+                for c in extras
+            ):
+                obj = obj.model_copy(
+                    update={"checks": [c for c in obj.checks if c.item in allowed]}
+                )
+                ids = [v.item for v in obj.checks]
         if len(set(ids)) != len(ids) or set(ids) - allowed:
             raise ModelContractError(
-                "Use each requested item identifier at most once and only from the supplied list"
+                "Use each item at most once. Allowed item identifiers are "
+                + ", ".join(sorted(allowed))
+                + ". Never create check items for calculations or citations."
             )
     return obj
 
@@ -1178,7 +1264,10 @@ ADAPTIVE_PLAN = (
 Group evidence about the same event into one search when practical, but give each distinct requested
 outcome an answer slot. Check named actors, time windows, changes, catalysts and interaction effects.
 Use an issuer or regulator with a period and a document name when available. Search for evidence that
-could disconfirm a premise. Do not ask the analyst to verify the entire premise before reasoning."""
+could disconfirm a premise. Never put a value, target, calendar event or outcome recalled from memory
+into an obligation or query. Request the reported rates as well as their interpretation for comparisons.
+Keep distinct periods, metric definitions and parties. Use one need per decision, avoiding near duplicates.
+Do not ask the analyst to verify the entire premise before reasoning."""
 )
 
 
@@ -1325,8 +1414,13 @@ def research(task, discover, ask, *, arm="team", allow_repair=True):
     base = plan_context()
     if adaptive:
         base["research_checks"] = research_policy.instructions(task.question)
+        base["economic_hypotheses_to_test"] = financial_drivers.hypotheses(
+            task.question, research_policy.lenses(task.question)
+        )
         base["scope"] = (
-            "Research checks are possible lines of inquiry, never facts or extra obligations. "
+            "Research checks and economic hypotheses are possible tests, never facts, forecasts or extra obligations. "
+            "Discard irrelevant channels. Look for one contemporaneous comparator and the best dated fact "
+            "that could reverse the leading interpretation. "
             "Prioritise original dated documents. Distinguish observed, stipulated, inferred and disputed. "
             "For a disputed premise give the corrected baseline and answer under the stated condition if meaningful. "
             "Explain the most important interaction and what evidence would change the conclusion."
@@ -1432,7 +1526,19 @@ def research(task, discover, ask, *, arm="team", allow_repair=True):
         notes = request(
             "forecast.analyze",
             MODEL,
-            FORECAST,
+            FORECAST
+            + (
+                """
+Submit only genuinely prospective hypotheses. Set mode to conditional for BOTH call and countercase.
+Give a testable lean against a stated comparator and its strongest contrary driver. When relevant trace
+one more link through implementation, timing, pricing, unit economics or a stakeholder response.
+Prefer the most consequential plausible development over a catalogue. Use a dated precedent only when
+genuinely comparable. State what makes it transferable or what breaks it. Never treat the suggested
+mechanisms as evidence. Use separate short markers per figure and per unit, never a multi-value range.
+"""
+                if adaptive
+                else ""
+            ),
             ctx,
             OutlookNotes,
             1450,
@@ -1458,7 +1564,14 @@ def research(task, discover, ask, *, arm="team", allow_repair=True):
 between them. Distinguish the dated baseline from a new forecast. State the most likely next decision,
 who would act, what observable change would follow, when, and why an alternative is less likely.
 Use only warranted precision. Show a conflicting signal where the evidence allows it. Use the shortest
-sufficient citations. Aim for fewer than 8,000 characters of prose. No generic premise disclaimer."""
+sufficient citations. Aim for fewer than 8,000 characters of prose. No generic premise disclaimer.
+Compare requested figures directly on the same basis. For contribution to growth distinguish changes
+in dollars from share of current sales. Give scale from checked figures when possible. If a calculation
+is unavailable, show both sourced inputs, state the limitation briefly and give the supported direction.
+Make the forecast add information. Prefer an observable precursor to merely restating the final outcome.
+Follow through to a stakeholder response or second financial effect only if material. A guidance range
+is a baseline to challenge, never independent corroboration. Avoid repeating the same fact under several
+headings. Mark each figure separately, including digits in a product name."""
     draft = request(
         "lead.memo",
         MODEL,
@@ -1489,6 +1602,11 @@ sufficient citations. Aim for fewer than 8,000 characters of prose. No generic p
             "review.initial" if attempt == 0 else "review.recheck",
             MODEL,
             REVIEW
+            + (
+                " For each direct verdict copy one exact, unbroken excerpt of at least twelve characters from one string in that item's item_text. Inspect ALL claims even if the excerpt is short. Never splice separate answers."
+                if adaptive
+                else ""
+            )
             + (
                 " When a requested fact lacks evidence that a further public search could locate, "
                 "end the corresponding reason with 'Search terms: ' and a short publisher, topic and "

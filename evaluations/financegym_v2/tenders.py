@@ -2,8 +2,8 @@
 
 import json
 import re
-from html.parser import HTMLParser
 from datetime import UTC, datetime, timedelta
+from html.parser import HTMLParser
 from http.client import HTTPException
 
 from scripts.disney_hulu_case import CaseError, read_saved_file
@@ -193,11 +193,13 @@ class FilingLinks(HTMLParser):
             return
         filename, self.href = self.href, None
         if not re.fullmatch(
-            r"[A-Za-z0-9_][A-Za-z0-9_.-]{0,150}\.html?", filename, re.I | re.ASCII
+            r"[A-Za-z0-9_][A-Za-z0-9_.-]{0,150}\.html?",
+            filename,
+            re.IGNORECASE | re.ASCII,
         ):
             return
         label = re.sub(r"\s+", "", "".join(self.text))
-        match = re.fullmatch(r"\(b\)\((\d{1,2})\)\*?", label, re.I)
+        match = re.fullmatch(r"\(b\)\((\d{1,2})\)\*?", label, re.IGNORECASE)
         if match:
             self.files.setdefault(filename, match[1])
 
@@ -225,7 +227,7 @@ def funding_excerpts(raw, row, cutoff, attachment):
     ]:
         values = re.findall(r"(?m)^<" + key + r">[ \t]*([^\r\n]+)", header)
         if len(values) != 1 or not re.fullmatch(
-            pattern, values[0].strip(), 0 if key == "FILENAME" else re.I
+            pattern, values[0].strip(), 0 if key == "FILENAME" else re.IGNORECASE
         ):
             raise ValueError("Funding exhibit differs from tender filing")
     html = raw.decode("utf-8", "replace")
@@ -233,7 +235,7 @@ def funding_excerpts(raw, row, cutoff, attachment):
         raise ValueError("Incomplete funding exhibit")
     paragraphs = ExhibitProse(html).paragraphs
     heading = clean(" ".join(paragraphs[:18]))
-    if not re.search(r"\bcommitment letter\b", heading[:1300], re.I):
+    if not re.search(r"\bcommitment letter\b", heading[:1300], re.IGNORECASE):
         return []
     # Keep the original title, the parties and the conditional nature of the undertaking.
     excerpt = heading[:620].rsplit(" ", 1)[0] if len(heading) > 620 else heading
@@ -243,7 +245,7 @@ def funding_excerpts(raw, row, cutoff, attachment):
         r"\b(?:subject solely|conditions precedent|subject to the conditions|subject only)\b",
     ):
         for line in paragraphs:
-            match = re.search(pattern, line, re.I)
+            match = re.search(pattern, line, re.IGNORECASE)
             if match:
                 left = max(0, line.rfind(" ", 0, max(0, match.start() - 250)) + 1)
                 snippet = line[left : left + 1420]

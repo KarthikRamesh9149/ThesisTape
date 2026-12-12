@@ -571,6 +571,92 @@ class FilingReceiptTests(unittest.TestCase):
             with self.assertRaises(CaseError):
                 tenders.verify(result, [status], cutoff, path, question)
 
+    def test_financing_exhibits_must_belong_to_verified_tender(self):
+        from evaluations.financegym_v2 import tenders
+
+        question = "How does Example's financing affect its cash offer?"
+        row = [
+            "345",
+            "0000000345-24-000055",
+            "SC TO-T",
+            "2024-03-12",
+            "2024-03-12T10:15:00Z",
+            "offer.htm",
+        ]
+        html = b"""<DOCUMENT>
+<TYPE>SC TO-T
+<SEQUENCE>1
+<FILENAME>offer.htm
+<TEXT><html><body><p>SECURITIES AND EXCHANGE COMMISSION</p><p>Example proposed this cash offer to its shareholders.</p>
+<table><tr><td><a href="../escape.htm">(b)(1)</a><a href="https://foreign.invalid/redirect.htm">(b)(1)</a>
+<a href="funds.htm">(b)(1)*</a></td></tr></table></body></html></TEXT></DOCUMENT>"""
+        child = b"""<DOCUMENT>
+<TYPE>EX-99.(B)(1)
+<SEQUENCE>9
+<FILENAME>funds.htm
+<TEXT><html><body><p>Example Financing Commitment Letter</p><p>The agreement is subject solely to the conditions set forth below.</p></body></html></TEXT></DOCUMENT>"""
+        self.assertEqual(tenders.exhibits(html, row, question), [("funds.htm", "1")])
+        self.assertEqual(tenders.exhibits(html, row, "What is the cash offer?"), [])
+        with self.assertRaises(ValueError):
+            tenders.funding_excerpts(child, row, row[3], ("funds.htm", "2"))
+        with self.assertRaises(ValueError):
+            tenders.funding_excerpts(child, row, "2024-03-11", ("funds.htm", "1"))
+        urls = []
+
+        def fetch(url, **kwargs):
+            urls.append(url)
+            return child if url.endswith("/funds.htm") else html
+
+        def index(*a, **kwargs):
+            return json.dumps(
+                {
+                    "cik": row[0],
+                    "filings": {
+                        "recent": {
+                            k: [v] for k, v in zip(tenders.FIELDS, row[1:], strict=True)
+                        }
+                    },
+                }
+            ).encode()
+
+        with tempfile.TemporaryDirectory() as name:
+            path = Path(name)
+            items, status = tenders.search(row[0], question, row[3], index, fetch, path)
+            self.assertEqual(
+                urls,
+                [
+                    tenders.identity(row, row[3])[0],
+                    tenders.identity(row, row[3])[0].replace("offer.htm", "funds.htm"),
+                ],
+            )
+            self.assertTrue(
+                any(
+                    "subject solely" in p.text
+                    for p in evidence.select(items, [question], row[3]).values()
+                )
+            )
+            tenders.verify(items, [status], row[3], path, question)
+            changed = json.loads(json.dumps(status))
+            changed["exhibits"][0][1] = "other.htm"
+            with self.assertRaises(CaseError):
+                tenders.verify(items, [changed], row[3], path, question)
+            (path / ("tender-" + evidence.digest(child) + ".htm")).write_bytes(
+                child + b" "
+            )
+            with self.assertRaises(CaseError):
+                tenders.verify(items, [status], row[3], path, question)
+
+    def test_future_calendar_milestone_within_premise_triggers_analysis(self):
+        def triggers(q):
+            return policy.strategy(q, {}, {}, {}, cutoff="2024-03-11")[
+                "forecast_triggers"
+            ]
+
+        self.assertIn(
+            "later calendar year", triggers("How does the 2025 target affect funding?")
+        )
+        self.assertEqual(triggers("How did the 2023 target affect funding?"), [])
+
     def test_partially_answered_witness_is_retained_with_its_source(self):
         verdict = w.Verdict(
             item="R1",

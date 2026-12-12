@@ -35,6 +35,7 @@ def registration():
         for n in (
             "workflow.py",
             "research_policy.py",
+            "financial_drivers.py",
             "preparation_spend.py",
             "table_claims.py",
             "calculations.py",

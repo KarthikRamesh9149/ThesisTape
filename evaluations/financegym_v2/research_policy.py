@@ -426,9 +426,11 @@ def safe_search(job, task, focus=""):
     titles = [s for s in job.titles if not ungrounded(s, task)]
     query = job.query
     if ungrounded(query, task):
-        query = " ".join((" ".join(titles) + " " + (focus or task.question)).split())[
-            :240
-        ]
+        lead = focus if focus and focus in task.question else ""
+        context = " ".join(titles) + " " + lead
+        if not lead or len(lead) < 64:
+            context += " " + task.question
+        query = " ".join(context.split())[:240]
         if len(query) < 5:
             query = task.question[:240]
     return job.model_copy(
