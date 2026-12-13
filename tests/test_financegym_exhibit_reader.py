@@ -122,7 +122,7 @@ class FilingFormat(unittest.TestCase):
             )
             self.assertFalse(status["failures"])
             self.assertEqual(len(status["originals"]), 2)
-            self.assertEqual(status["statement_version"], 5)
+            self.assertEqual(status["statement_version"], 6)
             (inventory,) = [r for r in rows if r.edition.endswith("slides.htm")]
             for phrase in (
                 "2023 2022",

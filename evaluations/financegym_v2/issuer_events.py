@@ -277,7 +277,47 @@ def inventory_tables(body, core):
             yield text
 
 
-def excerpts(raw, parent, row, cutoff, name, question, *, version=5):
+COMPARABLE = re.compile(
+    r"\b(?:same[ -](?:store|restaurant)|comparable(?: (?:store|restaurant))?) sales\b",
+    re.IGNORECASE,
+)
+
+
+def comparable_sections(body, prose):
+    """A quarterly label can precede a short rate table rather than occupy a cell."""
+    content = Contents(body)
+    for rows, context in zip(content.tables, content.contexts, strict=True):
+        heading = re.search(COMPARABLE.pattern + r"\s*:\s*$", context, re.IGNORECASE)
+        if not heading or not re.search(
+            r"\b(?:Q[1-4]|(?:first|second|third|fourth) quarter)\s+(?:fiscal\s+)?20\d\d\b",
+            context,
+            re.IGNORECASE,
+        ):
+            continue
+        if not 2 <= len(rows) <= 14 or not all(
+            re.search(r"\d[.\d]*\)?\s*%", s) for s in rows
+        ):
+            continue
+        table = clean(" | ".join([heading[0], *rows]))
+        if len(table) > 1050:
+            continue
+        yield table, "table"
+        # Keep the publisher's explicit exclusion as a separate passage.
+        if "*" in table:
+            notes = [
+                s
+                for s in prose
+                if re.match(
+                    r"^\*\s*(?:will not include|excludes?|does not include)\b",
+                    s,
+                    re.IGNORECASE,
+                )
+            ]
+            if len(notes) == 1 and len(notes[0]) <= 500:
+                yield notes[0], "release"
+
+
+def excerpts(raw, parent, row, cutoff, name, question, *, version=6):
     base, available = identity(row, cutoff)
     if name not in announcements(parent, row, question, version=version):
         raise ValueError("Unlinked release")
@@ -296,7 +336,8 @@ def excerpts(raw, parent, row, cutoff, name, question, *, version=5):
     names = re.findall(
         rb'(?i)name=["\x27]dei:EntityRegistrantName["\x27][^>]*>([^<]+)', parent
     )
-    blocks = blocks_of(ExhibitProse(body).paragraphs)
+    prose = ExhibitProse(body).paragraphs
+    blocks = blocks_of(prose)
     core = {
         w.lower()
         for n in names
@@ -432,6 +473,34 @@ def excerpts(raw, parent, row, cutoff, name, question, *, version=5):
         for text in sorted(set(profit), key=lambda b: (len(b), b))[:2]:
             if (text, "release") not in material:
                 material.append((text, "release"))
+    if version >= 6 and COMPARABLE.search(question):
+        material.extend(comparable_sections(body, prose))
+    if (
+        version >= 6
+        and deal
+        and (EARNINGS.search(question) or COMPARABLE.search(question))
+    ):
+        # A deal question can also ask for post-acquisition operating results.
+        bridge = [
+            s
+            for s in [*blocks, *bullets]
+            if len(s) <= 1150
+            and re.search(
+                r"\b(?:total|net|consolidated) (?:sales|revenues?)\b", s, re.IGNORECASE
+            )
+            and re.search(r"\d", s)
+            and (
+                COMPARABLE.search(s)
+                or re.search(
+                    r"\b(?:acquired|acquisition|inorganic)\b", s, re.IGNORECASE
+                )
+            )
+        ]
+        material.extend(
+            (s, "release")
+            for s in list(dict.fromkeys(bridge))[:2]
+            if (s, "release") not in material
+        )
     material.extend(
         (table, "table") for table in tables(body, question, version=version)
     )
@@ -482,7 +551,7 @@ def search(cik, question, cutoff, http, html, directory):
     raw = http(ownership.SUBMISSIONS + f"CIK{int(cik):010d}.json", max_bytes=12_000_000)
     status = {
         "source": SOURCE,
-        "statement_version": 5,
+        "statement_version": 6,
         "index_sha256": digest(raw),
         "originals": [],
         "failures": {},
@@ -526,7 +595,7 @@ def verify(items, health, cutoff, directory, question):
         if entry.get("source") != SOURCE:
             continue
         version = entry.get("statement_version", 1)
-        if type(version) is not int or version not in (1, 2, 3, 4, 5):
+        if type(version) is not int or version not in (1, 2, 3, 4, 5, 6):
             raise CaseError("Unrecognised announcement statement version")
         for row, sha, name, child_sha in entry["originals"]:
             parent = read_saved_file(original(directory, sha))

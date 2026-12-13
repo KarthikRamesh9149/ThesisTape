@@ -637,6 +637,9 @@ def find_primary(initial, candidates, question, cutoff, *, chars=3600):
     ):
         history.append(chosen)
         chars -= len(chosen.text)
+    from . import issuer_events
+
+    wants_comparables = bool(issuer_events.COMPARABLE.search(question))
     # Prefer the named reporter's actual operating bridge and transaction terms
     # over another generic lead from the same crowded news release.
     for p in dict.fromkeys(candidates):
@@ -647,6 +650,18 @@ def find_primary(initial, candidates, question, cutoff, *, chars=3600):
             and p not in initial.values()
             and (
                 (
+                    wants_comparables
+                    and (
+                        issuer_events.COMPARABLE.search(p.text)
+                        or p.locator.startswith("EX-")
+                        and re.match(
+                            r"^\*\s*(?:will not include|excludes?|does not include)\b",
+                            p.text,
+                            re.IGNORECASE,
+                        )
+                    )
+                )
+                or (
                     " inventory table " in p.locator
                     and re.search(
                         r"\b(?:inventor(?:y|ies)|dealer stocks?)\b",

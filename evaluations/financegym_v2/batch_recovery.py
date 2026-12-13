@@ -83,6 +83,23 @@ class Recovery:
         return checkpoint.configuration(self.ticket, list(self.passages.values()))
 
 
+def full_links(line, memo):
+    """Compare the same claim when the whole memo crosses the inline link limit."""
+    if "[source-" not in line:
+        return line
+    pairs = re.findall(r"(?m)^\[source-(P\d+)\]: <(https://[^<>\s]+)>$", memo)
+    urls = dict(pairs)
+    if len(urls) != len(pairs):
+        raise w.ModelContractError("Duplicate source definition")
+
+    def expand(m):
+        if m[2] != m[3] or m[2] not in urls:
+            raise w.ModelContractError("Source reference differs from its citation")
+        return f"{m[1]}(<{urls[m[2]]}>)"
+
+    return re.sub(r"(\[(P\d+)(?:, [^\]\n]+)?\])\[source-(P\d+)\]", expand, line)
+
+
 def original_context(session, primary, parent):
     """Recover exactly the inputs the last original reviewer actually received."""
     reviews, drafts = [], []
@@ -152,7 +169,10 @@ def original_context(session, primary, parent):
     return {
         **{k: original[k] for k in ("calculations", "item_text")},
         "draft": draft,
-        "rendered": {k: [c["rendered"] for c in group] for k, group in blocks.items()},
+        "rendered": {
+            k: [full_links(c["rendered"], memo) for c in group]
+            for k, group in blocks.items()
+        },
         "last_review_input_tokens": call["input_tokens_preflight"],
         "last_review_output_tokens": call["provider"]["usage"]["output_tokens"],
     }
@@ -317,7 +337,7 @@ def _run(job, ask):
     )
     edited = {e.item for e in patch.edits}
     for key in (job.original["rendered"].keys() | blocks.keys()) - edited:
-        current_lines = [c["rendered"] for c in blocks.get(key, ())]
+        current_lines = [full_links(c["rendered"], memo) for c in blocks.get(key, ())]
         if current_lines != job.original["rendered"].get(key, []):
             raise w.ModelContractError(
                 "A localized recovery changed an untouched rendered item"
