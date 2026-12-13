@@ -51,6 +51,20 @@ OFFICERS = re.compile(
 )
 
 
+_SEASONS = {"early": 1, "mid": 5, "late": 9}
+_PERIOD = rf"({MONTHS}|early|mid|late)[ -](20\d{{2}})"
+
+
+def _month_span(name, year):
+    start = _SEASONS.get(name.lower())
+    if start:
+        last = start + 3
+    else:
+        start = last = datetime.strptime(name, "%B").month
+    y = int(year)
+    return date(y, start, 1), date(y, last, calendar.monthrange(y, last)[1])
+
+
 def window(question, cutoff):
     end = day(cutoff)
     dates = re.search(
@@ -60,16 +74,22 @@ def window(question, cutoff):
     )
     if dates:
         return day(dates[1]), min(day(dates[2]), end)
+    interval = re.search(
+        rf"\b(?:from|between) {_PERIOD} (?:and|through|to) {_PERIOD}\b",
+        question,
+        re.IGNORECASE,
+    )
+    if interval:
+        first, y1, last, y2 = interval.groups()
+        return _month_span(first, y1)[0], min(end, _month_span(last, y2)[1])
     m = re.search(
         rf"\b(?:in|during|for|throughout) ({MONTHS}) (20\d{{2}})\b",
         question,
         re.IGNORECASE,
     )
     if m:
-        start = datetime.strptime(" ".join(m.groups()), "%B %Y").date()
-        return start, min(
-            end, start.replace(day=calendar.monthrange(start.year, start.month)[1])
-        )
+        start, last = _month_span(*m.groups())
+        return start, min(end, last)
     m = re.search(
         r"\b(?:in|during|for) (?:calendar )?Q([1-4]) (20\d{2})\b",
         question,
@@ -84,43 +104,77 @@ def window(question, cutoff):
     # Interpret broad language as a search interval, never a claim about exact event dates.
     relative = re.search(r"\b(early|mid|late)[ -](20\d{2})\b", question, re.IGNORECASE)
     if relative:
-        year = int(relative[2])
-        month = {"early": 1, "mid": 5, "late": 9}[relative[1].casefold()]
-        return date(year, month, 1), min(
-            end, date(year, month + 3, calendar.monthrange(year, month + 3)[1])
-        )
-    return end - timedelta(days=89), end
+        start, last = _month_span(*relative.groups())
+        return start, min(end, last)
+    start = end - timedelta(days=89)
+    # A trading comparison can name the other side's period only. Keep recent
+    # trades too. Never infer insider dates from a fiscal or earnings quarter.
+    quarters = re.findall(
+        r"(?<!fiscal )\bQ([1-4]) (20\d{2}) (?:institutional|insider|share|fund) "
+        r"(?:inflows?|outflows?|flows?|purchases?|sales?|buys?|selling|buying|trades?|holdings?|divestments?)\b",
+        question,
+        re.IGNORECASE,
+    )
+    if len(quarters) == 1 and TOPIC.search(question):
+        quarter, year = map(int, quarters[0])
+        first = date(year, 3 * quarter - 2, 1)
+        start = min(start, first)
+    return start, end
+
+
+PROPER_NAME = r"[A-Z][\w.&-]*(?:\s+[A-Z][\w.&-]*){0,4}"
+_SYMBOL = r"[A-Z][A-Z0-9]*(?:[.-][A-Z0-9]+)?"
+_LISTING = re.compile(
+    rf"\((?:(?P<exchange>NYSE|NASDAQ)\s*:\s*)?(?P<name>{_SYMBOL})\)|\$(?P<cash>{_SYMBOL})(?!\w)"
+)
+_NON_ISSUER = re.compile(
+    r"^\s+(?:segments?|divisions?|(?:business )?units?|platforms?|brands?|product lines?)\b",
+    re.IGNORECASE,
+)
+_OTHER_ROLE = re.compile(
+    r"\b(?:(?:analysts?|brokers?|advisers?|advisors?) (?:at|of|for|by|from|in)|"
+    r"(?:competitive threat posed|concentration of ownership|"
+    r"(?:price )?target (?:cuts?|reductions?|revisions?)|upgrades?|downgrades?) (?:by|from))\s*$",
+    re.IGNORECASE,
+)
+
+
+def named_issuers(question):
+    """Literal possessives and share names. Do not expand an incomplete company name."""
+    for match in re.finditer(
+        rf"\b({PROPER_NAME})(?:[’']s\b|(?<=s)[’'](?=\s|$)|(?=\s+(?:common )?(?:stock|shares)\b))",
+        question,
+    ):
+        if not _OTHER_ROLE.search(question[: match.start()]):
+            yield re.sub(
+                r"^(?:In|At|For|How|Was|Is|Did|Do|On|Will|Can|Could|Does|What|Given|"
+                r"Following|Considering|Evaluating|Evaluate|Compare|With)\s+",
+                "",
+                match[1],
+            )
 
 
 def issuers(registry, titles, question):
-    # Current names and tickers supply navigation only. Require the identity from the dated XML again.
-    symbol = r"([A-Z][A-Z0-9]*(?:[.-][A-Z0-9]+)?)"
-    symbols = [
-        a or b
-        for a, b in re.findall(
-            r"\((?:(?:NYSE|NASDAQ)\s*:\s*)?" + symbol + r"\)|\$" + symbol + r"(?!\w)",
-            question,
-        )
-    ]
-    hints = list(dict.fromkeys([*symbols, *titles]))
-    # Planners sometimes send a query without entity titles. Read an issuer named
-    # in the question itself, while still requiring an exact, unambiguous registry match.
-    proper = r"[A-Z][\w.&-]*(?:\s+[A-Z][\w.&-]*){0,4}"
-    possessives = re.findall(r"\b(" + proper + r")[’']s\b", question)
-    hints.extend(h for h in possessives if h not in hints)
-    # Analysts' employers are not evidence of an insider trade by the subject.
-    for match in re.finditer(r"\b(?:at|of|for|by|from|in) (" + proper + ")", question):
-        h = match[1]
-        if (
-            not re.search(
-                r"\b(?:analysts?|brokers?|advisers?|advisors?)\s*$",
-                question[: match.start()],
-                re.IGNORECASE,
-            )
-            and h not in hints
+    # An acronym beside a business segment can also be an unrelated security.
+    # The current registry is a directory only. The dated filing must match again.
+    symbols, excluded = [], set()
+    for listing in _LISTING.finditer(question):
+        symbol = listing["name"] or listing["cash"]
+        if not (listing["cash"] or listing["exchange"]) and _NON_ISSUER.match(
+            question[listing.end() :]
         ):
+            excluded.add(symbol)
+        else:
+            symbols.append(symbol)
+    hints = list(dict.fromkeys([*symbols, *titles, *named_issuers(question)]))
+    for match in re.finditer(
+        r"\b(?:at|of|for|by|from|in) (" + PROPER_NAME + ")", question
+    ):
+        h = match[1]
+        if not _OTHER_ROLE.search(question[: match.start(1)]) and h not in hints:
             hints.append(h)
-    wanted = {h: set() for h in hints if h and len(h) <= 100}
+    excluded.difference_update(symbols)
+    wanted = {h: set() for h in hints if h and len(h) <= 100 and h not in excluded}
     names = {h: company_name(h) for h in wanted}
     for row in registry.values():
         cik, ticker, name = (

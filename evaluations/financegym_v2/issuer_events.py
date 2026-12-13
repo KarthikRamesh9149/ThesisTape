@@ -428,14 +428,7 @@ def hints(titles, question):
         )[0]
         if prefix != t and len(prefix) > 2:
             names.append(prefix)
-    for m in re.finditer(
-        r"\b([A-Z][\w.&-]*(?:\s+[A-Z][\w.&-]*){0,4})[’']s\b", question
-    ):
-        name = re.sub(
-            r"^(?:In|At|For|How|Was|Is|Did|On|Will|Can|Could|Does|What)\s+", "", m[1]
-        )
-        if len(name) > 2:
-            names.append(name)
+    names.extend(name for name in ownership.named_issuers(question) if len(name) > 2)
     for m in re.finditer(
         r"\b[A-Z][\w.&-]*(?:\s+[A-Z][\w.&-]*){0,3}\s+(?:Inc|Corp|Corporation|Ltd|plc)\b",
         question,
