@@ -250,3 +250,49 @@ class ReleaseCases(unittest.TestCase):
         self.assertIn("lead.revise", stages)
         self.assertIn(contract_demo.ANCHORS[1], result["reasons"]["omitted"])
         self.assertEqual(result["state"], "withheld")
+
+    def test_reviewer_cannot_create_a_new_obligation_from_a_planner_gloss(self):
+        task, docs = contract_demo.case()
+        extra = "When was the follow-up assessment scheduled"
+        for source in ("planner", "reviewer"):
+            stages = []
+
+            def ask(stage, prompt, limit, *, source=source, stages=stages):
+                stages.append(stage)
+                self.assertNotEqual(stage, "orchestrator.additions")
+                data = json.loads(contract_demo.response(stage, prompt, limit))
+                if stage == "orchestrator.plan" and source == "planner":
+                    data["needs"][1]["question"] = (
+                        extra + ", and what changes the amount?"
+                    )
+                if stage == "review.initial":
+                    data["checks"][1]["grade"] = "partial"
+                    data["missed_question_parts"] = [extra]
+                return json.dumps(data)
+
+            with self.subTest(source=source):
+                result = workflow.research(task, lambda jobs, cutoff: docs, ask)
+                self.assertIn("review.recheck", stages)
+                self.assertEqual(result["state"], "withheld")
+                self.assertIn(extra, result["reasons"]["omitted"])
+
+    def test_next_assessment_does_not_itself_request_a_calendar_date(self):
+        anchor = "Will rates rise at the next scheduled assessment"
+        need = workflow.Need(
+            anchor=anchor,
+            question="When was the next scheduled assessment, and will rates rise?",
+            search=workflow.core.Search(
+                query="next scheduled policy assessment",
+                titles=["Central bank"],
+                filing_terms="",
+            ),
+        )
+        chosen = workflow.forecast_scope(anchor + ", and why?", need)
+        self.assertEqual(chosen.question, anchor)
+        self.assertEqual(chosen.search, need.search)
+        for q in (
+            "On what date is it? ",
+            "When is the decision? ",
+            "Give its deadline. ",
+        ):
+            self.assertEqual(workflow.forecast_scope(q + anchor + "?", need), need)
