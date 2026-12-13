@@ -466,6 +466,10 @@ def funded_run(
             if prior_exposure is not _prior_exposure:
                 raise ValueError("Official run requires verified project accounting")
             settled, outstanding = current_exposure()
+            if (root.parent / "TT-POOL-20261213-95-fresh").exists():
+                raise ValueError(
+                    "Reconcile the latest development journals before full generation"
+                )
             project_cap = min(project_cap, screen_spend.PROJECT_LIMIT)
             contingency = max(contingency, screen_spend.CONTINGENCY)
         else:
