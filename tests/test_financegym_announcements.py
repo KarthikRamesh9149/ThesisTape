@@ -55,6 +55,52 @@ def registry(row):
 
 
 class Release(unittest.TestCase):
+    def test_only_dated_same_issuer_archive_can_lead_to_a_release(self):
+        future = ROW.copy()
+        future[3:5] = ["2023-05-11", "2023-05-11T12:00:00Z"]
+        index = json.loads(registry(future))
+        name = "CIK0000000701-submissions-023.json"
+        shard = {"name": name, "filingFrom": "2023-05-01", "filingTo": "2023-05-11"}
+        index["filings"]["files"] = [
+            dict(shard, name="../" + name),
+            dict(shard, name=name.replace("701", "702")),
+            dict(shard, name=name.replace("023", "022"), filingFrom="2023-05-11"),
+            dict(
+                shard,
+                name=name.replace("023", "025"),
+                filingFrom="2023-03-01",
+                filingTo="2023-04-30",
+            ),
+            shard,
+            shard,
+        ]
+        records = json.loads(registry(ROW))["filings"]["recent"]
+        for key, value in index["filings"]["recent"].items():
+            records[key].extend(value)
+        archive = json.dumps(records).encode()
+        root = events.identity(ROW, DAY)[0]
+        pages = {
+            ownership.SUBMISSIONS + "CIK0000000701.json": json.dumps(index).encode(),
+            ownership.SUBMISSIONS + name: archive,
+            root + "q.htm": PARENT,
+            root + "x.htm": EXHIBIT,
+        }
+        opened = []
+
+        def get(url, *, max_bytes):
+            opened.append(url)
+            return pages[url]
+
+        with TemporaryDirectory() as d:
+            items, receipt = events.search("701", QUESTION, DAY, get, get, Path(d))
+            self.assertTrue(items)
+            self.assertEqual(opened, list(pages))
+            self.assertEqual(receipt["archive_indices"], {name: events.digest(archive)})
+            self.assertEqual(receipt["originals"][0][0], ROW)
+            events.verify(items, [receipt], DAY, Path(d), QUESTION)
+            with self.assertRaises(CaseError):
+                events.verify(items, [receipt], "2023-05-08", Path(d), QUESTION)
+
     def test_preserve_group_operating_bridge_from_one_row_headline(self):
         question = (
             "How did Acorn's operating profit and net sales change in the quarter?"

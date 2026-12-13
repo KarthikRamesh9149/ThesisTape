@@ -146,7 +146,11 @@ def capture_reader(http):
 def is_case(question):
     return bool(
         re.search(
-            r"\b(?:CMA|Competition and Markets Authority)\b", question, re.IGNORECASE
+            r"\b(?:CMA|Competition and Markets Authority|"
+            r"(?:UK|United Kingdom|British)(?:['’]s)? competition "
+            r"(?:authority|watchdog|regulator))\b",
+            question,
+            re.IGNORECASE,
         )
     )
 

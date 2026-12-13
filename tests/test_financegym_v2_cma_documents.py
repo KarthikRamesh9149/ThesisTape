@@ -8,6 +8,19 @@ from evaluations.financegym_v2.evidence import Passage
 
 
 class CMAEvidence(unittest.TestCase):
+    def test_regulator_aliases_require_uk_context(self):
+        for label in (
+            "UK competition authority",
+            "UK's competition watchdog",
+            "British competition regulator",
+        ):
+            self.assertTrue(cma.is_case(f"What did the {label} decide?"))
+        for label in (
+            "Australian competition authority",
+            "German competition watchdog",
+        ):
+            self.assertFalse(cma.is_case(f"What did the {label} decide?"))
+
     case = "https://www.gov.uk/cma-cases/example-merger-inquiry"
     asset = "https://assets.publishing.service.gov.uk/media/6565c0e362180b0012ce82c8/notice.pdf"
     stamp = "20231129172240"

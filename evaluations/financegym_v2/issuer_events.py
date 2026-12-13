@@ -74,7 +74,10 @@ def recent(raw, cik, cutoff, question):
     data = json.loads(raw)
     if str(data["cik"]).lstrip("0") != cik:
         raise ValueError("Wrong issuer")
-    rec = data["filings"]["recent"]
+    return _rank(_eligible(data["filings"]["recent"], cik, cutoff, question), question)
+
+
+def _eligible(rec, cik, cutoff, question):
     found = []
     for values in zip(*(rec[k] for k in FIELDS), strict=True):
         row = [cik, *values]
@@ -90,8 +93,61 @@ def recent(raw, cik, cutoff, question):
         except ValueError:
             continue
         found.append(row)
-    ranked = sorted(found, key=lambda r: (r[3], r[4], r[1]), reverse=True)
+    return found
+
+
+def _rank(rows, question):
+    unique = {row[1]: row for row in reversed(rows)}
+    ranked = sorted(unique.values(), key=lambda r: (r[3], r[4], r[1]), reverse=True)
     return ranked[: 3 if DEAL.search(question) else 1]
+
+
+def _dated_rows(raw, cik, cutoff, question, http, status):
+    """An active filer can fill the entire recent index after the research date."""
+    rows = recent(raw, cik, cutoff, question)
+    start = day(cutoff) - timedelta(days=105)
+    prefix = f"CIK{int(cik):010d}"
+    candidates = set()
+    for entry in json.loads(raw)["filings"].get("files", []):
+        try:
+            name = entry["name"]
+            first, last = day(entry["filingFrom"]), day(entry["filingTo"])
+            if (
+                re.fullmatch(prefix + r"-submissions-[0-9]{1,10}\.json", name)
+                and first <= last
+                and first <= day(cutoff)
+                and last >= start
+            ):
+                candidates.add((last.isoformat(), name))
+        except (KeyError, ValueError, TypeError):
+            continue
+    seen = set()
+    for end, name in sorted(candidates, reverse=True):
+        if len(rows) == (3 if DEAL.search(question) else 1) and rows[-1][3] > end:
+            break
+        if name in seen:
+            continue
+        if len(seen) >= 4:
+            status["failures"][name] = "archive limit"
+            break
+        seen.add(name)
+        try:
+            archive = http(ownership.SUBMISSIONS + name, max_bytes=12_000_000)
+            status.setdefault("archive_indices", {})[name] = digest(archive)
+            dated = _eligible(json.loads(archive), cik, cutoff, question)
+            rows = _rank(rows + dated, question)
+        except (
+            OSError,
+            HTTPException,
+            ValueError,
+            TypeError,
+            KeyError,
+            AttributeError,
+        ) as exc:
+            if isinstance(exc, CaseError):
+                raise
+            status["failures"][name] = getattr(exc, "code", type(exc).__name__)
+    return rows
 
 
 class Contents(HTMLParser):
@@ -557,7 +613,7 @@ def search(cik, question, cutoff, http, html, directory):
         "failures": {},
     }
     result = []
-    for row in recent(raw, cik, cutoff, question):
+    for row in _dated_rows(raw, cik, cutoff, question, http, status):
         base, _ = identity(row, cutoff)
         try:
             parent = html(base + row[5], max_bytes=4_000_000)
