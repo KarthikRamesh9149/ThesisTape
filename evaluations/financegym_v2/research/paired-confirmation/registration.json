@@ -1,0 +1,122 @@
+{
+  "assignments": [
+    {
+      "arm": "single",
+      "cap_usd": "0.55",
+      "case": "marketplace",
+      "cutoff": "2023-08-04",
+      "first_request_sha256": "dd143b6afd1f006eb44a15fab165b114c91ac8c554a68433a78d19ffa5bf6620",
+      "question": "How did Airbnb's second-quarter 2023 gross booking value growth compare with nights and experiences booked and revenue growth? Explain any timing and mix effects. Will revenue growth accelerate year over year in the third quarter relative to the second, and what would overturn your view?",
+      "source_mode": "public-web"
+    },
+    {
+      "arm": "adaptive",
+      "cap_usd": "0.55",
+      "case": "marketplace",
+      "cutoff": "2023-08-04",
+      "first_request_sha256": "b220a9adbdf925851a8ad640bd9e11637bf3a5154f78c533029997e0a7c6606f",
+      "question": "How did Airbnb's second-quarter 2023 gross booking value growth compare with nights and experiences booked and revenue growth? Explain any timing and mix effects. Will revenue growth accelerate year over year in the third quarter relative to the second, and what would overturn your view?",
+      "source_mode": "public-web"
+    },
+    {
+      "arm": "adaptive",
+      "cap_usd": "0.55",
+      "case": "staples",
+      "cutoff": "2023-12-22",
+      "first_request_sha256": "8534f5381db8f0c037682a0788c79d8902f4bd1bf505e47eb2372f5e7ab6e71a",
+      "question": "At General Mills' fiscal second quarter 2024 report, how did organic net sales differ from reported growth? Explain the contributions of price, mix and volume and what that meant for operating profit. Do you expect next quarter's reported sales to exceed a year earlier? What would reverse the call?",
+      "source_mode": "public-web"
+    },
+    {
+      "arm": "single",
+      "cap_usd": "0.55",
+      "case": "staples",
+      "cutoff": "2023-12-22",
+      "first_request_sha256": "110fd32cfb48dadf46dcf9f377ceb99a0fed5be9b12f83359918532a91e8b1ef",
+      "question": "At General Mills' fiscal second quarter 2024 report, how did organic net sales differ from reported growth? Explain the contributions of price, mix and volume and what that meant for operating profit. Do you expect next quarter's reported sales to exceed a year earlier? What would reverse the call?",
+      "source_mode": "public-web"
+    }
+  ],
+  "comparison_cap_usd": "2.20",
+  "criteria": {
+    "marketplace": [
+      "Gross value change",
+      "Nights and price or mix bridge",
+      "Recognition versus bookings",
+      "Comparable revenue growth"
+    ],
+    "staples": [
+      "Reported and organic bridge",
+      "Price, mix and volume",
+      "Profit basis and input costs",
+      "Elasticity and retailer response"
+    ]
+  },
+  "exception": "Explicit owner exception for historical holds limited to these registered development assignments. Count both prior comparisons in the same USD 5 total. No future authority from this record. No charge is written off. Independent review needed for any validation.",
+  "extra": [
+    "Show the requested comparison, denominator and financial reconciliation.",
+    "Trace the most important consequence to a specific affected party.",
+    "Give a clear call on the requested variable against its comparator, with a decision horizon.",
+    "Anchor the causal chain in dated facts. Explain the lag and a downstream effect.",
+    "Bound the scale where supported. Otherwise explain the uncertainty and give a decision threshold.",
+    "Explain a genuinely competing path and an observable change that reverses the call."
+  ],
+  "gates": "Same original four historical criteria and three outlook criteria at 12/16 and 9/12. Separate ten-item rubric. No material error or substantive omission. Both comparison and mechanism >=3/4. Four usable reviewed releases required. Retain adaptive only with no lower average on either axis and no greater cost per useful release. No outcome lookup until grades are sealed.",
+  "head": "8d48470b64da295bff871874f2e4d82ccb7e7200",
+  "id": "TT-DEV-20261213-03",
+  "max_exposure_usd": "149.564726100",
+  "old_held_usd": [
+    "0.008229375",
+    "0.001302125"
+  ],
+  "opening_usd": "147.364726100",
+  "operator": "2e7fd6d99b33aa1e43c781823d0413cc1fde6314492298876e5357a26cb4e9df",
+  "owner_exposure_ceiling": "151.360122600",
+  "owner_maximum_usd": "5.00",
+  "previous_closed": "cb91a88ec26ef194919d99827667c9426658849d93e95358c46fb71119a94ad7",
+  "previous_registration": "8ed370cca4b8dd05cc98cd38c2792c6156b187e9cc6f30f8d6657d51954d0978",
+  "prior_checks": [
+    {
+      "identity": "5557200e82de785c67ebf1f06cf0c3491fd30dbcc8d558713945b010022968a5",
+      "initial_payload": "2c700fb8dd7d3e83a7b2e271139ea11fd924b0a50fbab0d2300e4b89c62f6ff6",
+      "prior_unattempted": "2260dd82a51aaf28d99d27bfe0962cc8f3a040fe461bb4958b8a1069ef2dd05e"
+    },
+    {
+      "identity": "44a63ba479d54b85f0cfd2575cbf2468cae68f313e2bfbf94de6fa99cdf08a63",
+      "initial_payload": "d565dc081a284487cd32e8450d57b7e95d34f231bc89785a43d8ed9f5ee6ed9c",
+      "prior_unattempted": "297bb6087b2395450a050468505915b6861e038176d362de433d0b5a22c8e8f6"
+    },
+    {
+      "identity": "4bdf49a9debb6718e1ba3f5a983789954fc031d1b70ccbd9c415362684f75e5d",
+      "initial_payload": "89f96845969e474f867887f906cd4fcdbe4407aabf6dbea0302bf5df4cb1cc20",
+      "prior_unattempted": "b470ea73641b949681ac3a8e92c9598338e06529c959571109bbe2f41e774724"
+    },
+    {
+      "identity": "03004a8eb20db2a851cba5d62743ba6aa74b2d254a930469a71ea3feff4ddaa3",
+      "initial_payload": "ef04cbb8cd94c44ecd2dd38b0b0dcfdb7863c4ac7dee871b6b33602a37b9bad7",
+      "prior_unattempted": "4c6293b9b3a4f2493add30eef79142509ccac6f12e5671d50e8f10717a6f2715"
+    }
+  ],
+  "prior_development_usd": "1.0046035",
+  "proof": "4899803c89968da594ef1fe9e8899dd15e591cf5b61cba88906a27b01f30d1e3",
+  "rates": {
+    "gpt-6-luna": [
+      "0.10",
+      "0.01",
+      "0.125",
+      "0.50"
+    ],
+    "gpt-6.2-sol": [
+      "2.00",
+      "0.10",
+      "2.50",
+      "10.00"
+    ]
+  },
+  "study": "Wave C confirmation on two unused questions. After fixing the failed original PDF, missing quarterly bridge, statement dates and review instructions, do the revised workflows produce complete and useful reports on different companies? Both equal ceilings retain room for revision after a long table. Analyse routes separately. No official questions, no pilot, no reserved cases. No replays or further funded cases. Alternate cold arms. Stop on first failure, critical claim, unsafe dates or uncertainty over charges. Preserve any unfinished assignments and all receipts. The original strict gate remains. Evaluate prior-score prospects separately.",
+  "targets": {
+    "marketplace": "Will Q3 reported year-over-year revenue growth exceed Q2's year-over-year rate? Use initial reported values and comparable periods. Baseline constant growth implies no acceleration.",
+    "staples": "Will the next reported quarter show a year-over-year net sales increase? Baseline persists the sign of the current reported year-over-year change."
+  },
+  "workflow": "51bbf2800b1325a4ae37d2a6541abb80c5049170774e2f501a934c9b8b600c87"
+}

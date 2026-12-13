@@ -201,7 +201,7 @@ def tables(body, question):
     return [text for _, text in sorted(hits)[:2]]
 
 
-def excerpts(raw, parent, row, cutoff, name, question, *, inline=True):
+def excerpts(raw, parent, row, cutoff, name, question, *, version=3):
     base, available = identity(row, cutoff)
     if name not in announcements(parent, row):
         raise ValueError("Unlinked release")
@@ -311,10 +311,32 @@ def excerpts(raw, parent, row, cutoff, name, question, *, inline=True):
         s for block in ranking for s in filtered if s in block and len(s) <= 1150
     )
     material = [(s, "release") for s in list(dict.fromkeys(selected))[:9]]
+    if (
+        version >= 3
+        and not deal
+        and re.search(r"\bprofit|operating income", question, re.IGNORECASE)
+    ):
+        # Preserve the unadjusted and adjusted measures together. Segment
+        # commentary is insufficient to reconstruct the consolidated change.
+        profit = [
+            b
+            for b in bullets
+            if len(b) <= 1150
+            and re.search(
+                r"^[•●] (?:reported )?operating (?:profit|income) (?:of |was )",
+                b,
+                re.IGNORECASE,
+            )
+            and re.search(r"\badjusted operating (?:profit|income)\b", b, re.IGNORECASE)
+            and re.search(r"\d", b)
+        ]
+        for text in sorted(set(profit), key=lambda b: (len(b), b))[:2]:
+            if (text, "release") not in material:
+                material.append((text, "release"))
     material.extend((table, "table") for table in tables(body, question))
     material.extend(
         (table, "statement")
-        for table in statement_sections(body, question, inline=inline)
+        for table in statement_sections(body, question, inline=version >= 2)
     )
     url = base + name
     return [
@@ -359,7 +381,7 @@ def search(cik, question, cutoff, http, html, directory):
     raw = http(ownership.SUBMISSIONS + f"CIK{int(cik):010d}.json", max_bytes=12_000_000)
     status = {
         "source": SOURCE,
-        "statement_version": 2,
+        "statement_version": 3,
         "index_sha256": digest(raw),
         "originals": [],
         "failures": {},
@@ -403,7 +425,7 @@ def verify(items, health, cutoff, directory, question):
         if entry.get("source") != SOURCE:
             continue
         version = entry.get("statement_version", 1)
-        if type(version) is not int or version not in (1, 2):
+        if type(version) is not int or version not in (1, 2, 3):
             raise CaseError("Unrecognised announcement statement version")
         for row, sha, name, child_sha in entry["originals"]:
             parent = read_saved_file(original(directory, sha))
@@ -412,7 +434,7 @@ def verify(items, health, cutoff, directory, question):
                 raise CaseError("Changed announcement proof")
             try:
                 found = excerpts(
-                    child, parent, row, cutoff, name, question, inline=version == 2
+                    child, parent, row, cutoff, name, question, version=version
                 )
             except (ValueError, TypeError) as exc:
                 raise CaseError("Invalid announcement parent, date or exhibit") from exc

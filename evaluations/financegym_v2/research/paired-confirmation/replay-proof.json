@@ -1,0 +1,115 @@
+{
+  "draft_checks": [
+    {
+      "added": 1,
+      "draft": 1,
+      "new_errors": [],
+      "previous_errors": [
+        "horizon"
+      ],
+      "requires_new_review": true,
+      "retained": 12,
+      "slot": "marketplace/adaptive",
+      "unchanged": false
+    },
+    {
+      "added": 1,
+      "draft": 2,
+      "new_errors": [],
+      "previous_errors": [
+        "horizon"
+      ],
+      "requires_new_review": true,
+      "retained": 12,
+      "slot": "marketplace/adaptive",
+      "unchanged": false
+    },
+    {
+      "added": 1,
+      "draft": 1,
+      "new_errors": [],
+      "previous_errors": [
+        "R3"
+      ],
+      "requires_new_review": true,
+      "retained": 14,
+      "slot": "marketplace/single",
+      "unchanged": false
+    },
+    {
+      "added": 1,
+      "draft": 2,
+      "new_errors": [],
+      "previous_errors": [
+        "R3"
+      ],
+      "requires_new_review": true,
+      "retained": 14,
+      "slot": "marketplace/single",
+      "unchanged": false
+    },
+    {
+      "added": 0,
+      "draft": 1,
+      "new_errors": [],
+      "previous_errors": [],
+      "requires_new_review": false,
+      "retained": 11,
+      "slot": "staples/adaptive",
+      "unchanged": true
+    },
+    {
+      "added": 0,
+      "draft": 2,
+      "new_errors": [],
+      "previous_errors": [],
+      "requires_new_review": false,
+      "retained": 12,
+      "slot": "staples/adaptive",
+      "unchanged": true
+    },
+    {
+      "added": 0,
+      "draft": 1,
+      "new_errors": [],
+      "previous_errors": [],
+      "requires_new_review": false,
+      "retained": 12,
+      "slot": "staples/single",
+      "unchanged": true
+    },
+    {
+      "added": 0,
+      "draft": 2,
+      "new_errors": [],
+      "previous_errors": [],
+      "requires_new_review": false,
+      "retained": 12,
+      "slot": "staples/single",
+      "unchanged": true
+    }
+  ],
+  "scope": "Replay only. No paid regrade, no new released report.",
+  "statement_replay": [
+    {
+      "arm": "adaptive",
+      "available": "2023-12-20",
+      "before_publication_denied": true,
+      "edition": "https://www.sec.gov/Archives/edgar/data/40704/000119312523299294/d660865dex99.htm",
+      "previous_matches": 0,
+      "repaired_matches": 2,
+      "report_digest_changed": false,
+      "sha256": "cf6d8c57b985c04bf10e9d7c5f67d06976a7c6c21b80f9993ffb2128e46fc1de"
+    },
+    {
+      "arm": "single",
+      "available": "2023-12-20",
+      "before_publication_denied": true,
+      "edition": "https://www.sec.gov/Archives/edgar/data/40704/000119312523299294/d660865dex99.htm",
+      "previous_matches": 0,
+      "repaired_matches": 2,
+      "report_digest_changed": false,
+      "sha256": "cf6d8c57b985c04bf10e9d7c5f67d06976a7c6c21b80f9993ffb2128e46fc1de"
+    }
+  ]
+}

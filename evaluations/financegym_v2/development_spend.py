@@ -20,6 +20,11 @@ STUDIES = {
         "b93c458fb5918145794296a63ca1a96aec579785c50ec5e3cce6b128b15a05bb",
         "4a34620aa006ddef9c15d687cb6b3ba5b08e079f09136a5a3bc05fcd5aa5ce35",
     ),
+    "paired-confirmation": (
+        "563da6b486208f3493b0e6fe2d049208fa11cf3fc03b39b79336fb7e7e33513d",
+        "d3748e723c2f27044ac54b6e679cdfca4d59d1f783ee5f889b7bb41d8e90c044",
+        "a49ab4624161fc673b7b696c29ecdb7507082d00b136a0570d651e1a0b70b412",
+    ),
 }
 STAGES = {
     "orchestrator.plan",

@@ -35,6 +35,20 @@ class HorizonBindingTests(unittest.TestCase):
             "In fiscal second quarter 2024, activity slowed.",
         )
 
+    def test_period_article_must_appear_as_asked(self):
+        question = "Will bookings improve in the fourth quarter versus the third?"
+        statement = "Assess the change in {{Q|the fourth quarter}}."
+        self.assertEqual(
+            self.render(statement, question), "Assess the change in the fourth quarter."
+        )
+        for bad in (
+            "the first quarter",
+            "the fourth quarter 2024",
+            "the fiscal fourth quarter",
+        ):
+            with self.subTest(bad=bad), self.assertRaises(ValueError):
+                self.render(statement.replace("the fourth quarter", bad), question)
+
     def test_issuer_quarter_with_year_after_the_quarter_word(self):
         question = "At the March quarter 2024 results, what changed in activity?"
         label = "In {{Q|March quarter 2024}}, activity slowed."

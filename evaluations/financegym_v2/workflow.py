@@ -594,6 +594,15 @@ def compile_claim(claim, task, passages, calculations):
 
     def corroborate(match):
         ident, literal, _ = match.groups()
+        if ident in witnesses and table_claims.positive_currency_comparison(
+            literal,
+            clean(passages[ident]["text"]),
+            witnesses[ident],
+            paragraph.text[: match.start()],
+        ):
+            # The basis belongs in the prose. The percentage still has to pass
+            # the normal exact-value, unit, direction and source checks.
+            return "{{" + ident + "|" + literal.removesuffix(" ex-FX") + "}} ex-FX"
         if ident in witnesses and table_claims.product_count_in_prose(
             literal,
             clean(passages[ident]["text"]),
@@ -605,7 +614,9 @@ def compile_claim(claim, task, passages, calculations):
             wrapped = "(" + literal + ")"
             prose_counts[wrapped] = prose_counts.get(wrapped, 0) + 1
             return "{{" + ident + "|" + wrapped + "}}"
-        if ident == "Q" and re.fullmatch(PERIOD_WORD, literal, re.IGNORECASE):
+        if ident == "Q" and re.fullmatch(
+            r"(?:the )?" + PERIOD_WORD, literal, re.IGNORECASE
+        ):
             if not exact_period(literal, task.question):
                 raise ValueError("Period absent from the question")
             return literal

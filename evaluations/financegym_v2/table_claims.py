@@ -29,6 +29,38 @@ ACCOUNTING_CONTEXT = re.compile(
 )
 
 
+def positive_currency_comparison(literal, source, quotes, before):
+    """Allow a separately labelled positive rate only in explicit paired prose."""
+    if not re.fullmatch(r"\d+(?:\.\d+)?% ex-FX", literal):
+        return False
+    # Keep parentheses that can mean a decrease or accounting negative.
+    # Require the direction and both figures in one uninterrupted citation.
+    pair = re.compile(
+        r"\b(?:up|grew|increased|rose)(?: by)? \d+(?:\.\d+)?% \("
+        + re.escape(literal)
+        + r"\)",
+        re.IGNORECASE,
+    )
+    hits = list(pair.finditer(source))
+    if len(hits) != 1 or source.count(literal) != 1:
+        return False
+    hit = hits[0]
+    if not any(hit[0] in q for q in quotes):
+        return False
+    adverse = (
+        r"\b(?:no|not|never|down|fell|decreased|declined|dropped|minus|negative|loss)\b"
+    )
+    if re.search(
+        adverse, source[max(0, hit.start() - 40) : hit.start()], re.IGNORECASE
+    ):
+        return False
+    return not re.search(
+        r"\b(?:down|fell|decreased|declined|dropped|minus|negative|loss)\b",
+        re.split(r"(?<=[.!?])\s+", before)[-1],
+        re.IGNORECASE,
+    )
+
+
 def cites_only_parenthesized_rates(literal, source, quotes):
     """A shortened quote must not detach a signed rate from its sign or percent sign."""
     if not re.fullmatch(r"\d[\d,.]*", literal):

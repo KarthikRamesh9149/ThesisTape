@@ -1,0 +1,260 @@
+{
+  "assigned": 4,
+  "confirmed_generations": 26,
+  "engine": "51bbf2800b1325a4ae37d2a6541abb80c5049170774e2f501a934c9b8b600c87",
+  "estimated_usd": "0.5297157",
+  "held_usd": "0",
+  "no_grades": true,
+  "release_count": 2,
+  "rows": [
+    {
+      "by_stage_usd": {
+        "lead": "0.03767",
+        "orchestrator": "0.008472",
+        "repair": "0.050044",
+        "research": "0.01469",
+        "review": "0.024192"
+      },
+      "cached_tokens": 0,
+      "case_cap_usd": "0.55",
+      "cited_editions": 0,
+      "cited_passages": 0,
+      "elapsed_s": 211.672,
+      "estimated_usd": "0.135068",
+      "generations": 6,
+      "held_usd": "0",
+      "input_tokens": 38594,
+      "needed_extra_headroom": false,
+      "outlook_at": null,
+      "output_tokens": 5788,
+      "passed_release": false,
+      "peak_case_usd": "0.157273",
+      "published_chars": 0,
+      "reasoning_tokens": 0,
+      "release_digest": null,
+      "review_states": [
+        "withheld",
+        "withheld"
+      ],
+      "searches": [
+        {
+          "kind": {
+            "sec_filing": 15,
+            "sec_xbrl": 21,
+            "wayback": 35
+          },
+          "queries": 3,
+          "raw_editions": 12,
+          "raw_passages": 71
+        },
+        {
+          "kind": {
+            "sec_filing": 25,
+            "sec_xbrl": 35,
+            "wayback": 62
+          },
+          "queries": 5,
+          "raw_editions": 5,
+          "raw_passages": 122
+        }
+      ],
+      "slot": "marketplace/single",
+      "state": "withheld",
+      "writer_editions": 10,
+      "writer_passages": 16
+    },
+    {
+      "by_stage_usd": {
+        "forecast": "0.020136",
+        "lead": "0.038968",
+        "orchestrator": "0.0003996",
+        "repair": "0.050216",
+        "research": "0.0007263",
+        "review": "0.024034"
+      },
+      "cached_tokens": 0,
+      "case_cap_usd": "0.55",
+      "cited_editions": 0,
+      "cited_passages": 0,
+      "elapsed_s": 196.818,
+      "estimated_usd": "0.1344799",
+      "generations": 7,
+      "held_usd": "0",
+      "input_tokens": 46636,
+      "needed_extra_headroom": false,
+      "outlook_at": null,
+      "output_tokens": 6260,
+      "passed_release": false,
+      "peak_case_usd": "0.1559769",
+      "published_chars": 0,
+      "reasoning_tokens": 458,
+      "release_digest": null,
+      "review_states": [
+        "withheld",
+        "withheld"
+      ],
+      "searches": [
+        {
+          "kind": {
+            "sec_filing": 15,
+            "sec_xbrl": 21,
+            "wayback": 38,
+            "wikimedia_revision": 16
+          },
+          "queries": 3,
+          "raw_editions": 10,
+          "raw_passages": 90
+        },
+        {
+          "kind": {
+            "sec_filing": 20,
+            "sec_xbrl": 28,
+            "wayback": 38
+          },
+          "queries": 4,
+          "raw_editions": 6,
+          "raw_passages": 86
+        }
+      ],
+      "slot": "marketplace/adaptive",
+      "state": "withheld",
+      "writer_editions": 9,
+      "writer_passages": 16
+    },
+    {
+      "by_stage_usd": {
+        "forecast": "0.024356",
+        "lead": "0.033428",
+        "orchestrator": "0.0002867",
+        "repair": "0.052054",
+        "research": "0.0008451",
+        "review": "0.02465"
+      },
+      "cached_tokens": 0,
+      "case_cap_usd": "0.55",
+      "cited_editions": 3,
+      "cited_passages": 6,
+      "elapsed_s": 278.761,
+      "estimated_usd": "0.1356198",
+      "generations": 7,
+      "held_usd": "0",
+      "input_tokens": 48207,
+      "needed_extra_headroom": false,
+      "outlook_at": 4791,
+      "output_tokens": 6071,
+      "passed_release": true,
+      "peak_case_usd": "0.1574853",
+      "published_chars": 7648,
+      "reasoning_tokens": 271,
+      "release_digest": "87b76af231cea083c3806aa63b8f26c61156fd3b5e4aade7435354c1cf56a911",
+      "review_states": [
+        "qualified",
+        "complete"
+      ],
+      "searches": [
+        {
+          "kind": {
+            "sec_current_report": 11,
+            "sec_xbrl": 12,
+            "wayback": 25,
+            "wikimedia_revision": 17
+          },
+          "queries": 2,
+          "raw_editions": 8,
+          "raw_passages": 65
+        },
+        {
+          "kind": {
+            "sec_current_report": 11,
+            "sec_xbrl": 6,
+            "wayback": 13,
+            "wikimedia_revision": 6
+          },
+          "queries": 1,
+          "raw_editions": 5,
+          "raw_passages": 36
+        },
+        {
+          "kind": {
+            "sec_current_report": 11,
+            "sec_xbrl": 24,
+            "wayback": 57,
+            "wikimedia_revision": 46
+          },
+          "queries": 5,
+          "raw_editions": 8,
+          "raw_passages": 138
+        }
+      ],
+      "slot": "staples/adaptive",
+      "state": "complete",
+      "writer_editions": 9,
+      "writer_passages": 20
+    },
+    {
+      "by_stage_usd": {
+        "lead": "0.030454",
+        "orchestrator": "0.009064",
+        "repair": "0.048232",
+        "research": "0.013094",
+        "review": "0.023704"
+      },
+      "cached_tokens": 0,
+      "case_cap_usd": "0.55",
+      "cited_editions": 5,
+      "cited_passages": 7,
+      "elapsed_s": 265.33,
+      "estimated_usd": "0.124548",
+      "generations": 6,
+      "held_usd": "0",
+      "input_tokens": 37299,
+      "needed_extra_headroom": false,
+      "outlook_at": 5211,
+      "output_tokens": 4995,
+      "passed_release": true,
+      "peak_case_usd": "0.145668",
+      "published_chars": 8910,
+      "reasoning_tokens": 0,
+      "release_digest": "1168be304cccce6d807e6ed669f07b9e5455ea02866f5296827fb4c4f4901729",
+      "review_states": [
+        "qualified",
+        "qualified"
+      ],
+      "searches": [
+        {
+          "kind": {
+            "sec_current_report": 11,
+            "sec_xbrl": 14,
+            "wayback": 34
+          },
+          "queries": 3,
+          "raw_editions": 8,
+          "raw_passages": 59
+        },
+        {
+          "kind": {
+            "sec_current_report": 11,
+            "sec_xbrl": 30,
+            "wayback": 35
+          },
+          "queries": 5,
+          "raw_editions": 4,
+          "raw_passages": 76
+        },
+        {
+          "kind": {
+            "sec_current_report": 11,
+            "sec_xbrl": 6
+          },
+          "queries": 1,
+          "raw_editions": 2,
+          "raw_passages": 17
+        }
+      ],
+      "slot": "staples/single",
+      "state": "qualified",
+      "writer_editions": 7,
+      "writer_passages": 20
+    }
+  ]
+}

@@ -47,6 +47,27 @@ class ReportedChanges(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.check("Shipments rose {{P1|17%}}.", inverse)
 
+    def test_parenthetical_currency_basis_requires_explicit_growth(self):
+        source = "Total revenue was up 12% (13.5% ex-FX) year over year."
+        claim = "Revenue rose {{P1|12%}} as reported versus {{P1|13.5% ex-FX}}."
+        self.assertEqual(
+            self.check(claim, source)["text"],
+            "Revenue rose 12% as reported versus 13.5% ex-FX.",
+        )
+        for text in (
+            source.replace("up", "down"),
+            source.replace("up", "not up"),
+            source.replace("13.5", "-13.5"),
+            source.replace("ex-FX", "reported"),
+            "Revenue | 12% | (13.5% ex-FX) | quarterly",
+        ):
+            with self.subTest(text=text), self.assertRaises(ValueError):
+                self.check(claim, text)
+        with self.assertRaises(ValueError):
+            self.check(claim, source, quote="12% (13.5% ex-FX)")
+        with self.assertRaises(ValueError):
+            self.check(claim.replace("rose", "fell"), source)
+
     def test_mixed_direction_and_comparison_window(self):
         s = "Sales rose 13% year over year, while orders fell 3% from the previous quarter."
         answer = "Sales climbed {{P1|13%}} YoY, while orders declined {{P1|3%}} quarter over quarter."

@@ -1,0 +1,265 @@
+{
+  "scope": "Developer marks, no independent grades. Compare within versions only. Every missing report scores zero on all items. The reader knew one housing route had been withheld.",
+  "studies": {
+    "paired-confirmation": {
+      "assignments": [
+        {
+          "comment": "No released report.",
+          "diagnostic": {
+            "F1": 0,
+            "F2": 0,
+            "F3": 0,
+            "F4": 0,
+            "H1": 0,
+            "H2": 0,
+            "H3": 0,
+            "H4": 0,
+            "H5": 0,
+            "H6": 0
+          },
+          "history": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "original_useful": false,
+          "outlook": [
+            0,
+            0,
+            0
+          ],
+          "release_sha256": null,
+          "result": "withheld",
+          "slot": "marketplace/single",
+          "stricter_quality": false
+        },
+        {
+          "comment": "No released report.",
+          "diagnostic": {
+            "F1": 0,
+            "F2": 0,
+            "F3": 0,
+            "F4": 0,
+            "H1": 0,
+            "H2": 0,
+            "H3": 0,
+            "H4": 0,
+            "H5": 0,
+            "H6": 0
+          },
+          "history": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "original_useful": false,
+          "outlook": [
+            0,
+            0,
+            0
+          ],
+          "release_sha256": null,
+          "result": "withheld",
+          "slot": "marketplace/adaptive",
+          "stricter_quality": false
+        },
+        {
+          "comment": "The organic and reported bridge, impairment and segment economics are supported. Missing year-on-year group operating profit change, adjusted comparison and retailer response. The forecast has no scale for the necessary rebound.",
+          "diagnostic": {
+            "F1": 4,
+            "F2": 3,
+            "F3": 2,
+            "F4": 3,
+            "H1": 4,
+            "H2": 4,
+            "H3": 2,
+            "H4": 1,
+            "H5": 3,
+            "H6": 3
+          },
+          "history": [
+            4,
+            4,
+            2,
+            1
+          ],
+          "original_useful": false,
+          "outlook": [
+            4,
+            3,
+            3
+          ],
+          "release_sha256": "87b76af231cea083c3806aa63b8f26c61156fd3b5e4aade7435354c1cf56a911",
+          "result": "complete",
+          "slot": "staples/adaptive",
+          "stricter_quality": false
+        },
+        {
+          "comment": "The revenue bridge and retailer inventory mechanism are substantive. Group operating profit change and GAAP versus adjusted causes are missing. No attempt to separate the effect of elasticity from inventory on quantities.",
+          "diagnostic": {
+            "F1": 4,
+            "F2": 3,
+            "F3": 2,
+            "F4": 3,
+            "H1": 4,
+            "H2": 4,
+            "H3": 2,
+            "H4": 2,
+            "H5": 3,
+            "H6": 3
+          },
+          "history": [
+            4,
+            4,
+            2,
+            2
+          ],
+          "original_useful": true,
+          "outlook": [
+            4,
+            3,
+            3
+          ],
+          "release_sha256": "1168be304cccce6d807e6ed669f07b9e5455ea02866f5296827fb4c4f4901729",
+          "result": "qualified",
+          "slot": "staples/single",
+          "stricter_quality": false
+        }
+      ],
+      "registration": "563da6b486208f3493b0e6fe2d049208fa11cf3fc03b39b79336fb7e7e33513d",
+      "sealed_grade_sha256": "39194958ae322a37a0ab65044026cc3ac500d77724d6dbf2643341bdd22615fe"
+    },
+    "paired-retest": {
+      "assignments": [
+        {
+          "comment": "No released report.",
+          "diagnostic": {
+            "F1": 0,
+            "F2": 0,
+            "F3": 0,
+            "F4": 0,
+            "H1": 0,
+            "H2": 0,
+            "H3": 0,
+            "H4": 0,
+            "H5": 0,
+            "H6": 0
+          },
+          "history": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "original_useful": false,
+          "outlook": [
+            0,
+            0,
+            0
+          ],
+          "release_sha256": null,
+          "result": "withheld",
+          "slot": "construction/single",
+          "stricter_quality": false
+        },
+        {
+          "comment": "The lean and the exact release to test are clear. The permit changes are missing, as are the initial permit level and the sampling uncertainty on starts. New groundbreakings are close to observing the outcome itself.",
+          "diagnostic": {
+            "F1": 4,
+            "F2": 3,
+            "F3": 2,
+            "F4": 2,
+            "H1": 2,
+            "H2": 1,
+            "H3": 2,
+            "H4": 4,
+            "H5": 1,
+            "H6": 3
+          },
+          "history": [
+            2,
+            1,
+            2,
+            4
+          ],
+          "original_useful": false,
+          "outlook": [
+            4,
+            3,
+            2
+          ],
+          "release_sha256": "9f149bba8720f4b81437a3a44cf1bb6c897496db71135c13dda1a592abf1b9fb",
+          "result": "qualified",
+          "slot": "construction/adaptive",
+          "stricter_quality": false
+        },
+        {
+          "comment": "No released report.",
+          "diagnostic": {
+            "F1": 0,
+            "F2": 0,
+            "F3": 0,
+            "F4": 0,
+            "H1": 0,
+            "H2": 0,
+            "H3": 0,
+            "H4": 0,
+            "H5": 0,
+            "H6": 0
+          },
+          "history": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "original_useful": false,
+          "outlook": [
+            0,
+            0,
+            0
+          ],
+          "release_sha256": null,
+          "result": "withheld",
+          "slot": "capacity/adaptive",
+          "stricter_quality": false
+        },
+        {
+          "comment": "No released report.",
+          "diagnostic": {
+            "F1": 0,
+            "F2": 0,
+            "F3": 0,
+            "F4": 0,
+            "H1": 0,
+            "H2": 0,
+            "H3": 0,
+            "H4": 0,
+            "H5": 0,
+            "H6": 0
+          },
+          "history": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "original_useful": false,
+          "outlook": [
+            0,
+            0,
+            0
+          ],
+          "release_sha256": null,
+          "result": "interrupted",
+          "slot": "capacity/single",
+          "stricter_quality": false
+        }
+      ],
+      "registration": "5b3b422ecd40aa9ab9b26c784bf2f7269c9d4886c4f3db203b4d7fb9d630c678",
+      "sealed_grade_sha256": "e98017b5c61ff91d71875789bae7500c06f89d1650dd45e8fab25f4fd2297cb7"
+    }
+  }
+}

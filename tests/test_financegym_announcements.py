@@ -55,6 +55,29 @@ def registry(row):
 
 
 class Release(unittest.TestCase):
+    def test_preserve_group_operating_bridge_from_one_row_headline(self):
+        question = (
+            "How did Acorn's operating profit and net sales change in the quarter?"
+        )
+        headline = (
+            "Operating profit of $410 million was down 3 percent. "
+            "Adjusted operating profit of $455 million rose 2 percent in constant currency."
+        )
+        row = f"<table><tr><td>&bull;</td><td>{headline}</td></tr></table>"
+        body = EXHIBIT.replace(b"</body>", row.encode() + b"</body>")
+        items = events.excerpts(body, PARENT, ROW, DAY, "x.htm", question)
+        self.assertTrue(any(headline in p.text for p in items))
+        self.assertTrue(
+            any(
+                headline in p.text
+                for p in find_primary({}, items, question, DAY).values()
+            )
+        )
+        previous = events.excerpts(body, PARENT, ROW, DAY, "x.htm", question, version=2)
+        self.assertFalse(any(headline in p.text for p in previous))
+        with self.assertRaises(ValueError):
+            events.excerpts(body, PARENT, ROW, "2023-05-08", "x.htm", question)
+
     def test_linked_exhibit_only_with_full_basis_and_loss(self):
         root = events.identity(ROW, DAY)[0]
         pages = {

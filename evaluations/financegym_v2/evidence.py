@@ -646,7 +646,7 @@ def find_primary(initial, candidates, question, cutoff, *, chars=3600):
             and len(p.text) <= chars
             and p not in initial.values()
             and re.search(
-                r"statements? of (?:operations|earnings|income)|number of transactions|synergies|shares for each|expected to close|operating income margin|expects a comparable|revenue is expected|segment (?:sales|operating income)",
+                r"statements? of (?:operations|earnings|income)|number of transactions|synergies|shares for each|expected to close|operating income margin|expects a comparable|revenue is expected|segment (?:sales|operating income)|adjusted operating (?:profit|income)",
                 p.text,
                 re.IGNORECASE,
             )
