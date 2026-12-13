@@ -656,6 +656,10 @@ def bind_product_codes(text, witnesses):
 
 
 def compile_claim(claim, task, passages, calculations):
+    if len(claim.text) >= 780 and not re.search(r"""[.!?][\s)"'’”]*$""", claim.text):
+        raise ValueError(
+            "The answer ends unfinished at the text limit. Split into short complete sentences, each with local evidence."
+        )
     paragraph = core.Paragraph(
         section="Answer", text=claim.text, citations=claim.citations
     )
@@ -1857,7 +1861,9 @@ mechanisms as evidence. Use separate short markers per figure and per unit, neve
                 " The question asks whether earnings cross zero. Explicitly lean toward a loss or a profit if defensible and state the dated basis and the assumption that could reverse that lean."
                 " Compare a period-matched starting profit with any charges on the same accounting basis. A drag alone cannot establish a loss. If genuinely unresolved, identify both bounds and the missing evidence."
             )
-        writing += """ Give the highest-impact answer first. Cover every named channel and the interaction
+        writing += """ Use short, complete claims. Stop well before the character limit and split independent facts into separate claims.
+For a question about the credibility of guidance, state the target and progress on the same basis, the implied remaining pace and the constraint on achieving it. If the evidence supports a lean, specify whether hitting or missing is more likely. 'Plausible' does not rank the alternatives. Label any assumption, and identify exactly what remains unobservable if ranking would require guessing. For a position change, distinguish shares sold from the remaining stake.
+Give the highest-impact answer first. Cover every named channel and the interaction
 between them. Distinguish the dated baseline from a new forecast. State the most likely next decision,
 who would act, what observable change would follow, when, and why an alternative is less likely.
 Use only warranted precision. Show a conflicting signal where the evidence allows it. Use the shortest

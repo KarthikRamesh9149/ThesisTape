@@ -679,6 +679,55 @@ def operating_margin_evidence(initial, candidates, question, end, budget):
     return []
 
 
+GUIDANCE = re.compile(
+    r"\b(?:guidance|outlook|targets?|full.year forecast)\b", re.IGNORECASE
+)
+POSITION = re.compile(
+    r"\b(?:stock sale|share sale|ownership|holding[s]?|stake|insider|shareholders?)\b",
+    re.IGNORECASE,
+)
+
+
+def missing_comparison_rows(candidates, existing, question, end, budget):
+    """Return specific targets and after-sale holdings before broader context consumes the budget."""
+    selected = []
+    for pattern, signal in (
+        (
+            GUIDANCE,
+            r"\b(?:guidance|targets?|outlook|expects?|forecasts?)\b.{0,190}\b\d[\d,.]*\s+(?:commercial |total )?(?:deliveries|aircraft|units?|vehicles?|shipments?|subscribers?)\b",
+        ),
+        (
+            POSITION,
+            r"\b(?:now (?:owns?|holds?)|still (?:owns?|holds?)|remaining (?:holding|stake) (?:was|of)|retained)\s+(?:approximately |about |roughly )?[\d,.]+(?: (?:million|billion|thousand))? (?:common )?shares?\b",
+        ),
+    ):
+        if not pattern.search(question):
+            continue
+        hits = [
+            p
+            for p in candidates
+            if p.kind
+            in {"wayback", "sec_filing", "sec_current_report", "publisher_pdf"}
+            and p not in existing
+            and p not in selected
+            and day(p.available) <= end
+            and len(p.text) <= budget
+            and re.search(signal, p.text, re.IGNORECASE)
+        ]
+        if hits:
+            best = max(
+                hits,
+                key=lambda p: (
+                    len(tokens(question) & tokens(p.text)),
+                    p.available,
+                    -len(p.text),
+                ),
+            )
+            selected.append(best)
+            budget -= len(best.text)
+    return selected
+
+
 def find_primary(initial, candidates, question, cutoff, *, chars=3600):
     """Search within the most relevant original publisher edition for a requested financial distinction."""
     from . import (
@@ -695,6 +744,12 @@ def find_primary(initial, candidates, question, cutoff, *, chars=3600):
     end = day(cutoff)
     history = operating_margin_evidence(initial, candidates, question, end, chars)
     chars -= sum(len(p.text) for p in history)
+    for p in missing_comparison_rows(
+        candidates, initial.values(), question, end, chars
+    ):
+        if p not in history:
+            history.append(p)
+            chars -= len(p.text)
     if stats_nz.series(question):
         for p in dict.fromkeys(candidates):
             if (

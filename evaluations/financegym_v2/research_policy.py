@@ -497,10 +497,31 @@ AMOUNT = re.compile(
     re.IGNORECASE,
 )
 FUTURE_YEAR = re.compile(r"(?<!\d)(?:19|20)\d\d(?!\d)")
+UNSOURCED_COUNT = re.compile(
+    r"(?<![\w.])(?:\d{1,3}(?:,\d{3})+|\d{3,}|\d+\.\d+|\d+(?=\s+(?:units?|deliveries|orders?|customers?|stores?|subscribers?|aircraft|vehicles?)\b))(?!\w|\.\d)",
+    re.IGNORECASE,
+)
+
+
+def unknown_count(text, question, cutoff):
+    """Do not let a model's recalled unit count become the premise of a search."""
+    for m in UNSOURCED_COUNT.finditer(text):
+        value = m[0]
+        if FUTURE_YEAR.fullmatch(value) and value <= cutoff[:4]:
+            continue
+        if re.search(
+            r"(?:\bex(?:hibit)?\.?[- ]|\bitem )$", text[: m.start()], re.IGNORECASE
+        ) and re.fullmatch(r"\d{1,2}\.\d{1,2}", value):
+            continue
+        if not re.search(r"(?<![\w.])" + re.escape(value) + r"(?!\w|[.,]\d)", question):
+            return True
+    return False
 
 
 def ungrounded(text, task):
     q = " ".join(task.question.casefold().split())
+    if unknown_count(text, q, task.cutoff):
+        return True
     for match in AMOUNT.finditer(text):
         value = " ".join(match[0].casefold().split())
         if not re.search(r"(?<![\w.])" + re.escape(value) + r"(?![\w.])", q):

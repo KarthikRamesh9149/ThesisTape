@@ -15,7 +15,7 @@ from pypdf import PdfReader
 from pypdf.errors import PyPdfError
 
 from scripts.disney_hulu_case import CaseError
-from scripts.focused_archive import FocusedArchive
+from scripts.focused_archive import FocusedArchive, anchored, check_source
 from scripts.run_checkpoint import publish
 from scripts.sol_baseline import json_bytes
 from scripts.temporal_web import PublicHttp, article, candidates
@@ -37,6 +37,7 @@ from . import (
     trade_fact_sheets,
 )
 from .evidence import (
+    GUIDANCE,
     archived_passages,
     day,
     digest,
@@ -188,6 +189,73 @@ def archive_fetch(http, url, **limits):
         except PyPdfError as exc:
             raise UnreadableArchivePDF("Invalid archived PDF") from exc
     return raw
+
+
+def target_context(archive, result, question, cutoff):
+    """Keep the short list following a guidance heading from an already verified capture."""
+    if result["request"]["max_date"] != cutoff:
+        raise ValueError("Unexpected guidance search date")
+    if not GUIDANCE.search(question):
+        return []
+    sources = []
+    seen = set()
+    for item in result["sources"]:
+        if item["kind"] != "wayback":
+            continue
+        row = check_source(item, cutoff)
+        url = row["url"].partition("#:~:text=")[0]
+        key = (url, row["proof"]["original_sha256"])
+        if key in seen:
+            continue
+        seen.add(key)
+        blocks = getattr(archive, "originals", {}).get(key, [])
+        leads = []
+        terms = {
+            v.removesuffix("ies")[:6]
+            for v in re.findall(r"[a-z]{4,}", question.lower())
+            if v
+            not in {
+                "from",
+                "this",
+                "with",
+                "will",
+                "that",
+                "given",
+                "than",
+                "year",
+                "what",
+                "they",
+            }
+        }
+        for i, lead in enumerate(blocks):
+            if len(lead) > 280 or not re.search(
+                r"\b(?:targets? (?:to achieve|for)|guidance|outlook|expects?)\b",
+                lead,
+                re.IGNORECASE,
+            ):
+                continue
+            group = [lead]
+            for block in blocks[i + 1 : i + 5]:
+                if len(block) > 250 or not re.search(r"\d", block):
+                    break
+                group.append(block)
+            matched = {word for z in group[1:] for word in terms if word in z.lower()}
+            if not matched:
+                continue
+            body = " ".join(group)
+            leads.append(((len(matched), lead.endswith(":"), -len(body)), body))
+        if leads:
+            base = {
+                **row,
+                "url": url,
+                "proof": {
+                    k: v for k, v in row["proof"].items() if k != "passage_sha256"
+                },
+            }
+            sources.append(anchored(base, max(leads)[1]))
+        if len(sources) >= 3:
+            break
+    return archived_passages({"request": result["request"], "sources": sources}, cutoff)
 
 
 class PublicGateway:
@@ -889,6 +957,9 @@ class PublicGateway:
         for job in jobs:
             found = self._archive_search(job, cutoff)
             passages.extend(archived_passages(found, cutoff))
+            passages.extend(
+                target_context(self.archive, found, self.task.question, cutoff)
+            )
             record = self._publisher_record(job, found, cutoff)
             for row in record["entries"]:
                 passages.extend(self._saved_pdf(row, cutoff))

@@ -332,7 +332,8 @@ def _run(job, ask):
             " changed item, preserving its supported facts and checked calculations. Answer the scoped"
             " question directly, including an explicit forecast for any requested actor and measure."
             " An outlook item needs exactly one claim. Return no untouched items, memo, headings or"
-            " copied findings. A reviewer allegation is not evidence.",
+            " copied findings. A reviewer allegation is not evidence. Keep each claim under 500 characters."
+            " Use separate complete claims for the comparison and its implications. Never end mid-sentence.",
             writer,
             RecoveryPatch,
         ),
