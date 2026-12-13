@@ -80,8 +80,59 @@ def printed_quarter_end(text, mode, question, cutoff, witnesses, passages):
     return text[: match.start(1)] + marker + text[match.end(1) :]
 
 
+def comparison_quarter(text, mode, question, units):
+    """Render the requested ordinal, never add a year to an undated outlook."""
+    if mode not in ("conditional", "interpretation") or "{{Q|" not in text:
+        return text
+    periods = list(
+        re.finditer(
+            r"\b(first|second|third|fourth)[ -]quarter\b", question, re.IGNORECASE
+        )
+    )
+    years = re.findall(r"\b(?:19|20)\d\d\b", question)
+    if (
+        len(periods) != 2
+        or len(years) != 1
+        or re.search(r"\b(?:Q[1-4]|fiscal|calendar|FY)\b", question, re.IGNORECASE)
+    ):
+        return text
+    prior, target = periods
+    if not (
+        question[prior.end() :].startswith(" " + years[0])
+        and re.search(r"\bwill (?:the )?$", question[: target.start()], re.IGNORECASE)
+        and re.match(
+            r"[^?.!]*\bprior[ -]year quarter\b", question[target.end() :], re.IGNORECASE
+        )
+    ):
+        return text
+    start = ORDINAL.index(prior[1].lower())
+    if target[1].lower() != ORDINAL[(start + 1) % 4]:
+        return text
+    label = target[0] + " " + str(int(years[0]) + (start == 3))
+    marker = "{{Q|" + label + "}}"
+    if text.count(marker) != 1:
+        return text
+    prefix, _, suffix = text.partition(marker)
+    if units(prefix, label, suffix) or not re.match(r"\s+[a-zA-Z]", suffix):
+        return text
+    context = re.split(r"[.!?;]\s+", prefix)[-1]
+    subject = re.search(r"\b([A-Z][\w&-]*)['’]s $", context)
+    if subject and subject[0].rstrip().replace("’", "'") in question.replace("’", "'"):
+        context = context[: subject.start()]
+    if re.search(
+        r"\b(?:lean (?:modestly )?toward[s]?|expect|project) $", context, re.IGNORECASE
+    ):
+        return prefix + target[0] + suffix
+    if re.search(
+        r"\b(?:lean|forecast|outlook|call)\b.*\bfor $", context, re.IGNORECASE
+    ):
+        return prefix + "the " + target[0].replace("-", " ") + suffix
+    return text
+
+
 def relative_quarter(text, mode, question, units):
     """Only convert the unique successor of a stated period to the requested relative label."""
+    text = comparison_quarter(text, mode, question, units)
     if not NEXT.search(text) or not re.search(
         r"\bnext quarter\b", question, re.IGNORECASE
     ):

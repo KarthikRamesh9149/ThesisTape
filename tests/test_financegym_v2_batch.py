@@ -80,6 +80,34 @@ class BatchTests(unittest.TestCase):
         self.factory.assert_not_called()
         self.transport.assert_not_called()
 
+    def test_larger_cli_budget_cannot_reset_the_shared_pool_or_spend_the_reserve(self):
+        for prior, credits in [
+            (batch.screen_spend.PROJECT_LIMIT - Decimal("12.149999"), Decimal(500)),
+            (Decimal(149), Decimal("12.149999")),
+        ]:
+            with (
+                self.subTest(prior=prior),
+                patch.object(batch, "RUN", self.where),
+                patch.object(
+                    batch, "current_exposure", return_value=(prior, Decimal(0))
+                ),
+                self.assertRaisesRegex(ValueError, "funding"),
+            ):
+                batch.funded_run(
+                    self.questions,
+                    "team",
+                    self.cap,
+                    self.registration,
+                    Decimal(500),
+                    credits,
+                    Decimal(500),
+                    self.factory,
+                    root=self.where,
+                )
+        self.assertFalse((self.where / "registration.json").exists())
+        self.factory.assert_not_called()
+        self.transport.assert_not_called()
+
     def test_missing_private_settlement_stops_before_registration_or_provider(self):
         from evaluations.financegym_v2 import provider_settlement
 

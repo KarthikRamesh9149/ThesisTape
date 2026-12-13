@@ -558,6 +558,7 @@ class MeteredPilotTests(unittest.TestCase):
                     "Research": "research.evidence",
                     "Draft": "lead.memo",
                     "OutlookNotes": "forecast.analyze",
+                    "FocusedOutlookNotes": "forecast.analyze",
                     "Review": "review.initial",
                 }
                 stage = stages[payload["text"]["format"]["name"]]

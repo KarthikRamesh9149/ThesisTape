@@ -654,6 +654,14 @@ def find_primary(initial, candidates, question, cutoff, *, chars=3600):
                         re.IGNORECASE,
                     )
                 )
+                or (
+                    " table " in p.locator
+                    and re.search(r"\bvolume\b", question, re.IGNORECASE)
+                    and re.search(r"\b(?:price|pricing)\b", question, re.IGNORECASE)
+                    and re.search(r"\bvolume\b", p.text, re.IGNORECASE)
+                    and re.search(r"\bprice\b", p.text, re.IGNORECASE)
+                    and re.search(r"\borganic sales\b", p.text, re.IGNORECASE)
+                )
                 or re.search(
                     r"statements? of (?:operations|earnings|income)|number of transactions|synergies|shares for each|expected to close|operating income margin|expects a comparable|revenue is expected|segment (?:sales|operating income)|adjusted operating (?:profit|income)",
                     p.text,

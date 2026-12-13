@@ -126,7 +126,64 @@ def protect(blocks, review, failures, issues, witnessed, memo, forward, fields):
     )
 
 
-def merge(original, update, frozen, compile_one):
+def unranked(text):
+    """Identify explicit abstentions in a proposed base case. Allow a no-change call."""
+    return bool(
+        re.search(
+            r"\b(?:evidence|excerpts?|sources?|data) (?:do|does) not favou?r "
+            r"(?:either (?:side|outcome|direction)|[^.!?;]{1,65}\bover\b)"
+            r"|\bdoes not establish that (?:it|this|the scenario) is more likely than\b",
+            text,
+            re.IGNORECASE,
+        )
+    )
+
+
+GAP = re.compile(
+    r"^(?:The )?(?:supplied|available|provided) (?:excerpts|passages|sources|documents) "
+    r"do not (?:establish|show|give|report|identify|provide|specify) [^.!?;]+[.]",
+    re.IGNORECASE,
+)
+
+
+def refresh_gap(claim, compiled, witness, compile_one):
+    """Only retire a complete, verbatim packet disclaimer. Keep the factual suffix."""
+    match = GAP.match(compiled["text"])
+    raw = GAP.match(claim.text)
+    if not match or not raw or match[0] != witness:
+        return claim
+    # A period copied from the question is allowed. A quoted value or a
+    # calculation is never removable under this rule.
+    header = re.sub(
+        r"\{\{Q\|(?:first|second|third|fourth)[ -]quarter 20\d\d\}\}",
+        "",
+        raw[0],
+        flags=re.IGNORECASE,
+    )
+    if re.search(
+        r"\d|[{}%$,:]|\b(?:but|although|because|despite|while|whereas)\b",
+        header,
+        re.IGNORECASE,
+    ):
+        return claim
+    rest = claim.text[raw.end() :].strip()
+    if not rest:
+        return None
+    if len(rest) < 12:
+        return claim
+    fact = claim.model_copy(update={"text": rest})
+    try:
+        after = compile_one(fact)
+    except ValueError:
+        return claim
+    if after["text"] != compiled["text"][match.end() :].strip() or any(
+        after[k] != compiled[k] for k in ("citations", "calculation_ids")
+    ):
+        return claim
+    return fact
+
+
+def merge(original, update, frozen, compile_one, *, new_passages=(), gap_witness=""):
     """Reinsert checked claims using their original input, never an approximation."""
     keep = []
     for claim in original.claims:
@@ -159,6 +216,26 @@ def merge(original, update, frozen, compile_one):
         ):
             return original, "A patch rewrote a protected proposition"
         extras.append(claim)
+    if gap_witness and new_passages:
+        for claim in extras:
+            try:
+                added = compile_one(claim)
+            except ValueError:
+                continue
+            if set(added["pids"]).intersection(new_passages) and not GAP.match(
+                added["text"]
+            ):
+                keep = [
+                    refreshed
+                    for old in keep
+                    if (
+                        refreshed := refresh_gap(
+                            old, compile_one(old), gap_witness, compile_one
+                        )
+                    )
+                    is not None
+                ]
+                break
     if len(keep) + len(extras) > 4:
         return original, "Insufficient room without discarding protected claims"
     return update.model_copy(update={"claims": keep + extras}), None

@@ -139,6 +139,8 @@ class Contents(HTMLParser):
         if tag == "a":
             name = attr.get("href") or ""
             self.href = name if FILENAME.fullmatch(name) else None
+            if self.href:
+                self.tags.setdefault(self.href, []).append("")
         if tag == "table":
             self.depth += 1
             self.current = [] if self.depth == 1 else None
@@ -184,12 +186,20 @@ class Contents(HTMLParser):
         if self.identity_tag and text.strip():
             self.cik.append(text.strip().lstrip("0"))
         if self.href:
-            self.tags[self.href] = self.tags.get(self.href, "") + text
+            self.tags[self.href][-1] += text
         if self.row is not None:
             self.row.append(text)
 
+    def matches(self, name, pattern, version):
+        # An exhibit number and the description often link to the same file.
+        # Preserve old receipt semantics, including the original text joining.
+        labels = self.tags[name]
+        if version < 5:
+            labels = ["".join(labels)]
+        return any(pattern.search(clean(label)) for label in labels)
 
-def announcements(raw, row, question="", *, version=4):
+
+def announcements(raw, row, question="", *, version=5):
     body = raw.decode("utf-8", "replace")
     parser = Contents(body)
     if (
@@ -200,21 +210,22 @@ def announcements(raw, row, question="", *, version=4):
         or set(parser.forms) != {row[2]}
     ):
         raise ValueError("Issuer or form on the 8-K differs from the filing index")
-    releases = [name for name, label in parser.tags.items() if CUE.search(clean(label))]
+    releases = [name for name in parser.tags if parser.matches(name, CUE, version)]
     if version >= 4 and STOCK.search(question):
         decks = [
             name
-            for name, label in parser.tags.items()
-            if PRESENTATION.search(clean(label)) and name not in releases
+            for name in parser.tags
+            if parser.matches(name, PRESENTATION, version) and name not in releases
         ]
         if decks:
             return releases[:1] + decks[:1]
     return releases[:2]
 
 
-def tables(body, question, *, version=4):
+def tables(body, question, *, version=5):
     """Keep entire short tables with titles, bases and comparison columns. Never infer a missing unit."""
     asked = set(tokens(question))
+    bridge = version >= 5 and "volume" in asked and bool({"price", "pricing"} & asked)
     if re.search(r"traffic|ticket|comparable sales|footfall", question, re.IGNORECASE):
         asked.update({"transactions", "transaction", "comparable"})
     hits = []
@@ -231,7 +242,17 @@ def tables(body, question, *, version=4):
             )
         ):
             continue
-        score = len(asked & tokens(text))
+        terms = tokens(text)
+        score = len(asked & terms)
+        if bridge and "volume" in terms and {"price", "pricing"} & terms:
+            # Prefer the decomposition to another sales summary. Break ties
+            # in favour of the table that also prints the requested result.
+            score += 3 + int(
+                bool(
+                    "organic" in asked
+                    and re.search(r"\borganic sales\b", text, re.IGNORECASE)
+                )
+            )
         if score >= 2:
             hits.append((-score, text))
     return [text for _, text in sorted(hits)[:2]]
@@ -256,7 +277,7 @@ def inventory_tables(body, core):
             yield text
 
 
-def excerpts(raw, parent, row, cutoff, name, question, *, version=4):
+def excerpts(raw, parent, row, cutoff, name, question, *, version=5):
     base, available = identity(row, cutoff)
     if name not in announcements(parent, row, question, version=version):
         raise ValueError("Unlinked release")
@@ -302,8 +323,10 @@ def excerpts(raw, parent, row, cutoff, name, question, *, version=4):
         "enterprises",
     }
     if version >= 4 and STOCK.search(question):
-        label = clean(Contents(parent.decode("utf-8", "replace")).tags[name])
-        if PRESENTATION.search(label) and not CUE.search(label):
+        cover = Contents(parent.decode("utf-8", "replace"))
+        if cover.matches(name, PRESENTATION, version) and not cover.matches(
+            name, CUE, version
+        ):
             # Accessible slide text often has only one table cell per page.
             # Its graph labels can be in drawing order. Expose only rows that
             # carry the inventory comparison and its units together.
@@ -459,7 +482,7 @@ def search(cik, question, cutoff, http, html, directory):
     raw = http(ownership.SUBMISSIONS + f"CIK{int(cik):010d}.json", max_bytes=12_000_000)
     status = {
         "source": SOURCE,
-        "statement_version": 4,
+        "statement_version": 5,
         "index_sha256": digest(raw),
         "originals": [],
         "failures": {},
@@ -503,7 +526,7 @@ def verify(items, health, cutoff, directory, question):
         if entry.get("source") != SOURCE:
             continue
         version = entry.get("statement_version", 1)
-        if type(version) is not int or version not in (1, 2, 3, 4):
+        if type(version) is not int or version not in (1, 2, 3, 4, 5):
             raise CaseError("Unrecognised announcement statement version")
         for row, sha, name, child_sha in entry["originals"]:
             parent = read_saved_file(original(directory, sha))

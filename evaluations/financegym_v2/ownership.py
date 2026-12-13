@@ -122,7 +122,7 @@ def window(question, cutoff):
     return start, end
 
 
-PROPER_NAME = r"[A-Z][\w.&-]*(?:\s+[A-Z][\w.&-]*){0,4}"
+PROPER_NAME = r"[A-Z][\w.&-]*(?:\s+(?:&\s+)?[A-Z][\w.&-]*){0,4}"
 _SYMBOL = r"[A-Z][A-Z0-9]*(?:[.-][A-Z0-9]+)?"
 _LISTING = re.compile(
     rf"\((?:(?P<exchange>NYSE|NASDAQ)\s*:\s*)?(?P<name>{_SYMBOL})\)|\$(?P<cash>{_SYMBOL})(?!\w)"

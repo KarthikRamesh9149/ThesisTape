@@ -17,7 +17,7 @@ from scripts.run_checkpoint import own_run, pause_on_signal, publish
 from scripts.sol_baseline import json_bytes
 from scripts.sol_provider import BudgetExhausted
 
-from . import batch_recovery, checkpoint, pilot, preparation_spend
+from . import batch_recovery, checkpoint, pilot, preparation_spend, screen_spend
 from .__main__ import offline
 from .dispatch_trace import Meter
 from .evidence import ROOT, digest
@@ -252,8 +252,8 @@ def _prior_exposure():
     return settled, outstanding
 
 
-def current_exposure():
-    """Revalidate private evidence on every official launch or resume under the lock."""
+def settled_history():
+    """Balance immediately before the latest paired screen, after settlement."""
     settled, outstanding = _prior_exposure()
     record = preparation_spend.require_reconciled()
     if proof := record.get("settlement"):
@@ -268,6 +268,12 @@ def current_exposure():
     if outstanding:
         raise ValueError("New outstanding commitments must be reconciled first")
     return settled, outstanding
+
+
+def current_exposure():
+    """Count the closed screen once on every official launch or resume under the lock."""
+    settled, outstanding = settled_history()
+    return screen_spend.reconcile(settled), outstanding
 
 
 def _registered(root, plan, *, create=False):
@@ -453,15 +459,17 @@ def funded_run(
             return {"released": len(tickets), "settled_usd": str(spent)}
         if pool_usd is not None:
             remaining = min(pool_usd - spent, remaining)
+        contingency = (
+            max(pilot.RESERVE, Decimal(12)) if arm == "adaptive" else pilot.RESERVE
+        )
         if root.resolve() == RUN.resolve():
             if prior_exposure is not _prior_exposure:
                 raise ValueError("Official run requires verified project accounting")
             settled, outstanding = current_exposure()
+            project_cap = min(project_cap, screen_spend.PROJECT_LIMIT)
+            contingency = max(contingency, screen_spend.CONTINGENCY)
         else:
             settled, outstanding = prior_exposure()
-        contingency = (
-            max(pilot.RESERVE, Decimal(12)) if arm == "adaptive" else pilot.RESERVE
-        )
         usable_credits = credits - contingency - outstanding
         if (
             not usable_credits.is_finite()

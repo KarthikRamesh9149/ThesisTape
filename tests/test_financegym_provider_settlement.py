@@ -215,8 +215,8 @@ class ProviderSettlementTests(unittest.TestCase):
         self.assertEqual(current["permitted_new_spend_usd"], "0")
         old = batch._prior_exposure()
         self.assertEqual(old[1], Decimal("0.009531500"))
-        self.assertEqual(batch.current_exposure(), (old[0], Decimal(0)))
-        self.assertEqual(batch.current_exposure(), (old[0], Decimal(0)))
+        self.assertEqual(batch.settled_history(), (old[0], Decimal(0)))
+        self.assertEqual(batch.settled_history(), (old[0], Decimal(0)))
         self.assertEqual(preparation_spend.report(), original)
         from evaluations.financegym_v2 import test_spend
 

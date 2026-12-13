@@ -40,6 +40,7 @@ def registration():
             "financial_drivers.py",
             "preparation_spend.py",
             "provider_settlement.py",
+            "screen_spend.py",
             "comparison_spend.py",
             "development_spend.py",
             "quality_account.py",
