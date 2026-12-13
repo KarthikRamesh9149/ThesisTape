@@ -22,7 +22,7 @@ from .dispatch_trace import Meter
 from .evidence import Passage, digest
 from .prompt_packet import review_text
 
-POLICY = "localized-patch-independent-full-review-fixed-evidence-v2"
+POLICY = "localized-patch-independent-full-review-fixed-evidence-v3"
 
 
 class ItemEdit(StrictOutput):
@@ -223,6 +223,19 @@ def apply_correction(original, patch, targets):
     return replace_items(original, edits)
 
 
+def note_resolution(findings, res, seen):
+    """A compound objection can require several independent quotes from one answer."""
+    old = findings.get(res.finding)
+    if old is None:
+        raise w.ModelContractError("Unregistered recovery finding")
+    item, quotes = seen.setdefault(res.finding, (res.item, []))
+    text = w.clean(res.witness)
+    if not text or item != res.item or any(text in q or q in text for q in quotes):
+        raise w.ModelContractError("Duplicate or conflicting recovery finding")
+    quotes.append(text)
+    return old
+
+
 def _run(job, ask):
     parent = job.parent
     task = w.Task(parent["question"], parent["cutoff"])
@@ -381,12 +394,9 @@ def _run(job, ask):
     failures = w.assess(
         memo, blocks, issues, needs, review, job.original["calculations"]
     )
-    seen = set()
+    seen = {}
     for res in review.resolutions:
-        old = findings.get(res.finding)
-        if old is None or res.finding in seen:
-            raise w.ModelContractError("Duplicate or unregistered recovery finding")
-        seen.add(res.finding)
+        old = note_resolution(findings, res, seen)
         witness = res.witness.strip()
         if not (
             res.item in old["owners"]
@@ -409,7 +419,7 @@ def _run(job, ask):
                     "A previously unsupported claim is still present verbatim: "
                     + original_line
                 )
-    for missing in sorted(findings.keys() - seen):
+    for missing in sorted(findings.keys() - seen.keys()):
         failures.setdefault("recovery", []).append(
             f"No witnessed resolution for {missing}"
         )

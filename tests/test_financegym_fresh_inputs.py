@@ -10,6 +10,56 @@ DAY = "2023-08-25"
 
 
 class ForecastInputs(unittest.TestCase):
+    def test_hyphen_in_number_free_quarter_does_not_change_period(self):
+        q = "How does Acorn's reported third-quarter loss compare to expectations?"
+        src = {
+            "P1": {
+                "text": "Acorn posted a loss after the takeover.",
+                "locator": "page",
+                "url": "https://example.org/file",
+                "edition": "https://example.org/file",
+                "available": DAY,
+            }
+        }
+
+        def check(period):
+            claim = w.Claim(
+                mode="fact",
+                text="Acorn posted a loss in the {{Q|" + period + "}}.",
+                citations=[{"passage": "P1", "quote": src["P1"]["text"]}],
+            )
+            return w.compile_claim(claim, w.Task(q, DAY), src, {})["text"]
+
+        self.assertIn("third quarter", check("third quarter"))
+        for other in ("second quarter", "third fiscal quarter", "third quarter 2023"):
+            with self.assertRaises(ValueError):
+                check(other)
+
+    def test_multiple_quotes_for_one_concern_need_one_owner_and_distinct_text(self):
+        from evaluations.financegym_v2 import batch_recovery as recovery
+
+        seen = {}
+
+        def record(quote, item="R2", key="F1"):
+            resolution = recovery.Resolution(finding=key, item=item, witness=quote)
+            return recovery.note_resolution(
+                {"F1": {"owners": ["R2", "R3"]}}, resolution, seen
+            )
+
+        first = "Revenue met the forecast."
+        second = "Expense cuts also made a contribution."
+        record(first)
+        record(second)
+        for quote, item, key in (
+            (first, "R2", "F1"),
+            ("Revenue met", "R2", "F1"),
+            ("  " + second, "R2", "F1"),
+            ("The issuer disagreed.", "R3", "F1"),
+            (second, "R2", "F3"),
+        ):
+            with self.assertRaises(w.ModelContractError):
+                record(quote, item, key)
+
     def test_capital_return_decisions_from_company_release(self):
         from evaluations.financegym_v2 import issuer_events as e
         from tests.test_financegym_announcements import EXHIBIT, PARENT, ROW, registry

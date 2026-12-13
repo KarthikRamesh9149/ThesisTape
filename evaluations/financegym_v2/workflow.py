@@ -704,7 +704,13 @@ def compile_claim(claim, task, passages, calculations):
             literal,
             re.IGNORECASE,
         ):
-            if not exact_period(literal, task.question):
+            if not exact_period(literal, task.question) and not (
+                re.fullmatch(PERIOD_WORD, literal, re.IGNORECASE)
+                and exact_period(
+                    literal.replace("-", " "),
+                    re.sub(r"-(?=quarter\b|half\b)", " ", task.question),
+                )
+            ):
                 raise ValueError("Period absent from the question")
             if adjacent_units(
                 paragraph.text[: match.start()], literal, paragraph.text[match.end() :]
