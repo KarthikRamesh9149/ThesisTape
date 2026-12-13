@@ -650,6 +650,13 @@ def find_primary(initial, candidates, question, cutoff, *, chars=3600):
             and p not in initial.values()
             and (
                 (
+                    issuer_events.NII.search(question)
+                    and (
+                        " interest reconciliation " in p.locator
+                        or " average yields " in p.locator
+                    )
+                )
+                or (
                     wants_comparables
                     and (
                         issuer_events.COMPARABLE.search(p.text)

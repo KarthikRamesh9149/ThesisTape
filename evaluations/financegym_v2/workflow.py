@@ -326,7 +326,9 @@ def table_declaration(pid, passages, literal, quotes, display=""):
     if p.get("kind") == "sec_current_report":
         from . import issuer_events
 
-        basis = issuer_events.driver_basis(p, literal, quotes)
+        basis = issuer_events.driver_basis(
+            p, literal, quotes
+        ) or issuer_events.yield_basis(p, literal, quotes)
         return core.Ref(passage=pid, quote=basis) if basis else None
     if not p.get("edition") or not re.fullmatch(r"p\. \d+", p.get("locator", "")):
         return None
@@ -834,6 +836,10 @@ def compile_claim(claim, task, passages, calculations):
                 raise ValueError(
                     "Conditional amount, scale or rate differs from the question"
                 )
+    if re.search(r"\b(?:net interest income|NII)\b", paragraph.text, re.IGNORECASE):
+        from .issuer_events import check_nii_basis
+
+        check_nii_basis(paragraph.text, witnesses, passages)
     check_comparable_claim(
         claim.model_copy(update={"text": paragraph.text}), witnesses, passages
     )

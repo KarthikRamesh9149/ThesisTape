@@ -373,7 +373,157 @@ def comparable_sections(body, prose):
                 yield notes[0], "release"
 
 
-def excerpts(raw, parent, row, cutoff, name, question, *, version=6):
+NII = re.compile(
+    r"\b(?:net interest income|NII|interest[- ]earning assets|deposit costs?)\b",
+    re.IGNORECASE,
+)
+_QTR = re.compile(r"\b(?:[1-4]Q(?:20)?\d\d|Q[1-4] (?:20)?\d\d)\b", re.IGNORECASE)
+_REPORTED = re.compile(
+    r"^Net interest income [-–—] reported\s+\$?\s*[\d,(]", re.IGNORECASE
+)
+_MANAGED = re.compile(r"^Net interest income [-–—] managed\b", re.IGNORECASE)
+
+
+def bank_sections(body):
+    """Preserve the printed basis bridge. Never splice together different tables or denominators."""
+    seen = set()
+    for rows in Contents(body).tables:
+        rows = [v for r in rows if (v := clean(r.replace("\u200b", " ")))]
+        if not 5 <= len(rows) <= 180:
+            continue
+        head = next(
+            (i for i, r in enumerate(rows[:9]) if len(_QTR.findall(r)) >= 2), None
+        )
+        if head is None or not any(
+            re.search(r"\bin (?:millions|thousands|billions)\b", r, re.IGNORECASE)
+            for r in rows[: head + 1]
+        ):
+            continue
+        headers = rows[: head + 1]
+        for i, r in enumerate(rows[head + 1 :], head + 1):
+            label = ""
+            if _REPORTED.match(r):
+                end = next(
+                    (
+                        n
+                        for n in range(i + 1, min(len(rows), i + 5))
+                        if _MANAGED.match(rows[n])
+                    ),
+                    None,
+                )
+                if end is None or not all(
+                    re.search(r"adjustment", z, re.IGNORECASE)
+                    for z in rows[i + 1 : end]
+                ):
+                    continue
+                if (
+                    end + 2 < len(rows)
+                    and rows[end + 1].lower().startswith("less:")
+                    and rows[end + 2]
+                    .lower()
+                    .startswith("net interest income excluding")
+                ):
+                    end += 2
+                label = "interest reconciliation"
+            elif re.fullmatch(r"average rates(?: \([a-z]\))?", r, re.IGNORECASE):
+                end = next(
+                    (
+                        n
+                        for n in range(i + 1, min(len(rows), i + 25))
+                        if rows[n].lower().startswith("interest-bearing deposits ")
+                    ),
+                    None,
+                )
+                if (
+                    end is None
+                    or not any(
+                        z.lower().startswith("total interest-earning assets ")
+                        for z in rows[i + 1 : end]
+                    )
+                    or not any("%" in z for z in rows[i + 1 : end])
+                ):
+                    continue
+                label = "average yields"
+            else:
+                continue
+            text = clean(
+                " | ".join(
+                    [*headers, *(["…"] if i > head + 1 else []), *rows[i : end + 1]]
+                )
+            )
+            if label not in seen and len(text) <= 1450:
+                yield text, label
+                seen.add(label)
+
+
+def check_nii_basis(text, witnesses, passages):
+    """Where the filing separates reported and managed NII, bind a reported amount to its row."""
+    if not any(
+        p.get("kind") == KIND and " interest reconciliation " in p.get("locator", "")
+        for p in passages.values()
+    ):
+        return
+    for match in re.finditer(
+        r"\b(?:reported|GAAP)\s+(?:net interest income|NII)\b"
+        r"(?:\s+(?:of|was|reached|totalled|totaled|stood|at|is|rose|fell|to|came|in|for|the|quarter))*"
+        r"\s*\$?\s*\{\{(P\d+)\|\$?\s*([\d,.]+)(?:\s*(?:million|billion|thousand))?\}\}"
+        r"(?:\s*(?:million|billion|thousand))?",
+        text,
+        re.IGNORECASE,
+    ):
+        if not re.search(r"\$|million|billion|thousand", match[0], re.IGNORECASE):
+            continue
+        pid, number = match.groups()
+        rows = passages.get(pid, {}).get("text", "").split(" | ")
+        if not any(
+            _REPORTED.match(row)
+            and re.search(r"(?<![\d,.])" + re.escape(number) + r"(?![\d,.])", row)
+            and any(
+                number in quote and quote in row for quote in witnesses.get(pid, ())
+            )
+            for row in rows
+        ):
+            raise ValueError(
+                "Use the exact reported net interest income row and amount. Managed and ex-Markets figures use other bases."
+            )
+
+
+def yield_basis(p, literal, quotes):
+    """A rate inherits percent only within a printed average-rate series, never from the balance table."""
+    if p.get("kind") != KIND or " average yields " not in p.get("locator", ""):
+        return None
+    rows = p["text"].split(" | ")
+    start = next(
+        (
+            i
+            for i, r in enumerate(rows)
+            if re.fullmatch(r"average rates(?: \([a-z]\))?", r, re.IGNORECASE)
+        ),
+        None,
+    )
+    if start is None or not re.fullmatch(r"\d{1,3}\.\d{1,4}", literal):
+        return None
+    rates = rows[start + 1 :]
+    first = next((r for r in rates if re.search(r"\d\.\d+\s*%", r)), None)
+    if (
+        first
+        and len(first) <= 240
+        and any(
+            re.match(
+                r"(?:Total interest-earning assets|Interest-bearing deposits|Loans)\s",
+                row,
+                re.IGNORECASE,
+            )
+            and literal in row.split()
+            and any(literal in q and q in row for q in quotes)
+            for row in rates
+        )
+    ):
+        return first
+    return None
+
+
+def excerpts(raw, parent, row, cutoff, name, question, *, version=7):
     base, available = identity(row, cutoff)
     if name not in announcements(parent, row, question, version=version):
         raise ValueError("Unlinked release")
@@ -529,6 +679,8 @@ def excerpts(raw, parent, row, cutoff, name, question, *, version=6):
         for text in sorted(set(profit), key=lambda b: (len(b), b))[:2]:
             if (text, "release") not in material:
                 material.append((text, "release"))
+    if version >= 7 and NII.search(question):
+        material.extend(bank_sections(body))
     if version >= 6 and COMPARABLE.search(question):
         material.extend(comparable_sections(body, prose))
     if (
@@ -607,7 +759,7 @@ def search(cik, question, cutoff, http, html, directory):
     raw = http(ownership.SUBMISSIONS + f"CIK{int(cik):010d}.json", max_bytes=12_000_000)
     status = {
         "source": SOURCE,
-        "statement_version": 6,
+        "statement_version": 7,
         "index_sha256": digest(raw),
         "originals": [],
         "failures": {},
@@ -651,7 +803,7 @@ def verify(items, health, cutoff, directory, question):
         if entry.get("source") != SOURCE:
             continue
         version = entry.get("statement_version", 1)
-        if type(version) is not int or version not in (1, 2, 3, 4, 5, 6):
+        if type(version) is not int or version not in (1, 2, 3, 4, 5, 6, 7):
             raise CaseError("Unrecognised announcement statement version")
         for row, sha, name, child_sha in entry["originals"]:
             parent = read_saved_file(original(directory, sha))

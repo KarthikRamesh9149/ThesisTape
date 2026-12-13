@@ -55,6 +55,96 @@ def registry(row):
 
 
 class Release(unittest.TestCase):
+    def test_bank_supplement_keeps_both_bases_and_rate_denominators(self):
+        report = "Net interest income - reported $ 12,580 $ 11,075"
+        adjusted = "Net interest income - managed basis $ 12,710 $ 11,200"
+        head = ["QUARTERLY TRENDS", "(in millions, except rates) 3Q23 2Q23"]
+        bridge = [report, "Fully taxable-equivalent adjustments 130 125", adjusted]
+        yields = [
+            "AVERAGE RATES (b)",
+            "Deposits with banks 4.58 % 4.20 %",
+            "Total interest-earning assets 5.32 5.01",
+            "INTEREST-BEARING LIABILITIES",
+            "Interest-bearing deposits 2.53 2.24",
+        ]
+
+        def table(rows):
+            return (
+                "<table>"
+                + "".join("<tr><td>" + r + "</td></tr>" for r in rows)
+                + "</table>"
+            )
+
+        html = table(head + bridge) + table(head + yields)
+        q = "At Acorn's earnings, did reported net interest income rise as deposit costs increased?"
+        doc = EXHIBIT.replace(b"</body>", html.encode() + b"</body>")
+        old = events.excerpts(doc, PARENT, ROW, DAY, "x.htm", q, version=6)
+        fresh = events.excerpts(doc, PARENT, ROW, DAY, "x.htm", q)
+        rows = [p for p in fresh if p not in old]
+        self.assertEqual(len(rows), 2)
+        self.assertIn(" | ".join(bridge), rows[0].text)
+        self.assertIn(" | ".join(yields), rows[1].text)
+        self.assertEqual(
+            set(rows), set(rows) & set(find_primary({}, fresh, q, DAY).values())
+        )
+        self.assertFalse(
+            list(events.bank_sections(table(["3Q23 2Q23"] + bridge + yields)))
+        )
+        self.assertFalse(
+            list(
+                events.bank_sections(
+                    table(head + bridge[:2]) + table(head + bridge[2:])
+                )
+            )
+        )
+        self.assertFalse(
+            list(events.bank_sections(table(head + yields[:2] + yields[3:])))
+        )
+        passages = {
+            "P1": rows[0].public(),
+            "P2": rows[1].public(),
+            "P3": {
+                "text": "Net interest income was $12.7 billion, up year on year.",
+                "edition": "https://example.com/news",
+                "url": "https://example.com/news",
+                "locator": "Paragraph",
+                "available": DAY,
+            },
+        }
+
+        def compile(text, code, quote, extra=()):
+            claim = w.Claim(
+                mode="fact",
+                text=text,
+                citations=[{"passage": code, "quote": x} for x in [quote, *extra]],
+            )
+            return w.compile_claim(claim, w.Task(q, DAY), passages, {})
+
+        with self.assertRaisesRegex(ValueError, "reported net interest income"):
+            compile(
+                "Reported NII reached {{P3|$12.7 billion}}.",
+                "P3",
+                passages["P3"]["text"],
+            )
+        with self.assertRaisesRegex(ValueError, "reported net interest income"):
+            compile(
+                "Reported NII reached {{P3|$12.7}} billion.",
+                "P3",
+                passages["P3"]["text"],
+            )
+        with self.assertRaisesRegex(ValueError, "reported net interest income"):
+            compile(
+                "Reported NII was {{P1|$ 12,710}} million.", "P1", adjusted, [head[1]]
+            )
+        compile("Reported NII was {{P1|$ 12,580}} million.", "P1", report, [head[1]])
+        compile("The interest-bearing deposit rate was {{P2|2.53}}%.", "P2", yields[-1])
+        with self.assertRaises(ValueError):
+            compile(
+                "The interest-bearing deposit rate was {{P2|2.53}} billion.",
+                "P2",
+                yields[-1],
+            )
+
     def test_only_dated_same_issuer_archive_can_lead_to_a_release(self):
         future = ROW.copy()
         future[3:5] = ["2023-05-11", "2023-05-11T12:00:00Z"]
