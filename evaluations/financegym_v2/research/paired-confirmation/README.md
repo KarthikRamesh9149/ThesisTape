@@ -1,5 +1,7 @@
 # Can ThesisTape improve on 15.9?
 
+**14 December 2026.** The [newer six-event test](dec14.md) found unresolved delivery and coverage problems. This page records the earlier two-event comparison.
+
 **Update after the masked reviews.** The [updated scorecard](scorecard.md) records the six agent readings, the provider evidence that resolved all ten historical reservations, and the remaining delivery and coverage problems. The comparison below preserves the evidence and accounting available at the time of the paid tests.
 
 **Hold the 400-question run.** The most recent paid version released one report out of two on each route. The only adaptive release missed an important part of the question. The later code repairs passed local checks but have no new generation or independent grades. Even without a first-place target, this is weak evidence for spending on 400 questions. The [batch runner](../../batch.py) stops when a question remains unresolved after any permitted recovery.

@@ -8,7 +8,7 @@ Give ThesisTape a financial question, an information cutoff and a spending limit
 
 ## FinanceGym submission
 
-**Latest development result, 13 December 2026.** In a [two-event comparison](evaluations/financegym_v2/research/paired-confirmation/README.md), each workflow delivered one of two reports. Both missed the same company-wide profit comparison. The subsequent [repair and readiness checks](evaluations/financegym_v2/research/paired-confirmation/scorecard.md) explain why another 400-question run remains on hold.
+**Latest development result, 14 December 2026.** On the [four events tested with the same version](evaluations/financegym_v2/research/paired-confirmation/dec14.md), each workflow delivered three reports. Two per workflow met both readers’ full standard. Reliability and financial coverage remain the reasons to hold the next 400-question run.
 
 ThesisTape submitted reports for all **400 questions** on **20 November 2026**. The maintainers reported **15.9 overall (±0.6 SE), 23.0 pre-cutoff and 4.7 post-cutoff**. V2 has no official score. On nine separate development events, 17 of 30 attempts delivered a report. The [V2.1 readiness review](evaluations/financegym_v2/research/repair21/README.md) recommends holding the next paid run. A [follow-up on regulator decisions](evaluations/financegym_v2/research/archived-decisions/README.md) delivered five of six target documents to the writer. [Architecture](evaluations/financegym_v2/research/preparation/architecture.md) · [Development reports and failures](evaluations/financegym_v2/research/preparation/development.md) · [Offline verification and runbook](evaluations/financegym_v2/research/preparation/validation.md) · [FinanceGym leaderboard](https://financegym.github.io/#leaderboard)
 

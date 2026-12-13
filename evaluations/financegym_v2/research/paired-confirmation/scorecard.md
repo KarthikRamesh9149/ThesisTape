@@ -1,5 +1,9 @@
 # Decision on the next paid benchmark
 
+## 14 December 2026 · Six-event study
+
+**Hold.** The [six-event results](dec14.md) cover the 12 first attempts, masked readings, outcome checks and subsequent repairs. Both workflows delivered three of the four reports attempted on the same version. Only two per workflow met the full standard. The earlier decisions below retain their original scope.
+
 ## 13 December 2026 · After the masked reviews and billing reconciliation
 
 **Hold the paid run.** The current spending check has zero unresolved historical reservations. The last paid build still delivered only one of two answers per workflow. Both missed the same financial comparison. The subsequent fixes have passed offline tests. No new report from that build has been graded against the old system on the same question and date.
