@@ -38,6 +38,12 @@ CUE = re.compile(
     r"\b(?:(?:news|media|press|earnings) release|financial results|quarter\w* results)\b",
     re.IGNORECASE,
 )
+PRESENTATION = re.compile(
+    r"\b(?:earnings|results) (?:conference call|call|presentation|slides)\b",
+    re.IGNORECASE,
+)
+STOCK = re.compile(r"\b(?:inventor(?:y|ies)|dealer stocks?)\b", re.IGNORECASE)
+INLINE_STYLE = {"b", "strong", "i", "em", "span", "font", "u"}
 
 
 def relevant(question):
@@ -97,6 +103,10 @@ class Contents(HTMLParser):
         self.tags = {}
         self.cik = []
         self.identity_tag = False
+        self.forms = []
+        self.form_stack = []
+        self.form_text = []
+        self.invalid_form = False
         self.tables = []
         self.contexts = []
         self.context = ""
@@ -108,6 +118,18 @@ class Contents(HTMLParser):
 
     def handle_starttag(self, tag, attrs):
         attr = dict(attrs)
+        if self.form_stack:
+            # Only presentation wrappers may intervene in a signed form label.
+            self.invalid_form |= tag not in INLINE_STYLE
+            self.form_stack.append(tag)
+        elif (
+            not self.skip
+            and tag == "ix:nonnumeric"
+            and attr.get("name") == "dei:DocumentType"
+        ):
+            self.invalid_form |= len(attrs) != len(attr)
+            self.form_stack.append(tag)
+            self.form_text = []
         if tag in ("script", "style"):
             self.skip += 1
         if self.skip:
@@ -126,6 +148,10 @@ class Contents(HTMLParser):
             self.row.append(" ")
 
     def handle_endtag(self, tag):
+        if self.form_stack:
+            self.invalid_form |= self.form_stack.pop() != tag
+            if not self.form_stack:
+                self.forms.append(clean("".join(self.form_text)))
         if tag in ("script", "style"):
             self.skip = max(self.skip - 1, 0)
         if self.skip:
@@ -151,6 +177,8 @@ class Contents(HTMLParser):
     def handle_data(self, text):
         if self.skip:
             return
+        if self.form_stack:
+            self.form_text.append(text)
         if self.depth == 0:
             self.context = (self.context + " " + text)[-512:]
         if self.identity_tag and text.strip():
@@ -161,30 +189,38 @@ class Contents(HTMLParser):
             self.row.append(text)
 
 
-def announcements(raw, row):
+def announcements(raw, row, question="", *, version=4):
     body = raw.decode("utf-8", "replace")
     parser = Contents(body)
     if (
         set(parser.cik) != {row[0]}
         or "</body>" not in body.lower()
-        or not re.search(
-            r"(?i)name=[\"']dei:DocumentType[\"'][^>]*>\s*"
-            + re.escape(row[2])
-            + r"\s*<",
-            body,
-        )
+        or parser.invalid_form
+        or parser.form_stack
+        or set(parser.forms) != {row[2]}
     ):
         raise ValueError("Issuer or form on the 8-K differs from the filing index")
-    return [name for name, label in parser.tags.items() if CUE.search(clean(label))][:2]
+    releases = [name for name, label in parser.tags.items() if CUE.search(clean(label))]
+    if version >= 4 and STOCK.search(question):
+        decks = [
+            name
+            for name, label in parser.tags.items()
+            if PRESENTATION.search(clean(label)) and name not in releases
+        ]
+        if decks:
+            return releases[:1] + decks[:1]
+    return releases[:2]
 
 
-def tables(body, question):
+def tables(body, question, *, version=4):
     """Keep entire short tables with titles, bases and comparison columns. Never infer a missing unit."""
     asked = set(tokens(question))
     if re.search(r"traffic|ticket|comparable sales|footfall", question, re.IGNORECASE):
         asked.update({"transactions", "transaction", "comparable"})
     hits = []
     for rows in Contents(body).tables:
+        if version >= 4:
+            rows = [v for r in rows if (v := clean(r.replace("\u200b", " ")))]
         text = clean(" | ".join(rows))
         if not 2 <= len(rows) <= 14 or not 80 <= len(text) <= 1050:
             continue
@@ -201,9 +237,28 @@ def tables(body, question):
     return [text for _, text in sorted(hits)[:2]]
 
 
-def excerpts(raw, parent, row, cutoff, name, question, *, version=3):
+def inventory_tables(body, core):
+    """Keep a complete tabular comparison with its printed denominator, never a chart value list."""
+    for rows in Contents(body).tables:
+        text = clean(" | ".join(rows).replace("\u200b", " "))
+        if not 90 <= len(text) <= 1150 or not STOCK.search(text):
+            continue
+        if not core.intersection(re.findall(r"[a-z]+", text.lower())):
+            continue
+        if not re.search(r"\b20\d\d\s+20\d\d\b", text) or not re.search(
+            r"\d+(?:\.\d+)?%\s+\d+(?:\.\d+)?%", text
+        ):
+            continue
+        if re.search(
+            r"(?i)(?:percent(?:age)?|%) of (?:the )?(?:trailing|prior|last|past) .{1,40}?\bsales\b",
+            text,
+        ):
+            yield text
+
+
+def excerpts(raw, parent, row, cutoff, name, question, *, version=4):
     base, available = identity(row, cutoff)
-    if name not in announcements(parent, row):
+    if name not in announcements(parent, row, question, version=version):
         raise ValueError("Unlinked release")
     body = raw.decode("utf-8", "replace")
     header = re.match(
@@ -246,6 +301,27 @@ def excerpts(raw, parent, row, cutoff, name, question, *, version=3):
         "services",
         "enterprises",
     }
+    if version >= 4 and STOCK.search(question):
+        label = clean(Contents(parent.decode("utf-8", "replace")).tags[name])
+        if PRESENTATION.search(label) and not CUE.search(label):
+            # Accessible slide text often has only one table cell per page.
+            # Its graph labels can be in drawing order. Expose only rows that
+            # carry the inventory comparison and its units together.
+            issuer = core.intersection(re.findall(r"[a-z]+", question.lower()))
+            url = base + name
+            return [
+                Passage(
+                    "SEC " + row[2] + " · " + header[1] + " inventory table",
+                    url,
+                    url,
+                    "SEC EDGAR",
+                    available,
+                    KIND,
+                    header[1] + " inventory table · " + row[1],
+                    text,
+                )
+                for text in list(dict.fromkeys(inventory_tables(body, issuer)))[:2]
+            ]
     if not core.intersection(re.findall(r"[a-z]+", question.lower())).intersection(
         re.findall(r"[a-z]+", " ".join(blocks).lower())
     ):
@@ -333,7 +409,9 @@ def excerpts(raw, parent, row, cutoff, name, question, *, version=3):
         for text in sorted(set(profit), key=lambda b: (len(b), b))[:2]:
             if (text, "release") not in material:
                 material.append((text, "release"))
-    material.extend((table, "table") for table in tables(body, question))
+    material.extend(
+        (table, "table") for table in tables(body, question, version=version)
+    )
     material.extend(
         (table, "statement")
         for table in statement_sections(body, question, inline=version >= 2)
@@ -381,7 +459,7 @@ def search(cik, question, cutoff, http, html, directory):
     raw = http(ownership.SUBMISSIONS + f"CIK{int(cik):010d}.json", max_bytes=12_000_000)
     status = {
         "source": SOURCE,
-        "statement_version": 3,
+        "statement_version": 4,
         "index_sha256": digest(raw),
         "originals": [],
         "failures": {},
@@ -391,7 +469,7 @@ def search(cik, question, cutoff, http, html, directory):
         base, _ = identity(row, cutoff)
         try:
             parent = html(base + row[5], max_bytes=4_000_000)
-            links = announcements(parent, row)
+            links = announcements(parent, row, question)
         except (OSError, HTTPException, ValueError) as exc:
             if isinstance(exc, CaseError):
                 raise
@@ -425,7 +503,7 @@ def verify(items, health, cutoff, directory, question):
         if entry.get("source") != SOURCE:
             continue
         version = entry.get("statement_version", 1)
-        if type(version) is not int or version not in (1, 2, 3):
+        if type(version) is not int or version not in (1, 2, 3, 4):
             raise CaseError("Unrecognised announcement statement version")
         for row, sha, name, child_sha in entry["originals"]:
             parent = read_saved_file(original(directory, sha))

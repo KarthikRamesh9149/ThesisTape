@@ -645,10 +645,20 @@ def find_primary(initial, candidates, question, cutoff, *, chars=3600):
             and day(p.available) <= end
             and len(p.text) <= chars
             and p not in initial.values()
-            and re.search(
-                r"statements? of (?:operations|earnings|income)|number of transactions|synergies|shares for each|expected to close|operating income margin|expects a comparable|revenue is expected|segment (?:sales|operating income)|adjusted operating (?:profit|income)",
-                p.text,
-                re.IGNORECASE,
+            and (
+                (
+                    " inventory table " in p.locator
+                    and re.search(
+                        r"\b(?:inventor(?:y|ies)|dealer stocks?)\b",
+                        question,
+                        re.IGNORECASE,
+                    )
+                )
+                or re.search(
+                    r"statements? of (?:operations|earnings|income)|number of transactions|synergies|shares for each|expected to close|operating income margin|expects a comparable|revenue is expected|segment (?:sales|operating income)|adjusted operating (?:profit|income)",
+                    p.text,
+                    re.IGNORECASE,
+                )
             )
         ):
             history.append(p)
