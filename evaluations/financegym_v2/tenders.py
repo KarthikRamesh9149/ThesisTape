@@ -58,14 +58,13 @@ def identity(row, cutoff):
     ) + "/" + filename, publication.isoformat()
 
 
-def latest(data, cik, cutoff):
+def eligible(data, cik, cutoff):
     index = json.loads(data)
     if str(index["cik"]).lstrip("0") != cik:
         raise ValueError("Wrong SEC filing directory")
     recent = index["filings"]["recent"]
-    per_form = {}
     for fields in zip(*(recent[k] for k in FIELDS), strict=True):
-        acc, form, filed, stamp, _ = fields
+        _, form, filed, _, _ = fields
         if form not in FORMS or filed > cutoff:
             continue
         row = [cik, *fields]
@@ -73,6 +72,13 @@ def latest(data, cik, cutoff):
             identity(row, cutoff)
         except ValueError:
             continue
+        yield row
+
+
+def latest(data, cik, cutoff):
+    per_form = {}
+    for row in eligible(data, cik, cutoff):
+        _, acc, form, _, stamp, _ = row
         # Read the original alongside the latest amendment, never infer unchanged terms.
         key = (datetime.fromisoformat(stamp), acc)
         if form not in per_form or key > per_form[form][0]:
@@ -80,7 +86,81 @@ def latest(data, cik, cutoff):
     return [per_form[f][1] for f in FORMS if f in per_form]
 
 
-def excerpts(raw, row, cutoff, question):
+REGULATORY = re.compile(
+    r"\b(?:antitrust|HSR|Hart-Scott-Rodino|competition (?:bureau|act)|"
+    r"regulatory (?:clearances?|approvals?)|waiting periods?)\b",
+    re.IGNORECASE,
+)
+NEWS_DATE = re.compile(r"\b\d{1,2}/\d{1,2}/\d{4}\b")
+
+
+def follow_notices(data, cik, cutoff, question, text, parent):
+    """Treat dates in a proxy news digest as leads. Never follow its outgoing links."""
+    if parent[2] != "DFAN14A" or parent[0] != cik or not REGULATORY.search(question):
+        return []
+    leads = set()
+    dates = list(NEWS_DATE.finditer(text))
+    for i, match in enumerate(dates):
+        end = dates[i + 1].start() if i + 1 < len(dates) else len(text)
+        if not REGULATORY.search(text[match.end() : min(end, match.end() + 200)]):
+            continue
+        try:
+            stamp = datetime.strptime(match[0], "%m/%d/%Y").date().isoformat()
+        except ValueError:
+            continue
+        if stamp < parent[3]:
+            leads.add(stamp)
+    if not leads:
+        return []
+    matches = [
+        r for r in eligible(data, cik, cutoff) if r[2] == parent[2] and r[3] in leads
+    ]
+    return sorted(matches, key=lambda r: (r[3], r[4], r[1]), reverse=True)
+
+
+SHARE_PRICE = re.compile(
+    r"([$£€]|\b(?:USD|CAD|AUD|EUR|GBP))\s*(\d[\d,]*(?:\.\d+)?)"
+    r"(?:\s+(?:per|a)\s+share|\s*/\s*share)\b",
+    re.IGNORECASE,
+)
+PROPOSAL = re.compile(
+    r"\b(?:discuss\w*|negotiat\w*|propos\w*|reject\w*|counteroffer\w*|"
+    r"increas\w*|rais\w*|revis\w*|improv\w*)\b",
+    re.IGNORECASE,
+)
+NOTICE = (
+    "this communication contains forward-looking",
+    "important additional information",
+    "check the appropriate boxes",
+)
+
+
+def retain_proposal(blocks, selected):
+    """Keep distinct discussion terms, without displacing an existing price or adding a slot."""
+    slot = max(
+        (
+            i
+            for i, text in enumerate(selected)
+            if text.lower().startswith(NOTICE) and not SHARE_PRICE.search(text)
+        ),
+        key=lambda i: len(selected[i]),
+        default=None,
+    )
+    if slot is None:
+        return selected
+    seen = {m.groups() for text in selected for m in SHARE_PRICE.finditer(text)}
+    for text in blocks:
+        if (
+            not text.lower().startswith(NOTICE)
+            and len(text) <= len(selected[slot])
+            and PROPOSAL.search(text)
+            and any(m.groups() not in seen for m in SHARE_PRICE.finditer(text))
+        ):
+            return [*selected[:slot], text, *selected[slot + 1 :]]
+    return selected
+
+
+def excerpts(raw, row, cutoff, question, *, retain_terms=True):
     url, available = identity(row, cutoff)
     _, _, form, _, _, filename = row
     header = raw[:1024].decode("ascii", "replace")
@@ -146,7 +226,10 @@ def excerpts(raw, row, cutoff, question):
         return []
     result = []
     query = "consideration tendered shares financing conditions expiration antitrust approval shareholder rights recommendation"
-    for block in passages(blocks, query, question, limit=5):
+    selected = passages(blocks, query, question, limit=5)
+    if retain_terms:
+        selected = retain_proposal(blocks, selected)
+    for block in selected:
         excerpt = clean(block)
         link = anchored({"url": url, "proof": {}}, excerpt)["url"]
         result.append(
@@ -283,14 +366,17 @@ def save_original(directory, body):
 def search(cik, question, cutoff, http, html, directory):
     raw = http(ownership.SUBMISSIONS + f"CIK{int(cik):010d}.json", max_bytes=12_000_000)
     rows = latest(raw, cik, cutoff)
+    first_count = len(rows)
     result = []
     status = {
         "source": SOURCE,
+        "extraction": 2,
         "index_sha256": digest(raw),
         "originals": [],
         "failures": {},
     }
-    for row in rows:
+    # Only the latest proxy can supply leads. Reuse empty primary slots once.
+    for pos, row in enumerate(rows):
         url, _ = identity(row, cutoff)
         try:
             body = html(url, max_bytes=4_000_000)
@@ -300,6 +386,10 @@ def search(cik, question, cutoff, http, html, directory):
             continue
         if not found:
             continue
+        if pos < first_count and row[2] == "DFAN14A" and len(rows) < len(FORMS):
+            text = " ".join(p.text for p in found)
+            leads = follow_notices(raw, cik, cutoff, question, text, row)
+            rows.extend(leads[: len(FORMS) - len(rows)])
         sha = save_original(directory, body)
         status["originals"].append([row, sha])
         result.extend(found)
@@ -328,6 +418,9 @@ def verify(items, health, cutoff, directory, question):
     for entry in health:
         if entry.get("source") != SOURCE:
             continue
+        version = entry.get("extraction", 1)
+        if type(version) is not int or version not in (1, 2):
+            raise CaseError("Unknown tender extraction version")
         parents = {}
         for row, sha in entry["originals"]:
             if (
@@ -339,7 +432,9 @@ def verify(items, health, cutoff, directory, question):
             raw = read_saved_file(directory / ("tender-" + sha + ".htm"))
             if digest(raw) != sha:
                 raise CaseError("Changed SEC tender original")
-            expected.extend(excerpts(raw, row, cutoff, question))
+            expected.extend(
+                excerpts(raw, row, cutoff, question, retain_terms=version == 2)
+            )
             parents[sha] = row, exhibits(raw, row, question)
         for parent, name, number, sha in entry.get("exhibits", []):
             if (

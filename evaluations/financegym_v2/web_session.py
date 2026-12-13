@@ -4,6 +4,7 @@ import json
 import re
 from dataclasses import replace
 from pathlib import Path
+from xml.etree.ElementTree import ParseError
 
 from scripts.disney_hulu_case import CaseError, read_saved_file
 from scripts.run_checkpoint import publish
@@ -49,16 +50,23 @@ def page_witnesses(passages):
     return list(entries.values())
 
 
-def verify_ownership(passages, health, cutoff, directory):
+def verify_ownership(passages, health, cutoff, directory, question):
     rows = [p for p in passages if p.kind == ownership.KIND]
-    if not rows:
+    filings = [
+        e for e in health if e.get("source") == "SEC Form 4" and e.get("originals")
+    ]
+    if not rows and not filings:
         return
-    if directory is None:
-        raise CaseError("Missing original ownership source directory")
+    if directory is None or not question:
+        raise CaseError("Missing original ownership source directory or question")
+    start, end = ownership.window(question, cutoff)
+    expected = []
+    legacy = set()
     sources = {}
-    for entry in health:
-        if entry.get("source") != "SEC Form 4":
-            continue
+    for entry in filings:
+        if entry["transaction_window"] != [str(start), str(end)]:
+            raise CaseError("Wrong ownership transaction window")
+        found = []
         cik = entry["cik"]
         for original in entry["originals"]:
             acc, sha, url = (
@@ -82,17 +90,29 @@ def verify_ownership(passages, health, cutoff, directory):
             proof = (sha, original["available"])
             if url in sources and sources[url] != proof:
                 raise CaseError("Conflicting SEC ownership originals")
-            if (
-                url not in sources
-                and digest(read_saved_file(directory / f"sec-ownership-{sha}.xml"))
-                != sha
-            ):
+            raw = read_saved_file(directory / f"sec-ownership-{sha}.xml")
+            if digest(raw) != sha:
                 raise CaseError("SEC ownership original changed")
+            if url in sources:
+                raise CaseError("Duplicate ownership receipt")
             sources[url] = proof
+            if "primary" not in original:
+                legacy.add(url)
+            transactions = ownership.replay_transactions(raw, original, cik, start, end)
+            if not transactions:
+                raise CaseError("No matching ownership transaction")
+            found.extend(transactions)
+        expected.extend(ownership.sample(found, question))
+    actual = []
     for p in rows:
         url = re.sub(r"/xslF345X\d{2}/", "/", p.edition)
         if p.url != p.edition or url not in sources or sources[url][1] != p.available:
             raise CaseError("SEC ownership citation lacks its dated original")
+        # Earlier receipts only saved the raw URL. Normalise the stylesheet
+        # wrapper for those receipts, without trusting any extracted fields.
+        actual.append(replace(p, url=url, edition=url) if url in legacy else p)
+    if actual != expected:
+        raise CaseError("Ownership passages differ from the original transactions")
 
 
 def restore_passages(envelope, cutoff, directory=None, question=None):
@@ -107,7 +127,14 @@ def restore_passages(envelope, cutoff, directory=None, question=None):
     stats_nz.verify(
         passages, envelope.get("search_health", []), cutoff, directory, question
     )
-    verify_ownership(passages, envelope.get("search_health", []), cutoff, directory)
+    try:
+        verify_ownership(
+            passages, envelope.get("search_health", []), cutoff, directory, question
+        )
+    except CaseError:
+        raise
+    except (KeyError, ValueError, TypeError, AttributeError, ParseError) as exc:
+        raise CaseError("Invalid ownership filing proof") from exc
     issuer_events.verify(
         passages, envelope.get("search_health", []), cutoff, directory, question
     )

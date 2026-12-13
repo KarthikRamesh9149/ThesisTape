@@ -1,0 +1,46 @@
+{
+  "scope": "V1 archived pools plus separate original SEC transport replay for empty pools. Scripted plans and empty drafts. No fresh generation or report quality scores.",
+  "workflow_sha256": "a7258c3967869789f492d5c71212fbd84837ce36e8474a13e6981df95ad2b103",
+  "archive_only_sha256": "dfdd152a53e270e979dbeededf9e80f6d236c6554a42f1cf938366fc968229b1",
+  "augmented_sha256": "2e24095f2772ea572bcefeb59178679772fdde56c1d756716a34828f252ac45b",
+  "archive_only_handoffs": 398,
+  "with_empty_pool_retries": 400,
+  "unchanged_records": 398,
+  "only_wikipedia": 41,
+  "forced_reloads": 10,
+  "rejected_exports": [
+    "missing",
+    "duplicate",
+    "reordered",
+    "partial"
+  ],
+  "retries_by_original_position": {
+    "196": {
+      "cutoff": "2025-06-25",
+      "distinct_writer_editions": 12,
+      "candidate_passages": 21,
+      "writer_passages": 19,
+      "writer_packet_sha256": "c21e55928ea16dd5623e9d8a6eafc276c05f3f216c17f9f6644cf5c196e80c6b",
+      "saved_sec_responses_read": 14,
+      "transport_sha256": "f4a3d99b30fffed1731e8defae0f3ee67c95a5cc3bc1ca4064ffe2da5a3ffd4d",
+      "receipt_replay_identical": true
+    },
+    "325": {
+      "cutoff": "2025-03-16",
+      "distinct_writer_editions": 7,
+      "candidate_passages": 28,
+      "writer_passages": 13,
+      "writer_packet_sha256": "3b41f77c7a7d2ee45c87d81378e3da9ab391913669138e6f06b5155525d6cdbe",
+      "saved_sec_responses_read": 9,
+      "transport_sha256": "2aa1b3780400fb74de74cecc79f3cb40843d5593bbcb5f97c55517f75026ff7c",
+      "receipt_replay_identical": true
+    }
+  },
+  "ownership_control_companies": 9,
+  "ownership_control_rows": 112,
+  "ownership_named_owner_rows": 40,
+  "provider_calls": 0,
+  "model_generated_reports": 0,
+  "authorizes_spending": false,
+  "status": "HOLD"
+}

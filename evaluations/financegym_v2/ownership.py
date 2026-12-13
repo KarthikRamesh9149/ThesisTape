@@ -36,6 +36,19 @@ CODES = {
 }
 TABLES = (("nonDerivative", "I"), ("derivative", "II"))
 MAX_FILINGS = 12
+ROLE_NAMES = (
+    re.compile(r"\b(?:CEO|chief executive officer)\b", re.IGNORECASE),
+    re.compile(r"\b(?:CFO|chief financial officer)\b", re.IGNORECASE),
+)
+TRADE = re.compile(
+    r"\b(?P<sale>sold|sales?(?= of\b)|(?:reported|disclosed|made) (?:an? )?(?:stock |share |open.market )?sale)\b"
+    r"|\b(?P<purchase>bought|purchased|purchase of|(?:reported|disclosed|made) (?:an? )?purchase)\b",
+    re.IGNORECASE,
+)
+OFFICERS = re.compile(
+    r"\b(?:C(?:EO|FO|OO|TO|IO)|chief \w+ officer|officers?|executives?|management)\b",
+    re.IGNORECASE,
+)
 
 
 def window(question, cutoff):
@@ -140,11 +153,11 @@ class Filing:
         return ARCHIVES + cik + "/" + self.accession.replace("-", "") + "/" + leaf
 
 
-def filings(http, cik, start, end, cutoff):
+def _ordered_filings(http, cik, start, end, cutoff):
     prefix = f"CIK{int(cik):010d}"
     index = json.loads(http(SUBMISSIONS + prefix + ".json", max_bytes=12_000_000))
     if str(index.get("cik", "")).lstrip("0") != cik:
-        return []
+        return [], 0
     groups = index["filings"]
     sources = [groups["recent"]]
     for f in groups.get("files", []):
@@ -207,9 +220,23 @@ def filings(http, cik, start, end, cutoff):
         for f in seen.values()
         if f.period not in amendments or f.accession == amendments[f.period][1]
     ]
-    return sorted(
+    ordered = sorted(
         eligible, key=lambda f: (f.period, f.available, f.accession), reverse=True
-    )[:MAX_FILINGS]
+    )
+    if len(ordered) <= MAX_FILINGS or (end - start).days < 31:
+        return ordered, 0
+    # A board-wide award can consume most of a multi-month search in one
+    # day. Give distinct report dates first access to the same filing budget.
+    by_date = {}
+    for item in ordered:
+        if str(start) <= item.period:
+            by_date.setdefault(item.period, item)
+    return list(dict.fromkeys([*by_date.values(), *ordered])), len(by_date)
+
+
+def filings(http, cik, start, end, cutoff):
+    ordered, _ = _ordered_filings(http, cik, start, end, cutoff)
+    return ordered[:MAX_FILINGS]
 
 
 def number(node, path):
@@ -217,10 +244,17 @@ def number(node, path):
     return value if re.fullmatch(r"(?:\d+(?:\.\d*)?|\.\d+)", value) else ""
 
 
-def transactions(raw, filing, cik, hints, start, end):
+def _document(raw):
     if b"<!DOCTYPE" in raw.upper() or b"<!ENTITY" in raw.upper():
         raise ValueError("Unexpected ownership XML declaration")
-    root = ET.fromstring(raw)
+    return ET.fromstring(raw)
+
+
+def transactions(raw, filing, cik, hints, start, end):
+    return _transactions(_document(raw), filing, cik, hints, start, end)
+
+
+def _transactions(root, filing, cik, hints, start, end):
     company = clean(root.findtext("issuer/issuerName", ""))
     ticker = clean(root.findtext("issuer/issuerTradingSymbol", "")).upper()
     if (
@@ -319,6 +353,117 @@ def transactions(raw, filing, cik, hints, start, end):
     return result
 
 
+def replay_transactions(raw, original, cik, start, end):
+    """Recover filed rows independently of the stored text, title and locator."""
+    root = _document(raw)
+    period = root.findtext("periodOfReport", "")
+    form = root.findtext("documentType", "")
+    primary = original.get("primary", original["raw_url"].rsplit("/", 1)[-1])
+    filing = Filing(
+        original["accession"],
+        form,
+        original["filed"],
+        original["available"],
+        period,
+        primary,
+    )
+    if (
+        form not in {"4", "4/A"}
+        or day(period) > min(end, day(filing.filed))
+        or day(filing.filed) < start
+        or not PRIMARY.fullmatch(primary)
+        or filing.url(cik, raw=True) != original["raw_url"]
+    ):
+        raise ValueError("Inconsistent Form 4 identity or period")
+    company = root.findtext("issuer/issuerName", "")
+    return _transactions(root, filing, cik, [company], start, end)
+
+
+def check_actions(text, witnesses, passages, mode):
+    """Check explicit trade attributions. Only a filed sale can support a positive sale claim."""
+    if mode == "conditional" or not TRADE.search(text):
+        return
+    facts = {}
+    for pid in witnesses:
+        p = passages[pid]
+        if p.get("kind") != KIND:
+            continue
+        trade = re.match(
+            r"(.+?)\. \d{4}-\d\d-\d\d: ([\d,.]+) units of .+? "
+            r"(?:disposed|acquired)\. Code ([A-Z]) \(",
+            p["text"],
+        )
+        if trade:
+            facts[pid] = trade.groups()
+    if not facts:
+        return
+    for clause in re.split(
+        r"(?<=[.!?;])\s+|\s+(?:but|while|whereas)\s+", text, flags=re.IGNORECASE
+    ):
+        last = 0
+        for match in TRADE.finditer(clause):
+            subject = clause[last : match.start()]
+            last = match.end()
+            if re.search(
+                r"\b(?:not|never|no|without|neither|whether|if|unconfirmed|unverified)\b[^,;.!?]{0,42}$",
+                subject,
+                re.IGNORECASE,
+            ):
+                continue
+            required = "S" if match["sale"] else "P"
+            amount = re.match(
+                r"\s+(?:of\s+)?\{\{(P\d+)\|([^{}]+)\}\}(\s+(?:shares?|units?)\b)?",
+                clause[match.end() :],
+                re.IGNORECASE,
+            )
+            if amount and amount[1] not in facts:
+                continue
+            if not amount and len(facts) != len(witnesses):
+                continue
+            relevant = [facts[amount[1]]] if amount else list(facts.values())
+            owners = [
+                owner
+                for owner, units, code in relevant
+                if code == required
+                and (not amount or not amount[3] or units == amount[2])
+            ]
+            if not owners or any(
+                role.search(subject) and not any(role.search(owner) for owner in owners)
+                for role in ROLE_NAMES
+            ):
+                raise ValueError(
+                    f"Cite a matching Form 4 code {required} for each stated trader and amount. "
+                    "Separate awards, forfeitures and tax withholding from market transactions."
+                )
+
+
+def supplement_order(rows, question):
+    """Retain the named officers' actions and contrary dispositions before repeat awards."""
+    roles = [pattern for pattern in ROLE_NAMES if pattern.search(question)]
+    if not roles:
+        return rows
+    selling = re.search(
+        r"\b(?:sold|sales?|selling|sells?|disposals?)\b", question, re.IGNORECASE
+    )
+    buying = re.search(
+        r"\b(?:bought|purchases?|buying|buys?)\b", question, re.IGNORECASE
+    )
+
+    def priority(p):
+        role = any(r.search(p.title) for r in roles)
+        if not role:
+            return 3
+        code = re.search(r"\. Code ([A-Z]) \(", p.text)
+        action = code[1] if code else None
+        if (selling and action == "S") or (buying and action == "P"):
+            return 0
+        if selling and action in {"D", "F", "G"}:
+            return 1
+        return 2
+
+    return sorted(rows, key=priority)
+
+
 def sample(rows, question, limit=24):
     words = set(re.findall(r"[a-z]{3,}", question.lower()))
 
@@ -349,13 +494,40 @@ def sample(rows, question, limit=24):
 def search(cik, hints, question, cutoff, http, xml, directory):
     start, end = window(question, cutoff)
     rows, receipts, failures = [], [], {}
-    selected_filings = filings(http, cik, start, end, cutoff) if start <= end else []
-    for filing in selected_filings:
+    ordered, dates = (
+        _ordered_filings(http, cik, start, end, cutoff) if start <= end else ([], 0)
+    )
+    director_awards = set()
+    count = min(MAX_FILINGS, len(ordered))
+    for i in range(count):
+        if i == dates and director_awards:
+            # A board award is a weak lead for an executive transaction.
+            # Keep that first sample and defer repeats within the same cap.
+            ordered[i:] = sorted(ordered[i:], key=lambda f: f.period in director_awards)
+        filing = ordered[i]
         url = filing.url(cik, raw=True)
         try:
             raw = xml(url, max_bytes=2_000_000)
-            found = transactions(raw, filing, cik, hints, start, end)
+            root = _document(raw)
+            found = _transactions(root, filing, cik, hints, start, end)
             if found:
+                if (
+                    i < dates
+                    and OFFICERS.search(question)
+                    and all(r[2] == "A" for r in found)
+                    and all(
+                        owner.findtext(
+                            "reportingOwnerRelationship/isDirector", ""
+                        ).lower()
+                        in {"1", "true"}
+                        and owner.findtext(
+                            "reportingOwnerRelationship/isOfficer", ""
+                        ).lower()
+                        not in {"1", "true"}
+                        for owner in root.findall("reportingOwner")
+                    )
+                ):
+                    director_awards.add(filing.period)
                 sha = digest(raw)
                 path = directory / f"sec-ownership-{sha}.xml"
                 if path.exists():
@@ -369,6 +541,7 @@ def search(cik, hints, question, cutoff, http, xml, directory):
                         "accession": filing.accession,
                         "filed": filing.filed,
                         "available": filing.available,
+                        "primary": filing.primary,
                         "raw_url": url,
                         "sha256": sha,
                     }
@@ -379,7 +552,7 @@ def search(cik, hints, question, cutoff, http, xml, directory):
         "source": "SEC Form 4",
         "cik": cik,
         "transaction_window": [str(start), str(end)],
-        "filings_examined": len(selected_filings),
+        "filings_examined": count,
         "originals": receipts,
         "failures": failures,
     }

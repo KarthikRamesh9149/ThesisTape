@@ -25,6 +25,7 @@ from . import (
     research_policy,
     review_budget,
     table_claims,
+    tenders,
 )
 from . import calculations as arithmetic_tools
 from .dependencies import read_filing
@@ -579,7 +580,9 @@ def compile_claim(claim, task, passages, calculations):
     text = question_horizon.month_of_decision(
         text, claim.mode, task.question, task.cutoff, witnesses, passages
     )
-    paragraph = paragraph.model_copy(update={"text": bind_product_codes(text, witnesses)})
+    paragraph = paragraph.model_copy(
+        update={"text": bind_product_codes(text, witnesses)}
+    )
     table_refs = []
     prose_counts = {}
 
@@ -769,6 +772,7 @@ def compile_claim(claim, task, passages, calculations):
     checked = research_terms.compile_paragraph(
         paragraph, task.question, task.cutoff, passages, calculations, task.rule
     )
+    ownership.check_actions(paragraph.text, witnesses, passages, claim.mode)
     for wrapped, approved in prose_counts.items():
         if checked["text"].count(wrapped) != approved:
             raise ValueError("Ambiguous parenthetical count in the rendered claim")
@@ -1552,11 +1556,21 @@ def research(task, discover, ask, *, arm="team", allow_repair=True):
         base["coverage_leads"] = {
             k: research_policy.matches(n, evidence)[:2] for k, n in needs.items()
         }
+    if any(p.kind == tenders.KIND for p in evidence.values()):
+        base["tender_scope"] = (
+            "Separate the filed offer from price discussions and any signed amendment. "
+            "Report material differences and remaining conditions. Identify who said what. "
+            "A reprinted headline cannot by itself establish the scope of regulatory clearance. "
+            "A financing commitment alone does not establish closing or board approval."
+        )
     if ownership.TOPIC.search(task.question):
         base["form_4_scope"] = (
             "Form 4 excerpts are individual examples. Period totals and claims of no transactions require "
             "complete coverage. Joint filers can report the same transaction, and an exercise can appear "
-            "in both tables. Keep sales, awards, gifts and withholding separate. Attribute a trading plan "
+            "in both tables. Check each named officer separately. Bind reported sales to code S and "
+            "purchases to code P. For dispositions to the issuer, read the footnote for forfeiture or "
+            "other conditions before inferring a signal. Distinguish grants and tax withholding. "
+            "If one trade is unsupported, explain the supported facts and their implications. Attribute a trading plan "
             "to a specific trade only when the filing says so. A reported trade alone does not establish motive."
         )
     research_model = MODEL if arm == "single" else LUNA

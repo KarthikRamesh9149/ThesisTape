@@ -47,7 +47,7 @@ def archive():
                 yield ident, run["question"], run["cutoff"], queries, pool
 
 
-def exercise(task, queries, pool):
+def exercise(task, queries, pool, *, lookup=None, inspect_writer=None):
     """Inject only original question spans and transport records. Deliberately fail the writer."""
     stages = []
     received = []
@@ -56,6 +56,10 @@ def exercise(task, queries, pool):
     def search(jobs, cutoff):
         require(cutoff == task.cutoff, "Unbound retrieval")
         sent.extend(j.query for j in jobs)
+        if lookup is not None:
+            fresh = lookup(jobs, cutoff)
+            pool.extend(fresh)
+            return fresh
         return pool
 
     def fixture(stage, prompt, limit, **kwargs):
@@ -100,6 +104,8 @@ def exercise(task, queries, pool):
                     passage = {**data["source_documents"][passage["doc"]], **passage}
                 received.append(passage)
             require(all(p["available"] <= task.cutoff for p in received), "Date leak")
+            if inspect_writer:
+                inspect_writer(received)
             return '{"answers":[],"outlook":null}'
         if stage == "review.initial":
             return '{"checks":[],"missed_question_parts":[],"unsupported_claims":[]}'
@@ -158,7 +164,7 @@ def scheduler(plan, folder):
     }
 
 
-def rehearsal(path, folder):
+def rehearsal(path, folder, *, sec_cache=None):
     offline()
     questions = runner.tasks(path)
     folder.mkdir(parents=True, exist_ok=True)
@@ -192,11 +198,20 @@ def rehearsal(path, folder):
                 and ticket["first_request_sha256"] == digest(json_bytes(first)),
                 "First request mismatch",
             )
+    recovered = {}
     for ident, q, cutoff, queries, pool in archive():
         require(
             ident not in indexed and check[ident] == (q, cutoff), "Original mismatch"
         )
-        indexed[ident] = exercise(workflow.Task(q, cutoff), queries, pool)
+        task = workflow.Task(q, cutoff)
+        original = indexed[ident] = exercise(task, queries, pool)
+        if sec_cache is not None and not pool:
+            from .sec_handoff import recover
+
+            trial, proof = recover(task, sec_cache)
+            recovered[ident] = {"original": original, "recovery": trial, **proof}
+            if trial["writer_passages"]:
+                indexed[ident] = trial
     require(set(check) == set(indexed), "Missing original attempts")
     with TemporaryDirectory() as tmp:
         temp = Path(tmp)
@@ -294,6 +309,15 @@ def rehearsal(path, folder):
         "overall": group(entries),
         "by_question_signal": by_topic,
     }
+    if sec_cache is not None:
+        result["scope"] = (
+            "V1 archived pools plus separate original SEC transport replay for empty pools. "
+            "Scripted plans and empty drafts. No fresh generation or report quality scores."
+        )
+        result["initial_handoffs"] = result["reached_writer"] - sum(
+            bool(r["recovery"]["writer_passages"]) for r in recovered.values()
+        )
+        result["empty_pool_retries"] = recovered
     publish(folder / "rehearsal.json", json_bytes(result))
     print(json.dumps(result["overall"]))
 
@@ -302,5 +326,10 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("questions", type=Path)
     parser.add_argument("folder", type=Path)
+    parser.add_argument(
+        "--sec-cache",
+        type=Path,
+        help="Replay saved SEC responses for empty archives, without any network access",
+    )
     args = parser.parse_args()
-    rehearsal(args.questions, args.folder)
+    rehearsal(args.questions, args.folder, sec_cache=args.sec_cache)

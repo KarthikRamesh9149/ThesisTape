@@ -26,3 +26,7 @@ The V2 registration starts with `c0186388abba`. With zero model calls, the 400-r
 The [separate development comparison](../paired-check/README.md) used paid candidate 5a7602c. Four assignments, 27 confirmed generations, $0.5287019 estimated, zero new holds, $0 authority remaining. Two reports released and one met the historical local usefulness test. No external marks. The previous window and all ten historical holds remain intact.
 
 Revised workflow a0f03c90d628 recovered twelve claim occurrences across eight saved draft snapshots and delivered two dated official table extracts to both New Zealand writer prompts during offline inspection. The repaired candidate has no paid quality result. The full local suite passed 698 tests. The next evidence required is independent reader feedback and confirmation of historical billing. HOLD funded validation, 400 generation and publication.
+
+## 13 December 2026 · SEC evidence in the two empty searches
+
+Workflow a7258c396786 preserved the 398 original nonempty rehearsal records and recovered the other two writer inputs from saved SEC responses. [Source checks, limits and reproduction steps](../sec-handoff/README.md) document the forfeiture, proposed price and regulatory evidence. No models ran. No release, grade or financial decision changed. The offline acceptance check now explicitly states that it cannot approve spending.

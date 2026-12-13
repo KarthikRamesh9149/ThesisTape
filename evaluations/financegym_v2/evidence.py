@@ -654,14 +654,15 @@ def find_primary(initial, candidates, question, cutoff, *, chars=3600):
             history.append(p)
             chars -= len(p.text)
     if ownership.TOPIC.search(question):
-        # The gateway orders named owners and distinct filing actions first.
-        for p in dict.fromkeys(candidates):
-            if (
-                p.kind == ownership.KIND
-                and day(p.available) <= end
-                and p not in initial.values()
-                and len(p.text) <= chars - budget // 2
-            ):
+        missing = [
+            p
+            for p in dict.fromkeys(candidates)
+            if p.kind == ownership.KIND
+            and day(p.available) <= end
+            and p not in initial.values()
+        ]
+        for p in ownership.supplement_order(missing, question):
+            if len(p.text) <= chars - budget // 2:
                 history.append(p)
                 chars -= len(p.text)
                 if len(history) == 3 or chars <= budget // 2:

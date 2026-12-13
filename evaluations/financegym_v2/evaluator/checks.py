@@ -357,8 +357,13 @@ def acceptance(result):
             or sum(r["full_witness_sets_retrieved"] for r in rows) < prior_hits
         ):
             raise ValueError("Frozen transfer evidence reach regressed")
+    # These fixtures never grade a new report, reconcile a pending charge or
+    # establish fresh authorisation. They cannot decide whether to launch.
     return {
-        "eligible_for": "a separately funded paired pilot",
+        "eligible_for": "independent evidence review",
+        "engineering_checks": "passed",
+        "authorizes_spending": False,
+        "paid_run_readiness": "not assessed by this offline check",
         "quality_score": "unmeasured",
         "confirmed_benchmark_win": False,
     }

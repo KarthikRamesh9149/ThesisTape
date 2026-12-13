@@ -14,7 +14,7 @@ from evaluations.financegym_v2.evaluator import ownership_replay
 from evaluations.financegym_v2.evaluator import ownership_study as study
 from evaluations.financegym_v2.evidence import digest, find_primary, select
 from evaluations.financegym_v2.gateway import PublicGateway
-from evaluations.financegym_v2.web_session import WebSession
+from evaluations.financegym_v2.web_session import WebSession, restore_passages
 from evaluations.financegym_v2.workflow import Task
 from scripts.research_desk_agent import Search
 
@@ -164,6 +164,54 @@ class OwnershipEvidence(unittest.TestCase):
         self.assertEqual(ownership.issuers(dup, HINTS, QUESTION), [])
         self.assertEqual(ownership.issuers(self.registry, [], QUESTION), [(CIK, HINTS)])
 
+    def test_officer_disposition_and_footnote_reach_the_writer_before_extra_awards(
+        self,
+    ):
+        base = self.extract(self.raw)[0]
+        awards = [
+            replace(
+                base,
+                title=f"Grant {n}",
+                text="A director received an award. Code A (award).",
+            )
+            for n in range(8)
+        ]
+        disposed = replace(
+            base,
+            title="Issuer insider transactions, Officer (Chief Financial Officer)",
+            text="Reporting owner: Officer (Chief Financial Officer). Disposed. Code D (disposition to the issuer). Shares forfeited.",
+        )
+        sale = replace(
+            base,
+            title="Issuer insider transactions, President and CEO",
+            text="Reporting owner: CEO. Disposed. Code S (open-market or private sale).",
+        )
+        later = replace(
+            disposed, available="2024-03-16", text="Later related transaction."
+        )
+        question = "What do reported insider sales by the CEO and CFO mean?"
+        result = list(
+            find_primary(
+                {}, [*awards, later, disposed, sale], question, CUTOFF
+            ).values()
+        )
+        self.assertIn(disposed, result)
+        self.assertIn(sale, result)
+        self.assertNotIn(later, result)
+        self.assertLessEqual(len(result), 3)
+        self.assertNotIn(
+            disposed,
+            find_primary(
+                {"P1": disposed}, [*awards, disposed, sale], question, CUTOFF
+            ).values(),
+        )
+        self.assertEqual(
+            list(
+                find_primary({}, [*awards, disposed, sale], QUESTION, CUTOFF).values()
+            ),
+            awards[:3],
+        )
+
     def test_normal_claim_compiler_binds_both_numbers_to_the_filed_row(self):
         (p,) = self.extract(self.raw)
         quote = p.text.partition(" Ownership:")[0]
@@ -222,6 +270,78 @@ class OwnershipEvidence(unittest.TestCase):
                     [],
                 )
 
+    def test_share_count_does_not_prove_a_sale_or_another_officers_action(self):
+        def issued(role, code):
+            root = ET.fromstring(self.raw)
+            root.find(".//officerTitle").text = role
+            root.find(".//transactionCode").text = code
+            return self.extract(ET.tostring(root))[0].public()
+
+        docs = {
+            "P1": issued("Chief Financial Officer", "D"),
+            "P2": issued("President and CEO", "S"),
+            "P3": issued("Chief Financial Officer", "S"),
+        }
+
+        def compile_action(text, refs=("P1",), mode="fact"):
+            claim = workflow.Claim(
+                mode=mode,
+                text=text,
+                citations=[
+                    workflow.core.Ref(passage=k, quote=docs[k]["text"][:202])
+                    for k in refs
+                ],
+            )
+            return workflow.compile_claim(
+                claim,
+                Task("What do the CEO and CFO insider sales imply?", CUTOFF),
+                docs,
+                {},
+            )
+
+        for text, refs in (
+            ("The CFO sold {{P1|75,000}} units.", ("P1",)),
+            ("The CFO disclosed a sale of {{P1|75,000}} shares.", ("P1", "P2")),
+            ("Both the CEO and CFO sold shares.", ("P1", "P2")),
+            ("The CFO sold {{P2|75,000}} shares.", ("P2",)),
+            ("The CEO bought {{P2|75,000}} shares.", ("P2",)),
+            ("The CEO sold {{P2|182.7354}} shares.", ("P2",)),
+            (
+                "The CFO sold {{P1|75,000}} shares and the CEO sold {{P2|75,000}} shares.",
+                ("P1", "P2"),
+            ),
+        ):
+            with self.subTest(text=text), self.assertRaisesRegex(ValueError, "Form 4"):
+                compile_action(text, refs)
+        for text, refs in (
+            ("The CEO sold {{P2|75,000}} shares.", ("P2",)),
+            (
+                "The CEO sold {{P2|75,000}} shares and the CFO sold {{P3|75,000}} shares.",
+                ("P2", "P3"),
+            ),
+            (
+                "The CFO had no reported sale while the CEO sold {{P2|75,000}} shares.",
+                ("P1", "P2"),
+            ),
+            (
+                "The CFO reported a disposition to the issuer, not a market sale.",
+                ("P1",),
+            ),
+            (
+                "The CEO sold {{P2|75,000}} shares while the CFO reported a disposition to the issuer.",
+                ("P2", "P1"),
+            ),
+            ("The CFO made no reported sale in this row.", ("P1",)),
+        ):
+            with self.subTest(text=text):
+                self.assertTrue(compile_action(text, refs))
+        self.assertTrue(
+            compile_action(
+                "If the CFO sold shares later, the signal could change.",
+                mode="conditional",
+            )
+        )
+
     def test_allowed_shards_amendments_and_conflicting_metadata(self):
         shard = "CIK0000019617-submissions-001.json"
         amended = replace(
@@ -275,6 +395,149 @@ class OwnershipEvidence(unittest.TestCase):
         )
         with self.assertRaisesRegex(ValueError, "Conflicting"):
             lookup(directory(row()), directory(row(replace(TICKET, primary="lie.xml"))))
+
+    def test_wrong_issuer_index_returns_no_candidates_and_opens_no_filing(self):
+        http = Mock(return_value=json.dumps({"cik": "999999"}))
+        self.assertEqual(ownership.filings(http, CIK, self.start, self.end, CUTOFF), [])
+        xml = Mock(side_effect=AssertionError("Unexpected XML fetch"))
+        rows, receipt = ownership.search(CIK, HINTS, QUESTION, CUTOFF, http, xml, None)
+        self.assertEqual(rows, [])
+        self.assertEqual(receipt["filings_examined"], 0)
+        xml.assert_not_called()
+
+    def test_clustered_grants_do_not_exhaust_a_multi_month_search(self):
+        def item(number, stamp):
+            filing = replace(
+                TICKET,
+                accession=f"0001225208-24-{number:06d}",
+                filed=stamp,
+                available=stamp,
+                period=stamp,
+            )
+            return row(filing, stamp + "T13:00:00Z")
+
+        entries = [item(i, "2024-02-22") for i in range(14)]
+        entries += [item(20, "2024-01-09"), item(21, "2024-02-27")]
+
+        def select(items, start):
+            metadata = {"cik": CIK, "filings": {"recent": directory(*items)}}
+            return ownership.filings(
+                Mock(return_value=json.dumps(metadata)), CIK, start, self.end, CUTOFF
+            )
+
+        picked = select(entries, date(2024, 1, 1))
+        self.assertEqual(len(picked), 12)
+        self.assertEqual({v.period for v in picked}, {"2024-01-09", "2024-02-22"})
+        self.assertEqual(picked, select(reversed(entries), date(2024, 1, 1)))
+        self.assertEqual(
+            [v.accession for v in select(entries, self.start)],
+            [v[0] for v in reversed(entries[2:14])],
+        )
+
+    def test_reextract_original_before_accepting_an_ownership_passage(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp)
+            raw_index = {"cik": CIK, "filings": {"recent": directory(row())}}
+            rows, health = ownership.search(
+                CIK,
+                HINTS,
+                QUESTION,
+                CUTOFF,
+                Mock(return_value=json.dumps(raw_index)),
+                Mock(return_value=self.raw),
+                path,
+            )
+            (p,) = rows
+
+            def restore(items, source=health, question=QUESTION):
+                return restore_passages(
+                    {
+                        "passages": [v.public() for v in items],
+                        "search_health": [source],
+                    },
+                    CUTOFF,
+                    path,
+                    question,
+                )
+
+            self.assertEqual(restore(rows), rows)
+            for damaged in (
+                replace(p, text=p.text.replace("75,000", "750,000")),
+                replace(p, text=p.text.replace("Code S", "Code F")),
+                replace(p, text=p.text.replace("182.7354", "182.7355")),
+                replace(p, text=p.text.replace("Rohrbaugh", "CEO")),
+                replace(p, publisher="Another bank"),
+                replace(p, title=p.title + " (amended)"),
+                replace(p, locator=p.locator[:-1] + "2"),
+            ):
+                with self.subTest(field=damaged.locator), self.assertRaises(ValueError):
+                    restore([damaged])
+            for bad in [[], [p, p]]:
+                with self.assertRaises(ValueError):
+                    restore(bad)
+            with self.assertRaises(ValueError):
+                restore(
+                    rows,
+                    question="Which insider transactions occurred in January 2024?",
+                )
+            with self.assertRaises(ValueError):
+                restore(rows, {**health, "transaction_window": ["2024-01-01", CUTOFF]})
+            # Old journals did not store the formatted path. They still require
+            # the same full XML disclosure, quantity and named transaction row.
+            legacy = {
+                **health,
+                "originals": [
+                    {k: v for k, v in health["originals"][0].items() if k != "primary"}
+                ],
+            }
+            self.assertEqual(restore(rows, legacy), rows)
+            with self.assertRaises(ValueError):
+                restore([replace(p, text="unsupported")], legacy)
+
+    def test_officer_search_preserves_officer_dates_instead_of_repeat_board_awards(
+        self,
+    ):
+        index, bodies = [], {}
+        for n in range(18):
+            stamp = "2024-02-22" if n < 14 else "2024-01-09"
+            f = replace(
+                TICKET,
+                accession=f"0001225208-24-{n:06d}",
+                period=stamp,
+                available=stamp,
+                filed=stamp,
+            )
+            index.append(row(f, stamp + "T13:00:00Z"))
+            root = ET.fromstring(self.raw.replace(b"2024-02-22", stamp.encode()))
+            if n < 14:
+                role = root.find("reportingOwner/reportingOwnerRelationship")
+                role.clear()
+                ET.SubElement(role, "isDirector").text = "1"
+                root.find(".//transactionCode").text = "A"
+                root.find(".//transactionAcquiredDisposedCode/value").text = "A"
+            bodies[f.url(CIK, raw=True)] = ET.tostring(root)
+        xml = Mock(side_effect=lambda url, **_: bodies[url])
+        http = Mock(
+            return_value=json.dumps(
+                {"cik": CIK, "filings": {"recent": directory(*index)}}
+            )
+        )
+        with tempfile.TemporaryDirectory() as tmp:
+            _, health = ownership.search(
+                CIK,
+                HINTS,
+                "What insider sales did the CFO report in Q1 2024?",
+                CUTOFF,
+                http,
+                xml,
+                Path(tmp),
+            )
+        self.assertEqual(xml.call_count, 12)
+        self.assertEqual(health["filings_examined"], 12)
+        self.assertEqual(len({r["accession"] for r in health["originals"]}), 12)
+        self.assertEqual(
+            sum(r["filed"] == "2024-01-09" for r in health["originals"]), 4
+        )
 
     def test_classes_joint_filers_footnotes_and_missing_prices(self):
         root = ET.fromstring(self.raw)
