@@ -27,6 +27,40 @@ class HorizonBindingTests(unittest.TestCase):
             claim, w.Task(question or self.question, "2024-09-23"), {"P1": passage}, {}
         )["text"]
 
+    def test_exact_question_meeting_is_an_outlook_horizon_only(self):
+        question = "How likely is another cut at the July meeting?"
+        line = "A hold at the {{Q|July meeting}} is more likely than another cut."
+        self.assertEqual(
+            self.render(line, question),
+            "A hold at the July meeting is more likely than another cut.",
+        )
+        self.assertEqual(
+            self.render("Rates could rise at the {{Q|July meeting}}.", question),
+            "Rates could rise at the July meeting.",
+        )
+        for revised, q, mode in (
+            (line.replace("July", "June"), question, "interpretation"),
+            (line, question.replace("July meeting", "July meetings"), "interpretation"),
+            (line, question, "fact"),
+            (line.replace("}}", "}} percent"), question, "interpretation"),
+            (line.replace("}}", "}} on 17 July"), question, "interpretation"),
+            (
+                line.replace("July meeting", "July 2024 meeting"),
+                question,
+                "interpretation",
+            ),
+            (
+                "The committee cut rates at the {{Q|July meeting}}.",
+                question,
+                "interpretation",
+            ),
+        ):
+            with (
+                self.subTest(revised=revised, q=q, mode=mode),
+                self.assertRaises(ValueError),
+            ):
+                self.render(revised, q, mode)
+
     def test_exact_named_period_remains_verbatim(self):
         self.assertEqual(
             self.render(

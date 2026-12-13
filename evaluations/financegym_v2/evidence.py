@@ -728,6 +728,57 @@ def missing_comparison_rows(candidates, existing, question, end, budget):
     return selected
 
 
+def membership_context(initial, candidates, question, end, chars):
+    """Keep one quantified customer-base comparison from the same earnings exhibit."""
+    if not re.search(
+        r"\b(?:traffic|footfall|ticket|visits?|renewals?|loyalty|memberships?|retention|transactions?)\b",
+        question,
+        re.IGNORECASE,
+    ):
+        return []
+    metric = re.compile(
+        r"\b(?:(?:active|paid|paying) (?:[^|\s]+ ){0,3}(?:member(?:ship)?s?|subscribers?|customers?)|renewal rates?)\b",
+        re.IGNORECASE,
+    )
+    editions = {
+        (p.edition, p.available)
+        for p in initial.values()
+        if p.kind == "sec_current_report" and day(p.available) <= end
+    }
+    matches = {}
+    for p in candidates:
+        if (
+            p.kind != "sec_current_report"
+            or (p.edition, p.available) not in editions
+            or len(p.text) > min(chars, 650)
+            or not metric.search(p.text)
+            or not re.search(r"\d+(?:\.\d+)?\s*%", p.text)
+            or not re.search(
+                r"\b(?:year.over.year|prior year|from|versus|compared|up|down|rose|fell)\b",
+                p.text,
+                re.IGNORECASE,
+            )
+            or any(
+                a.edition == p.edition and metric.search(a.text) and "%" in a.text
+                for a in initial.values()
+            )
+        ):
+            continue
+        if re.search(
+            r"\b(?:will|expects?|outlook|guidance|aims?|projects?|forecast)\b",
+            p.text,
+            re.IGNORECASE,
+        ):
+            continue
+        matches[p] = (
+            bool(re.search(r"\d+[ -]day\b|\brenewal rate\b", p.text, re.IGNORECASE)),
+            len(tokens(question) & tokens(p.text)),
+            -len(p.text),
+            p.text,
+        )
+    return [max(matches, key=matches.get)] if matches else []
+
+
 def find_primary(initial, candidates, question, cutoff, *, chars=3600):
     """Search within the most relevant original publisher edition for a requested financial distinction."""
     from . import (
@@ -811,6 +862,12 @@ def find_primary(initial, candidates, question, cutoff, *, chars=3600):
                         re.IGNORECASE,
                     )
                 )
+                or " guidance table " in p.locator
+                and re.search(
+                    r"\b(?:guidance|revenue outlook|sales outlook)\b",
+                    question,
+                    re.IGNORECASE,
+                )
                 or (
                     wants_comparables
                     and (
@@ -848,6 +905,26 @@ def find_primary(initial, candidates, question, cutoff, *, chars=3600):
         ):
             history.append(p)
             chars -= len(p.text)
+    for p in membership_context(initial, candidates, question, end, chars):
+        if p not in history:
+            history.append(p)
+            chars -= len(p.text)
+    from . import duty_schedule
+
+    if duty_schedule.TOPIC.search(question):
+        schedule = dict.fromkeys(
+            p
+            for p in candidates
+            if p.locator == duty_schedule.LOCATOR and day(p.available) <= end
+        )
+        for p in sorted(
+            schedule,
+            key=lambda p: (p.available, len(tokens(p.text) & tokens(question))),
+            reverse=True,
+        ):
+            if p not in initial.values() and len(p.text) <= chars:
+                history.append(p)
+                chars -= len(p.text)
     if ownership.TOPIC.search(question):
         missing = [
             p

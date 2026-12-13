@@ -53,9 +53,25 @@ PAYOUT = re.compile(
 PAYOUT_TERM = re.compile(r"\b(?:repurchas\w*|buybacks?|dividends?)\b", re.IGNORECASE)
 
 
+OPERATING_VIEW = re.compile(
+    r"\b(?:upgrad(?:e[ds]?|ing)|downgrad(?:e[ds]?|ing)|price targets?|(?:buy|sell|hold|equity|stock) ratings?|analysts?)\b",
+    re.IGNORECASE,
+)
+BUSINESS_TREND = re.compile(
+    r"\b(?:demand|shipments?|revenue|sales|margins?|growth|profitability|orders?|market share|earnings)\b",
+    re.IGNORECASE,
+)
+
+
+def analyst_fundamentals(question):
+    """An analyst action on operating trends also needs the latest dated business results."""
+    return bool(OPERATING_VIEW.search(question) and BUSINESS_TREND.search(question))
+
+
 def relevant(question):
     return bool(
         EARNINGS.search(question)
+        or analyst_fundamentals(question)
         or DEAL.search(question)
         or PAYOUT.search(question)
         or NII.search(question)
@@ -97,7 +113,10 @@ def _eligible(rec, cik, cutoff, question):
             continue
         items = {field.strip() for field in row[-1].split(",")}
         earnings = "2.02" in items and (
-            EARNINGS.search(question) or NII.search(question) or PAYOUT.search(question)
+            EARNINGS.search(question)
+            or NII.search(question)
+            or PAYOUT.search(question)
+            or analyst_fundamentals(question)
         )
         deal = DEAL.search(question) and ({"8.01", "1.01"} & items)
         if not (earnings or deal):
@@ -326,6 +345,39 @@ def tables(body, question, *, version=5):
         if score >= 2:
             hits.append((-score, text))
     return [text for _, text in sorted(hits)[:2]]
+
+
+def revenue_outlook(body, question):
+    """Short fiscal-year columns are also dated guidance. Retain the entire table."""
+    if not re.search(
+        r"\b(?:guidance|revenue outlook|sales outlook)\b", question, re.IGNORECASE
+    ):
+        return []
+    found = []
+    for rows in Contents(body).tables:
+        if not 2 <= len(rows) <= 14:
+            continue
+        header = rows[0]
+        if (
+            not re.search(r"\bFY\s*['’]?\d{2}(?:\d{2})?\b", header, re.IGNORECASE)
+            or not re.search(r"\b(?:outlook|guidance)\b", header, re.IGNORECASE)
+            or not re.search(r"\b(?:full year|quarter|Q[1-4])\b", header, re.IGNORECASE)
+        ):
+            continue
+        if not any(
+            re.match(r"^(?:total |net )?(?:sales|revenues?)\b", r, re.IGNORECASE)
+            and re.search(
+                r"[$€£]\s*\d[\d.,]*\s*(?:-|to|–)\s*[$€£]?\s*\d[\d.,]*\s+(?:thousand|million|billion)\b",
+                r,
+                re.IGNORECASE,
+            )
+            for r in rows[1:]
+        ):
+            continue
+        text = clean(" | ".join(rows))
+        if len(text) <= 1100:
+            found.append(text)
+    return list(dict.fromkeys(found))[:2]
 
 
 def inventory_tables(body, core):
@@ -577,7 +629,7 @@ def yield_basis(p, literal, quotes):
     return None
 
 
-def excerpts(raw, parent, row, cutoff, name, question, *, version=8):
+def excerpts(raw, parent, row, cutoff, name, question, *, version=9):
     base, available = identity(row, cutoff)
     if name not in announcements(parent, row, question, version=version):
         raise ValueError("Unlinked release")
@@ -787,6 +839,12 @@ def excerpts(raw, parent, row, cutoff, name, question, *, version=8):
     material.extend(
         (table, "table") for table in tables(body, question, version=version)
     )
+    if version >= 9:
+        material.extend(
+            (table, "guidance table")
+            for table in revenue_outlook(body, question)
+            if (table, "table") not in material
+        )
     material.extend(
         (table, "statement")
         for table in statement_sections(body, question, inline=version >= 2)
@@ -834,7 +892,7 @@ def search(cik, question, cutoff, http, html, directory):
     raw = http(ownership.SUBMISSIONS + f"CIK{int(cik):010d}.json", max_bytes=12_000_000)
     status = {
         "source": SOURCE,
-        "statement_version": 8,
+        "statement_version": 9,
         "index_sha256": digest(raw),
         "originals": [],
         "failures": {},
@@ -878,7 +936,7 @@ def verify(items, health, cutoff, directory, question):
         if entry.get("source") != SOURCE:
             continue
         version = entry.get("statement_version", 1)
-        if type(version) is not int or version not in (1, 2, 3, 4, 5, 6, 7, 8):
+        if type(version) is not int or version not in (1, 2, 3, 4, 5, 6, 7, 8, 9):
             raise CaseError("Unrecognised announcement statement version")
         for row, sha, name, child_sha in entry["originals"]:
             parent = read_saved_file(original(directory, sha))

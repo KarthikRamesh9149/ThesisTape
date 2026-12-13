@@ -24,6 +24,38 @@ QUARTER_END = re.compile(
 ISSUER = re.compile(r"^https://www\.sec\.gov/Archives/edgar/data/(\d+)/")
 
 
+MEETING = re.compile(
+    r"\{\{Q\|((?:January|February|March|April|May|June|July|August|September|October|November|December)"
+    r" (?:policy |monetary policy |rate )?(?:meeting|decision))\}\}"
+)
+
+
+def named_meeting(text, mode, question, units):
+    """Unwrap a verbatim requested forecast horizon. Never infer a date or an outcome."""
+    if mode not in {"conditional", "interpretation"} or "{{Q|" not in text:
+        return text
+
+    def plain(match):
+        before, after = text[: match.start()], text[match.end() :]
+        if (
+            re.search(r"\b(?:at|for|during|into) the $", before, re.IGNORECASE)
+            and re.search(
+                r"\b(?:at|for|during|into) the " + re.escape(match[1]) + r"\b", question
+            )
+            and re.search(
+                r"\b(?:likely|likelier|unlikely|could|would|expect(?:s|ed)?|may|might|chance|probability)\b",
+                re.split(r"[.!?]", before)[-1] + " " + re.split(r"[.!?]", after)[0],
+                re.IGNORECASE,
+            )
+            and not re.match(r"(?:\w|[/-]|\s*(?:\d|(?:of|in|on)\s+\d))", after)
+            and not units(before, match[1], after)
+        ):
+            return match[1]
+        return match[0]
+
+    return MEETING.sub(plain, text)
+
+
 def printed_quarter_end(text, mode, question, cutoff, witnesses, passages):
     """Bind an unmarked reporting date only when the cited filing and table agree."""
     match = QUARTER_END.match(text)

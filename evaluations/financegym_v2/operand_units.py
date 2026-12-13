@@ -111,6 +111,22 @@ _DETACHED_SIGN = re.compile(rf"(?P<sign>[-+(])\s*(?:{MONEY}\s*)?$", re.IGNORECAS
 _ACCOUNTING_END = re.compile(rf"^\s*(?:{MONEY}\s*)?\)", re.IGNORECASE)
 
 
+def amount_token(literal, text):
+    """Unwrap a complete printed money amount. Never infer a currency or multiplier."""
+    if not 1 <= len(literal) <= 40:
+        return literal
+    match = re.fullmatch(
+        rf"({MONEY})\s*(\d(?:[\d,.]*\d)?)\s+({SCALE})", literal, re.IGNORECASE
+    )
+    if not match or not re.search(
+        r"(?<![\w.$€£¥])" + re.escape(literal) + r"(?!\w|[.,]\d)", text
+    ):
+        return literal
+    if re.search(r"[-+−(]\s*" + re.escape(literal), text):
+        raise ValueError("A printed sign or parenthesis cannot be omitted")
+    return match[2]
+
+
 def printed_operands(op, opened):
     """Resolve optional thousands separators in a complete numeric token in its named passage."""
     updates = {}
@@ -119,7 +135,12 @@ def printed_operands(op, opened):
         if spec is None:
             continue
         pid, separator, literal = spec.partition(":")
-        number = numeric_text(literal)
+        value = (
+            amount_token(literal, opened[pid].text)
+            if separator and pid in opened
+            else literal
+        )
+        number = numeric_text(value)
         if (
             not separator
             or pid not in opened

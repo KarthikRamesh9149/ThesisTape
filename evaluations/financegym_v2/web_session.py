@@ -10,7 +10,14 @@ from scripts.disney_hulu_case import CaseError, read_saved_file
 from scripts.run_checkpoint import publish
 from scripts.sol_baseline import json_bytes
 
-from . import issuer_events, ownership, stats_nz, tenders, trade_fact_sheets
+from . import (
+    duty_schedule,
+    issuer_events,
+    ownership,
+    stats_nz,
+    tenders,
+    trade_fact_sheets,
+)
 from .evidence import Passage, clean, day, digest
 from .gateway import PublicGateway
 
@@ -135,6 +142,7 @@ def restore_passages(envelope, cutoff, directory=None, question=None):
         raise
     except (KeyError, ValueError, TypeError, AttributeError, ParseError) as exc:
         raise CaseError("Invalid ownership filing proof") from exc
+    duty_schedule.verify(passages, envelope.get("search_health", []), cutoff, directory)
     issuer_events.verify(
         passages, envelope.get("search_health", []), cutoff, directory, question
     )

@@ -237,7 +237,11 @@ def merge(original, update, frozen, compile_one, *, new_passages=(), gap_witness
                 ]
                 break
     if len(keep) + len(extras) > 4:
-        return original, "Insufficient room without discarding protected claims"
+        # The model gets at most four claims per patch. Internally preserve the
+        # earlier supported claims too, through the same compiler and review.
+        from .workflow import combine_claims
+
+        return combine_claims(original.need, keep + extras), None
     return update.model_copy(update={"claims": keep + extras}), None
 
 

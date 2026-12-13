@@ -22,6 +22,7 @@ from scripts.temporal_web import PublicHttp, article, candidates
 
 from . import (
     cma_documents,
+    duty_schedule,
     federal_register,
     filing_narrative,
     filing_quarters,
@@ -286,11 +287,12 @@ class PublicGateway:
         self.federal_register_search = None
         self.trade_fact_sheets = None
         self.trade_sheet_http = http or trade_fact_sheets.fetch
+        self.duty_captures = {}
         self.archive = FocusedArchive(
             task.cutoff,
             self.directory,
             question=task.question,
-            http=partial(archive_fetch, self.http),
+            http=self._read_archive,
         )
         self.library = None
         self.health = []
@@ -302,6 +304,17 @@ class PublicGateway:
             publisher_bytes,
             accept="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
         )
+
+    def _read_archive(self, url, **limits):
+        raw = archive_fetch(self.http, url, **limits)
+        # Only captures already read by the date-gated archive can supply a table.
+        if (
+            duty_schedule.TOPIC.search(self.task.question)
+            and duty_schedule.ARCHIVE.fullmatch(url)
+            and len(self.duty_captures) < 4
+        ):
+            self.duty_captures[url] = raw
+        return raw
 
     def _archive_search(self, job, cutoff):
         options = {
@@ -792,6 +805,7 @@ class PublicGateway:
             raise ValueError("Gateway cutoff changed")
         if self.library is None:
             self.library = local_passages(cutoff, self.cache)
+        duty_seen = set()
         passages = list(self.library)
         if jobs and stats_nz.series(self.task.question):
             if self.nz_result is None:
@@ -960,6 +974,17 @@ class PublicGateway:
             passages.extend(
                 target_context(self.archive, found, self.task.question, cutoff)
             )
+            if self.duty_captures:
+                passages.extend(
+                    duty_schedule.collect(
+                        found,
+                        self.duty_captures,
+                        cutoff,
+                        self.directory,
+                        duty_seen,
+                        self.health,
+                    )
+                )
             record = self._publisher_record(job, found, cutoff)
             for row in record["entries"]:
                 passages.extend(self._saved_pdf(row, cutoff))

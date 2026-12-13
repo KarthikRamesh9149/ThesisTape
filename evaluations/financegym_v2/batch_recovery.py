@@ -22,7 +22,7 @@ from .dispatch_trace import Meter
 from .evidence import Passage, digest
 from .prompt_packet import review_text
 
-POLICY = "localized-patch-independent-full-review-fixed-evidence-v3"
+POLICY = "localized-patch-linked-outlook-full-review-v4"
 
 
 class ItemEdit(StrictOutput):
@@ -43,9 +43,7 @@ def claim_groups(draft):
 
 def replace_items(draft, edits):
     groups = claim_groups(draft) | edits
-    answers = [
-        w.Answer(need=k, claims=cs) for k, cs in groups.items() if k not in w.FIELDS
-    ]
+    answers = [w.combine_claims(k, cs) for k, cs in groups.items() if k not in w.FIELDS]
     outlook = (
         w.Outlook(**{k: groups[k][0] for k in w.FIELDS})
         if all(k in groups for k in w.FIELDS)
@@ -194,8 +192,16 @@ def allowances(original, item_count, finding_count):
     return writer, reviewer, protected
 
 
+def dependent_outlook(original, targets):
+    """Only a disputed central forecast can open its dependent outlook fields."""
+    if original.outlook is None or "base_case" not in targets:
+        return set()
+    return set(w.FIELDS) - targets
+
+
 def apply_correction(original, patch, targets):
     edits, prior = {}, claim_groups(original)
+    dependent = dependent_outlook(original, targets)
 
     def calculations(claims):
         return {
@@ -207,7 +213,7 @@ def apply_correction(original, patch, targets):
     for edit in patch.edits:
         if (
             edit.item in edits
-            or edit.item not in targets
+            or edit.item not in (targets | dependent)
             or (edit.item in w.FIELDS and len(edit.claims) != 1)
         ):
             raise w.ModelContractError(
@@ -220,6 +226,13 @@ def apply_correction(original, patch, targets):
                 "A recovery cannot remove or reassign a checked calculation from its original item"
             )
         edits[edit.item] = edit.claims
+    if dependent.intersection(edits) and (
+        "base_case" not in edits
+        or w.clean(edits["base_case"][0].text) == w.clean(prior["base_case"][0].text)
+    ):
+        raise w.ModelContractError(
+            "A dependent outlook edit requires a changed base case"
+        )
     return replace_items(original, edits)
 
 
@@ -313,16 +326,28 @@ def _run(job, ask):
 
     targets = {k for finding in findings.values() for k in finding["owners"]}
     old = claim_groups(job.original["draft"])
+    dependent = dependent_outlook(job.original["draft"], targets)
+    editable = targets | dependent
     writer = {
         **base,
         "needs": {k: v for k, v in public_needs.items() if k in targets},
-        "editable_items": sorted(targets),
+        "editable_items": sorted(editable),
         "previous_claims": {
-            k: [c.model_dump() for c in old.get(k, ())] for k in sorted(targets)
+            k: [c.model_dump() for c in old.get(k, ())] for k in sorted(editable)
         },
     }
+    link_rules = ""
+    if dependent:
+        writer["conditional_items"] = sorted(dependent)
+        link_rules = (
+            " The conditional items are editable only when you change the base case and the change"
+            " affects their meaning. Check each forecast in the new base case against its mechanism,"
+            " timing, alternative and reversal. Repair dependent statements that rely on a discarded"
+            " prediction. If a ranking is uncertain, give a test that disproves the remaining mechanism"
+            " or forecast. Simply resolving the ranking does not disprove an effect. Keep unaffected text."
+        )
     writer_limit, review_limit, protected = allowances(
-        job.original, len(targets), len(findings)
+        job.original, len(editable), len(findings)
     )
     draft_text = ask(
         "lead.revise",
@@ -333,7 +358,8 @@ def _run(job, ask):
             " question directly, including an explicit forecast for any requested actor and measure."
             " An outlook item needs exactly one claim. Return no untouched items, memo, headings or"
             " copied findings. A reviewer allegation is not evidence. Keep each claim under 500 characters."
-            " Use separate complete claims for the comparison and its implications. Never end mid-sentence.",
+            " Use separate complete claims for the comparison and its implications. Never end mid-sentence."
+            + link_rules,
             writer,
             RecoveryPatch,
         ),
@@ -369,7 +395,7 @@ def _run(job, ask):
         "exact_memo": memo,
         **w.review_text_fields(needs, blocks),
         "previous_item_text": {
-            k: job.original["item_text"].get(k, []) for k in sorted(targets)
+            k: job.original["item_text"].get(k, []) for k in sorted(targets | edited)
         },
         "compiler_issues": issues,
     }
@@ -380,7 +406,14 @@ def _run(job, ask):
             + " Independently inspect each prior finding. For each resolved finding, identify"
             " its ID, the corrected item, and verbatim new wording addressing it. Assign unresolved"
             " findings a missing, partial or wrong verdict as warranted and omit their resolutions."
-            " The prior finding itself is never a source.",
+            " The prior finding itself is never a source."
+            + (
+                " Test the entire revised outlook against its new base case. Flag an alternative or"
+                " reversal that depends on a forecast that was withdrawn. A linked edit cannot"
+                " independently resolve a finding about another item."
+                if dependent
+                else ""
+            ),
             review_input,
             RecoveryReview,
         ),

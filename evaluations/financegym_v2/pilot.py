@@ -50,6 +50,7 @@ def registration():
             "coverage.py",
             "consequences.py",
             "__main__.py",
+            "duty_schedule.py",
             "evidence.py",
             "filing_pages.py",
             "filing_quarters.py",
