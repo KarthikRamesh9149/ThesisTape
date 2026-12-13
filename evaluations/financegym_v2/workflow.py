@@ -16,6 +16,7 @@ from scripts.team_report import typed_prompt
 
 from . import (
     assurance,
+    change_binding,
     consequences,
     coverage,
     financial_drivers,
@@ -496,8 +497,10 @@ UP = re.compile(r"(?i)\b(?:rose|grew|increased|climbed|accelerated)\b")
 DOWN = re.compile(r"(?i)\b(?:fell|contracted|decreased|declined|slowed)\b")
 
 
-def check_comparable_claim(claim, witnesses):
-    """Catch unambiguous period/direction swaps on a single reported figure. Mixed comparisons go to review."""
+def check_comparable_claim(claim, witnesses, passages=None):
+    """Check each directly reported figure, then apply the single-figure safeguards."""
+    if claim.mode != "conditional":
+        change_binding.verify(claim.text, witnesses, passages or {})
     bindings = [
         (m[1], m[2])
         for m in core.MARK.finditer(claim.text)
@@ -580,6 +583,7 @@ def compile_claim(claim, task, passages, calculations):
     text = question_horizon.month_of_decision(
         text, claim.mode, task.question, task.cutoff, witnesses, passages
     )
+    text = change_binding.bind_declines(text, claim.mode, witnesses, passages)
     paragraph = paragraph.model_copy(
         update={"text": bind_product_codes(text, witnesses)}
     )
@@ -764,7 +768,9 @@ def compile_claim(claim, task, passages, calculations):
                 raise ValueError(
                     "Conditional amount, scale or rate differs from the question"
                 )
-    check_comparable_claim(claim.model_copy(update={"text": paragraph.text}), witnesses)
+    check_comparable_claim(
+        claim.model_copy(update={"text": paragraph.text}), witnesses, passages
+    )
     conditional_prefix = "The question assumes " if claim.mode == "conditional" else ""
     paragraph = paragraph.model_copy(
         update={"text": conditional_prefix + paragraph.text}
