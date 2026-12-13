@@ -460,6 +460,70 @@ def replay_transactions(raw, original, cik, start, end):
     )
 
 
+# These identifiers are document metadata. They are never numeric operands.
+# The filing type comes from the title reconstructed by the XML reader.
+SEC_NAMES = re.compile(
+    r"\{\{[^{}\n]*\}\}|(?<![\w$%.\-])(?:Form 4(?:/A)?|Rule 10b5-1)"
+    r"(?![\w%/+\-]|[.,]\d|\s*(?:%|[£$€]|million\b|billion\b|shares?\b|units?\b|percent\b|bps\b))",
+    re.IGNORECASE,
+)
+LABELS = {
+    "Form 4": "◇FILING◇",
+    "Form 4/A": "◇AMENDMENT◇",
+    "Rule 10b5-1": "◇TRADINGRULE◇",
+}
+
+
+def bind_identifiers(text, witnesses, passages, cutoff):
+    """Protect only fully spelled, directly cited filing labels during number validation."""
+    labels = {}
+    if "Form 4" not in text and "Rule 10b5-1" not in text:
+        return text, labels
+    if "◇" in text:
+        raise ValueError("Reserved document label in claim")
+
+    def bind(match):
+        term = match[0]
+        if term not in LABELS:
+            return term
+        for pid, quotes in witnesses.items():
+            row = passages[pid]
+            if (
+                row.get("kind") != KIND
+                or not row.get("url", "").startswith(ARCHIVES)
+                or row["url"] != row.get("edition")
+                or not row.get("available")
+                or day(row["available"]) > day(cutoff)
+                or not row.get("locator", "").startswith(
+                    (
+                        "Table I, non-derivative transaction ",
+                        "Table II, derivative transaction ",
+                    )
+                )
+            ):
+                continue
+            if term.startswith("Form"):
+                found = f" — SEC {term} insider transactions, " in row.get("title", "")
+            else:
+                found = any(re.search(r"\bRule 10b5-1\b(?!-)", q) for q in quotes)
+            if found:
+                token = LABELS[term]
+                labels[token] = (term, labels.get(token, (term, 0))[1] + 1)
+                return token
+        return term
+
+    return SEC_NAMES.sub(bind, text), labels
+
+
+def restore_identifiers(text, labels):
+    """No placeholder can create an extra value through a citation or calculation."""
+    for token, (term, count) in labels.items():
+        if text.count(token) != count:
+            raise ValueError("Ambiguous filing label")
+        text = text.replace(token, term)
+    return text
+
+
 def check_actions(text, witnesses, passages, mode):
     """Check explicit trade attributions. Only a filed sale can support a positive sale claim."""
     if mode == "conditional" or not TRADE.search(text):

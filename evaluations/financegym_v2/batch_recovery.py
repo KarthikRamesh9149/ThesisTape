@@ -249,6 +249,24 @@ def note_resolution(findings, res, seen):
     return old
 
 
+def constrain_review(prompt, needs, findings):
+    """A finding names an objection. It cannot serve as an answer verdict."""
+    allowed = sorted(set(needs) | set(w.FIELDS))
+    defs = prompt["text"]["format"]["schema"]["$defs"]
+    defs["Verdict"]["properties"]["item"]["enum"] = allowed
+    resolution = defs["Resolution"]["properties"]
+    resolution["finding"]["enum"] = sorted(findings)
+    resolution["item"]["enum"] = sorted(
+        {k for f in findings.values() for k in f["owners"]}
+    )
+    prompt["instructions"] += (
+        " In checks, issue one verdict per answer and outlook component. Finding IDs belong only"
+        " in resolutions. For each direct verdict copy one short continuous quote of 12 to 120"
+        " characters from one string in the current item_text. Keep punctuation. Never splice"
+        " even two true statements. Cite each distinct correction separately in resolutions."
+    )
+
+
 def _run(job, ask):
     parent = job.parent
     task = w.Task(parent["question"], parent["cutoff"])
@@ -322,7 +340,10 @@ def _run(job, ask):
     }
 
     def prompt(instructions, payload, schema):
-        return w.pack_prompt(w.typed_prompt(w.MODEL, instructions, payload, schema))
+        data = w.typed_prompt(w.MODEL, instructions, payload, schema)
+        if schema is RecoveryReview:
+            constrain_review(data, needs, findings)
+        return w.pack_prompt(data)
 
     targets = {k for finding in findings.values() for k in finding["owners"]}
     old = claim_groups(job.original["draft"])

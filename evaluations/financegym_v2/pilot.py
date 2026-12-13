@@ -34,6 +34,8 @@ def registration():
         ROOT / n
         for n in (
             "workflow.py",
+            "decision_leads.py",
+            "batch_recovery.py",
             "change_binding.py",
             "question_horizon.py",
             "research_policy.py",

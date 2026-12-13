@@ -19,6 +19,7 @@ from . import (
     change_binding,
     consequences,
     coverage,
+    decision_leads,
     financial_drivers,
     forecasting,
     ownership,
@@ -910,9 +911,18 @@ def compile_claim(claim, task, passages, calculations):
     )
     conditional_prefix = "The question assumes " if claim.mode == "conditional" else ""
     paragraph = paragraph.model_copy(update={"text": conditional_prefix + bound})
-    checked = research_terms.compile_paragraph(
-        paragraph, task.question, task.cutoff, passages, calculations, task.rule
+    labelled, forms = ownership.bind_identifiers(
+        paragraph.text, witnesses, passages, task.cutoff
     )
+    checked = research_terms.compile_paragraph(
+        paragraph.model_copy(update={"text": labelled}),
+        task.question,
+        task.cutoff,
+        passages,
+        calculations,
+        task.rule,
+    )
+    checked["text"] = ownership.restore_identifiers(checked["text"], forms)
     ownership.check_actions(paragraph.text, witnesses, passages, claim.mode)
     for wrapped, approved in prose_counts.items():
         if checked["text"].count(wrapped) != approved:
@@ -1847,6 +1857,12 @@ def research(task, discover, ask, *, arm="team", allow_repair=True, capture_draf
         ctx["evidence_leads_to_verify"] = {
             k: research_policy.matches(n, evidence)[:3] for k, n in needs.items()
         }
+        paired = decision_leads.leads(task.question, evidence, task.cutoff)
+        if paired:
+            ctx["paired_readings_to_check_if_material"] = paired
+        focus = decision_leads.forecast_focus(task.question)
+        if focus:
+            ctx["decision_to_assess"] = focus
         ctx["analytical_tests_not_evidence"] = depth
         routing["arithmetic"] = (
             "planner"

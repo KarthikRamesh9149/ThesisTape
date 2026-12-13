@@ -27,7 +27,8 @@ def relevant(question):
             r"\b(?:federal reserve|federal funds|fomc|fed)\b", question, re.IGNORECASE
         )
         and re.search(
-            r"change|basis point|increase|decrease|how (?:large|much)|next|coming|upcoming|outlook|expect",
+            r"change|basis point|increase|decrease|how (?:large|much)|next|coming|upcoming|outlook|expect"
+            r"|\b(?:rate cuts?|rate hikes?|cut (?:in )?(?:interest )?rates?|hold rates?)\b",
             question,
             re.IGNORECASE,
         )

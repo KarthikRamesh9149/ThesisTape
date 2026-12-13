@@ -9,6 +9,7 @@ from urllib.parse import urlsplit
 
 from scripts.sol_baseline import json_bytes
 
+from . import publisher_search
 from .evidence import day, tokens
 from .filing_pages import HEADINGS, INTENTS, LINE_ITEMS, NUMERIC, QUERY_ROWS
 
@@ -195,9 +196,13 @@ def read_more(visible, candidates, question, cutoff, views):
                 for view in views[key]
             )
         )
+        # Distinct measurements from one release can share a page. Collapsing
+        # these to the highest lexical match drops evidence deliberately
+        # selected for revisions or a different series. Join only literal spans.
+        release = publisher_search.macro_lead(key[0], cutoff) is not None
         keep = (
             part
-            if preserve_table or preserve_schedule
+            if preserve_table or preserve_schedule or release
             else [p for p in part if p == best or len(p.text) < 340]
         )
         merged[key] = pack_page(keep, views[key])

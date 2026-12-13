@@ -389,6 +389,7 @@ def macro_context(candidates, question, cutoff, initial, chars):
         ),
         LABOUR: (
             r"months? combined|revised down|revised up",
+            r"average hourly earnings.{0,135}\b(?:rose|edged|increased|decreased|fell|changed|unchanged)\b.{0,90}\d",
             r"total nonfarm payroll employment",
             r"household survey|unemployment rate",
             r"employment in (?:government|health care)",
