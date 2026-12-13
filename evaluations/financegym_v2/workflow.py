@@ -1453,6 +1453,23 @@ def reviewed_math(review, needs, evidence, cutoff):
                 re.IGNORECASE,
             ):
                 metric += " and its contribution to the total change across comparable periods"
+        # Pass only a bounded operation hint, never the reviewer's proposed
+        # answer, unsupported constant, or instructions. The planner still
+        # chooses operands from the measured evidence and can decline.
+        if explicit:
+            hint = reason.casefold().split("calculation needed:", 1)[1].lstrip()
+            if re.match(r"(?:subtract|deduct)\b", hint):
+                metric = (
+                    "Subtract the comparable amounts if supported. For unused capacity, "
+                    "subtract only verified usage from the matching limit. Keep the "
+                    "limit's period and distinguish capacity from a forecast."
+                )
+            elif re.match(r"(?:multiply|apply)\b", hint):
+                metric = (
+                    "Multiply the unit change by the eligible base only if both are "
+                    "quantified for the same population. Do not substitute an unreported "
+                    "mix or treat an annual effect as a partial-period result."
+                )
         targets[finding.item] = metric
         references.extend(re.findall(r"\bP[1-9]\d*\b", reason))
     if not targets:
@@ -2332,6 +2349,15 @@ headings. Mark each figure separately, including digits in a product name."""
                         compile_one,
                         new_passages=new_passages,
                         gap_witness=gaps.get(answer.need, ""),
+                        protected_suffix=next(
+                            (
+                                text
+                                for text, _ in protected_claims["anchors"].get(
+                                    answer.need, ()
+                                )
+                            ),
+                            "",
+                        ),
                     )
                     if problem:
                         patch_errors.append(problem)

@@ -869,6 +869,10 @@ def find_primary(initial, candidates, question, cutoff, *, chars=3600):
                     re.IGNORECASE,
                 )
                 or (
+                    issuer_events.LIQUIDITY.search(question)
+                    and issuer_events.CASH_FLOW.search(p.text)
+                )
+                or (
                     wants_comparables
                     and (
                         issuer_events.COMPARABLE.search(p.text)
@@ -933,6 +937,22 @@ def find_primary(initial, candidates, question, cutoff, *, chars=3600):
             and day(p.available) <= end
             and p not in initial.values()
         ]
+        # Keep a named owner's same-filing tranches together when they fit.
+        # This is still a sample and does not establish a period total.
+        chosen = ownership.named_trades(
+            [
+                p
+                for p in dict.fromkeys(candidates)
+                if p.kind == ownership.KIND and day(p.available) <= end
+            ],
+            question,
+        )
+        additions = [p for p in missing if p in chosen]
+        needed = sum(len(p.text) for p in additions)
+        if additions and needed <= chars:
+            history.extend(additions)
+            chars -= needed
+            missing = [p for p in missing if p not in chosen]
         for p in ownership.supplement_order(missing, question):
             if len(p.text) <= chars - budget // 2:
                 history.append(p)

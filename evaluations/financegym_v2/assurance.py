@@ -183,7 +183,59 @@ def refresh_gap(claim, compiled, witness, compile_one):
     return fact
 
 
-def merge(original, update, frozen, compile_one, *, new_passages=(), gap_witness=""):
+def scope_prior_gap(claim, witness, compile_one):
+    """A reviewer may protect the next sentence of a multi-sentence caveat.
+
+    Preserve the caveat, including any gaps the new evidence leaves open.
+    Limit its scope to the originally cited sources, then recompile and recheck.
+    """
+    if claim.mode != "interpretation" or not witness:
+        return claim
+    match = re.match(
+        r"^The (?:supplied|provided) ((?:excerpts|passages) do not "
+        r"(?:verify|establish|show|give|report|identify|provide|specify) [^.!?;]+\.) ",
+        claim.text,
+    )
+    if (
+        not match
+        or witness not in claim.text[match.end() :]
+        or witness in match[0]
+        or re.search(
+            r"\d|[{}%$:]|\b(?:but|although|because|despite|while|whereas)\b",
+            match[0],
+            re.IGNORECASE,
+        )
+    ):
+        return claim
+    prefix = "The initially cited "
+    text = prefix + claim.text[match.start(1) :]
+    if len(text) > 780:
+        return claim
+    candidate = claim.model_copy(update={"text": text})
+    try:
+        old, changed = compile_one(claim), compile_one(candidate)
+    except ValueError:
+        return claim
+    if (
+        not old["pids"]
+        or not old["text"].startswith(match[0])
+        or changed["text"] != prefix + old["text"][match.start(1) :]
+        or any(old[k] != changed[k] for k in ("pids", "citations", "calculation_ids"))
+    ):
+        return claim
+    return candidate
+
+
+def merge(
+    original,
+    update,
+    frozen,
+    compile_one,
+    *,
+    new_passages=(),
+    gap_witness="",
+    protected_suffix="",
+):
     """Reinsert checked claims using their original input, never an approximation."""
     keep = []
     for claim in original.claims:
@@ -216,7 +268,7 @@ def merge(original, update, frozen, compile_one, *, new_passages=(), gap_witness
         ):
             return original, "A patch rewrote a protected proposition"
         extras.append(claim)
-    if gap_witness and new_passages:
+    if (gap_witness or protected_suffix) and new_passages:
         for claim in extras:
             try:
                 added = compile_one(claim)
@@ -225,6 +277,14 @@ def merge(original, update, frozen, compile_one, *, new_passages=(), gap_witness
             if set(added["pids"]).intersection(new_passages) and not GAP.match(
                 added["text"]
             ):
+                if not gap_witness:
+                    if claim.mode == "fact":
+                        keep = [
+                            scope_prior_gap(c, protected_suffix, compile_one)
+                            for c in keep
+                        ]
+                        break
+                    continue
                 keep = [
                     refreshed
                     for old in keep

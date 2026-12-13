@@ -63,6 +63,18 @@ BUSINESS_TREND = re.compile(
 )
 
 
+LIQUIDITY = re.compile(
+    r"\b(?:liquidity|cash burn|operating cash|cash (?:needs?|use|runway|flow)|debt service|"
+    r"operating needs?|cash (?:outflows?|consumption)|equity (?:offering|issuance)|financing needs?)\b",
+    re.IGNORECASE,
+)
+CASH_FLOW = re.compile(
+    r"\b(?:net )?cash (?:provided by|used in|from|used for|generated (?:by|from))"
+    r" (?:operating activities|operations)\b",
+    re.IGNORECASE,
+)
+
+
 def analyst_fundamentals(question):
     """An analyst action on operating trends also needs the latest dated business results."""
     return bool(OPERATING_VIEW.search(question) and BUSINESS_TREND.search(question))
@@ -72,6 +84,7 @@ def relevant(question):
     return bool(
         EARNINGS.search(question)
         or analyst_fundamentals(question)
+        or LIQUIDITY.search(question)
         or DEAL.search(question)
         or PAYOUT.search(question)
         or NII.search(question)
@@ -117,6 +130,7 @@ def _eligible(rec, cik, cutoff, question):
             or NII.search(question)
             or PAYOUT.search(question)
             or analyst_fundamentals(question)
+            or LIQUIDITY.search(question)
         )
         deal = DEAL.search(question) and ({"8.01", "1.01"} & items)
         if not (earnings or deal):
@@ -196,6 +210,10 @@ class Contents(HTMLParser):
         self.form_stack = []
         self.form_text = []
         self.invalid_form = False
+        self.issuers = set()
+        self.issuer_stack = []
+        self.issuer_text = []
+        self.invalid_issuer = False
         self.tables = []
         self.contexts = []
         self.context = ""
@@ -207,6 +225,17 @@ class Contents(HTMLParser):
 
     def handle_starttag(self, tag, attrs):
         attr = dict(attrs)
+        if self.issuer_stack:
+            self.invalid_issuer |= tag not in INLINE_STYLE
+            self.issuer_stack.append(tag)
+        elif (
+            not self.skip
+            and tag == "ix:nonnumeric"
+            and attr.get("name") == "dei:EntityRegistrantName"
+        ):
+            self.invalid_issuer |= len(attrs) != len(attr) or "continuedat" in attr
+            self.issuer_stack.append(tag)
+            self.issuer_text = []
         if self.form_stack:
             # Only presentation wrappers may intervene in a signed form label.
             self.invalid_form |= tag not in INLINE_STYLE
@@ -239,6 +268,10 @@ class Contents(HTMLParser):
             self.row.append(" ")
 
     def handle_endtag(self, tag):
+        if self.issuer_stack:
+            self.invalid_issuer |= self.issuer_stack.pop() != tag
+            if not self.issuer_stack:
+                self.issuers.add(clean("".join(self.issuer_text)))
         if self.form_stack:
             self.invalid_form |= self.form_stack.pop() != tag
             if not self.form_stack:
@@ -268,6 +301,8 @@ class Contents(HTMLParser):
     def handle_data(self, text):
         if self.skip:
             return
+        if self.issuer_stack:
+            self.issuer_text.append(text)
         if self.form_stack:
             self.form_text.append(text)
         if self.depth == 0:
@@ -629,7 +664,14 @@ def yield_basis(p, literal, quotes):
     return None
 
 
-def excerpts(raw, parent, row, cutoff, name, question, *, version=9):
+def registrant(parent):
+    record = Contents(parent.decode("utf-8", "replace"))
+    if record.invalid_issuer or record.issuer_stack or len(record.issuers) != 1:
+        return []
+    return [next(iter(record.issuers)).encode("utf-8")]
+
+
+def excerpts(raw, parent, row, cutoff, name, question, *, version=10):
     base, available = identity(row, cutoff)
     if name not in announcements(parent, row, question, version=version):
         raise ValueError("Unlinked release")
@@ -648,6 +690,8 @@ def excerpts(raw, parent, row, cutoff, name, question, *, version=9):
     names = re.findall(
         rb'(?i)name=["\x27]dei:EntityRegistrantName["\x27][^>]*>([^<]+)', parent
     )
+    if version >= 10 and not any(part.strip() for part in names):
+        names = registrant(parent)
     prose = ExhibitProse(body).paragraphs
     blocks = blocks_of(prose)
     core = {
@@ -785,6 +829,28 @@ def excerpts(raw, parent, row, cutoff, name, question, *, version=9):
         for text in sorted(set(profit), key=lambda b: (len(b), b))[:2]:
             if (text, "release") not in material:
                 material.append((text, "release"))
+    if version >= 10 and LIQUIDITY.search(question):
+        cash = [
+            s
+            for s in [*blocks, *bullets]
+            if len(s) <= 740
+            and CASH_FLOW.search(s)
+            and re.search(
+                r"[$€£]\s*\(?[\d,.]+\)?\s+(?:million|billion|thousand)\b",
+                s,
+                re.IGNORECASE,
+            )
+            and not re.search(
+                r"\b(?:expects?|target|projects?|forecast|guidance|estimated|future)\b",
+                s,
+                re.IGNORECASE,
+            )
+        ]
+        material.extend(
+            (s, "release")
+            for s in list(dict.fromkeys(cash))[:2]
+            if (s, "release") not in material
+        )
     if version >= 8 and PAYOUT.search(question):
         for cue in ("dividend", r"repurchas|buyback"):
             decisions = [
@@ -892,7 +958,7 @@ def search(cik, question, cutoff, http, html, directory):
     raw = http(ownership.SUBMISSIONS + f"CIK{int(cik):010d}.json", max_bytes=12_000_000)
     status = {
         "source": SOURCE,
-        "statement_version": 9,
+        "statement_version": 10,
         "index_sha256": digest(raw),
         "originals": [],
         "failures": {},
@@ -936,7 +1002,7 @@ def verify(items, health, cutoff, directory, question):
         if entry.get("source") != SOURCE:
             continue
         version = entry.get("statement_version", 1)
-        if type(version) is not int or version not in (1, 2, 3, 4, 5, 6, 7, 8, 9):
+        if type(version) is not int or version not in (1, 2, 3, 4, 5, 6, 7, 8, 9, 10):
             raise CaseError("Unrecognised announcement statement version")
         for row, sha, name, child_sha in entry["originals"]:
             parent = read_saved_file(original(directory, sha))

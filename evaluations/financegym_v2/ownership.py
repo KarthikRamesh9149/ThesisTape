@@ -21,7 +21,13 @@ REGISTRY = "https://www.sec.gov/files/company_tickers.json"
 SUBMISSIONS = "https://data.sec.gov/submissions/"
 ARCHIVES = "https://www.sec.gov/Archives/edgar/data/"
 KIND = "sec_ownership"
-TOPIC = re.compile(r"\binsiders?\b|\bform\s+4(?:/A)?\b|\b10b5[-–]1\b", re.IGNORECASE)
+READER_VERSION = 2
+TOPIC = re.compile(
+    r"\binsiders?\b|\bform\s+4(?:/A)?\b|\b10b5[-–]1\b"
+    r"|\b(?:trading plan|(?:stock|share) (?:sales?|purchases?) (?:disclosed|reported|filed))\b"
+    r"|\b(?:director|founder|executive|CEO|CFO|chair(?:man|woman)?)\b[^?.]{0,75}\b(?:(?:share|stock) (?:sale|purchase)s?|sold|bought)\b",
+    re.IGNORECASE,
+)
 PRIMARY = re.compile(r"(?:xslF345X\d{2}/)?([\w-][\w.-]{0,140}\.xml)", re.ASCII)
 MONTHS = "|".join(calendar.month_name[1:])
 CODES = {
@@ -305,10 +311,14 @@ def _document(raw):
 
 
 def transactions(raw, filing, cik, hints, start, end):
-    return _transactions(_document(raw), filing, cik, hints, start, end)
+    return _transactions(
+        _document(raw), filing, cik, hints, start, end, version=READER_VERSION
+    )
 
 
-def _transactions(root, filing, cik, hints, start, end):
+def _transactions(root, filing, cik, hints, start, end, *, version):
+    if type(version) is not int or version not in (1, 2):
+        raise ValueError("Unknown transaction reader")
     company = clean(root.findtext("issuer/issuerName", ""))
     ticker = clean(root.findtext("issuer/issuerTradingSymbol", "")).upper()
     if (
@@ -388,6 +398,15 @@ def _transactions(root, filing, cik, hints, start, end):
                 text += f" Reported price per unit: {price}."
             if ownership:
                 text += f" Ownership: {ownership}."
+            if version >= 2 and table == "I" and ownership:
+                after = number(
+                    row, "postTransactionAmounts/sharesOwnedFollowingTransaction/value"
+                )
+                if after:
+                    balance = format(Decimal(after), ",f")
+                    if "." in balance:
+                        balance = balance.rstrip("0").rstrip(".")
+                    text += f" Reported balance after this transaction for this security ({ownership}): {balance} units."
             if plan:
                 text += " The Rule 10b5-1 checkbox is marked for the filing."
             refs = dict.fromkeys(n.get("id") for n in row.iter("footnoteId"))
@@ -430,7 +449,15 @@ def replay_transactions(raw, original, cik, start, end):
     ):
         raise ValueError("Inconsistent Form 4 identity or period")
     company = root.findtext("issuer/issuerName", "")
-    return _transactions(root, filing, cik, [company], start, end)
+    return _transactions(
+        root,
+        filing,
+        cik,
+        [company],
+        start,
+        end,
+        version=original.get("reader_version", 1),
+    )
 
 
 def check_actions(text, witnesses, passages, mode):
@@ -489,6 +516,54 @@ def check_actions(text, witnesses, passages, mode):
                     f"Cite a matching Form 4 code {required} for each stated trader and amount. "
                     "Separate awards, forfeitures and tax withholding from market transactions."
                 )
+
+
+def named_trades(rows, question):
+    """Return the most recent filing for a single explicitly matched owner."""
+    ignore = {
+        "chief",
+        "executive",
+        "officer",
+        "director",
+        "stock",
+        "common",
+        "shares",
+        "chair",
+        "company",
+        "founder",
+        "group",
+        "president",
+        "sale",
+        "purchase",
+        "management",
+        "reported",
+        "insider",
+        "financial",
+        "member",
+        "the",
+        "and",
+    }
+    words = {
+        s.lower() for s in re.findall(r"\b[A-Z][a-zA-Z-]{3,}\b", question)
+    } - ignore
+    owners = defaultdict(list)
+    for row in rows:
+        if row.kind != KIND or not row.text.startswith("Reporting owner: "):
+            continue
+        name = (
+            row.text.removeprefix("Reporting owner: ")
+            .split(" (", 1)[0]
+            .split(". 20", 1)[0]
+        )
+        if words.intersection(re.findall(r"[a-z-]{4,}", name.lower())):
+            owners[name].append(row)
+    if len(owners) != 1:
+        return []
+    matches = next(iter(owners.values()))
+    latest = max(p.available for p in matches)
+    if len({p.edition for p in matches if p.available == latest}) != 1:
+        return []
+    return [p for p in matches if p.available == latest]
 
 
 def supplement_order(rows, question):
@@ -563,7 +638,9 @@ def search(cik, hints, question, cutoff, http, xml, directory):
         try:
             raw = xml(url, max_bytes=2_000_000)
             root = _document(raw)
-            found = _transactions(root, filing, cik, hints, start, end)
+            found = _transactions(
+                root, filing, cik, hints, start, end, version=READER_VERSION
+            )
             if found:
                 if (
                     i < dates
@@ -592,6 +669,7 @@ def search(cik, hints, question, cutoff, http, xml, directory):
                 rows.extend(found)
                 receipts.append(
                     {
+                        "reader_version": READER_VERSION,
                         "accession": filing.accession,
                         "filed": filing.filed,
                         "available": filing.available,

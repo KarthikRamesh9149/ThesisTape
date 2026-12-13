@@ -122,8 +122,8 @@ class FilingFormat(unittest.TestCase):
             )
             self.assertFalse(status["failures"])
             self.assertEqual(len(status["originals"]), 2)
-            self.assertEqual(status["statement_version"], 9)
-            for version in (6, 7, 8):
+            self.assertEqual(status["statement_version"], 10)
+            for version in (6, 7, 8, 9):
                 legacy = dict(status, statement_version=version)
                 events.verify(rows, [legacy], DAY, folder, QUESTION)
             (inventory,) = [r for r in rows if r.edition.endswith("slides.htm")]

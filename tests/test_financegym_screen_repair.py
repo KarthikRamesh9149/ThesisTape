@@ -208,3 +208,38 @@ class RepairScopeTests(unittest.TestCase):
             self.assertEqual(
                 apply(qualified, {"P2"}, qualified)[0].claims[0].text, qualified
             )
+
+        # The protected witness can belong to the second sentence. A fresh
+        # fact can resolve one of several missing pieces without resolving all.
+        prefix = (
+            "The supplied excerpts do not verify cash flow, liquidity or buyback size."
+        )
+        prior = claim(prefix + " " + fact, "P1").model_copy(
+            update={"mode": "interpretation"}
+        )
+
+        def scope(c=prior, witness=fact, mode="fact", fresh=("P2",)):
+            addition = claim(
+                "The issuer reported quarterly cash flow.", "P2"
+            ).model_copy(update={"mode": mode})
+            merged, issue = assurance.merge(
+                w.Answer(need="R1", claims=[c]),
+                w.Answer(need="R1", claims=[addition]),
+                [compile_one(c)],
+                compile_one,
+                new_passages=fresh,
+                protected_suffix=witness,
+            )
+            self.assertIsNone(issue)
+            self.assertEqual(merged.claims[0].citations, c.citations)
+            return merged.claims[0].text
+
+        self.assertEqual(scope(), prior.text.replace("supplied", "initially cited"))
+        self.assertEqual(scope(witness=prefix), prior.text)
+        self.assertEqual(scope(mode="conditional"), prior.text)
+        self.assertEqual(scope(fresh=("P3",)), prior.text)
+        for version in ("cash of $100", "cash, but confirm profits"):
+            old_gap = prior.model_copy(
+                update={"text": prior.text.replace("cash flow", version)}
+            )
+            self.assertEqual(scope(old_gap), old_gap.text)
