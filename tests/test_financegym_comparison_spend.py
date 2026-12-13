@@ -26,7 +26,7 @@ class ComparisonLedgerTests(TestCase):
         with self.assertRaisesRegex(
             ValueError, "Reconcile the open preparation dispatch"
         ):
-            preparation_spend.require_reconciled()
+            preparation_spend.require_reconciled(as_recorded=True)
         totals = costs.report()
         self.assertEqual(totals["remaining_authority_usd"], "0")
         self.assertEqual(totals["confirmed_generations"], 27)

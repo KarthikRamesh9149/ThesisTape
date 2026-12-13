@@ -80,6 +80,33 @@ class BatchTests(unittest.TestCase):
         self.factory.assert_not_called()
         self.transport.assert_not_called()
 
+    def test_missing_private_settlement_stops_before_registration_or_provider(self):
+        from evaluations.financegym_v2 import provider_settlement
+
+        with (
+            patch.object(batch, "RUN", self.where),
+            patch.object(provider_settlement, "EVIDENCE", self.base / "missing"),
+        ):
+            # Use the real spending checks against a temporary one-task fixture.
+            with self.assertRaisesRegex(ValueError, "Reconcile the open preparation"):
+                batch.funded_run(
+                    self.questions,
+                    "team",
+                    self.cap,
+                    self.registration,
+                    Decimal(160),
+                    Decimal(75),
+                    self.cap,
+                    self.factory,
+                    root=self.where,
+                )
+            with self.assertRaisesRegex(ValueError, "verified project accounting"):
+                self.run_batch()
+        self.assertFalse((self.where / "registration.json").exists())
+        self.assertFalse((self.where / "started.json").exists())
+        self.factory.assert_not_called()
+        self.transport.assert_not_called()
+
     def test_metered_fixture_resume_replay_and_atomic_export(self):
         first = self.run_batch()
         self.assertEqual(first["released"], 1)

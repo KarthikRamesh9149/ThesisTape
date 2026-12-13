@@ -1,5 +1,32 @@
 # Decision on the next paid benchmark
 
+## 13 December 2026 · After the masked reviews and billing reconciliation
+
+**Hold the paid run.** The current spending check has zero unresolved historical reservations. The last paid build still delivered only one of two answers per workflow. Both missed the same financial comparison. The subsequent fixes have passed offline tests. No new report from that build has been graded against the old system on the same question and date.
+
+Two agents independently read the five released reports in opposite orders. They received anonymous texts, cited excerpts and blank sheets. They agreed on 38 of 50 grades. The other 12 differed by one point on a four-point maximum. Unavailable reports counted as zero on the assigned workload and were excluded from agreement. The evaluations below are local. The agents used the same model family and some saw general project context. No human or FinanceGym judge took part.
+
+| Paid version and question | Delivered | Reader totals out of 40 | Gap identified by the readers or reason for no report |
+|---|---|---|---|
+| First, Cisco | Adaptive only | 33 and 33 | Margin risk from supply and order mix |
+| First, New Zealand | Adaptive only | 29 and 30 | A measured household demand comparison |
+| Second, US housing | Adaptive only, qualified | 24 and 25 | The size of the starts increase relative to permit growth |
+| Second, Delta | Neither | Zero for both workflows | Adaptive withheld, single interrupted |
+| Last, Airbnb | Neither | Zero for both workflows | Both withheld |
+| Last, General Mills | Adaptive and single | 31 and 30 for each workflow | The year-over-year change in consolidated operating profit |
+
+Three other agents divided the earlier 17 releases among themselves, one reader per report. Thirteen earlier attempts had no release. Of six matched initial events on that earlier version, adaptive released four reports and each other route released three. Keep versions separate.
+
+The broad checklist gave partial credit or better on every visible item across 270 marks. A sixth reader checked specific omissions. Only nine of 15 targeted requirements were fully addressed in the five recent texts. Three old reports met two of six separate checks. The coordinator selected these probes after seeing the reports. They cover different questions and cannot estimate improvement. A high broad score can conceal a missing financial comparison.
+
+The [settlement verifier](../../provider_settlement.py) matched all 664 distinct completed Luna requests and their token counts across the full 2,880 minutes of the two UTC days. Every applicable model cost line explicitly showed zero. That reconciles the nine historical reservations and the separate development reservation without replaying any request. The evidence is at key, model and day level. It does not provide individual rejection receipts. Original estimates, snapshots, disputed calls and closed authorities remain intact.
+
+Run `python -B -m evaluations.financegym_v2.provider_settlement` in the private checkout. Missing or changed proof stops the [batch launcher](../../batch.py) before opening a provider. The [settlement tests](../../../../tests/test_financegym_provider_settlement.py) and [temporary launcher fixture](../../../../tests/test_financegym_v2_batch.py) exercise that boundary. The historical figures below describe the earlier decision.
+
+The current workflow fingerprint is `9a60d7b1790d3a89a4bfd23e704c888928d84c84b1fa3382e4cf9730267851ee`. The 22 draft replays and 400 offline writer inputs matched the preceding candidate. The rehearsal generated zero model reports. The six-event study described below remains separately restricted. The full run needs credible evidence of reliable releases, a matched gain on historical and forward analysis, and affordable recovery.
+
+## Earlier decision before the independent readings
+
 **Hold.** Even for the narrower goal of beating 15.9, the adaptive workflow delivered only one of two reports in the last comparison. The delivered report scored 11/16 for historical analysis, below the 12/16 internal floor. Its sales prediction matched a simple baseline. Better input coverage and repairs to already seen drafts cannot establish new performance.
 
 The [earlier readiness record](../readiness-dec13.md) predates the [housing and Delta tests](../paired-retest/README.md) and the [last confirmation](README.md). The table below distinguishes the last paid candidate from subsequent offline corrections. Earlier thresholds remain recorded for the original studies.
@@ -34,7 +61,7 @@ The candidate fingerprint is `b064692b90b7ddab5e0f214c0b83809a9941c556ce10886e03
 
 With the saved SEC responses from the [expanded archive](../sec-handoff/README.md), all 400 offline replay records matched the previous candidate. Ten checkpoint reloads succeeded. Missing, duplicate, reordered and partial exports were rejected. This rehearsal uses empty drafts. It cannot establish how many real reports will pass review.
 
-## Next decision
+## Original proposed next steps before the readings
 
 First have an independent reader grade the anonymous reports. The reader should receive only the offline book, unfilled scorecard and instructions. Keep the case-to-workflow map, outcomes and this analysis separate. The controlling evidence is whether the final reports answer the entire financial question with a defensible forecast, including cases lost to withholding.
 

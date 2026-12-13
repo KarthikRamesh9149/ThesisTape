@@ -235,6 +235,7 @@ def _generate(root, ticket, session, meter, provider, pause, started):
 
 
 def _prior_exposure():
+    """Reproduce the historical amounts, including the then-open reservations."""
     from evaluations.financegym.spend import report as historical
 
     from . import development_spend
@@ -248,6 +249,24 @@ def _prior_exposure():
     )
     settled = sum(Decimal(row["settled_estimate_usd"]) for row in amounts)
     outstanding = sum(Decimal(row["outstanding_usd"]) for row in amounts)
+    return settled, outstanding
+
+
+def current_exposure():
+    """Revalidate private evidence on every official launch or resume under the lock."""
+    settled, outstanding = _prior_exposure()
+    record = preparation_spend.require_reconciled()
+    if proof := record.get("settlement"):
+        closed = Decimal(proof["legacy_reserved_usd"]) + Decimal(
+            proof["preparation_reserved_usd"]
+        )
+        if outstanding != closed or Decimal(record["outstanding_usd"]):
+            raise ValueError(
+                "The current reservations differ from the verified settlement"
+            )
+        outstanding -= closed
+    if outstanding:
+        raise ValueError("New outstanding commitments must be reconciled first")
     return settled, outstanding
 
 
@@ -434,9 +453,12 @@ def funded_run(
             return {"released": len(tickets), "settled_usd": str(spent)}
         if pool_usd is not None:
             remaining = min(pool_usd - spent, remaining)
-        if root == RUN:
-            preparation_spend.require_reconciled()
-        settled, outstanding = prior_exposure()
+        if root.resolve() == RUN.resolve():
+            if prior_exposure is not _prior_exposure:
+                raise ValueError("Official run requires verified project accounting")
+            settled, outstanding = current_exposure()
+        else:
+            settled, outstanding = prior_exposure()
         contingency = (
             max(pilot.RESERVE, Decimal(12)) if arm == "adaptive" else pilot.RESERVE
         )

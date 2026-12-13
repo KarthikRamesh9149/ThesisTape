@@ -80,13 +80,33 @@ def report(base=BASE):
     return quality_account.report(base, contract(base))
 
 
-def require_reconciled():
+def require_reconciled(*, as_recorded=False):
+    """Preserve the original close. Only the verified provider evidence can settle it."""
     record = report()
-    if Decimal(record["outstanding_usd"]):
+    if not Decimal(record["outstanding_usd"]):
+        return record
+    if as_recorded:
         raise ValueError(
             "Reconcile the open preparation dispatch before any new funded work"
         )
-    return record
+    from . import provider_settlement
+
+    proof = provider_settlement.verify()
+    if (
+        Decimal(record["outstanding_usd"]) != Decimal(proof["preparation_reserved_usd"])
+        or Decimal(record["legacy_hold_usd"]) != Decimal(proof["legacy_reserved_usd"])
+        or proof["incremental_charge_usd"] != "0"
+        or proof["unmatched_usd"] != "0"
+    ):
+        raise ValueError("The provider evidence cannot settle these reservations")
+    return {
+        "settled_estimate_usd": record["settled_estimate_usd"],
+        "outstanding_usd": proof["unmatched_usd"],
+        "status": "closed_reconciled",
+        "permitted_new_spend_usd": "0",
+        "settlement": proof,
+        "as_recorded": record,
+    }
 
 
 if __name__ == "__main__":

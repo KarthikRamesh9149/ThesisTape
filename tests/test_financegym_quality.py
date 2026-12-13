@@ -38,7 +38,7 @@ class ClosedResearchTests(unittest.TestCase):
         self.assertGreaterEqual(D(report["remaining_incremental_usd"]), D(0))
         self.assertEqual(report["outstanding_usd"], "0.001302125")
         with self.assertRaisesRegex(ValueError, "Reconcile"):
-            prep.require_reconciled()
+            prep.require_reconciled(as_recorded=True)
         row = deepcopy(
             next(r for r in self.rows["rows"].values() if r["state"] == "blocked")
         )
@@ -56,9 +56,11 @@ class ClosedResearchTests(unittest.TestCase):
     def test_current_hold_prevents_another_legacy_commitment(self):
         from unittest.mock import patch
 
-        from evaluations.financegym_v2 import test_spend
+        from evaluations.financegym_v2 import provider_settlement, test_spend
 
         with (
+            TemporaryDirectory() as empty,
+            patch.object(provider_settlement, "EVIDENCE", Path(empty)),
             patch.object(test_spend, "_merged", return_value=({}, set())),
             self.assertRaisesRegex(ValueError, "Reconcile the open preparation"),
         ):

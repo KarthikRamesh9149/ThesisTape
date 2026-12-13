@@ -84,7 +84,9 @@ def locked_summary():
         "Opening journals changed",
     )
     try:
-        preparation_spend.require_reconciled()
+        # The original window predates the later provider exports. Reproduce
+        # the exact decision it took without reopening that closed authority.
+        preparation_spend.require_reconciled(as_recorded=True)
     except ValueError as exc:
         if (
             str(exc)
