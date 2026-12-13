@@ -270,7 +270,34 @@ def forecast_scope(question, need):
     return need
 
 
+def restore_anchor(question, need):
+    """Restore an elided quotation only if the question has one exact, unambiguous span."""
+    question, anchor = clean(question), clean(need.anchor)
+    if anchor in question:
+        return need
+    parts = re.split(r"\s+(?:\.\.\.|…)\s+", anchor)
+    if len(parts) != 2 or any(len(p) < 4 or question.count(p) != 1 for p in parts):
+        return need
+    left, right = parts
+    start = question.index(left)
+    end = question.index(right)
+    gap = question[start + len(left) : end]
+    if not gap.strip() or re.search(r"[?!.;]", gap):
+        return need
+    span = question[start : end + len(right)]
+    if (
+        len(span) > 400
+        or (start and question[start - 1].isalnum())
+        or (end + len(right) < len(question) and question[end + len(right)].isalnum())
+    ):
+        return need
+    return need.model_copy(update={"anchor": span})
+
+
 def needs_for(task, plan):
+    plan = plan.model_copy(
+        update={"needs": [restore_anchor(task.question, n) for n in plan.needs]}
+    )
     needs = {}
     seen = set()
     for need in plan.needs:
@@ -326,9 +353,11 @@ def table_declaration(pid, passages, literal, quotes, display=""):
     if p.get("kind") == "sec_current_report":
         from . import issuer_events
 
-        basis = issuer_events.driver_basis(
-            p, literal, quotes
-        ) or issuer_events.yield_basis(p, literal, quotes)
+        basis = (
+            issuer_events.driver_basis(p, literal, quotes)
+            or issuer_events.yield_basis(p, literal, quotes)
+            or issuer_events.chart_currency(p, literal, quotes)
+        )
         return core.Ref(passage=pid, quote=basis) if basis else None
     if not p.get("edition") or not re.fullmatch(r"p\. \d+", p.get("locator", "")):
         return None
@@ -421,7 +450,8 @@ PERIOD_WORD = (
     r"|(?:first|second)[ -](?:(?:fiscal|calendar) )?half)"
 )
 COMPOUND_PERIOD = re.compile(
-    rf"(?:(?:fiscal|calendar) {PERIOD_CODE} (?:FY\s*)?{YEAR}"
+    rf"(?:(?:the )?(?:end|start|beginning) of (?:fiscal |calendar )?{YEAR}"
+    rf"|(?:fiscal|calendar) {PERIOD_CODE} (?:FY\s*)?{YEAR}"
     rf"|(?:fiscal|calendar) (?:first|second|third|fourth)[ -]quarter (?:of )?{YEAR}"
     rf"|{PERIOD_CODE} FY\s*{YEAR}|(?:the )?{PERIOD_WORD} (?:of )?(?:FY\s*|fiscal |calendar )?{YEAR}"
     rf"|(?:[A-Za-z]+[’']s )?(?:January|February|March|April|May|June|July|August|September|October|November|December) (?:{YEAR} quarter|quarter {YEAR}))",
@@ -670,10 +700,16 @@ def compile_claim(claim, task, passages, calculations):
             prose_counts[wrapped] = prose_counts.get(wrapped, 0) + 1
             return "{{" + ident + "|" + wrapped + "}}"
         if ident == "Q" and re.fullmatch(
-            r"(?:the )?" + PERIOD_WORD, literal, re.IGNORECASE
+            rf"(?:the )?(?:{PERIOD_WORD}|{MONTH.pattern} quarter)",
+            literal,
+            re.IGNORECASE,
         ):
             if not exact_period(literal, task.question):
                 raise ValueError("Period absent from the question")
+            if adjacent_units(
+                paragraph.text[: match.start()], literal, paragraph.text[match.end() :]
+            ):
+                raise ValueError("Question period cannot supply a quantity")
             return literal
         if ident != "Q" or not re.search(r"\d", literal):
             return match[0]
@@ -1810,6 +1846,11 @@ mechanisms as evidence. Use separate short markers per figure and per unit, neve
         + " For each requested comparison, give both values on a common basis, the difference or relative direction and its implication. In a statement showing both quarter and cumulative figures, use the requested period's level columns, excluding change columns. For a survey, report the initial estimate and its uncertainty when available. Explain how the uncertainty affects your conclusion."
     )
     if adaptive:
+        if forecasting.earnings_sign_issue(task.question, ""):
+            writing += (
+                " The question asks whether earnings cross zero. Explicitly lean toward a loss or a profit if defensible and state the dated basis and the assumption that could reverse that lean."
+                " Compare a period-matched starting profit with any charges on the same accounting basis. A drag alone cannot establish a loss. If genuinely unresolved, identify both bounds and the missing evidence."
+            )
         writing += """ Give the highest-impact answer first. Cover every named channel and the interaction
 between them. Distinguish the dated baseline from a new forecast. State the most likely next decision,
 who would act, what observable change would follow, when, and why an alternative is less likely.

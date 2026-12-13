@@ -593,6 +593,92 @@ def financial_angles(question):
     ]
 
 
+def operating_margin_evidence(initial, candidates, question, end, budget):
+    """Keep a reported margin and the same issuer's two quarterly operands together."""
+    if not re.search(r"\boperating (?:profit )?margins?\b", question, re.IGNORECASE):
+        return []
+    from decimal import Decimal
+
+    pairs = {}
+    existing = set(initial.values())
+    fact = re.compile(
+        r"(OperatingIncomeLoss|Revenues|RevenueFromContractWithCustomerExcludingAssessedTax|SalesRevenueNet)"
+        r" = (-?\d+(?:\.\d+)?) ([A-Z]{3}); period (\d{4}-\d\d-\d\d) to (\d{4}-\d\d-\d\d)\. SEC 10-Q filed (\d{4}-\d\d-\d\d)\."
+    )
+    for p in dict.fromkeys(candidates):
+        if p.kind != "sec_xbrl" or day(p.available) > end:
+            continue
+        m = fact.fullmatch(p.text)
+        if not m or m[6] > end.isoformat() or not m[5] <= m[6] <= p.available:
+            continue
+        try:
+            if not 75 <= (day(m[5]) - day(m[4])).days <= 105:
+                continue
+        except ValueError:
+            continue
+        key = (m[5], p.publisher, p.edition, m[3], m[4])
+        metric = "numerator" if m[1] == "OperatingIncomeLoss" else "denominator"
+        pairs.setdefault(key, {}).setdefault(metric, []).append((p, Decimal(m[2])))
+    for (period, issuer, _, _, _), values in sorted(pairs.items(), reverse=True):
+        if any(len(values.get(k, [])) != 1 for k in ("numerator", "denominator")):
+            continue
+        income, x = values["numerator"][0]
+        sales, y = values["denominator"][0]
+        names = {
+            s
+            for s in re.findall(r"[a-z0-9]{3,}", issuer.lower())
+            if s
+            not in {
+                "the",
+                "inc",
+                "plc",
+                "company",
+                "corporation",
+                "corp",
+                "group",
+                "holdings",
+                "limited",
+                "ltd",
+            }
+        }
+        names &= set(re.findall(r"[a-z0-9]+", question.lower()))
+        if y <= 0 or not names:
+            continue
+        anchors = [p for p in (income, sales) if p in existing]
+        if not anchors and len(pairs) > 1:
+            continue
+        add = [p for p in (income, sales) if p not in existing]
+        left = budget - sum(len(p.text) for p in add)
+        if left < 0:
+            continue
+        # The issuer's original slide is useful when the printed period and
+        # rate agree with the accession. The computed check never becomes a claim.
+        when = day(period)
+        qtr = rf"\bQ{(when.month - 1) // 3 + 1}[- ]{when.year}\b"
+        for p in candidates:
+            if (
+                p.kind != "wayback"
+                or p in existing
+                or len(p.text) > left
+                or not when <= day(p.available) <= end
+                or not (names & set(re.findall(r"[a-z0-9]+", p.publisher.lower())))
+                or not re.search(qtr, p.text, re.IGNORECASE)
+            ):
+                continue
+            mark = re.search(
+                r"(?<![-\d.(])(\d{1,3}\.\d{1,2})%\s+operating margin\b",
+                p.text,
+                re.IGNORECASE,
+            )
+            if mark and abs(Decimal(mark[1]) - x * 100 / y) <= Decimal("0.5").scaleb(
+                -len(mark[1].split(".")[1])
+            ):
+                add.append(p)
+                break
+        return add
+    return []
+
+
 def find_primary(initial, candidates, question, cutoff, *, chars=3600):
     """Search within the most relevant original publisher edition for a requested financial distinction."""
     from . import (
@@ -607,7 +693,8 @@ def find_primary(initial, candidates, question, cutoff, *, chars=3600):
     candidates = list(candidates)
     budget = chars
     end = day(cutoff)
-    history = []
+    history = operating_margin_evidence(initial, candidates, question, end, chars)
+    chars -= sum(len(p.text) for p in history)
     if stats_nz.series(question):
         for p in dict.fromkeys(candidates):
             if (
@@ -650,10 +737,23 @@ def find_primary(initial, candidates, question, cutoff, *, chars=3600):
             and p not in initial.values()
             and (
                 (
+                    issuer_events.PAYOUT.search(question)
+                    and issuer_events.PAYOUT_TERM.search(p.text)
+                    and re.search(r"\$\s*\d", p.text)
+                )
+                or (
                     issuer_events.NII.search(question)
                     and (
                         " interest reconciliation " in p.locator
                         or " average yields " in p.locator
+                    )
+                )
+                or (
+                    issuer_events.NII.search(question)
+                    and re.search(
+                        r"\bnet interest income (?:of|was|totaled|reached) \$\s*\d",
+                        p.text,
+                        re.IGNORECASE,
                     )
                 )
                 or (

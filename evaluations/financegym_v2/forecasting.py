@@ -561,6 +561,28 @@ def distinct_path(base, alternative, direction, question):
     )
 
 
+def earnings_sign_issue(question, base):
+    """EPS moving down and EPS below zero answer different questions."""
+    if not re.search(
+        r"\b(?:will|would you expect|do you expect|likely to|expecting)\b[^?]{0,140}"
+        r"\b(?:loss per share|negative (?:adjusted |diluted )*EPS|loss on (?:an )?adjusted basis)\b",
+        question,
+        re.IGNORECASE,
+    ):
+        return False
+    if not re.search(
+        r"\b(?:loss(?:es)?|profit(?:able)?|positive|negative|break[- ]?even|above zero|below zero)\b",
+        base,
+        re.IGNORECASE,
+    ):
+        return True
+    return not re.search(
+        r"\b(?:more likely|less likely|most likely|unlikely|expect(?:s|ed)?|anticipate|favou?rs?|lean(?:s)?|base case|probably|should (?:remain|report|post|show|stay|be)|will (?:remain|report|post|show|stay|be))\b",
+        base,
+        re.IGNORECASE,
+    )
+
+
 def diagnostic(task, needs, blocks):
     problems = {}
     frame = relative_frame(needs, task.question)
@@ -682,6 +704,10 @@ def diagnostic(task, needs, blocks):
             problems["alternative"] = [
                 "The alternative repeats the same direction. State a different result or clearly describe a different magnitude or path."
             ]
+    if earnings_sign_issue(task.question, text("base_case")):
+        problems.setdefault("base_case", []).append(
+            "Answer whether the requested earnings measure is more likely below zero or not. Distinguish a fall from a loss. Name the starting period, offsetting earnings and change needed. Never treat the sign as known."
+        )
     for key in ("mechanism", "horizon", "reversal"):
         if VAGUE.search(text(key)) and len(text(key).split()) < 16:
             problems[key] = [

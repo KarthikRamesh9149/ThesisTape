@@ -46,8 +46,20 @@ STOCK = re.compile(r"\b(?:inventor(?:y|ies)|dealer stocks?)\b", re.IGNORECASE)
 INLINE_STYLE = {"b", "strong", "i", "em", "span", "font", "u"}
 
 
+PAYOUT = re.compile(
+    r"\b(?:capital[- ]returns?|return(?:ing)? capital|share (?:repurchases?|buybacks?)|buybacks?|dividends?)\b",
+    re.IGNORECASE,
+)
+PAYOUT_TERM = re.compile(r"\b(?:repurchas\w*|buybacks?|dividends?)\b", re.IGNORECASE)
+
+
 def relevant(question):
-    return bool(EARNINGS.search(question) or DEAL.search(question))
+    return bool(
+        EARNINGS.search(question)
+        or DEAL.search(question)
+        or PAYOUT.search(question)
+        or NII.search(question)
+    )
 
 
 def identity(row, cutoff):
@@ -84,7 +96,9 @@ def _eligible(rec, cik, cutoff, question):
         if row[2] not in ("8-K", "8-K/A") or row[3] > cutoff:
             continue
         items = {field.strip() for field in row[-1].split(",")}
-        earnings = EARNINGS.search(question) and "2.02" in items
+        earnings = "2.02" in items and (
+            EARNINGS.search(question) or NII.search(question) or PAYOUT.search(question)
+        )
         deal = DEAL.search(question) and ({"8.01", "1.01"} & items)
         if not (earnings or deal):
             continue
@@ -488,6 +502,46 @@ def check_nii_basis(text, witnesses, passages):
             )
 
 
+def chart_currency(p, literal, quotes):
+    """Accept a chart scale only with the same metric, quoted row and ordered quarter labels."""
+    if (
+        p.get("kind") != KIND
+        or " release " not in p.get("locator", "")
+        or not re.fullmatch(r"\d{1,3}(?:,\d{3})+", literal)
+    ):
+        return None
+    heading = re.compile(
+        r"([A-Za-z ]{5,55}) \(\$ in (?:thousands|millions|billions)\)", re.IGNORECASE
+    )
+    for quote in quotes:
+        header = heading.fullmatch(quote)
+        if not header or p["text"].count(quote) != 1:
+            continue
+        label = header[1].strip()
+        for source in quotes:
+            row = re.fullmatch(
+                r"((?:\d{1,3}(?:,\d{3})+ ){3,8})"
+                + re.escape(label)
+                + r"\b[^\d|$%]{0,90}?"
+                r"((?:[1-4]Q\d\d ){2,7}[1-4]Q\d\d)",
+                source,
+                re.IGNORECASE,
+            )
+            if not row or p["text"].count(source) != 1:
+                continue
+            values = row[1].split()
+            periods = [int(q[2:]) * 4 + int(q[0]) for q in row[2].split()]
+            if (
+                values.count(literal) == 1
+                and len(periods) == len(values)
+                and periods == list(range(periods[0], periods[0] + len(periods)))
+                and (p["text"].split(source)[0][-1:] in ("", " "))
+                and not re.search(r"\d{1,3}(?:,\d{3})+ $", p["text"].split(source)[0])
+            ):
+                return quote
+    return None
+
+
 def yield_basis(p, literal, quotes):
     """A rate inherits percent only within a printed average-rate series, never from the balance table."""
     if p.get("kind") != KIND or " average yields " not in p.get("locator", ""):
@@ -523,7 +577,7 @@ def yield_basis(p, literal, quotes):
     return None
 
 
-def excerpts(raw, parent, row, cutoff, name, question, *, version=7):
+def excerpts(raw, parent, row, cutoff, name, question, *, version=8):
     base, available = identity(row, cutoff)
     if name not in announcements(parent, row, question, version=version):
         raise ValueError("Unlinked release")
@@ -679,6 +733,27 @@ def excerpts(raw, parent, row, cutoff, name, question, *, version=7):
         for text in sorted(set(profit), key=lambda b: (len(b), b))[:2]:
             if (text, "release") not in material:
                 material.append((text, "release"))
+    if version >= 8 and PAYOUT.search(question):
+        for cue in ("dividend", r"repurchas|buyback"):
+            decisions = [
+                z
+                for z in [*blocks, *bullets]
+                if len(z) <= 700
+                and re.search(cue, z, re.IGNORECASE)
+                and re.search(r"\$\s*\d", z)
+                and re.search(
+                    r"\b(?:declar\w+|approv\w+|authoriz\w+|pays?|paid|target\w*|repurchased|payable|increas\w+|plan\w*)\b",
+                    z,
+                    re.IGNORECASE,
+                )
+            ]
+            if decisions:
+                z = max(
+                    decisions,
+                    key=lambda z: (bool(re.search("board", z, re.IGNORECASE)), -len(z)),
+                )
+                if (z, "release") not in material:
+                    material.append((z, "release"))
     if version >= 7 and NII.search(question):
         material.extend(bank_sections(body))
     if version >= 6 and COMPARABLE.search(question):
@@ -759,7 +834,7 @@ def search(cik, question, cutoff, http, html, directory):
     raw = http(ownership.SUBMISSIONS + f"CIK{int(cik):010d}.json", max_bytes=12_000_000)
     status = {
         "source": SOURCE,
-        "statement_version": 7,
+        "statement_version": 8,
         "index_sha256": digest(raw),
         "originals": [],
         "failures": {},
@@ -803,7 +878,7 @@ def verify(items, health, cutoff, directory, question):
         if entry.get("source") != SOURCE:
             continue
         version = entry.get("statement_version", 1)
-        if type(version) is not int or version not in (1, 2, 3, 4, 5, 6, 7):
+        if type(version) is not int or version not in (1, 2, 3, 4, 5, 6, 7, 8):
             raise CaseError("Unrecognised announcement statement version")
         for row, sha, name, child_sha in entry["originals"]:
             parent = read_saved_file(original(directory, sha))
