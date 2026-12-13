@@ -369,7 +369,7 @@ COMPOUND_PERIOD = re.compile(
     rf"(?:(?:fiscal|calendar) {PERIOD_CODE} (?:FY\s*)?{YEAR}"
     rf"|(?:fiscal|calendar) (?:first|second|third|fourth)[ -]quarter (?:of )?{YEAR}"
     rf"|{PERIOD_CODE} FY\s*{YEAR}|(?:the )?{PERIOD_WORD} (?:of )?(?:FY\s*|fiscal |calendar )?{YEAR}"
-    rf"|(?:[A-Za-z]+[’']s )?(?:January|February|March|April|May|June|July|August|September|October|November|December) {YEAR} quarter)",
+    rf"|(?:[A-Za-z]+[’']s )?(?:January|February|March|April|May|June|July|August|September|October|November|December) (?:{YEAR} quarter|quarter {YEAR}))",
     re.IGNORECASE,
 )
 PERIOD_TOKEN = re.compile(rf"FY\s*{YEAR}|{PERIOD_CODE}|{YEAR}", re.IGNORECASE)
@@ -533,6 +533,8 @@ def check_comparable_claim(claim, witnesses, passages=None):
     )
     claim_up, claim_down = bool(UP.search(sentence)), bool(DOWN.search(sentence))
     if up != down and claim_up != claim_down and up != claim_up:
+        if change_binding.attributed_change(value, witnesses[pid], prefix, claim_up):
+            return
         raise ValueError(
             "Direction of the reported change contradicts its numeric witness"
         )
@@ -1728,6 +1730,7 @@ mechanisms as evidence. Use separate short markers per figure and per unit, neve
     writing = (
         WRITE
         + " Use specialist notes only as leads. Never adopt a one-sided lead without testing its missing side against the sources. Alternative, reversal and all direct answers must track the SAME base case. Give each significant claim a separate sentence with local citations."
+        + " For each requested comparison, give both values on a common basis, the difference or relative direction and its implication. In a statement showing both quarter and cumulative figures, use the requested period's level columns, excluding change columns. For a survey, report the initial estimate and its uncertainty when available. Explain how the uncertainty affects your conclusion."
     )
     if adaptive:
         writing += """ Give the highest-impact answer first. Cover every named channel and the interaction
@@ -1778,11 +1781,7 @@ headings. Mark each figure separately, including digits in a product name."""
             MODEL,
             REVIEW
             + " Review every claim in each item. Quote exact local text for partial or wrong too. A missing comparison may be partial. A wrong amount, sign, time, denominator, financial basis, unsupported causal claim or contrary evidence that overturns the conclusion is material. Mark it wrong and name that exact assertion in unsupported_claims. Do not infer absence from silence. Check if the base case, mechanism, horizon, alternative and reversal agree with each direct answer."
-            + (
-                " For each direct verdict copy one exact, unbroken excerpt of at least twelve characters from one string in that item's item_text. Inspect ALL claims even if the excerpt is short. Never splice separate answers."
-                if adaptive
-                else ""
-            )
+            + " For each direct verdict copy a short verbatim excerpt of 12 to 120 characters from ONE string in that item's item_text. Keep punctuation unchanged. Inspect every claim even when the witness is short. Never splice separate answers."
             + (
                 " When a requested fact lacks evidence that a further public search could locate, "
                 "end the corresponding reason with 'Search terms: ' and a short publisher, topic and "

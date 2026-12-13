@@ -10,6 +10,9 @@ BANK = "www.bankofengland.co.uk"
 BANK_PATH = "/-/media/boe/files/monetary-policy-summary-and-minutes/"
 LABOUR = "www.bls.gov"
 JOBS_PATH = "/news.release/archives/empsit_"
+CENSUS = "www.census.gov"
+CONSTRUCTION = "/construction/nrc/pdf/"
+ISSUE = "newresconst_"
 
 ROUTES = (
     (
@@ -38,6 +41,14 @@ ROUTES = (
         r"\b(?:nonfarm payrolls?|bureau of labor statistics)\b|\b(?:US|U\.S\.|United States|American)\b.{0,52}\b(?:employment report|payrolls?|jobs report)\b",
         LABOUR,
         JOBS_PATH,
+    ),
+    (
+        (
+            r"\b(?:US\b|U\.S\.|United States\b|Census Bureau\b|HUD\b).{0,90}\b(?:housing starts|residential construction|building permits)\b"
+            r"|\b(?:housing starts|residential construction|building permits)\b.{0,90}\b(?:US\b|U\.S\.|United States\b|Census Bureau\b|HUD\b)"
+        ),
+        CENSUS,
+        CONSTRUCTION,
     ),
 )
 EARNINGS = re.compile(
@@ -117,8 +128,30 @@ def calendar_dates(text, end):
     return parsed
 
 
+def construction_months(text, end):
+    """A filename identifies the observation month, never the publication date."""
+    current = end.replace(day=1)
+    named = []
+    for value in re.findall(r"\b[A-Za-z]{3,9} 20\d\d\b", text):
+        try:
+            month = datetime.strptime(value, "%B %Y").date()
+        except ValueError:
+            continue
+        if month < current:
+            named.append(month)
+    if named:
+        return list(dict.fromkeys(named))[:2]
+    previous = (current - timedelta(days=1)).replace(day=1)
+    return [previous, (previous - timedelta(days=1)).replace(day=1)]
+
+
 def calendar_urls(host, query, end):
     """Bounded searches of public release series, including when search indexes return no links."""
+    if host == CENSUS:
+        return [
+            f"https://{CENSUS}{CONSTRUCTION}{ISSUE}{month:%Y%m}.pdf"
+            for month in construction_months(query, end)
+        ]
     if host == BANK:
         first = end.replace(day=1)
         return [
@@ -240,6 +273,13 @@ def macro_lead(url, cutoff):
     ):
         return None
     try:
+        if parsed.hostname == CENSUS:
+            match = re.fullmatch(
+                re.escape(CONSTRUCTION + ISSUE) + r"(20\d{4})\.pdf", parsed.path
+            )
+            if match:
+                month = datetime.strptime(match[1], "%Y%m").date()
+                return month if month.isoformat()[:7] < cutoff[:7] else None
         if parsed.hostname == BANK:
             match = re.fullmatch(
                 BANK_PATH
@@ -262,7 +302,30 @@ def macro_lead(url, cutoff):
 def macro_edition(url, cutoff, lead, header):
     """Read actual release date, not the earlier MPC meeting or the payroll reference month."""
     host = urlsplit(url).hostname
-    if host == BANK:
+    if host == CENSUS:
+        owner, zone = "U.S. Census Bureau", "America/New_York"
+        announcement = re.search(
+            r"\bFOR RELEASE AT [^,]{1,45}, [A-Z]+, ([A-Z]+ \d{1,2}, 20\d\d) "
+            r"MONTHLY NEW RESIDENTIAL CONSTRUCTION, ([A-Z]+ 20\d\d) "
+            r"Release Number: \S+ ([A-Z]+ \d{1,2}, 20\d\d)\b",
+            header[:700],
+            re.IGNORECASE,
+        )
+        if not announcement or "U.S. Census Bureau" not in header[:850]:
+            return None
+        try:
+            pub = datetime.strptime(announcement[1], "%B %d, %Y").date()
+            reference = datetime.strptime(announcement[2], "%B %Y").date()
+            repeated = datetime.strptime(announcement[3], "%B %d, %Y").date()
+        except ValueError:
+            return None
+        if not (
+            macro_lead(url, cutoff) == reference == lead
+            and pub == repeated
+            and pub.replace(day=1) > reference
+        ):
+            return None
+    elif host == BANK:
         owner, zone = "Bank of England", "Europe/London"
         match = re.fullmatch(
             r"Monetary Policy Summary and minutes of the Monetary Policy Committee meeting ending on (\d{1,2} [A-Za-z]+ 20\d\d) (\d{1,2} [A-Za-z]+ 20\d\d)",
@@ -313,6 +376,12 @@ def macro_edition(url, cutoff, lead, header):
 def macro_context(candidates, question, cutoff, initial, chars):
     """Select distinct clauses from the latest eligible policy and employment editions."""
     specs = {
+        CENSUS: (
+            r"authorized by building permits.{0,145}percent",
+            r"housing starts (?:in \w+ were|rose|fell|increased|decreased).{0,150}percent",
+            r"single.{1,3}family (?:housing starts|authorizations)",
+            r"(?:five|5) units or more",
+        ),
         BANK: (
             r"weekly earnings|regular pay|wage growth",
             r"services (?:CPI )?(?:price )?inflation",
@@ -339,6 +408,17 @@ def macro_context(candidates, question, cutoff, initial, chars):
         ]
         if not eligible:
             continue
+        if host == CENSUS:
+            months = construction_months(
+                question, datetime.fromisoformat(cutoff).date()
+            )
+            eligible = [
+                p
+                for p in eligible
+                if macro_lead(p.edition, cutoff) in months and p.locator == "p. 1"
+            ]
+            if not eligible:
+                continue
         latest = max(p.available for p in eligible)
         for pattern in patterns:
 

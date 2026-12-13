@@ -201,7 +201,7 @@ def tables(body, question):
     return [text for _, text in sorted(hits)[:2]]
 
 
-def excerpts(raw, parent, row, cutoff, name, question):
+def excerpts(raw, parent, row, cutoff, name, question, *, inline=True):
     base, available = identity(row, cutoff)
     if name not in announcements(parent, row):
         raise ValueError("Unlinked release")
@@ -313,7 +313,8 @@ def excerpts(raw, parent, row, cutoff, name, question):
     material = [(s, "release") for s in list(dict.fromkeys(selected))[:9]]
     material.extend((table, "table") for table in tables(body, question))
     material.extend(
-        (table, "statement") for table in statement_sections(body, question)
+        (table, "statement")
+        for table in statement_sections(body, question, inline=inline)
     )
     url = base + name
     return [
@@ -358,6 +359,7 @@ def search(cik, question, cutoff, http, html, directory):
     raw = http(ownership.SUBMISSIONS + f"CIK{int(cik):010d}.json", max_bytes=12_000_000)
     status = {
         "source": SOURCE,
+        "statement_version": 2,
         "index_sha256": digest(raw),
         "originals": [],
         "failures": {},
@@ -400,13 +402,18 @@ def verify(items, health, cutoff, directory, question):
     for entry in health:
         if entry.get("source") != SOURCE:
             continue
+        version = entry.get("statement_version", 1)
+        if type(version) is not int or version not in (1, 2):
+            raise CaseError("Unrecognised announcement statement version")
         for row, sha, name, child_sha in entry["originals"]:
             parent = read_saved_file(original(directory, sha))
             child = read_saved_file(original(directory, child_sha))
             if digest(parent) != sha or digest(child) != child_sha or not question:
                 raise CaseError("Changed announcement proof")
             try:
-                found = excerpts(child, parent, row, cutoff, name, question)
+                found = excerpts(
+                    child, parent, row, cutoff, name, question, inline=version == 2
+                )
             except (ValueError, TypeError) as exc:
                 raise CaseError("Invalid announcement parent, date or exhibit") from exc
             if not found:
@@ -512,7 +519,93 @@ def driver_basis(p, literal, quotes):
     return total
 
 
-def statement_sections(body, question):
+_OPERATIONS = re.compile(
+    r"\b(?:condensed )?(?:consolidated )?statements? of (?:operations|income|earnings)(?: \(unaudited\))?$",
+    re.IGNORECASE,
+)
+_INLINE_SCALE = re.compile(
+    r"\(in (millions|thousands|billions)(?:, except per[ -]share (?:amounts|data))?\)",
+    re.IGNORECASE,
+)
+_NUMBER = r"(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?"
+_MONEY = re.compile(rf"(?:{_NUMBER}|\({_NUMBER}\))")
+
+
+def _inline_columns(rows):
+    """An income statement with repeated current, prior, dollar and percent columns."""
+    if len(rows) < 3 or not (scale := _INLINE_SCALE.match(rows[2])):
+        return None
+    periods = re.findall(
+        r"\b(?:months?|weeks?|quarters?) ended\b", rows[0], re.IGNORECASE
+    )
+    dates = re.findall(r"\b[a-zA-Z]{3,9} \d{1,2},", rows[1])
+    columns = rows[2][scale.end() :].strip()
+    group = r"((?:19|20)\d{2}) ((?:19|20)\d{2}) \$ Change % Change"
+    if (
+        not 1 <= len(periods) <= 2
+        or len(dates) != len(periods)
+        or " ".join(dates) != rows[1]
+        or not re.fullmatch(" ".join([group] * len(periods)), columns, re.IGNORECASE)
+    ):
+        return None
+    years = re.findall(group, columns, re.IGNORECASE)
+    if any(int(a) <= int(b) for a, b in years):
+        return None
+    try:
+        for label, pair in zip(dates, years, strict=True):
+            for year in pair:
+                datetime.strptime(label + " " + year, "%B %d, %Y")
+    except ValueError:
+        return None
+    return scale, len(periods)
+
+
+def _inline_basis(pieces, literal):
+    """Dollar scales apply to reported levels, never to rate, change or share columns."""
+    header = _inline_columns(pieces[1:4])
+    if not header or not _OPERATIONS.fullmatch(pieces[0]):
+        return None
+    scale, groups = header
+    amount = literal.removeprefix("$ ").replace(" )", ")")
+    if not _MONEY.fullmatch(amount):
+        return None
+    found = False
+    for row in pieces[4:]:
+        row = row.replace(" )", ")")
+        if amount not in row.split():
+            continue
+        if re.search(
+            r"\b(?:shares?|per|units?|gallons?|millions?|thousands?|billions?)\b|[€£¥]",
+            row,
+            re.IGNORECASE,
+        ):
+            return None
+        start = re.search(r"(?:^| )(?=\$ |\(?\d|[–—-] )", row)
+        if not start:
+            return None
+        cells = row[start.start() :].replace("$ ", "").split()
+        if len(cells) != groups * 4:
+            return None
+        for i, cell in enumerate(cells):
+            if cell in {"–", "—", "-"}:
+                continue
+            if i % 4 == 3:
+                if cell != "NM" and not (
+                    cell.endswith("%") and _MONEY.fullmatch(cell[:-1])
+                ):
+                    return None
+            elif not _MONEY.fullmatch(cell):
+                return None
+            if cell == amount:
+                if i % 4 >= 2:
+                    return None
+                found = True
+    if found and any("$ " in row for row in pieces[4:]):
+        return scale[0], scale[1]
+    return None
+
+
+def statement_sections(body, question, *, inline=True):
     """Keep the scale, exception, period order and intact statement section together."""
     parsed = Contents(body)
     wanted = tokens(question)
@@ -523,7 +616,30 @@ def statement_sections(body, question):
             context,
             re.IGNORECASE,
         )
-        if not header or not 12 <= len(rows) <= 150:
+        if not 12 <= len(rows) <= 150:
+            continue
+        if (
+            not header
+            and inline
+            and (title := _OPERATIONS.search(context))
+            and _inline_columns(rows)
+        ):
+            # Keep full consecutive rows, including the year-to-date group, scale
+            # and both change columns. No splicing figures out of the long table.
+            end = next(
+                (
+                    i + 1
+                    for i, r in enumerate(rows[:32])
+                    if re.match(r"operating (?:income|profit|loss)\b", r, re.IGNORECASE)
+                ),
+                None,
+            )
+            if end and end > 4:
+                summary = clean(" | ".join([title[0], *rows[:end]]))
+                if len(summary) <= 1550:
+                    scored.append((len(wanted & tokens(summary)), summary))
+            continue
+        if not header:
             continue
         if not re.search(
             r"\b(?:months?|weeks?|quarter)s? ended\b", rows[0], re.IGNORECASE
@@ -611,6 +727,8 @@ def statement_basis(p, literal, peers=()):
     pieces = p["text"].split(" | ")
     if len(pieces) < 5:
         return None
+    if _OPERATIONS.fullmatch(pieces[0]):
+        return _inline_basis(pieces, literal)
     header = re.search(
         r"\(In (millions|billions|thousands)(?:, except (?:number of shares, which are reflected in (?:millions|thousands), and )?(?:per-share|per share) (?:amounts|data))?\)$",
         pieces[0],

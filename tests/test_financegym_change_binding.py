@@ -29,6 +29,24 @@ class ReportedChanges(unittest.TestCase):
         )
         return w.compile_claim(claim, self.task, {"P1": p.public()}, {})
 
+    def test_change_noun_adjacent_to_figure_overrides_unrelated_verb(self):
+        source = "Unit costs decreased 9% on a 17% increase in capacity."
+        supported = "Capacity, measured in units offered, rose {{P1|17%}}."
+        self.assertIn("rose 17%", self.check(supported, source)["text"])
+        for wrong in (
+            "Capacity fell {{P1|17%}}.",
+            "Unit costs rose {{P1|17%}}.",
+            "Unit costs rose {{P1|9%}}.",
+        ):
+            with self.subTest(wrong=wrong), self.assertRaises(ValueError):
+                self.check(wrong, source)
+        inverse = "Unit costs rose 9% on a 17% decrease in shipments."
+        self.assertIn(
+            "fell 17%", self.check("Shipments fell {{P1|17%}}.", inverse)["text"]
+        )
+        with self.assertRaises(ValueError):
+            self.check("Shipments rose {{P1|17%}}.", inverse)
+
     def test_mixed_direction_and_comparison_window(self):
         s = "Sales rose 13% year over year, while orders fell 3% from the previous quarter."
         answer = "Sales climbed {{P1|13%}} YoY, while orders declined {{P1|3%}} quarter over quarter."

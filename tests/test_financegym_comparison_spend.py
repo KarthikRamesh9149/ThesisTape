@@ -7,7 +7,12 @@ from tempfile import TemporaryDirectory
 from unittest import TestCase
 from unittest.mock import patch
 
-from evaluations.financegym_v2 import batch, preparation_spend, test_spend
+from evaluations.financegym_v2 import (
+    batch,
+    development_spend,
+    preparation_spend,
+    test_spend,
+)
 from evaluations.financegym_v2 import comparison_spend as costs
 from evaluations.financegym_v2.evaluator import affordability
 from scripts.run_checkpoint import load
@@ -86,7 +91,7 @@ class ComparisonLedgerTests(TestCase):
             costs.reconcile(r)
 
     def test_added_once_to_full_run_pricing_and_never_subtracted_from_old_held(self):
-        d = costs.report()
+        d = development_spend.report()
         with (
             patch(
                 "evaluations.financegym.spend.report",
@@ -110,7 +115,8 @@ class ComparisonLedgerTests(TestCase):
             patch.object(test_spend, "_merged", return_value=({}, set())),
             patch(
                 "evaluations.financegym.spend.report",
-                return_value={"settled_estimate_usd": "142.50", "outstanding_usd": "0"},
+                # The first comparison alone would fit. Counting both must stop the call.
+                return_value={"settled_estimate_usd": "142.10", "outstanding_usd": "0"},
             ),
             patch.object(
                 preparation_spend,
@@ -124,7 +130,13 @@ class ComparisonLedgerTests(TestCase):
     def test_cost_scenario_includes_outstanding_commitment_once(self):
         held = Decimal("0.009531500")
         with patch.object(
-            batch, "_prior_exposure", return_value=(Decimal("146.8792930"), held)
+            batch,
+            "_prior_exposure",
+            return_value=(
+                Decimal("146.3505911")
+                + Decimal(development_spend.report()["settled_estimate_usd"]),
+                held,
+            ),
         ):
             row = affordability.report()
         self.assertEqual(

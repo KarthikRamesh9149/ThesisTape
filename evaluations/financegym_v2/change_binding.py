@@ -164,6 +164,41 @@ def cited_contexts(value, quotes, passage):
                 yield found
 
 
+def attributed_change(value, quotes, prefix, rising):
+    """Match a single explicit 'X% increase in Y' to a claim about Y.
+
+    A prior verb can refer to a different amount in the same sentence.
+    Require a unique quoted occurrence and the same subject next to the
+    author's verb. An unrecognised construction gets no override.
+    """
+    if not re.fullmatch(r"\d+(?:\.\d+)?%", value):
+        return False
+    hits = [
+        quote[m.end() :]
+        for quote in quotes
+        for m in re.finditer(r"(?<![\d.,−-])" + re.escape(value), quote)
+    ]
+    if len(hits) != 1:
+        return False
+    phrase = re.match(
+        r" (increase|rise|decline|decrease|drop|fall) in "
+        r"(capacity|volume|shipments|output|orders|production|traffic|sales|demand|revenue)\b",
+        hits[0],
+        re.IGNORECASE,
+    )
+    if not phrase or (phrase[1].lower() in {"increase", "rise"}) != rising:
+        return False
+    return bool(
+        re.search(
+            r"\b"
+            + re.escape(phrase[2])
+            + r"(?:, measured in [a-z ]{2,55},)? (?:rose|grew|increased|climbed|declined|decreased|fell)(?: by)? $",
+            prefix,
+            re.IGNORECASE,
+        )
+    )
+
+
 def verify(text, witnesses, passages):
     for marker in core.MARK.finditer(text):
         pid, value, _ = marker.groups()

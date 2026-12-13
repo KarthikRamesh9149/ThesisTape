@@ -237,14 +237,14 @@ def _generate(root, ticket, session, meter, provider, pause, started):
 def _prior_exposure():
     from evaluations.financegym.spend import report as historical
 
-    from . import comparison_spend
+    from . import development_spend
     from .test_spend import report as pilots
 
     amounts = (
         historical(),
         pilots(require_terminal=True),
         preparation_spend.report(),
-        comparison_spend.report(),
+        development_spend.report(),
     )
     settled = sum(Decimal(row["settled_estimate_usd"]) for row in amounts)
     outstanding = sum(Decimal(row["outstanding_usd"]) for row in amounts)

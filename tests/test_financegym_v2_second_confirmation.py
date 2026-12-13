@@ -142,6 +142,13 @@ class SignedSecondConfirmationTests(unittest.TestCase):
         self.enterContext(
             patch.object(preparation_spend, "report", side_effect=preparation_spend.contract)
         )
+        # This archived fixture also predates both December comparisons.
+        self.enterContext(
+            patch(
+                "evaluations.financegym_v2.development_spend.report",
+                return_value={"settled_estimate_usd": "0", "outstanding_usd": "0"},
+            )
+        )
         self.enterContext(
             patch.object(study.subprocess, "check_output", return_value=str(shared))
         )

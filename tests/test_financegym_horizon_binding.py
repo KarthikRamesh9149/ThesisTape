@@ -35,6 +35,23 @@ class HorizonBindingTests(unittest.TestCase):
             "In fiscal second quarter 2024, activity slowed.",
         )
 
+    def test_issuer_quarter_with_year_after_the_quarter_word(self):
+        question = "At the March quarter 2024 results, what changed in activity?"
+        label = "In {{Q|March quarter 2024}}, activity slowed."
+        self.assertEqual(
+            self.render(label, question, mode="fact"),
+            "In March quarter 2024, activity slowed.",
+        )
+        for edited in (
+            label.replace("March", "April"),
+            label.replace("2024", "2023"),
+            label.replace("March quarter 2024", "March 31, 2024"),
+            label.replace("March quarter 2024", "March 2024 quarter"),
+            label.replace("}},", "}} million,"),
+        ):
+            with self.subTest(edited=edited), self.assertRaises(ValueError):
+                self.render(edited, question, mode="fact")
+
     def test_forecast_uses_only_the_requested_relative_horizon(self):
         for mode, text in (
             ("interpretation", "In {{Q|fiscal Q3 2024}}, shipments should rise."),

@@ -18,7 +18,7 @@ from scripts.disney_hulu_case import CaseError
 from scripts.focused_archive import FocusedArchive
 from scripts.run_checkpoint import publish
 from scripts.sol_baseline import json_bytes
-from scripts.temporal_web import PublicHttp, candidates
+from scripts.temporal_web import PublicHttp, article, candidates
 
 from . import (
     cma_documents,
@@ -174,6 +174,22 @@ def direct_edition(url, cutoff, raw=None):
     return None
 
 
+class UnreadableArchivePDF(ValueError):
+    """One malformed optional document, isolated by the archive's per-link handler."""
+
+
+def archive_fetch(http, url, **limits):
+    # Keep the signed V1 parser intact. Raise a per-source error inside its
+    # worker, before one broken PDF can discard parallel results for the query.
+    raw = http(url, **limits)
+    if raw.startswith(b"%PDF"):
+        try:
+            article(raw)
+        except PyPdfError as exc:
+            raise UnreadableArchivePDF("Invalid archived PDF") from exc
+    return raw
+
+
 class PublicGateway:
     def __init__(self, task, directory, edition_cache, *, http=None):
         self.task, self.directory, self.cache = task, Path(directory), edition_cache
@@ -203,7 +219,10 @@ class PublicGateway:
         self.trade_fact_sheets = None
         self.trade_sheet_http = http or trade_fact_sheets.fetch
         self.archive = FocusedArchive(
-            task.cutoff, self.directory, question=task.question, http=self.http
+            task.cutoff,
+            self.directory,
+            question=task.question,
+            http=partial(archive_fetch, self.http),
         )
         self.library = None
         self.health = []
@@ -225,13 +244,13 @@ class PublicGateway:
         }
         try:
             return self.archive.search(job.query, **options)
-        except NETWORK_ERRORS as error:
+        except (*NETWORK_ERRORS, UnreadableArchivePDF, PyPdfError) as error:
             failure = getattr(error, "code", type(error).__name__)
         # A dated discovery receipt can remain usable when reopening its full text fails.
         # The caller checks every passage against the cutoff again before exposing it.
         try:
             result = self.archive.underlying.search(job.query, **options)
-        except NETWORK_ERRORS as error:
+        except (*NETWORK_ERRORS, UnreadableArchivePDF, PyPdfError) as error:
             result = {
                 "request": {"max_date": cutoff},
                 "sources": [],

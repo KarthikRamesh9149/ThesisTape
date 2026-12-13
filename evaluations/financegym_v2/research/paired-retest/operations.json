@@ -1,0 +1,218 @@
+{
+  "assigned": 4,
+  "confirmed_generations": 22,
+  "engine": "bb12a24403ff9254192abcdf5647a629e565411026e965f866a949877acef218",
+  "estimated_usd": "0.4759016",
+  "held_usd": "0",
+  "no_grades": true,
+  "release_count": 1,
+  "rows": [
+    {
+      "by_stage_usd": {
+        "lead": "0.040584",
+        "orchestrator": "0.008346",
+        "repair": "0.065844",
+        "research": "0.014938",
+        "review": "0.03149"
+      },
+      "cached_tokens": 0,
+      "case_cap_usd": "0.55",
+      "cited_editions": 0,
+      "cited_passages": 0,
+      "elapsed_s": 386.536,
+      "estimated_usd": "0.161202",
+      "generations": 6,
+      "held_usd": "0",
+      "input_tokens": 41111,
+      "needed_extra_headroom": false,
+      "outlook_at": null,
+      "output_tokens": 7898,
+      "passed_release": false,
+      "peak_case_usd": "0.177744",
+      "published_chars": 0,
+      "reasoning_tokens": 0,
+      "release_digest": null,
+      "review_states": [
+        "withheld",
+        "withheld"
+      ],
+      "searches": [
+        {
+          "kind": {
+            "wayback": 28,
+            "wikimedia_revision": 63
+          },
+          "queries": 3,
+          "raw_editions": 15,
+          "raw_passages": 91
+        },
+        {
+          "kind": {
+            "wayback": 58,
+            "wikimedia_revision": 125
+          },
+          "queries": 6,
+          "raw_editions": 20,
+          "raw_passages": 183
+        }
+      ],
+      "slot": "construction/single",
+      "state": "withheld",
+      "writer_editions": 15,
+      "writer_passages": 16
+    },
+    {
+      "by_stage_usd": {
+        "forecast": "0.026458",
+        "lead": "0.036424",
+        "orchestrator": "0.0003328",
+        "repair": "0.056948",
+        "research": "0.0008066",
+        "review": "0.024128"
+      },
+      "cached_tokens": 0,
+      "case_cap_usd": "0.55",
+      "cited_editions": 6,
+      "cited_passages": 8,
+      "elapsed_s": 446.158,
+      "estimated_usd": "0.1450974",
+      "generations": 7,
+      "held_usd": "0",
+      "input_tokens": 50388,
+      "needed_extra_headroom": false,
+      "outlook_at": 8065,
+      "output_tokens": 6597,
+      "passed_release": true,
+      "peak_case_usd": "0.1662459",
+      "published_chars": 11858,
+      "reasoning_tokens": 384,
+      "release_digest": "9f149bba8720f4b81437a3a44cf1bb6c897496db71135c13dda1a592abf1b9fb",
+      "review_states": [
+        "qualified",
+        "qualified"
+      ],
+      "searches": [
+        {
+          "kind": {
+            "wayback": 10,
+            "wikimedia_revision": 19
+          },
+          "queries": 1,
+          "raw_editions": 5,
+          "raw_passages": 29
+        },
+        {
+          "kind": {
+            "wayback": 38,
+            "wikimedia_revision": 90
+          },
+          "queries": 4,
+          "raw_editions": 18,
+          "raw_passages": 128
+        },
+        {
+          "kind": {
+            "wayback": 39,
+            "wikimedia_revision": 56
+          },
+          "queries": 3,
+          "raw_editions": 13,
+          "raw_passages": 95
+        }
+      ],
+      "slot": "construction/adaptive",
+      "state": "qualified",
+      "writer_editions": 14,
+      "writer_passages": 19
+    },
+    {
+      "by_stage_usd": {
+        "forecast": "0.022282",
+        "lead": "0.038566",
+        "orchestrator": "0.0003494",
+        "repair": "0.058142",
+        "research": "0.0007148",
+        "review": "0.027268"
+      },
+      "cached_tokens": 0,
+      "case_cap_usd": "0.55",
+      "cited_editions": 0,
+      "cited_passages": 0,
+      "elapsed_s": 332.631,
+      "estimated_usd": "0.1473222",
+      "generations": 7,
+      "held_usd": "0",
+      "input_tokens": 48141,
+      "needed_extra_headroom": false,
+      "outlook_at": null,
+      "output_tokens": 7126,
+      "passed_release": false,
+      "peak_case_usd": "0.1674627",
+      "published_chars": 0,
+      "reasoning_tokens": 290,
+      "release_digest": null,
+      "review_states": [
+        "withheld",
+        "withheld"
+      ],
+      "searches": [
+        {
+          "kind": {
+            "sec_current_report": 11,
+            "wayback": 22,
+            "wikimedia_revision": 15
+          },
+          "queries": 3,
+          "raw_editions": 5,
+          "raw_passages": 48
+        },
+        {
+          "kind": {
+            "sec_current_report": 11,
+            "wayback": 35,
+            "wikimedia_revision": 26
+          },
+          "queries": 2,
+          "raw_editions": 7,
+          "raw_passages": 72
+        },
+        {
+          "kind": {
+            "sec_current_report": 11,
+            "sec_filing": 5,
+            "sec_xbrl": 8,
+            "wayback": 80,
+            "wikimedia_revision": 75
+          },
+          "queries": 5,
+          "raw_editions": 11,
+          "raw_passages": 179
+        }
+      ],
+      "slot": "capacity/adaptive",
+      "state": "withheld",
+      "writer_editions": 11,
+      "writer_passages": 20
+    },
+    {
+      "by_stage_usd": {
+        "orchestrator": "0.008248",
+        "research": "0.014032"
+      },
+      "case_cap_usd": "0.55",
+      "elapsed_s": 184.216,
+      "estimated_usd": "0.022280",
+      "generations": 2,
+      "held_usd": "0",
+      "input_tokens": 5805,
+      "needed_extra_headroom": false,
+      "output_tokens": 1067,
+      "passed_release": false,
+      "peak_case_usd": "0.035388",
+      "published_chars": 0,
+      "release_digest": null,
+      "slot": "capacity/single",
+      "state": "interrupted"
+    }
+  ]
+}

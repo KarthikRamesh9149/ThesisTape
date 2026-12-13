@@ -281,10 +281,10 @@ def check_commitment(relative, remaining, root=RUNS, archive=ARCHIVE):
         # same remaining project headroom as the sealed development tranche.
         from evaluations.financegym.spend import report as historical
 
-        from . import comparison_spend, preparation_spend
+        from . import development_spend, preparation_spend
 
         history = historical()
-        comparison = comparison_spend.report()
+        comparison = development_spend.report()
         exposure = (
             Decimal(history["settled_estimate_usd"])
             + Decimal(history["outstanding_usd"])
