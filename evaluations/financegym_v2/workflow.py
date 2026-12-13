@@ -784,10 +784,13 @@ def compile_claim(claim, task, passages, calculations):
     check_comparable_claim(
         claim.model_copy(update={"text": paragraph.text}), witnesses, passages
     )
-    conditional_prefix = "The question assumes " if claim.mode == "conditional" else ""
-    paragraph = paragraph.model_copy(
-        update={"text": conditional_prefix + paragraph.text}
+    # Check the financial figures first. A recovered date must never turn a
+    # one-figure claim into a multi-figure exception to the direction checks.
+    bound = question_horizon.printed_quarter_end(
+        paragraph.text, claim.mode, task.question, task.cutoff, witnesses, passages
     )
+    conditional_prefix = "The question assumes " if claim.mode == "conditional" else ""
+    paragraph = paragraph.model_copy(update={"text": conditional_prefix + bound})
     checked = research_terms.compile_paragraph(
         paragraph, task.question, task.cutoff, passages, calculations, task.rule
     )

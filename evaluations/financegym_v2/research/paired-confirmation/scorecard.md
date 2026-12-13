@@ -24,6 +24,16 @@ The [earlier readiness record](../readiness-dec13.md) predates the [housing and 
 | 16. Submission | Historical output remains separate. No new answers were queued, submitted or published. | Post-run only. Check every join, citation, count and reviewed byte before any future submission. |
 | 17. Engineering | [Archive and statement tests](../../../../tests/test_financegym_paired_retest.py), [rate checks](../../../../tests/test_financegym_change_binding.py) and [release accounting](../../../../tests/test_financegym_release_evidence.py) cover these failures. | Local checks. No assertion of remote CI or live performance of the latest fixes. |
 
+## Follow-up after the blind packet was prepared
+
+**Hold the benchmark.** The [reader workflow](README.md#independent-review) verifies the released text and source excerpts against the closed experiments. The combined packet has five visible reports and seven unavailable attempts across three different builds. No independent responses had been received at this check. Neither workflow released more than one of its two assignments in the final study, even if every visible item were to receive the highest grade.
+
+The [quarter-end check](../../question_horizon.py) now recognises an unmarked day in a quarterly reporting label when the explicit quarter in the question, a cited SEC filing period and an unambiguous table heading for the same issuer agree. [Tests](../../../../tests/test_financegym_report_period.py) cover a non-calendar quarter end, a cropped header, wrong issuer, mixed durations, dates, direction and unsupported figures. The rule cannot supply the missing passenger-revenue comparison.
+
+The candidate fingerprint is `b064692b90b7ddab5e0f214c0b83809a9941c556ce10886e030aa1d1cd28f831`. Across the 22 available initial and revised drafts, the quarter-end change affected only the revised Delta draft. All five previously released final reports stayed byte-identical. The affected draft still requires a fresh review. The interrupted attempt has no draft. No score, approval or release was transferred.
+
+With the saved SEC responses from the [expanded archive](../sec-handoff/README.md), all 400 offline replay records matched the previous candidate. Ten checkpoint reloads succeeded. Missing, duplicate, reordered and partial exports were rejected. This rehearsal uses empty drafts. It cannot establish how many real reports will pass review.
+
 ## Next decision
 
 First have an independent reader grade the anonymous reports. The reader should receive only the offline book, unfilled scorecard and instructions. Keep the case-to-workflow map, outcomes and this analysis separate. The controlling evidence is whether the final reports answer the entire financial question with a defensible forecast, including cases lost to withholding.

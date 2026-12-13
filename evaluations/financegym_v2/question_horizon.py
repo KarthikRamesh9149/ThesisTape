@@ -1,7 +1,7 @@
 """Render an unambiguous question horizon without asserting an inferred event date."""
 
 import re
-from datetime import datetime
+from datetime import date, datetime
 
 ORDINAL = ("first", "second", "third", "fourth")
 BASE = re.compile(
@@ -18,6 +18,66 @@ EVENT = re.compile(
 MONTH = re.compile(
     r"\b(?:January|February|March|April|May|June|July|August|September|October|November|December) (?:19|20)\d\d\b"
 )
+QUARTER_END = re.compile(
+    r"^For the three months ended (([A-Z][a-z]+) ([1-9]|[12]\d|3[01])), (?=[A-Za-z])"
+)
+ISSUER = re.compile(r"^https://www\.sec\.gov/Archives/edgar/data/(\d+)/")
+
+
+def printed_quarter_end(text, mode, question, cutoff, witnesses, passages):
+    """Bind an unmarked reporting date only when the cited filing and table agree."""
+    match = QUARTER_END.match(text)
+    if not match or mode != "fact":
+        return text
+    issuers, ends = set(), set()
+    for pid in witnesses:
+        source = passages[pid]
+        issuer = ISSUER.match(source.get("url", ""))
+        if not issuer or source.get("kind") not in {"sec_filing", "sec_current_report"}:
+            return text
+        issuers.add(issuer[1])
+        if source["kind"] == "sec_filing":
+            end = re.search(
+                r"\bperiod ended (\d{4}-\d\d-\d\d)$", source.get("locator", "")
+            )
+            if not end:
+                return text
+            ends.add(date.fromisoformat(end[1]))
+    if len(issuers) != 1 or len(ends) != 1:
+        return text
+    end = ends.pop()
+    year = end.year
+    if (
+        match[1] != f"{end:%B} {end.day}"
+        or set(re.findall(r"\b(?:19|20)\d\d\b", question)) != {str(year)}
+        or not re.search(rf"\b{match[2]} (?:quarter {year}|{year} quarter)\b", question)
+        or any(
+            not (end.isoformat() <= passages[pid].get("available", "") <= cutoff)
+            for pid in witnesses
+        )
+    ):
+        return text
+
+    # A table may repeat the same quarterly heading for several measures.
+    # Reject mixed durations, different dates, and a quote cropped out of
+    # a larger conflicting heading. Both years must appear in printed order.
+    header = re.compile(
+        r"(?:^|\| )((?:Three Months Ended )+\| "
+        rf"(?:{match[1]},? )+\| (?:\([^|()]*\) )?"
+        rf"{year} {year - 1}(?: % Change(?: {year} {year - 1} % Change)*)?) \| "
+    )
+    candidates = []
+    for pid, quotes in witnesses.items():
+        source = passages[pid]
+        if source["kind"] != "sec_current_report":
+            continue
+        printed = header.findall(" ".join(source["text"].split()))
+        if len(printed) == 1 and any(header.findall(q) == printed for q in quotes):
+            candidates.append(pid)
+    if len(candidates) != 1:
+        return text
+    marker = "{{" + candidates[0] + "|" + match[1] + "}}"
+    return text[: match.start(1)] + marker + text[match.end(1) :]
 
 
 def relative_quarter(text, mode, question, units):
