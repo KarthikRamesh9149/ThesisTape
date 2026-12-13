@@ -54,31 +54,6 @@ def replace_items(draft, edits):
     return w.Draft(answers=answers, outlook=outlook)
 
 
-def previous_draft(writers, parent):
-    payload, output = writers["lead.memo"]
-    draft = w.decode(output, w.Draft, payload)
-    if "lead.revise" not in writers:
-        return draft
-    payload, output = writers["lead.revise"]
-    patch = w.decode(output, w.RepairDraft, payload)
-    affected = set(payload["repair"])
-    edits = {
-        a.need: a.claims
-        for a in patch.answers
-        if a.need in affected and a.need in parent["needs"]
-    }
-    if patch.outlook and affected & (set(w.FIELDS) | {"outlook"}):
-        repairs = {
-            k: [getattr(patch.outlook, k)]
-            for k in w.FIELDS
-            if (not draft.outlook or "outlook" in affected or k in affected)
-            and getattr(patch.outlook, k)
-        }
-        if draft.outlook or len(repairs) == len(w.FIELDS):
-            edits.update(repairs)
-    return replace_items(draft, edits)
-
-
 class Resolution(StrictOutput):
     finding: str
     item: str
@@ -110,7 +85,7 @@ class Recovery:
 
 def original_context(session, primary, parent):
     """Recover exactly the inputs the last original reviewer actually received."""
-    reviews, writers = [], {}
+    reviews, drafts = [], []
     stages = iter(
         stage
         for event, stage in primary.record["events"]
@@ -134,11 +109,6 @@ def original_context(session, primary, parent):
             return None
         if stage.startswith(("review.initial", "review.recheck")):
             reviews.append((stage, json.loads(prompt["input"])))
-        if stage.removesuffix(".format") in {"lead.memo", "lead.revise"}:
-            writers[stage.removesuffix(".format")] = (
-                json.loads(prompt["input"]),
-                output,
-            )
         return output
 
     replayed = w.research(
@@ -146,10 +116,12 @@ def original_context(session, primary, parent):
         session.bind(primary.record),
         recorded,
         arm=primary.record["ticket"]["arm"],
+        capture_draft=drafts.append,
     )
     if (
         next(stages, None) is not None
         or not reviews
+        or not drafts
         or json_bytes(replayed) != json_bytes(parent)
         or review_text(reviews[-1][1]) != parent["memo"]
     ):
@@ -158,7 +130,9 @@ def original_context(session, primary, parent):
         )
     stage, original = reviews[-1]
     call = primary.record["calls"][stage]
-    draft = previous_draft(writers, parent)
+    # Writer revisions can be append-only patches. Use the actual merged
+    # structure from replay, then compare both the memo and each item below.
+    draft = drafts[-1]
     needs = {
         k: w.Need.model_validate(parent["needs"][k])
         for k in sorted(parent["needs"], key=lambda k: int(k[1:]))

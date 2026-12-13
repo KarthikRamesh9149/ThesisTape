@@ -1528,7 +1528,7 @@ def supply_missing(task, needs):
     return None
 
 
-def research(task, discover, ask, *, arm="team", allow_repair=True):
+def research(task, discover, ask, *, arm="team", allow_repair=True, capture_draft=None):
     """The caller supplies a cutoff-bound gateway and a metered or recorded response adapter."""
     review_budget.protect(ask)
     first = first_request(task, arm)
@@ -1839,6 +1839,8 @@ headings. Mark each figure separately, including digits in a product name."""
     omission_repairs = {}
     for attempt in range(2 if allow_repair else 1):
         memo, blocks, issues = assemble(task, needs, draft, evidence, calculations)
+        if capture_draft is not None:
+            capture_draft(draft.model_copy(deep=True))
         check_input = {
             **base,
             "passages": packet(evidence),

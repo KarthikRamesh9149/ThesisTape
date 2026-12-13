@@ -45,6 +45,7 @@ class BatchRecoveryTests(unittest.TestCase):
         self.bad_amount = False
         self.extra_edit = False
         self.duplicate = False
+        self.partial_patch = False
         self.events = []
         self.first_case = self.root / self.rows[0]["task_id"]
         self.child = self.first_case / "recovery/team"
@@ -95,12 +96,22 @@ class BatchRecoveryTests(unittest.TestCase):
                 else:
                     obj["requires_calculation"] = True
             if schema == "RepairDraft":
-                obj = {"answers": [], "outlook": None}
+                edits = []
+                if self.partial_patch:
+                    answer = next(v for v in obj["answers"] if v["need"] == "R2")
+                    edits.append({**answer, "claims": answer["claims"][1:]})
+                obj = {"answers": edits, "outlook": None}
             if (
                 schema == "Review"
                 and not (self.first_case / "team/result.json").exists()
             ):
                 row = next(v for v in obj["checks"] if v["item"] == "R1")
+                if self.partial_patch and (False, "RepairDraft") not in self.events:
+                    partial = next(v for v in obj["checks"] if v["item"] == "R2")
+                    partial.update(
+                        grade="partial",
+                        reason="Preserve the supported valuation and add the price distinction.",
+                    )
                 row.update(
                     grade="wrong", reason="Clarify the first payment and its condition."
                 )
@@ -226,6 +237,20 @@ class BatchRecoveryTests(unittest.TestCase):
 
     def load(self, path):
         return json.loads(path.read_bytes())
+
+    def test_recovery_uses_the_exact_merged_draft_after_append_only_revision(self):
+        self.partial_patch = True
+        self.assertEqual(self.run_all()["released"], 2)
+        parent = self.load(self.first_case / "team/result.json")
+        child = self.load(self.child / "result.json")
+        self.assertEqual(parent["state"], "withheld")
+        self.assertEqual(child["state"], "complete")
+        for memo in (parent["memo"], child["memo"]):
+            self.assertIn("The final price was still unknown.", memo)
+            self.assertIn("27.5", memo)
+        before = self.provider.generated
+        self.assertEqual(self.run_all()["released"], 2)
+        self.assertEqual(self.provider.generated, before)
 
     def test_frozen_option_releases_one_reviewed_child_and_accounts_for_both(self):
         self.assertNotEqual(
