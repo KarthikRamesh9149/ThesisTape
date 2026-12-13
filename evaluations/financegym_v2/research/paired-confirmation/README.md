@@ -62,3 +62,23 @@ python -B -m unittest discover -s tests -v
 ```
 
 The first command checks the public evidence and release rules. Original paid replay and the sealed reports need the private local records and the tested checkout. No command grants funding.
+
+## Independent review
+
+The [coordinator command](../../evaluator/repair21/assessment.py) now verifies both the combined book from these three comparisons and the earlier 30-assignment book. Keep the two books separate. The coordinator needs the original private records. Each reviewer needs only a fresh, blank copy of the standalone HTML file or the three original files inside `for-reader`. Keep this analysis, file paths, private key, receipts and all other readers’ work out of the handoff.
+
+Run these commands from the root of the original checkout. Choose a new filename for the form. The tool refuses to replace a file or add anything to the sealed packet.
+
+```sh
+packet=runs/dec13-final/all-blind
+module=evaluations.financegym_v2.evaluator.repair21.assessment
+python -B -m "$module" "$packet" --check
+python -B -m "$module" "$packet" --form runs/Review.html
+python -B -m "$module" "$packet" --sheet /path/to/returned/scores.csv
+```
+
+The reader opens the form offline, reads the instructions, selects a paragraph and its cited passage for each positive grade, and explains each mark. Save a draft before closing. Return only `scores.csv`. For two readers, use `--sheet` twice in the same command. Record reviewer independence and any prior exposure separately. Never use a developer diagnostic as an independent return.
+
+The [verification code](../../evaluator/repair21/comparison_reader.py) checks the private mapping against its fingerprint, reconstructs all 12 assignments from the sealed studies and verifies each release and its excerpts. The five visible reports have 50 grading rows. The seven unavailable reports receive 70 zeros and contribute no human agreement observations. Score summaries stay separate by version and route. The command checks quote locations, while a person must assess relevance and financial meaning. No mark issued here predicts an official percentage.
+
+For the older book set `packet=runs/repair21/reader` and choose a separate output file. The two books have different identifiers and cannot share a response sheet.

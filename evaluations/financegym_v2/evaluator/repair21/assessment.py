@@ -14,7 +14,7 @@ from pathlib import Path
 from ...evidence import digest
 from ...quality_account import require
 from ...research_policy import LINK
-from . import reader
+from . import comparison_reader, reader, reader_form
 from .audit import P, read
 
 AXES = {
@@ -259,36 +259,54 @@ def exercise(rows):
     }
 
 
+def verified_packet(folder):
+    if len(read(folder / "private.json")["ids"]) == 12:
+        # The size only routes the request. Verification also requires the pinned
+        # mapping and original reviewed results, even for unavailable assignments.
+        return comparison_reader.verify(folder)
+    original = reader.inspect_original(
+        Path("runs/dec12/masked-dev"), Path("runs/financegym-v2/dec12-quality")
+    )
+    rows = reader.verify(folder, original)
+    ids = read(folder / "private.json")["ids"]
+    return rows, cohorts(ids, read(P / "quality-receipts.json")["rows"])
+
+
+def check_packet(rows, groups):
+    return {
+        "controls": exercise(rows),
+        "cohort_sizes": {k: len(v) for k, v in groups.items()},
+        "delivered_by_cohort": {
+            name: sum(bool(rows[k]["report"]) for k in labels)
+            for name, labels in groups.items()
+        },
+        "returned_sheets_checked": 0,
+        "agreement": None,
+    }
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("folder", type=Path)
     args_group = parser.add_mutually_exclusive_group(required=True)
     args_group.add_argument("--check", action="store_true")
     args_group.add_argument("--sheet", action="append", type=Path)
+    args_group.add_argument("--form", type=Path, help="New standalone reader HTML file")
     args = parser.parse_args()
-    original = reader.inspect_original(
-        Path("runs/dec12/masked-dev"), Path("runs/financegym-v2/dec12-quality")
-    )
-    rows = reader.verify(args.folder, original)
-    ids = read(args.folder / "private.json")["ids"]
-    ledger = read(P / "quality-receipts.json")["rows"]
-    groups = cohorts(ids, ledger)
+    rows, groups = verified_packet(args.folder)
     result = {
-        "protocol": "development-reader-2.1-quote-check-2",
+        "protocol": "paired-reader-2.1"
+        if len(rows) == 12
+        else "development-reader-2.1-quote-check-2",
         "assignments": len(rows),
         "delivered": sum(bool(r["report"]) for r in rows.values()),
         "book_sha256": digest((args.folder / "for-reader/book.html").read_bytes()),
         "key_sha256": digest((args.folder / "private.json").read_bytes()),
     }
-    if args.check:
-        result.update(
-            {
-                "controls": exercise(rows),
-                "cohort_sizes": {k: len(v) for k, v in groups.items()},
-                "returned_sheets_checked": 0,
-                "agreement": None,
-            }
-        )
+    if args.check or args.form:
+        result.update(check_packet(rows, groups))
+        if args.form:
+            result["form_sha256"] = reader_form.write(rows, args.folder, args.form)
     else:
         result.update(process(rows, groups, [p.read_bytes() for p in args.sheet]))
     print(json.dumps(result, sort_keys=True, indent=2))

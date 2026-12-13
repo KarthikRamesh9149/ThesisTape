@@ -358,12 +358,16 @@ def main():
     parser.add_argument("--prepare", action="store_true")
     parser.add_argument("--sheet", type=Path)
     args = parser.parse_args()
-    rows = inspect_original(
-        Path("runs/dec12/masked-dev"), Path("runs/financegym-v2/dec12-quality")
-    )
     if args.prepare:
-        prepare(rows, args.folder)
-    anonymous = verify(args.folder, rows)
+        original = inspect_original(
+            Path("runs/dec12/masked-dev"), Path("runs/financegym-v2/dec12-quality")
+        )
+        prepare(original, args.folder)
+        anonymous = verify(args.folder, original)
+    else:
+        from .assessment import verified_packet
+
+        anonymous, _ = verified_packet(args.folder)
     if args.sheet:
         print(
             json.dumps(
@@ -375,9 +379,9 @@ def main():
         print(
             json.dumps(
                 {
-                    "attempts": len(rows),
-                    "visible": sum(bool(r["report"]) for r in rows.values()),
-                    "passages": sum(len(r["support"]) for r in rows.values()),
+                    "attempts": len(anonymous),
+                    "visible": sum(bool(r["report"]) for r in anonymous.values()),
+                    "passages": sum(len(r["support"]) for r in anonymous.values()),
                     "human_grades": 0,
                 }
             )
