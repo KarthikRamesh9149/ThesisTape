@@ -863,6 +863,7 @@ def find_primary(initial, candidates, question, cutoff, *, chars=3600):
                     )
                 )
                 or " quarterly outlook " in p.locator
+                or " segment table " in p.locator
                 or (
                     " attributed rationale " in p.locator
                     and issuer_events.DEAL.search(question)

@@ -71,6 +71,23 @@ def measured(p, metric, measure):
     )
 
 
+def deal_background(question, passage):
+    """Filter snippets about homonymous places and objects in a corporate deal search."""
+    if passage.kind != "wikimedia_revision" or not re.search(
+        r"\b(?:acquisition|merger|buyout|takeover|transaction|acquiring)\b",
+        question,
+        re.IGNORECASE,
+    ):
+        return True
+    return bool(
+        re.search(
+            r"\b(?:merg\w+|acquir\w+|acquisition|buyout|takeover|shareholders?|stockholders?|antitrust|regulat\w+|corporat\w+|subsidiar\w+|investors?|brand[s]?|revenue[s]?|profit[s]?|valuation|securities|billion|company|companies|shares|FTC|CMA)\b",
+            passage.text,
+            re.IGNORECASE,
+        )
+    )
+
+
 def comparisons(question, evidence, candidates, cutoff):
     """Bring back a small number of dated comparator rows lost to general ranking."""
     specs = [
@@ -162,6 +179,30 @@ def comparisons(question, evidence, candidates, cutoff):
     return added
 
 
+def timing_gap(question, evidence):
+    """A target closing date is not a schedule for obtaining approvals."""
+    if not (
+        re.search(
+            r"\b(?:acquisition|merger|purchase|takeover|buyout)\b",
+            question,
+            re.IGNORECASE,
+        )
+        and re.search(
+            r"\b(?:clos\w+|complet\w+|timing|delays?)\b", question, re.IGNORECASE
+        )
+    ):
+        return False
+    return not any(
+        p.kind != "wikimedia_revision"
+        and re.search(
+            r"\b(?:vote|hearing|trial|waiting period|statutory period|regulatory (?:deadline|review)|review period|shareholder meeting)\b.{0,105}\b(?:\d{1,3} (?:business |calendar )?(?:days?|weeks?|months?)|[A-Z][a-z]+ \d{1,2},? 20\d\d)\b",
+            p.text,
+            re.IGNORECASE,
+        )
+        for p in evidence.values()
+    )
+
+
 def decide(question, needs, evidence, cutoff, extra):
     """This route sees only dated information. Neither outcomes nor grading keys enter."""
     clean = {
@@ -184,6 +225,8 @@ def decide(question, needs, evidence, cutoff, extra):
     contrary = [k for k, p in direct.items() if CONTRAST.search(p.text)]
     asks = bool(FORECAST.search(question))
     missing = []
+    if timing_gap(question, clean):
+        missing.append("approval timing")
     # A growth comparison requires an observed baseline. Annual guidance
     # and several copies of a single quarterly release are insufficient.
     basis = re.search(
@@ -252,4 +295,5 @@ def decide(question, needs, evidence, cutoff, extra):
 
 GUIDE = """Before choosing the direction compare two concrete paths on the same basis. Start with the last relevant level or rate, its comparison period and a plausible persistence case. State which dated fact shifts the odds and which opposing signal matters most. Give greater weight to direct, timely evidence about the requested metric than to general commentary or repeated coverage of the same fact.
 Distinguish demand, orders, conversion to revenue, and profitability. After a sharp move, check whether a low or high base changes the hurdle. Distinguish temporary deferrals from cancellations. A persistent constraint alone cannot prove deceleration. Seek a change relative to the comparison period and test management's claims against the contrary evidence. For a closing forecast compare time to clear the slowest hurdle with time remaining.
+For a change in growth, test two hurdles. What movement is needed to beat the comparator and why would the next data differ from the current period? A strong current level alone says little about further acceleration. For operating leverage separate volume, realised price and fixed cost absorption. Assess guidance for the exact period before using a run rate. For a policy decision weigh changes since the last vote.
 Give a preferred direction by the specified horizon when defensible, explain the uncertainty and name a leading indicator that would reverse it before the outcome. Do not use the target itself as its own predictor. If evidence cannot rank the alternatives, give a decision under a stated assumption and identify the missing discriminator. Never invent odds, numbers or dates."""

@@ -33,7 +33,7 @@ from . import (
 from . import calculations as arithmetic_tools
 from .dependencies import read_filing
 from .evidence import clean, day, digest, find_primary, open_pages, select
-from .model_meter import stage_model
+from .model_meter import ASTRA_63, stage_model
 from .prompt_packet import pack_prompt
 from .table_claims import CURRENCY, NUMBER_CELL, SCALE
 
@@ -713,11 +713,56 @@ def label_bare_calculations(text, calculations):
     return core.MARK.sub(label, text)
 
 
+_LEADER = re.compile(r"(?:\. ){5,}\.")
+
+
+def printed_leader(ref, passages):
+    """Recover the actual length of a PDF dot leader before normal citation checks.
+
+    Only the typesetting between a named row and its numeric series may vary.
+    The original model response is retained. The reviewer sees the exact source.
+    """
+    page = passages.get(ref.passage, {})
+    if page.get("kind") != "publisher_pdf" or not re.fullmatch(
+        r"p\. \d+", page.get("locator", "")
+    ):
+        return ref
+    quote = clean(ref.quote)
+    source = clean(page["text"])
+    parts = _LEADER.split(quote)
+    if len(parts) != 2 or quote in source:
+        return ref
+    label, series = parts
+    if (
+        not re.search(r"[a-zA-Z]{4}", label)
+        or len(label) < 8
+        or not re.fullmatch(r"(?: \(?[$+−-]?\d[\d,]*(?:\.\d+)?%?\)?){2,24}", series)
+    ):
+        return ref
+    matches = [
+        m
+        for m in _LEADER.finditer(source)
+        if source[: m.start()].endswith(label)
+        and (m.start() == len(label) or source[m.start() - len(label) - 1].isspace())
+        and source[m.end() :].startswith(series)
+        and not re.match(r"[\d.,%)]", source[m.end() + len(series) :])
+    ]
+    if len(matches) != 1:
+        return ref
+    exact = label + matches[0][0] + series
+    if len(exact) > 240 or exact not in source:
+        return ref
+    return core.Ref(passage=ref.passage, quote=exact)
+
+
 def compile_claim(claim, task, passages, calculations):
     if len(claim.text) >= 780 and not re.search(r"""[.!?][\s)"'’”]*$""", claim.text):
         raise ValueError(
             "The answer ends unfinished at the text limit. Split into short complete sentences, each with local evidence."
         )
+    refs = [printed_leader(ref, passages) for ref in claim.citations]
+    if refs != claim.citations:
+        claim = claim.model_copy(update={"citations": refs})
     paragraph = core.Paragraph(
         section="Answer", text=claim.text, citations=claim.citations
     )
@@ -900,6 +945,36 @@ def compile_claim(claim, task, passages, calculations):
             occurrences = list(
                 amount_units(literal, witnesses[ident], clean(passages[ident]["text"]))
             )
+            if passages[ident].get(
+                "kind"
+            ) == "sec_current_report" and " segment table " in passages[ident].get(
+                "locator", ""
+            ):
+                # Only a printed currency cell may inherit the local amount scale.
+                # Keep percentage and per-share exceptions away from monetary units.
+                headers = []
+                scale = re.match(
+                    r"^\((?:dollars )?in (thousands|millions|billions)(?:, except [^()]{1,60})?\)",
+                    source_text,
+                    re.IGNORECASE,
+                )
+                if (
+                    scale
+                    and any(scale[0] in q for q in witnesses[ident])
+                    and any(
+                        "$" in surrounding and not surrounding & {"pp", "bp", "percent"}
+                        for _, surrounding in occurrences
+                    )
+                ):
+                    headers = [unit_names(scale[1])]
+                if not any(
+                    fits_units(claimed, units, surrounding, headers)
+                    for units, surrounding in occurrences
+                ):
+                    raise ValueError(
+                        "Quote the local segment table scale and its monetary row. Keep rates separate."
+                    )
+                continue
             if not any(
                 fits_units(claimed, units, surrounding, headers)
                 for units, surrounding in occurrences
@@ -1428,6 +1503,22 @@ def decode(output, schema, payload):
     return obj
 
 
+def require_all_verdicts(message, needs):
+    """Bound the review to the actual answer and outlook items in this packet."""
+    expected = [*needs, *FIELDS]
+    schema = message["text"]["format"]["schema"]
+    checks = schema["properties"]["checks"]
+    if len(expected) > checks["maxItems"] or len(expected) != len(set(expected)):
+        raise ModelContractError("Unrepresentable review obligation set")
+    checks["minItems"] = checks["maxItems"] = len(expected)
+    schema["$defs"]["Verdict"]["properties"]["item"]["enum"] = expected
+    message["instructions"] += (
+        " Check each of these items exactly once, even when a different item fails first. Mark absent items missing. Required order is "
+        + ", ".join(expected)
+        + "."
+    )
+
+
 def request(
     stage,
     model,
@@ -1441,6 +1532,8 @@ def request(
     effort="low",
 ):
     def dispatch(name, message):
+        if schema is Review and model == ASTRA_63:
+            require_all_verdicts(message, payload["needs"])
         kwargs = {} if protect is None else {"keep_usd": protect}
         return ask(name, pack_prompt(message), limit, **kwargs)
 
@@ -1593,6 +1686,7 @@ Use an issuer or regulator with a period and a document name when available. Sea
 could disconfirm a premise. Never put a value, target, calendar event or outcome recalled from memory
 into an obligation or query. Request the reported rates as well as their interpretation for comparisons.
 Keep distinct periods, metric definitions and parties. Use one need per decision, avoiding near duplicates.
+For company results include the issuer's formal name in titles and its segment table or earnings release in filing_terms. For economic policy obtain both the latest data release and the decision or minutes that establish the current stance. For deals cover the target's position, financial terms and each step still required before closing. Use these as research leads within existing needs.
 Do not ask the analyst to verify the entire premise before reasoning."""
 )
 
@@ -1764,6 +1858,9 @@ def research(task, discover, ask, *, arm="team", allow_repair=True, capture_draf
         rows = list(discover(jobs, cutoff))
         eligible = [p for p in rows if research_policy.admissible(p, cutoff)]
         if adaptive:
+            eligible = [
+                p for p in eligible if forecast_budget.deal_background(task.question, p)
+            ]
             source_log.append(
                 {
                     "queries": [j.query for j in jobs],
@@ -1849,6 +1946,13 @@ def research(task, discover, ask, *, arm="team", allow_repair=True, capture_draf
         ):
             evidence[f"P{len(evidence) + 1}"] = passage
     initial_packet = dict(evidence)
+    if adaptive and forecast_budget.timing_gap(task.question, evidence):
+        base["timing_check"] = (
+            "Seek the actual proxy meeting date, regulator timetable, court scheduling order, contractual extension terms or comparable dated process. "
+            "For a challenged deal look for an injunction or hearing date. For an unchallenged deal test how filings, the vote and review could overlap. "
+            "Compare the limiting step with the time available. A closing target alone does not establish the length of regulatory review. "
+            "Separate the dated timetable, the assumed path and the event that would push the decision outside that window."
+        )
     initial = request(
         "research.evidence",
         research_model,
@@ -2029,12 +2133,24 @@ mechanisms as evidence. Use separate short markers per figure and per unit, neve
     if adaptive:
         if routing["forecast_triggers"]:
             writing += " " + forecast_budget.GUIDE
+        if any(
+            "CPI-trim" in p.text and "year-over-year % change" in p.text
+            for p in evidence.values()
+        ):
+            writing += (
+                " For a core inflation table, quote the whole six-month header and each relevant row. "
+                "Use the last two months of one release in chronological order. For example, write "
+                "'Year-over-year from [earlier month] to [later month], CPI-trim from [earlier marker]% to [later marker]%.' "
+                "Use the actual month names, replace brackets with the source markers and leave percent signs outside. "
+                "Do not infer a revision by comparing different periods."
+            )
         if forecasting.earnings_sign_issue(task.question, ""):
             writing += (
                 " The question asks whether earnings cross zero. Explicitly lean toward a loss or a profit if defensible and state the dated basis and the assumption that could reverse that lean."
                 " Compare a period-matched starting profit with any charges on the same accounting basis. A drag alone cannot establish a loss. If genuinely unresolved, identify both bounds and the missing evidence."
             )
         writing += """ Use short, complete claims. Stop well before the character limit and split independent facts into separate claims.
+Use the space saved by short citations for omitted comparisons. When available include the current measure, a like-for-like prior observation, underlying drivers with scale and what the strongest opposing evidence changes. Check the relevant business line against the group, and name the adverse exposure even if the headline improved. Read the period row and scale of a segment table before using it. Do not silently borrow the group's units. When reporting a deal distinguish signing, closing, payment and integration. For macro questions connect the measured change to the policy stance and transmission lag.
 For a question about the credibility of guidance, state the target and progress on the same basis, the implied remaining pace and the constraint on achieving it. If the evidence supports a lean, specify whether hitting or missing is more likely. 'Plausible' does not rank the alternatives. Label any assumption, and identify exactly what remains unobservable if ranking would require guessing. For a position change, distinguish shares sold from the remaining stake.
 When a measure has a stock and a flow, give both levels from the same release. For recurring revenue give the ending base, the additions and separate guidance periods. For regional results establish the group baseline too.
 Give the highest-impact answer first. Cover every named channel and the interaction
@@ -2422,7 +2538,7 @@ headings. Mark each figure separately, including digits in a product name."""
                 "dependent_outlook_if_changed": sorted(linked),
             },
             RepairDraft,
-            3000,
+            4096 if adaptive and len(set(failures) | linked) >= 4 else 3000,
             ask,
             protect=forecast_budget.review_reserve(evidence) if adaptive else None,
         )

@@ -180,7 +180,10 @@ def original_context(session, primary, parent):
 def allowances(original, item_count, finding_count, *, arm="team"):
     # A new writer only emits edited items. Reserve a complete review using measured
     # prior review volume, room for the correction and the additional finding witnesses.
-    writer = min(2600, 600 + 500 * item_count)
+    if arm == "adaptive":
+        writer = min(4096, 1000 + 650 * item_count)
+    else:
+        writer = min(2600, 600 + 500 * item_count)
     reviewer = min(
         3000,
         max(
@@ -189,6 +192,11 @@ def allowances(original, item_count, finding_count, *, arm="team"):
         ),
     )
     anticipated_input = original["last_review_input_tokens"] + writer + 512
+    if arm == "adaptive":
+        # A prior answer-only review underestimates the five outlook checks.
+        reviewer = max(
+            reviewer, min(4096, 1450 + 150 * item_count + 100 * finding_count)
+        )
     protected = reservation_cost(
         min(anticipated_input, 272000), reviewer, stage_model("review.recheck", arm)
     )
@@ -349,6 +357,8 @@ def _run(job, ask):
         data = w.typed_prompt(stage_model(stage, arm), instructions, payload, schema)
         if schema is RecoveryReview:
             constrain_review(data, needs, findings)
+            if arm == "adaptive":
+                w.require_all_verdicts(data, needs)
         return w.pack_prompt(data)
 
     targets = {k for finding in findings.values() for k in finding["owners"]}

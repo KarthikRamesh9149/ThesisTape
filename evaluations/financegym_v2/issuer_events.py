@@ -78,6 +78,18 @@ def credit_results(question):
     )
 
 
+def operating_results(question):
+    """An earnings description can name a segment result without the word earnings."""
+    return bool(
+        re.search(r"\b(?:Q[1-4]|quarter(?:ly)?|results)\b", question, re.IGNORECASE)
+        and re.search(
+            r"\b(?:results|loss(?:es)?|EBIT(?:DA)?|profits?|revenue[s]?|sales|margins?|bookings|cash flows?|deliveries|unit costs?)\b",
+            question,
+            re.IGNORECASE,
+        )
+    )
+
+
 LIQUIDITY = re.compile(
     r"\b(?:liquidity|cash burn|operating cash|cash (?:needs?|use|runway|flow)|debt service|"
     r"operating needs?|cash (?:outflows?|consumption)|equity (?:offering|issuance)|financing needs?)\b",
@@ -98,6 +110,7 @@ def analyst_fundamentals(question):
 def relevant(question):
     return bool(
         EARNINGS.search(question)
+        or operating_results(question)
         or credit_results(question)
         or analyst_fundamentals(question)
         or LIQUIDITY.search(question)
@@ -143,6 +156,7 @@ def _eligible(rec, cik, cutoff, question):
         items = {field.strip() for field in row[-1].split(",")}
         earnings = "2.02" in items and (
             EARNINGS.search(question)
+            or operating_results(question)
             or credit_results(question)
             or NII.search(question)
             or PAYOUT.search(question)
@@ -163,13 +177,24 @@ def _eligible(rec, cik, cutoff, question):
 def _rank(rows, question):
     unique = {row[1]: row for row in reversed(rows)}
     ranked = sorted(unique.values(), key=lambda r: (r[3], r[4], r[1]), reverse=True)
-    return ranked[: 3 if DEAL.search(question) else 1]
+    if not DEAL.search(question):
+        return ranked[:1]
+    # Recent procedural notices often bury the definitive agreement. Keep
+    # the latest one within the same bounded set and preserve recency order.
+    picked = ranked[:3]
+    agreement = next(
+        (row for row in ranked if "1.01" in {s.strip() for s in row[-1].split(",")}),
+        None,
+    )
+    if agreement and agreement not in picked:
+        picked[-1] = agreement
+    return picked
 
 
 def _dated_rows(raw, cik, cutoff, question, http, status):
     """An active filer can fill the entire recent index after the research date."""
     rows = recent(raw, cik, cutoff, question)
-    start = day(cutoff) - timedelta(days=105)
+    start = day(cutoff) - timedelta(days=550 if DEAL.search(question) else 105)
     prefix = f"CIK{int(cik):010d}"
     candidates = set()
     for entry in json.loads(raw)["filings"].get("files", []):
@@ -187,7 +212,14 @@ def _dated_rows(raw, cik, cutoff, question, http, status):
             continue
     seen = set()
     for end, name in sorted(candidates, reverse=True):
-        if len(rows) == (3 if DEAL.search(question) else 1) and rows[-1][3] > end:
+        if (
+            len(rows) == (3 if DEAL.search(question) else 1)
+            and rows[-1][3] > end
+            and (
+                not DEAL.search(question)
+                or any("1.01" in r[-1].split(",") for r in rows)
+            )
+        ):
             break
         if name in seen:
             continue
@@ -860,7 +892,156 @@ def additional_context(prose, question):
             yield s, "credit performance"
 
 
-def excerpts(raw, parent, row, cutoff, name, question, *, version=12):
+BUSINESS_ROW = re.compile(
+    r"\b(?:revenues?|sales|units?|traffic|ticket|bookings|EBIT(?:DA)?|operating (?:expenses?|income|profit|loss)|growth|margins?|deliveries|net credit losses|interest income|orders|transactions?)\b",
+    re.IGNORECASE,
+)
+PERIOD_ROW = re.compile(r"\b(?:20\d\d|Q[1-4]['’]\d{2})\b")
+
+
+def segment_sections(body, question):
+    """Retain printed row and column headings for large comparative tables.
+
+    Keep rows intact. Do not carry a segment label into the next block or
+    copy a monetary scale from an earlier table. No values are inferred.
+    """
+    parsed = Contents(body)
+    query = tokens(question)
+    symbols = set(re.findall(r"\b[A-Z]{2,10}\b", question)) - {
+        "USD",
+        "FY",
+        "EPS",
+        "EBIT",
+        "EBITDA",
+        "GAAP",
+    }
+    for label in re.findall(r"\b[A-Z][A-Za-z]*(?: [A-Z][A-Za-z]*){1,4}", question):
+        words = label.split()
+        for i, word in enumerate(words[:-1]):
+            if word in symbols:
+                symbols.add(word + "".join(w[0] for w in words[i + 1 :]))
+
+    def named(line):
+        # Include a row for an exact business name or an acronym, never a
+        # partial name such as the shared "Division" in two regional names.
+        entity = re.sub(r"(?i) (?:division|business|segment)$", "", line.rstrip(":"))
+        if re.fullmatch(
+            r"(?i)(?:net sales|operating income|total|results of operations|revenue|sales|expenses|costs and expenses|gross profit|gross margin)",
+            entity,
+        ):
+            return False
+        return entity in symbols or (
+            len(entity) > 2
+            and bool(
+                re.search(rf"(?<!\w){re.escape(entity)}(?!\w)", question, re.IGNORECASE)
+            )
+        )
+
+    choices = {}
+    for context, raw_rows in zip(parsed.contexts, parsed.tables, strict=True):
+        rows = [clean(r.replace("\u200b", " ")) for r in raw_rows if r.strip()]
+        if (
+            len(rows) < 5
+            or len(rows) > 180
+            or not PERIOD_ROW.search(" ".join(rows[:4]))
+        ):
+            continue
+        # Keep the actual local unit label only when it ends the table caption.
+        scale = re.search(
+            r"\((?:dollars )?in (?:thousands|millions|billions)(?:, except [^()]{1,60})?\)(?: \(unaudited\))?:?$",
+            context,
+            re.IGNORECASE,
+        )
+        units = [scale[0]] if scale else []
+        header = next(
+            (i + 1 for i, r in enumerate(rows[:4]) if PERIOD_ROW.search(r)), None
+        )
+        if not header or sum(map(len, rows[:header])) > 380:
+            continue
+        head = rows[:header]
+        rest = rows[header:]
+        if (
+            len(set(head)) != len(head)
+            or sum(PERIOD_ROW.search(r) is not None for r in rest) > 3
+        ):
+            continue
+
+        def offer(content, rank, prefix=(*units, *head)):
+            text = " | ".join([*prefix, *content])
+            if 70 <= len(text) <= 1500:
+                choices[text] = max(choices.get(text, 0), rank)
+
+        # Explicit segment header followed by rows of values on the same basis.
+        for i, row in enumerate(rest):
+            if not (2 <= len(row) <= 85 and named(row)) or re.search(r"[$%()\d]", row):
+                continue
+            block = []
+            for item in rest[i + 1 : i + 13]:
+                if not re.search(r"\d", item) or PERIOD_ROW.search(item):
+                    break
+                if BUSINESS_ROW.search(item):
+                    block.append(item)
+            if len(block) >= 2:
+                offer(
+                    [row, *block[:5]],
+                    12
+                    + len(query & tokens(" ".join(block)))
+                    + 2 * int(len(block) <= 4),
+                )
+        # Named rows in comparative results summaries, including profit bridges.
+        for row in rest:
+            if (
+                re.search(r"\d", row)
+                and BUSINESS_ROW.search(row)
+                and not PERIOD_ROW.search(row)
+            ):
+                metric = row.split("$")[0].split(" %")[0]
+                if not re.search(
+                    r"\b(?:EBIT(?:DA)?|margin|segment|comparable|transaction|organic|operating (?:profit|income)|net credit loss\w*)\b",
+                    metric,
+                    re.IGNORECASE,
+                ):
+                    continue
+                # Exclude unlabeled rows belonging to one of several vertical groups.
+                if row.split()[0] not in symbols or not query & tokens(metric):
+                    continue
+                group = [
+                    other
+                    for other in rest
+                    if other.split()[:1] == row.split()[:1]
+                    and BUSINESS_ROW.search(other)
+                    and re.search(r"\d", other)
+                    and not PERIOD_ROW.search(other)
+                ]
+                if row not in group[:4]:
+                    continue
+                offer(
+                    group[:4],
+                    5 + len(query & tokens(metric)) + int("margin" in metric.lower()),
+                )
+        # Repeated column labels delineate comparative blocks. Quote both period
+        # rows alongside the corresponding sales lines, never a synthetic delta.
+        if (
+            len(head) == 2
+            and head[0] in rest
+            and symbols & set(head[0].split())
+            and re.search(r"\b(?:total|consolidated)\b", head[0], re.IGNORECASE)
+        ):
+            starts = [i for i, r in enumerate(rows) if r == head[0]]
+            if len(starts) == 2 and all(
+                i + 2 < len(rows)
+                and PERIOD_ROW.search(rows[i + 1])
+                and re.match(
+                    r"(?:Net )?(?:sales|revenues?)\b", rows[i + 2], re.IGNORECASE
+                )
+                for i in starts
+            ):
+                j = starts[1]
+                offer([rows[2], *rows[j : j + 3]], 10)
+    return sorted(choices, key=lambda s: (-choices[s], len(s), s))[:3]
+
+
+def excerpts(raw, parent, row, cutoff, name, question, *, version=13):
     base, available = identity(row, cutoff)
     if name not in announcements(parent, row, question, version=version):
         raise ValueError("Unlinked release")
@@ -1003,6 +1184,10 @@ def excerpts(raw, parent, row, cutoff, name, question, *, version=12):
         for item, label in additional_context(prose, question):
             if (item, "release") not in material:
                 material.append((item, label))
+    if version >= 13 and operating_results(question):
+        material.extend(
+            (text, "segment table") for text in segment_sections(body, question)
+        )
     if (
         version >= 3
         and not deal
@@ -1164,7 +1349,7 @@ def search(cik, question, cutoff, http, html, directory):
     raw = http(ownership.SUBMISSIONS + f"CIK{int(cik):010d}.json", max_bytes=12_000_000)
     status = {
         "source": SOURCE,
-        "statement_version": 12,
+        "statement_version": 13,
         "index_sha256": digest(raw),
         "originals": [],
         "failures": {},
@@ -1221,6 +1406,7 @@ def verify(items, health, cutoff, directory, question):
             10,
             11,
             12,
+            13,
         ):
             raise CaseError("Unrecognised announcement statement version")
         for row, sha, name, child_sha in entry["originals"]:
