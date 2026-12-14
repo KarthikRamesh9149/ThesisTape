@@ -6,7 +6,23 @@ from .research_policy import PRIMARY, admissible
 
 # Match the requested decision before highlighting a candidate passage. The labels
 # are questions to check against the full excerpt, not generated assertions.
+TRADE_BALANCE = r"(?:merchandise|goods|services|external)?\s*trade (?:balance|deficit|surplus)|balance of trade"
+TRADE_CHECKS = (
+    (
+        "What changed in volumes and prices?",
+        r"(?:imports?|exports?|shipments?).{0,120}(?:in volume|real terms|prices?)|(?:in volume terms|real import|real export)",
+    ),
+    (
+        "Which movements might be temporary?",
+        r"(?:one[- ]time|transfers? of|transfersof|timing of|unusual|temporary|reversal|volatile|after (?:decreasing|increasing|rising|falling))",
+    ),
+    (
+        "Did both sides of the balance move?",
+        r"(?:exports?.{0,135}imports?|imports?.{0,135}exports?|balances? goods)",
+    ),
+)
 PAIRS = (
+    (TRADE_BALANCE, TRADE_CHECKS),
     (
         r"payrolls?|unemployment|jobs? report|labou?r market",
         (
@@ -177,6 +193,16 @@ def forecast_focus(question):
             "Seek a dated timetable for the slowest unresolved step. Compare the time it could take with the "
             "window left for closing. Identify one signal of delay. A planning buffer alone cannot rank the two paths. "
             "Do not infer a deadline from the cutoff."
+        )
+    if re.search(rf"\b(?:{TRADE_BALANCE})\b", question, re.IGNORECASE) and re.search(
+        r"\b(?:will|likely|next|expect\w*|forecast\w*)\b", question, re.IGNORECASE
+    ):
+        return (
+            "Compare persistence and reversal with the last observed trade balance. Treat the amount needed to flip its sign "
+            "as a threshold, not evidence of probability. Seek a prior reversal, repeated ordering, timing of exceptional shipments, "
+            "price movements or import momentum. Explain which of these dated signals makes a move beyond that threshold "
+            "more or less plausible. Do not assume every other flow is fixed without saying why. Distinguish a conditional "
+            "calculation from the preferred outcome. If neither path has support, name the missing observation."
         )
     if re.search(r"\bmargins?\b", question, re.IGNORECASE) and re.search(
         r"\b(?:next|outlook|will|expect\w*|likely)\b", question, re.IGNORECASE

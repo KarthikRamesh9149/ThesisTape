@@ -344,6 +344,41 @@ class EvidenceChecks(TestCase):
             )
         )
 
+    def test_trade_balance_uses_real_signals_not_only_an_arithmetic_threshold(self):
+        q = "Will the next release show a merchandise trade surplus?"
+        focus = decision_leads.forecast_focus(q)
+        self.assertIn("threshold", focus)
+        self.assertIn("more or less plausible", focus)
+        self.assertFalse(decision_leads.forecast_focus("What is the trade balance?"))
+        self.assertFalse(
+            decision_leads.forecast_focus("Will a trader close the balance?")
+        )
+        rows = {
+            f"P{i}": {
+                "text": "Exports forecast in the trade release.",
+                "edition": "a",
+                "kind": "publisher_pdf",
+            }
+            for i in range(1, 19)
+        }
+        rows["P18"]["text"] = "A temporary interruption affected shipments."
+        ctx = {
+            "question": q,
+            "cutoff": "2023-11-02",
+            "needs": {},
+            "passages": rows,
+            "decision_to_assess": focus,
+            "paired_readings_to_check_if_material": {
+                "Reversal risk": ["P18"],
+                "Unknown": ["P22"],
+            },
+        }
+        packed = forecast_budget.specialist_packet(ctx)
+        self.assertEqual(packed["passages"]["P18"], rows["P18"])
+        self.assertNotIn("P22", packed["passages"])
+        self.assertEqual(packed["decision_to_assess"], focus)
+        self.assertLess(len(packed["passages"]), len(rows))
+
     def test_specialist_keeps_counters_and_dependencies_without_changing_writer_input(
         self,
     ):

@@ -596,6 +596,11 @@ def specialist_packet(context):
         preferred.update(value["evidence_ids"])
     for name in ("annual_price_comparison", "projection_columns", "policy_comparator"):
         preferred.update(re.findall(r"\bP[1-9]\d*\b", str(context.get(name, {}))))
+    # Bring the strongest dated passage for each side of a decision into
+    # the specialist's packet. These are leads from the existing evidence.
+    paired = context.get("paired_readings_to_check_if_material", {})
+    for ids in paired.values():
+        preferred.update(ids[:1])
     leads = context.get("evidence_leads_to_verify", {})
     for key in forward:
         preferred.update(leads.get(key, [])[:2])
@@ -648,6 +653,9 @@ are separate forecast targets. In the first sentence of call say which path you
 would favour at the cutoff, then why it is more likely on balance. In countercase
 explain the strongest opposing fact and what observable signal would change the
 ordering. Use at most 45 words per side. Use a short exact quote for each signal.
+Keep the direction separate from its release date and arithmetic. Prefer concise
+qualitative comparisons when a number would need several extra citations. Copy
+one contiguous phrase from each side, including the complete relevant figure.
 Each side must be conditional. Classify both signals and the main uncertainty.
 A shared edition counts once. If no path has an evidential edge, identify the
 missing discriminator and the assumption under which a direction holds. No invented odds.
