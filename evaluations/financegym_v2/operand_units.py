@@ -7,7 +7,7 @@ from scripts import verified_arithmetic as arithmetic
 from scripts.paired_tools import NUMBER, numeric_text
 
 SCALE = r"(?:trillions?|billions?|millions?|thousands?|tn|bn|mn)"
-MONEY = r"(?:US\$|C\$|A\$|[€£¥$]|USD|CAD|AUD|EUR|GBP|JPY|CNY|euros?|yen|dollars?|yuan|pounds?)"
+MONEY = r"(?:US\$|CA\$|AU\$|C\$|A\$|[€£¥$]|USD|CAD|AUD|EUR|GBP|JPY|CNY|euros?|yen|dollars?|yuan|pounds?)"
 COUNT = r"(?:shares?|units?|vehicles?|(?:(?:EV|vehicle) )?deliver(?:y|ies))"
 RATE = r"(?:percentage points?|percent(?:age)?|%|basis points?|bps?)"
 TOKEN = re.compile(
@@ -36,8 +36,8 @@ CURRENCIES = {
     k: iso
     for iso, words in {
         "USD": ("usd", "us$"),
-        "CAD": ("cad", "c$"),
-        "AUD": ("aud", "a$"),
+        "CAD": ("cad", "ca$", "c$"),
+        "AUD": ("aud", "au$", "a$"),
         "EUR": ("€", "eur", "euro"),
         "GBP": ("£", "gbp", "pound"),
         "JPY": ("yen", "jpy"),
@@ -441,7 +441,27 @@ def input_unit(spec, passages, computed):
         if not per_share and prefix and u.kind in CURRENCIES.values():
             if prefix.start() and left[prefix.start() - 1].isalpha():
                 raise ValueError("Unsupported currency on a per-share amount")
-            per_share = re.match(
+            # Preserve the local cash leg of a cash-and-stock exchange.
+            # Never use a block value, a choice of terms, or the buyer's
+            # stock price as the money delivered for each target share.
+            per_share = re.search(
+                r"\bper[ -]share (?:offer |equity )?(?:value|price|consideration) (?:of |was |is )?(?:[A-Z]{0,3}\$|[€£])$",
+                row_prefix,
+                re.IGNORECASE,
+            ) or (
+                re.search(
+                    r"\b(?:receive|paid|get) (?:[A-Z]{0,3}\$|[€£])$",
+                    row_prefix,
+                    re.IGNORECASE,
+                )
+                and re.match(
+                    r" in cash (?:and|plus) \d+(?:\.\d+)? (?:(?:common|ordinary) )?shares?"
+                    r"(?: of [\w &’'()-]{1,110}?)? for each (?:ordinary |common )?share (?:of |held\b|owned\b)",
+                    right,
+                    re.IGNORECASE,
+                )
+            )
+            per_share = per_share or re.match(
                 r"\s+for each (?:of (?:the |its )?(?:remaining |outstanding )?(?:(?:common|ordinary) )?shares"
                 r"|(?:outstanding )?(?:(?:common|ordinary) )?share)\b(?=$|[,.—;:]| (?:in|of|that|which|held|they|to|for|was|is|outstanding)\b)",
                 right,

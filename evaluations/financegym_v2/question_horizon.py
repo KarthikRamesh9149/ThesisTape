@@ -802,3 +802,35 @@ def month_of_decision(text, mode, question, cutoff, witnesses, passages):
     ):
         return text
     return ("In " if m[1] == "On " else m[1]) + "{{Q|" + m[3] + "}}" + tail
+
+
+def printed_day(text, witnesses, passages, cutoff, units):
+    """Recover an exact parenthesised date alongside a stated day of the week.
+
+    The ordinary number parser rejects a parenthesised loss. Copy the full
+    printed calendar phrase in a date context without changing that rule.
+    """
+    if not text.startswith("On {{P"):
+        return text
+    match = re.match(
+        r"On \{\{(P[1-9]\d*)\|([1-9]|[12]\d|3[01]) ("
+        + "|".join(MONTH_NAMES)
+        + r")\}\}, ",
+        text,
+    )
+    if not match or match[1] not in witnesses or units("", "", text[match.end() :]):
+        return text
+    available = passages[match[1]].get("available")
+    if not available or available > cutoff:
+        return text
+    try:
+        pub = date.fromisoformat(available)
+        day = date(pub.year, MONTH_NAMES.index(match[3]) + 1, int(match[2]))
+    except ValueError:
+        return text
+    if not 0 <= (pub - day).days <= 14:
+        return text
+    literal = f"{day:%A} ({match[2]} {match[3]})"
+    if not any("on " + literal + "," in quote for quote in witnesses[match[1]]):
+        return text
+    return "On {{" + match[1] + "|" + literal + "}}, " + text[match.end() :]

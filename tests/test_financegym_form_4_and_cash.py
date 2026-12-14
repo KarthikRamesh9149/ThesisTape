@@ -154,3 +154,79 @@ class FilingScope(unittest.TestCase):
             ),
         )
         self.assertFalse(ownership.named_trades([joint], QUESTION))
+
+
+class ExplicitTradeTests(unittest.TestCase):
+    def test_dated_sale_and_option_exercise(self):
+        for term in (
+            "5 February 2024 option exercise",
+            "February 5, 2024 stock sale",
+            "5 February 2024 share purchases",
+        ):
+            phrase = f"Does Alex Perez’s {term} affect confidence?"
+            self.assertTrue(ownership.TOPIC.search(phrase))
+            self.assertEqual(ownership.dated_trades(phrase), {"2024-02-05"})
+        self.assertFalse(ownership.dated_trades("31 February 2024 stock sale"))
+        self.assertFalse(
+            ownership.TOPIC.search("Were the 5 February 2024 retail sales weak?")
+        )
+
+    def test_one_named_person_and_one_named_day(self):
+        q = "What did Alex Perez’s 5 February 2024 share sales signal?"
+        row = evidence.Passage(
+            "SEC 4",
+            "https://example.org/1",
+            "https://example.org/1",
+            "SEC",
+            "2024-02-07",
+            ownership.KIND,
+            "Table I",
+            "Reporting owner: Perez Alex (director). 2024-02-05: 100 units of Class A sold.",
+        )
+        later = replace(
+            row, text=row.text.replace("02-05", "02-06"), available="2024-02-08"
+        )
+        someone = replace(row, text=row.text.replace("Alex", "Tony"))
+        self.assertEqual(ownership.named_trades([someone, later, row], q), [row])
+        self.assertEqual(ownership.named_trades([row, later], q), [row])
+        self.assertFalse(ownership.named_trades([someone, later], q))
+        self.assertFalse(ownership.named_trades([someone, row], q.replace("Alex ", "")))
+        self.assertFalse(
+            ownership.named_trades(
+                [row, replace(row, edition="https://example.org/2")], q
+            )
+        )
+        self.assertFalse(
+            ownership.named_trades(
+                [row], q + " Compare with a 6 February 2024 stock sale."
+            )
+        )
+
+    def test_only_eligible_filings_promoted_within_unchanged_cap(self):
+        from datetime import date, timedelta
+        from pathlib import Path
+        from unittest.mock import patch
+
+        q = "What do Jane Ford’s 1 February 2024 share sales mean?"
+        seen = []
+
+        def xml(url, **kwargs):
+            seen.append(url)
+            raise OSError()
+
+        last = date(2024, 2, 20)
+        rows = [
+            ownership.Filing(
+                f"0000001234-24-{i:06d}",
+                "4",
+                str(last),
+                str(last),
+                str(last - timedelta(days=i)),
+                "trade.xml",
+            )
+            for i in range(20)
+        ]
+        with patch.object(ownership, "_ordered_filings", return_value=(rows, 20)):
+            ownership.search("1234", [], q, str(last), None, xml, Path("."))
+        self.assertEqual(len(seen), ownership.MAX_FILINGS)
+        self.assertTrue(seen[0].endswith("000000123424000019/trade.xml"))

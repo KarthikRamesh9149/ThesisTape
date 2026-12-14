@@ -23,14 +23,21 @@ SUBMISSIONS = "https://data.sec.gov/submissions/"
 ARCHIVES = "https://www.sec.gov/Archives/edgar/data/"
 KIND = "sec_ownership"
 READER_VERSION = 2
+MONTHS = "|".join(calendar.month_name[1:])
+# A dated trade need not use the word insider or give the officer's title.
+DATED_TRADE = re.compile(
+    rf"\b(?:(\d{{1,2}}) ({MONTHS})|({MONTHS}) (\d{{1,2}}),?) (20\d{{2}}) "
+    r"(?:(?:share|stock) (?:sales?|purchases?)|(?:stock )?option exercises?)\b",
+    re.IGNORECASE,
+)
 TOPIC = re.compile(
+    DATED_TRADE.pattern + "|"
     r"\binsiders?\b|\bform\s+4(?:/A)?\b|\b10b5[-–]1\b"
     r"|\b(?:trading plan|(?:stock|share) (?:sales?|purchases?) (?:disclosed|reported|filed))\b"
     r"|\b(?:director|founder|executive|CEO|CFO|chair(?:man|woman)?)\b[^?.]{0,75}\b(?:(?:share|stock) (?:sale|purchase)s?|sold|bought)\b",
     re.IGNORECASE,
 )
 PRIMARY = re.compile(r"(?:xslF345X\d{2}/)?([\w-][\w.-]{0,140}\.xml)", re.ASCII)
-MONTHS = "|".join(calendar.month_name[1:])
 CODES = {
     "P": "open-market or private purchase",
     "S": "open-market or private sale",
@@ -641,8 +648,21 @@ def check_actions(text, witnesses, passages, mode):
                 )
 
 
+def dated_trades(question):
+    targets = set()
+    for match in DATED_TRADE.finditer(question):
+        try:
+            stamp = datetime.strptime(
+                f"{match[1] or match[4]} {match[2] or match[3]} {match[5]}", "%d %B %Y"
+            ).date()
+        except ValueError:
+            continue
+        targets.add(stamp.isoformat())
+    return targets
+
+
 def named_trades(rows, question):
-    """Return the most recent filing for a single explicitly matched owner."""
+    """Prefer the requested trade date and match only one named owner."""
     ignore = {
         "chief",
         "executive",
@@ -680,6 +700,31 @@ def named_trades(rows, question):
         )
         if words.intersection(re.findall(r"[a-z-]{4,}", name.lower())):
             owners[name].append(row)
+    if DATED_TRADE.search(question):
+        dates = dated_trades(question)
+        if len(dates) != 1:
+            return []
+        # SEC ownership records usually place the family name first. A shared
+        # surname alone cannot distinguish a director from a named officer.
+        exact = []
+        for name, items in owners.items():
+            parts = re.findall(r"[A-Za-z]+(?:-[A-Za-z]+)*", name)
+            if len(parts) < 2 or min(map(len, parts[:2])) < 2:
+                continue
+            if any(
+                re.search(
+                    r"\b" + re.escape(x + " " + y) + r"\b", question, re.IGNORECASE
+                )
+                for x, y in (parts[:2], parts[:2][::-1])
+            ):
+                exact.append(items)
+        if len(exact) != 1:
+            return []
+        key = next(iter(dates))
+        dated = [p for p in exact[0] if ". " + key + ":" in p.text]
+        if len({p.edition for p in dated}) != 1:
+            return []
+        return dated
     if len(owners) != 1:
         return []
     matches = next(iter(owners.values()))
@@ -749,6 +794,13 @@ def search(cik, hints, question, cutoff, http, xml, directory):
     ordered, dates = (
         _ordered_filings(http, cik, start, end, cutoff) if start <= end else ([], 0)
     )
+    # Give explicitly dated transactions priority within the existing filing
+    # cap. The date is a lookup key only. Every source must still match the
+    # issuer, filing window, publication cutoff and original transaction XML.
+    targets = {k for k in dated_trades(question) if str(start) <= k <= str(end)}
+    if targets:
+        ordered.sort(key=lambda item: item.period not in targets)
+        dates = 0  # The original first-per-date boundary no longer applies.
     director_awards = set()
     count = min(MAX_FILINGS, len(ordered))
     for i in range(count):

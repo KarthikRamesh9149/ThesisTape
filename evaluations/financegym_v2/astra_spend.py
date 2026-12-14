@@ -33,6 +33,7 @@ CLOSED = (
     "dec42defd58de1c7ee7eaa03f03e6e825bbdb5363a8d288cf12bcdab009ce402",
     "4a5807bd76957245c11d9b9dcdd8dd0bb3e934cd2c3437434acb7fef7cbb4064",
     "ed6d5a488f6188664577603bc50c96785cafb603eb28ca5e9c21e66763527f77",
+    "48b39e9f97e2900f53e65ff0dcb39bf16be40baf255a2bdfc2f1bbfdfbd2a5c4",
 )
 OPENING = D("167.5722916")
 LIMIT = D(83)
@@ -210,6 +211,7 @@ DELIVERY_18 = "17584e3af2faa960a1d6bb319f957a0bd0a85e4baf4c4cfdab9f069dfa034cdb"
 DELIVERY_19 = "41927f8f286d3240e97fdcaab9ce9179d122895732e1b507d59751d2a483a57d"
 
 ADAPTIVE_CAPS = {
+    "9175547eb15d62a6cd2f04cae3d2d098410ecaffb67897deada63b055c7df88c": D("0.65"),
     "19ad9da462a9a6793148eaae347e4ab43f25e9ba0d4b30e36215844f0638b6b3": D("0.65"),
     "8197221f39d11e06ef91531da663bbb19195e3cbd169cae15bf36ca769bf6fef": D("0.65"),
     "9a3f5931aac245919dfdb2652c0c3b6b3645e24860221404a212ff2a53758972": D("0.65"),
@@ -229,6 +231,7 @@ CARRY_HELD = D("0.1608275")
 CARRY_LIMIT = D("20.95")
 # Registration -> (panel number, pairs), sealed after provider receipt audit.
 PAIRED = {
+    "9175547eb15d62a6cd2f04cae3d2d098410ecaffb67897deada63b055c7df88c": (23, 8),
     "19ad9da462a9a6793148eaae347e4ab43f25e9ba0d4b30e36215844f0638b6b3": (22, 8),
     "8197221f39d11e06ef91531da663bbb19195e3cbd169cae15bf36ca769bf6fef": (21, 8),
     "9a3f5931aac245919dfdb2652c0c3b6b3645e24860221404a212ff2a53758972": (20, 8),

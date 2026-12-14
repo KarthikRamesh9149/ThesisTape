@@ -144,3 +144,78 @@ class QuestionPeriods(unittest.TestCase):
                 ),
                 "Retail revenue was USD 2024 million.",
             )
+
+
+class DatedEvent(unittest.TestCase):
+    def render(
+        self,
+        label,
+        *,
+        quotation="The board met on Thursday (18 July), with members reassessing forecasts.",
+        date="2024-07-20",
+        prefix="On ",
+        suffix=", the board reassessed forecasts.",
+    ):
+        row = {
+            "text": quotation,
+            "available": date,
+            "url": "https://example.org/decision",
+        }
+        claim = w.Claim(
+            mode="fact",
+            text=prefix + "{{P1|" + label + "}}" + suffix,
+            citations=[w.core.Ref(passage="P1", quote=quotation)],
+        )
+        return w.compile_claim(
+            claim, w.Task("What did the board do?", "2024-08-13"), {"P1": row}, {}
+        )
+
+    def test_date_requires_its_printed_weekday_and_month(self):
+        got = self.render("18 July")
+        self.assertEqual(
+            got["text"], "On Thursday (18 July), the board reassessed forecasts."
+        )
+        self.assertEqual(got["pids"], ["P1"])
+
+    def test_changed_or_unsupported_date_and_amount_fail(self):
+        for changes in (
+            {"label": "19 July"},
+            {"date": "2024-07-17"},
+            {"date": "2024-08-15"},
+            {
+                "quotation": "The board met on Wednesday (18 July), with members reassessing forecasts."
+            },
+            {"quotation": "Bookings fell to (18 July), below expectations."},
+            {"prefix": "USD "},
+            {"suffix": " million."},
+            {"label": "18", "quotation": "The loss was (18)."},
+        ):
+            with self.subTest(case=changes), self.assertRaises((CaseError, ValueError)):
+                self.render(**{"label": "18 July", **changes})
+
+    def test_deadline_requires_exact_preposition_and_year(self):
+        task = w.Task("Will approval arrive before the end of 2024?", "2024-02-23")
+        quote = "The company expects a decision this year."
+
+        def render(value):
+            claim = w.Claim(
+                mode="conditional",
+                text="If management is right, approval could arrive {{Q|"
+                + value
+                + "}}.",
+                citations=[w.core.Ref(passage="P1", quote=quote)],
+            )
+            return w.compile_claim(
+                claim, task, {"P1": {"url": "https://example.org/a", "text": quote}}, {}
+            )
+
+        self.assertIn(
+            "before the end of 2024", render("before the end of 2024")["text"]
+        )
+        for word in (
+            "after the end of 2024",
+            "before the end of 2023",
+            "before the end of 2024 million",
+        ):
+            with self.assertRaises((CaseError, ValueError)):
+                render(word)

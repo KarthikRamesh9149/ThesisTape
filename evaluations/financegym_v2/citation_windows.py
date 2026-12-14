@@ -212,3 +212,112 @@ def calculation_rows(paragraph, passages, calculations, cutoff):
         end = min(len(body), stop + 28)
         refs.append(core.Ref(passage=pid, quote=body[max(0, end - 240) : end]))
     return refs
+
+
+def repeated_money(paragraph, passages, calculations, cutoff):
+    """Keep the author's source and add the exact operand Python used.
+
+    A different page can never substitute for an operand. This only expands
+    the reviewer packet's local citations for an already checked calculation.
+    """
+    from datetime import date
+
+    from scripts import research_desk_agent as core
+
+    markers = list(core.MARK.finditer(paragraph.text))
+    used = [m[3] for m in markers if m[3] in calculations]
+    if len(used) != 1 or len(paragraph.citations) >= 4:
+        return []
+    calc = calculations[used[0]]
+    if calc.get("signed_terms") or calc.get("operator") not in {
+        "subtract",
+        "add",
+        "change_percent",
+        "ratio_percent",
+    }:
+        return []
+    operands = [
+        re.fullmatch(r"(P[1-9]\d*):(\d+(?:\.\d+)?)", str(calc.get(k)))
+        for k in ("left", "right")
+    ]
+    if (
+        not all(operands)
+        or len({m[1] for m in operands}) != 2
+        or {m[1] for m in operands} != set(calc["evidence_ids"])
+    ):
+        return []
+    present = {r.passage for r in paragraph.citations}
+    missing = [v for v in operands if v[1] not in present]
+    if len(missing) != 1:
+        return []
+    pid, num = missing[0].groups()
+    src = passages.get(pid, {})
+    if (
+        src.get("kind") != "wayback"
+        or not src.get("available")
+        or src["available"] > cutoff
+    ):
+        return []
+    # Demand the complete signed monetary phrase with the same printed scale,
+    # and specific common terms that identify the business or measure.
+    money = rf"(?:US\$|C\$|A\$|[$£€]){re.escape(num)} (?:thousand|million|billion)"
+    phrase = re.compile(r"(?<![\w(−+.$-])" + money + r"(?![\w%/)]| per\b)")
+    body = core.clean(src["text"])
+    amounts = list(phrase.finditer(body))
+    if len(amounts) != 1:
+        return []
+    label = amounts[0][0]
+    lines = [s for s in re.split(_SPLIT, body) if label in s]
+    if len(lines) != 1 or len(lines[0]) > 240:
+        return []
+
+    def names(s):
+        return set(re.findall(r"\b[A-Z][A-Za-z]{3,}\b", s)) - {
+            "Announces",
+            "Reports",
+            "Quarter",
+            "First",
+            "Second",
+            "Third",
+            "Fourth",
+            "Fiscal",
+            "Year",
+            "Earnings",
+            "Press",
+            "Release",
+            "Management",
+            "Call",
+            "Transcript",
+            "Results",
+            "Company",
+            "Total",
+            "Revenue",
+            "Income",
+            "Sales",
+        }
+
+    candidates = {m[1] for m in markers if m[1] in present and m[2] == label}
+    for ref in paragraph.citations:
+        other = passages.get(ref.passage, {})
+        if (
+            ref.passage not in candidates
+            or other.get("kind") != "wayback"
+            or not other.get("available")
+            or other["available"] > cutoff
+            or abs(
+                (
+                    date.fromisoformat(src["available"])
+                    - date.fromisoformat(other["available"])
+                ).days
+            )
+            > 3
+            or not any(m[0] == label for m in phrase.finditer(ref.quote))
+        ):
+            continue
+
+        if (
+            len(names(lines[0]) & names(ref.quote)) >= 2
+            and len(names(src.get("title", "")) & names(other.get("title", ""))) >= 2
+        ):
+            return [core.Ref(passage=pid, quote=lines[0])]
+    return []

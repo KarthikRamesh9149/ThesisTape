@@ -668,3 +668,189 @@ class PerShareProposal(TestCase):
                 vals, errors = self.prices(price)
                 self.assertFalse(vals)
                 self.assertEqual(set(errors), {"C1", "C2"})
+
+
+class RepeatedOperandTests(TestCase):
+    def setUp(self):
+        from evaluations.financegym_v2 import workflow as w
+
+        self.task = w.Task("What fraction came from maintenance?", "2024-06-11")
+
+        def row(index, text):
+            return {
+                "title": "Delta Shores earnings results",
+                "kind": "wayback",
+                "available": "2024-06-10",
+                "url": f"https://web.archive.org/web/20240610090909/https://example.org/press/{index}",
+                "text": text,
+            }
+
+        self.p = {
+            "P1": row(1, "Harbor Maintenance added $10 million to the gain."),
+            "P2": row(2, "The total gain was $50 million."),
+            "P3": row(3, "The Harbor Maintenance team contributed $10 million."),
+        }
+        self.claim = w.Claim(
+            text="Harbor Maintenance added {{P3|$10 million}}, or {{C1}}% of the gain.",
+            mode="fact",
+            citations=[
+                w.core.Ref(passage=k, quote=self.p[k]["text"]) for k in ("P3", "P2")
+            ],
+        )
+        self.vals, errors = run(
+            [operation("P1:10", "P2:50", "ratio_percent", "percent")], self.p
+        )
+        self.assertFalse(errors)
+
+    def test_only_original_operand_is_appended_and_rendered(self):
+        from evaluations.financegym_v2 import workflow as w
+
+        result = w.compile_claim(self.claim, self.task, self.p, self.vals)
+        self.assertIn("20%", result["text"])
+        self.assertEqual(result["pids"], ["P3", "P2", "P1"])
+        self.assertEqual(result["citations"][-1]["quote"], self.p["P1"]["text"])
+        self.assertEqual(len(self.claim.citations), 2)
+
+    def test_cannot_add_ambiguous_or_mismatched_evidence(self):
+        from evaluations.financegym_v2 import workflow as w
+
+        for patch in (
+            {"available": "2024-06-12"},
+            {"available": "2024-05-06"},
+            {"title": "Other Holdings quarterly results"},
+            {"text": "Dock Repairs added $10 million to the gain."},
+            {"text": "Harbor Maintenance added $10 billion."},
+            {
+                "text": "Harbor Maintenance added $10 million. Adjustments added $10 million."
+            },
+            {"text": "Harbor Maintenance cut costs by ($10 million)."},
+            {"text": "Harbor Maintenance contributed A$10 million."},
+            {"kind": "publisher_pdf"},
+        ):
+            with (
+                self.subTest(patch=patch),
+                self.assertRaisesRegex(w.core.CaseError, "both original operands"),
+            ):
+                w.compile_claim(
+                    self.claim,
+                    self.task,
+                    {**self.p, "P1": {**self.p["P1"], **patch}},
+                    self.vals,
+                )
+
+
+class ArchivedStatements(TestCase):
+    heading = "Fiscal Quarter Ended June 30, 2024 % of Total Revenues June 30, 2023 % of Total Revenues (In thousands, except share and per share data)"
+    first = "Revenues: Company outlets $ 65,042 $ 64,135"
+    row = "Franchise royalties and fees 12,203 10,875"
+
+    def statement(self):
+        return (
+            "Consolidated Statements of Income (Unaudited) "
+            + self.heading
+            + " "
+            + self.first
+            + " "
+            + self.row
+            + " Total revenues 77,245 100.0 % 75,010 100.0 % Cost of sales: Company outlets 34,100 30,504"
+        )
+
+    def render(self, body, quotes, suffix="thousand dollars", amount="10,875"):
+        from evaluations.financegym_v2 import workflow as w
+
+        task = w.Task("How did royalties change?", "2024-08-01")
+        passage = {
+            "kind": "wayback",
+            "title": "Archived PDF",
+            "text": body,
+            "url": "https://web.archive.org/web/20240722000000/https://example.org/sales.pdf",
+        }
+        claim = w.Claim(
+            mode="fact",
+            text="The earlier figure was {{P1|" + amount + "}} " + suffix + ".",
+            citations=[w.core.Ref(passage="P1", quote=s) for s in quotes],
+        )
+        return w.compile_claim(claim, task, {"P1": passage}, {})
+
+    def test_revenue_and_cost_rows_require_printed_money_witness(self):
+        for label, amount in (
+            (self.row, "10,875"),
+            ("Cost of sales: Company outlets 34,100 30,504", "30,504"),
+        ):
+            got = self.render(self.statement(), [self.heading, label], amount=amount)
+            self.assertIn(amount + " thousand dollars", got["text"])
+            self.assertEqual(got["citations"][-1]["quote"], self.first)
+
+    def test_wrong_scale_unlabeled_money_or_ambiguous_row_fail(self):
+        from evaluations.financegym_v2 import workflow as w
+
+        for before, after in (
+            (" $ ", " "),
+            ("thousands", "millions"),
+            ("Franchise royalties and fees", "Shares outstanding"),
+            ("Income", "Cash Flows"),
+            ("12,203", "12,203 %"),
+            ("10,875", "10,875 %"),
+            ("Franchise royalties and fees", "Unit volume"),
+            ("10,875", "10,875 12,456"),
+            ("10,875", "(10,875)"),
+        ):
+            with (
+                self.subTest(change=after),
+                self.assertRaises((ValueError, w.core.CaseError)),
+            ):
+                self.render(
+                    self.statement().replace(before, after),
+                    [s.replace(before, after) for s in [self.heading, self.row]],
+                )
+        for changes in (
+            {"body": self.statement() + " EPS 10,875"},
+            {"quotes": [self.row]},
+            {"suffix": "thousand Canadian dollars"},
+            {"suffix": "thousand euros"},
+        ):
+            with (
+                self.subTest(changes=changes),
+                self.assertRaises((ValueError, w.core.CaseError)),
+            ):
+                self.render(
+                    **{
+                        "body": self.statement(),
+                        "quotes": [self.heading, self.row],
+                        **changes,
+                    }
+                )
+
+
+class CashAndEquity(TestCase):
+    text = "Owners will receive $8.40 in cash and 1.24 ordinary shares of Acorn for each share of Bay stock. It represents a total per share value of $14.00, based on AU$7.60 per share of Acorn."
+
+    def trial(self, s):
+        return run(
+            [
+                operation("P1:14.00", "P1:8.40", unit="$ per share"),
+                operation("C1", "P1:14.00", "ratio_percent", "percent"),
+            ],
+            {"P1": {"text": s}},
+        )
+
+    def test_both_legs_attached_to_one_share(self):
+        values, errors = self.trial(self.text)
+        self.assertFalse(errors)
+        self.assertEqual(Decimal(values["C1"]["value"]), Decimal("5.60"))
+        self.assertEqual(Decimal(values["C2"]["value"]), 40)
+
+    def test_buyer_currency_and_alternative_terms_cannot_supply_the_cash_leg(self):
+        for before, after in [
+            ("8.40 in", "8.40 billion in"),
+            ("in cash and", "in cash or"),
+            ("each share", "each block"),
+            ("per share value", "deal value"),
+            ("$8.40", "AU$8.40"),
+            ("$8.40", "CA$8.40"),
+            ("of Acorn for", "of Acorn. Exchange for"),
+        ]:
+            with self.subTest(change=after):
+                vals, errors = self.trial(self.text.replace(before, after))
+                self.assertFalse(vals)
+                self.assertIn("C1", errors)

@@ -768,7 +768,7 @@ PERIOD_WORD = (
     r"|(?:first|second)[ -](?:(?:fiscal|calendar) )?half)"
 )
 COMPOUND_PERIOD = re.compile(
-    rf"(?:(?:the )?(?:end|start|beginning) of (?:fiscal |calendar )?{YEAR}"
+    rf"(?:(?:(?:by|before|after) )?(?:the )?(?:end|start|beginning) of (?:fiscal |calendar )?{YEAR}"
     rf"|(?:the )?(?:end|start|beginning) of (?:January|February|March|April|May|June|July|August|September|October|November|December) {YEAR}"
     rf"|(?:fiscal|calendar) (?:year )?{YEAR}"
     rf"|(?:fiscal|calendar) {PERIOD_CODE} (?:FY\s*)?{YEAR}"
@@ -1255,6 +1255,9 @@ def compile_claim(claim, task, passages, calculations):
         text, claim.mode, task.question, adjacent_units
     )
     text = change_binding.bind_declines(text, claim.mode, witnesses, passages)
+    text = question_horizon.printed_day(
+        text, witnesses, passages, task.cutoff, adjacent_units
+    )
     text = bind_filing_names(text, task.question, witnesses, passages)
     paragraph = paragraph.model_copy(
         update={"text": bind_product_codes(text, witnesses)}
@@ -1627,6 +1630,14 @@ def compile_claim(claim, task, passages, calculations):
                 fits_units(claimed, units, surrounding, headers)
                 for units, surrounding in occurrences
             ):
+                archived = table_claims.archived_amount_basis(
+                    passages[ident], literal, witnesses[ident]
+                )
+                if archived and claimed <= unit_names("$ " + archived[0]):
+                    ref = core.Ref(passage=ident, quote=archived[1])
+                    if ref not in paragraph.citations and ref not in table_refs:
+                        table_refs.append(ref)
+                    continue
                 if claimed == {"pp"}:
                     from .issuer_events import contribution_points
 
@@ -1704,6 +1715,10 @@ def compile_claim(claim, task, passages, calculations):
     derived_refs = citation_windows.calculation_rows(
         paragraph, passages, calculations, task.cutoff
     )
+    if not derived_refs:
+        derived_refs = citation_windows.repeated_money(
+            paragraph, passages, calculations, task.cutoff
+        )
     checked = research_terms.compile_paragraph(
         paragraph.model_copy(
             update={

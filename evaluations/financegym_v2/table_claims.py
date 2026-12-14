@@ -648,3 +648,77 @@ def scoped_header(pid, text, literal, quotes, display):
         if len({header_basis(m[0]).casefold() for m in declarations}) == 1:
             return core.Ref(passage=pid, quote=explicit_flat[0])
     return None
+
+
+def archived_amount_basis(source, literal, quotes):
+    """Bind a two-period revenue or expense row to its own quoted table.
+
+    Only explicitly paired dollar columns with a printed scale can carry a
+    currency past an intervening percent column. Exclude totals, counts and
+    per-share values. Return the original first row as the dollar witness.
+    """
+    if (
+        source.get("kind") != "wayback"
+        or not source.get("url", "").startswith("https://web.archive.org/web/")
+        or not re.fullmatch(r"\d{1,3}(?:,\d{3})+", literal)
+    ):
+        return None
+    body = core.clean(source["text"])
+    if body.count(literal) != 1:
+        return None
+    period = rf"{MONTH_NAME} \d{{1,2}}, 20\d\d % of Total Revenues"
+    header = re.search(
+        rf"(?:Fiscal )?Quarter Ended ({period}) ({period}) \(In (thousands|millions), except share and per share data\)",
+        body,
+    )
+    if (
+        not header
+        or header[1] == header[2]
+        or not re.search(
+            r"Statements? of (?:Income|Operations) (?:\(Unaudited\) )?$",
+            body[: header.start()],
+        )
+        or not any(header[0] in s for s in quotes)
+    ):
+        return None
+    cell = r"\d{1,3}(?:,\d{3})+"
+    label = r"(?:U\.S\. )?[A-Za-z][A-Za-z -]{2,59}"
+    first = re.match(
+        rf" Revenues: {label} \$ {cell} \$ {cell}(?![\d,.%]| %)", body[header.end() :]
+    )
+    if not first:
+        return None
+    entries = body[header.end() :]
+    position = entries.find(literal)
+    if position < 0 or position > 1100:
+        return None
+    prefix = entries[:position].replace("U.S.", "US")
+    if re.search(
+        r"\b(?:per|earnings|shares?|volumes?|units?|employees?|counts?|rates?|options?|cents?|thousands?|millions?|billions?|trillions?|EPS|AUD|USD|CAD|EUR|GBP)\b|[.;()£€¥]|[A-Za-z]\$",
+        re.sub(r"\d+\.\d+ %", "%", prefix),
+        re.IGNORECASE,
+    ):
+        return None
+    section = prefix.rpartition(":")[0]
+    if not section.endswith((" Revenues", " Cost of sales")):
+        return None
+    for quote in quotes:
+        row = re.fullmatch(
+            rf"(?:(?:Revenues|Cost of sales): )?({label}) (?:\$ )?({cell}) (?:\$ )?({cell})",
+            quote,
+        )
+        if (
+            row
+            and literal in (row[2], row[3])
+            and entries.count(quote) == 1
+            and re.search(
+                r"(?:^ ?|[:%\d] )" + re.escape(quote) + r"(?=$| [A-Za-z])", entries
+            )
+            and not re.search(
+                r"\b(?:per|units?|shares?|volumes?|counts?|rates?|percent)\b",
+                row[1],
+                re.IGNORECASE,
+            )
+        ):
+            return header[3], first[0].strip()
+    return None
