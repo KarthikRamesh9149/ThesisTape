@@ -187,6 +187,22 @@ class ForecastWordingTests(unittest.TestCase):
             json.loads(w.first_request(task, "adaptive")["input"]), task.public()
         )
 
+    def test_rank_legal_completion_separately_from_a_published_timetable(self):
+        for q in (
+            "Will they complete the combination by June?",
+            "Is the acquisition likely to close by year-end?",
+            "Will the spin-off be completed before the deadline?",
+        ):
+            guidance = w.decision_leads.closing_decision(q)
+            self.assertIn("missing it", guidance["decision"])
+            self.assertIn("planning assumption", guidance["review"])
+        for q in (
+            "When did the merger close?",
+            "Will sales improve by May?",
+            "Could margin pressure rise after a deal?",
+        ):
+            self.assertFalse(w.decision_leads.closing_decision(q))
+
     def test_write_only_the_horizon_in_the_question(self):
         for phrase, example in [
             ("in October", "in {{Q|October}}"),

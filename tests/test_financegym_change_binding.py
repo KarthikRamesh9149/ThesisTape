@@ -29,6 +29,51 @@ class ReportedChanges(unittest.TestCase):
         )
         return w.compile_claim(claim, self.task, {"P1": p.public()}, {})
 
+    def test_parenthetical_magnitude_requires_same_movement_and_full_quote(self):
+        s = "In trend terms, monthly hours worked increased by 5.7 million hours (0.3%) in April."
+        text = "Trend hours rose by {{P1|5.7 million hours}} ({{P1|0.3%}}) in April."
+        self.assertEqual(
+            self.check(text, s)["text"],
+            "Trend hours rose by 5.7 million hours (0.3%) in April.",
+        )
+        for wrong, source in [
+            (text.replace("rose", "fell"), s),
+            (text, s.replace("increased", "did not increase")),
+            (text, s.replace("increased by", "|")),
+            (text, s + " Loss (0.3%)"),
+            (text.replace("rose", "never rose"), s),
+            (text, s.replace("increased", "decreased")),
+            (text.replace("5.7", "5.1"), s),
+        ]:
+            with (
+                self.subTest(wrong=wrong, source=source),
+                self.assertRaises(ValueError),
+            ):
+                self.check(wrong, source)
+        with self.assertRaises(ValueError):
+            self.check(text, s, quote="5.7 million hours (0.3%)")
+
+    def test_reported_monthly_fall_requires_same_metric_and_direction(self):
+        s = "Online spending fell by 1.4%. As total spend showed a greater fall during the month (2.3%), online share rose."
+        text = "Online spending fell {{P1|1.4%}} month on month, less than the {{P1|2.3%}} fall in total spending."
+        self.assertIn("2.3% fall", self.check(text, s)["text"])
+        for wrong in (
+            text.replace(" fall", " increase"),
+            text.replace("total spending", "total imports"),
+            text.replace("month on month", "year over year"),
+            text.replace("the {{P1|2.3%}}", "not the {{P1|2.3%}}"),
+        ):
+            with self.subTest(wrong=wrong), self.assertRaises(ValueError):
+                self.check(wrong, s)
+        with self.assertRaises(ValueError):
+            self.check(
+                text,
+                s.replace(
+                    "As total spend showed a greater fall during the month",
+                    "Net losses",
+                ),
+            )
+
     def test_change_noun_adjacent_to_figure_overrides_unrelated_verb(self):
         source = "Unit costs decreased 9% on a 17% increase in capacity."
         supported = "Capacity, measured in units offered, rose {{P1|17%}}."

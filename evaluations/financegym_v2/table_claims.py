@@ -150,6 +150,70 @@ def cites_only_parenthesized_rates(literal, source, quotes):
     return bool(covered) and covered <= enclosed
 
 
+def parenthetical_change(pid, literal, source, quotes, before, after):
+    """Match percentage magnitudes explicitly named in prose, never an accounting row."""
+    if not re.fullmatch(r"\d+(?:\.\d+)?%", literal) or source.count(literal) != 1:
+        return False
+    # A parenthesised rate describes the preceding absolute movement only if
+    # both amounts and the direction are attached to the same printed clause.
+    if before.endswith("(") and after.startswith(")"):
+        lead = re.search(
+            r"\b(increased|decreased|rose|fell|declined) by \{\{"
+            + re.escape(pid)
+            + r"\|(\d[\d,.]* (?:million|billion|thousand) [A-Za-z]+)\}\} \($",
+            before,
+            re.IGNORECASE,
+        )
+        if not lead or re.search(
+            r"\b(?:not|never|no)\b",
+            before[max(0, lead.start() - 16) : lead.start()],
+            re.IGNORECASE,
+        ):
+            return False
+        verb = {"rose": "increased", "fell": "decreased", "declined": "decreased"}.get(
+            lead[1].lower(), lead[1].lower()
+        )
+        exact = verb + " by " + lead[2] + " (" + literal + ")"
+        return any(exact in q for q in quotes) and not re.search(
+            r"\b(?:not|never) " + re.escape(exact), source, re.IGNORECASE
+        )
+    # For a standalone rate require the same measure and direction, with a
+    # matching reported period. Do not infer a sign from parentheses alone.
+    label = re.match(
+        r" (fall|decline|decrease) in (total (?:spending|sales|revenue|exports|imports))(?=[,.]|$)",
+        after,
+        re.IGNORECASE,
+    )
+    if not label or not re.search(r"\b(?:the|a) $", before, re.IGNORECASE):
+        return False
+    period = re.split(r"(?<=[.!?;])\s+", before)[-1]
+    if not re.search(r"\bmonth on month\b", period, re.IGNORECASE) or re.search(
+        r"\b(?:not|never|no|annual|quarter|year|loss)\b", period, re.IGNORECASE
+    ):
+        return False
+    metric = re.escape(label[2].lower()).replace("spending", "spend(?:ing)?")
+    pattern = re.compile(
+        r"\b"
+        + metric
+        + r" showed a (?:greater |smaller )?"
+        + label[1]
+        + r" during the month \("
+        + re.escape(literal)
+        + r"\)",
+        re.IGNORECASE,
+    )
+    hit = pattern.search(source)
+    return bool(
+        hit
+        and any(hit[0] in quote for quote in quotes)
+        and not re.search(
+            r"\b(?:not|never|no)\b",
+            source[max(0, hit.start() - 18) : hit.start()],
+            re.IGNORECASE,
+        )
+    )
+
+
 def product_count_in_prose(literal, source, quotes, before, after):
     """Distinguish a named product's parenthetical delivery count from an accounting sign."""
     if not re.fullmatch(r"(?:[1-9]\d{0,2}(?:,\d{3})+|[1-9]\d*)", literal):

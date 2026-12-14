@@ -572,6 +572,8 @@ def _run(job, ask):
         )
     if arm == "adaptive":
         writer.update(w.comparison_context(task, job.passages))
+        if timing := w.decision_leads.closing_decision(task.question):
+            writer["closing_decision"] = timing
     writer_limit, review_limit, protected = allowances(
         job.original, len(editable), len(findings), arm=arm
     )
@@ -650,6 +652,10 @@ def _run(job, ask):
     }
     options = None
     if arm == "adaptive":
+        if "closing_decision" in writer:
+            review_input["closing_decision"] = writer["closing_decision"]
+        if "annual_price_comparison" in writer:
+            review_input["annual_price_comparison"] = writer["annual_price_comparison"]
         excluded = parent["history"][-1].get("excluded_draft_errors")
         if excluded:
             review_input["excluded_draft_errors_not_evidence"] = excluded

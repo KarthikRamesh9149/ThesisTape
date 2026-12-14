@@ -155,6 +155,46 @@ class DevelopmentCosts(TestCase):
             with self.assertRaisesRegex(ValueError, "Unfunded or unpaired"):
                 check(spend.DELIVERY)
 
+    def test_regression_funding_cannot_repeat_controls_or_expand_the_sample(self):
+        with TemporaryDirectory() as base:
+            parent = Path(base)
+            folder = parent / "dec14-validation"
+            folder.mkdir()
+            (folder / "repair-regression.md").write_bytes(b"delivery check")
+            tickets = [
+                {"arm": "adaptive", "cutoff": "2023-09-28", "question": str(i)}
+                for i in range(3)
+            ]
+            plan = {
+                "n": 9,
+                "protocol": spend.digest(b"delivery check"),
+                "tickets": tickets,
+                "credit_floor": "19.00",
+                "protected": "0.1008425",
+                "ceiling_including_new_spend": "196.55",
+            }
+
+            def check(reg=spend.REGRESSION, amount="2.55"):
+                spend._validation_funding(
+                    parent / "data", reg, plan, D(194), D(".1008425"), D(amount)
+                )
+
+            check()
+            for changes in (
+                {"n": 8},
+                {"tickets": tickets + [dict(tickets[0], arm="v1")]},
+                {"tickets": [tickets[0], tickets[0], tickets[2]]},
+                {"tickets": [dict(t, arm="v1") for t in tickets]},
+                {"protected": "0"},
+                {"credit_floor": "12.5"},
+            ):
+                with patch.dict(plan, changes), self.assertRaises(ValueError):
+                    check()
+            with self.assertRaises(ValueError):
+                check(spend.TRANSFER)
+            with self.assertRaises(ValueError):
+                check(amount="2.56")
+
     def test_no_credit_or_replacement_for_a_service_failure(self):
         incident = spend.FAILED
         with self.assertRaisesRegex(ValueError, "Unrecognised pending"):
@@ -220,8 +260,8 @@ class DevelopmentCosts(TestCase):
         total, hold = batch.current_exposure()
         self.assertEqual(hold, fresh_spend.RETAINED + spend.FAILED.maximum)
         self.assertEqual(hold, D("0.1008425"))
-        self.assertEqual(total, D("206.6658143") + D("6.4103277"))
-        self.assertEqual(spend.LIMIT - (total - spend.OPENING) - hold, D("37.3953071"))
+        self.assertEqual(total, D("213.0761420") + D("1.2439569"))
+        self.assertEqual(spend.LIMIT - (total - spend.OPENING) - hold, D("36.1513502"))
         rec = next((HISTORY / "wave-01").rglob("receipts/*.json"))
         with self.assertRaisesRegex(ValueError, "Repeated development receipt"):
             spend.reconcile(

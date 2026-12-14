@@ -819,6 +819,20 @@ def printed_leader(ref, passages):
         r"p\. \d+", page.get("locator", "")
     ):
         return ref
+    # Some BLS PDFs split the initial article in the text layer. Restore only
+    # that exact typesetting difference. Never normalise values, punctuation or signs.
+    if (
+        ref.quote.startswith("The ")
+        and page.get("publisher") == "Bureau of Labor Statistics"
+        and page.get("edition", "").startswith(
+            f"https://{publisher_search.LABOUR}{publisher_search.CPI_PATH}"
+        )
+        and len(ref.quote) < 240
+        and ref.quote not in clean(page["text"])
+    ):
+        printed = "T he " + ref.quote[4:]
+        if clean(page["text"]).count(printed) == 1:
+            return core.Ref(passage=ref.passage, quote=printed)
     quote = clean(ref.quote)
     source = clean(page["text"])
     parts = _LEADER.split(quote)
@@ -899,12 +913,25 @@ def compile_claim(claim, task, passages, calculations):
             # The basis belongs in the prose. The percentage still has to pass
             # the normal exact-value, unit, direction and source checks.
             return "{{" + ident + "|" + literal.removesuffix(" ex-FX") + "}} ex-FX"
-        if ident in witnesses and table_claims.product_count_in_prose(
-            literal,
-            clean(passages[ident]["text"]),
-            witnesses[ident],
-            paragraph.text[: match.start()],
-            paragraph.text[match.end() :],
+        if ident in witnesses and (
+            table_claims.product_count_in_prose(
+                literal,
+                clean(passages[ident]["text"]),
+                witnesses[ident],
+                paragraph.text[: match.start()],
+                paragraph.text[match.end() :],
+            )
+            or (
+                claim.mode == "fact"
+                and table_claims.parenthetical_change(
+                    ident,
+                    literal,
+                    clean(passages[ident]["text"]),
+                    witnesses[ident],
+                    paragraph.text[: match.start()],
+                    paragraph.text[match.end() :],
+                )
+            )
         ):
             # Keep the *whole printed token* for the existing source and unit checks.
             wrapped = "(" + literal + ")"
@@ -1909,7 +1936,8 @@ def comparison_search(question, cutoff):
     if publisher_search.cpi_rollover(question, cutoff):
         return (
             "Get both the current all-items CPI-U release and the forecast month's year-earlier release. "
-            "Locate original unadjusted monthly changes separately from revised adjusted data."
+            "Locate both original unadjusted monthly changes and the exact CPI-U index levels on the same base. "
+            "The rounded rates alone cannot determine the published annual change."
         )
     if len(set(re.findall(r"\bQ[1-4]\b", question))) > 1 and re.search(
         r"year.over.year|same.store|comparable.store", question, re.IGNORECASE
@@ -1964,15 +1992,17 @@ def projection_ids(task, evidence):
 def comparison_context(task, evidence):
     """Only refer to actual passage IDs in the final packet."""
     context = question_horizon.forecast_wording(task.question)
-    price_ids = publisher_search.cpi_rollover_evidence(
+    scenario = arithmetic_tools.cpi_repeat_scenario(
         task.question, task.cutoff, evidence
     )
-    if price_ids:
+    if scenario:
         context["annual_price_comparison"] = {
-            "unadjusted_CPI_U_passages": price_ids,
+            "scenario_check": scenario,
             "basis": (
                 "Compare the incoming unadjusted change to the change leaving the twelve-month window. "
-                "A larger change raises unrounded annual inflation. The rounded readings may tie. "
+                "A larger change raises unrounded annual inflation. If testing a repeat, use the checked interval to determine "
+                "whether a tie is possible. Separate other scenarios and cite both index paragraphs. State the implication in words. "
+                "Never present the hypothetical repeat or its computed rate as a published observation. "
                 "Use CPI-U, not CPI-W. Seasonally adjusted revisions cannot establish that hurdle. "
                 "Weigh the available drivers, say what could reverse the view and why."
             ),
@@ -2239,6 +2269,8 @@ def research(task, discover, ask, *, arm="team", allow_repair=True, capture_draf
         if comparison := forecast_budget.growth_comparison(task.question, task.rule):
             base["growth_comparison"] = comparison
         base["research_checks"] = research_policy.instructions(task.question)
+        if timing := decision_leads.closing_decision(task.question):
+            base["closing_decision"] = timing
         # Look for the deciding evidence before the last round of searches.
         focus = decision_leads.forecast_focus(task.question)
         if focus:
@@ -2565,6 +2597,8 @@ headings. Mark each figure separately, including digits in a product name."""
             **review_text_fields(needs, blocks),
             "compiler_issues": issues,
         }
+        if adaptive and "annual_price_comparison" in ctx:
+            check_input["annual_price_comparison"] = ctx["annual_price_comparison"]
         if excluded:
             check_input["excluded_draft_errors_not_evidence"] = excluded
         review = request(

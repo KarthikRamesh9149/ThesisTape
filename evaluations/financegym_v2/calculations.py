@@ -10,7 +10,69 @@ from pydantic import Field
 from scripts import verified_arithmetic
 from scripts.baseline_evidence import StrictOutput
 
-from . import operand_units
+from . import operand_units, publisher_search
+
+
+def cpi_repeat_scenario(question, cutoff, evidence):
+    """Test one explicit assumption using only the two published unadjusted CPI-U levels."""
+    ids = publisher_search.cpi_rollover_evidence(question, cutoff, evidence)
+    if not ids:
+        return {}
+
+    def extract(key):
+        passage = evidence[ids[key]]
+        return passage["text"] if isinstance(passage, dict) else passage.text
+
+    current, base = extract("current"), extract("comparison")
+
+    def level(text):
+        return Decimal(re.search(r"index level of (\d+\.\d{3}) ", text)[1])
+
+    def rate(text):
+        if "was unchanged" in text:
+            return Decimal(0)
+        change = re.search(
+            r"(increased|decreased|rose|fell|declined) (\d+\.\d) percent", text
+        )
+        return Decimal(change[2]) * (1 if change[1] in {"rose", "increased"} else -1)
+
+    annual, monthly = current.split("For the month,")
+    prior, change = rate(annual), rate(monthly)
+    numerator, denominator = level(current), level(base)
+    if min(numerator, denominator) <= 0 or change <= -100:
+        return {}
+    # Include both half-tick endpoints. A tie is ruled out only when even the
+    # conservative envelope stays strictly beyond the rounding boundary.
+    with localcontext() as ctx:
+        ctx.prec = 36
+        half_tick = Decimal("0.05")
+
+        def annual_rate(monthly_pct):
+            return (numerator * (100 + monthly_pct) - 100 * denominator) / denominator
+
+        implied = annual_rate(change)
+        low, high = annual_rate(change - half_tick), annual_rate(change + half_tick)
+        step = Decimal("0.1")
+        printed = implied.quantize(step, rounding=ROUND_HALF_UP)
+        outcome = (
+            "higher"
+            if low > prior + half_tick
+            else "lower"
+            if high < prior - half_tick
+            else "rounding-sensitive"
+        )
+        return {
+            "source_ids": ids,
+            "formula": "100 * (current index * (1 + scenario monthly percent / 100) / comparison index - 1)",
+            "assumption": "Hypothetical repeat of the latest published unadjusted monthly percent. This is not a forecast.",
+            "current_index": str(numerator),
+            "comparison_index": str(denominator),
+            "previous_annual_pct": str(prior),
+            "assumed_monthly_pct": str(change),
+            "illustrative_annual_pct": str(printed),
+            "annual_pct_bounds_at_half_tick": [str(low), str(high)],
+            "versus_previous_annual_over_whole_interval": outcome,
+        }
 
 
 class Mean(StrictOutput):

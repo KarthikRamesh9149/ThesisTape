@@ -229,6 +229,62 @@ class CPIRollover(TestCase):
             ),
         }
 
+    def test_repeated_change_recomputes_the_annual_rate_at_both_rounding_edges(self):
+        from evaluations.financegym_v2 import calculations
+
+        def run(level, current="101.000", move="increased 0.1", before="increased 1.1"):
+            packet = {}
+            for key, url, value in (
+                ("P1", self.latest, current),
+                ("P2", self.older, level),
+            ):
+                row = gateway.direct_edition(url, self.end, self.pdfs[url])
+                packet[key] = {
+                    **row,
+                    "edition": url,
+                    "url": url + "#page=4",
+                    "locator": "p. 4",
+                    "kind": "publisher_pdf",
+                    "text": self.text.replace("123.456", value)
+                    .replace("increased 0.1", move)
+                    .replace("increased 1.1", before),
+                }
+            return calculations.cpi_repeat_scenario(self.question, self.end, packet)
+
+        verdict = "versus_previous_annual_over_whole_interval"
+        self.assertEqual(run("100.000")["illustrative_annual_pct"], "1.1")
+        self.assertEqual(run("100.000")[verdict], "rounding-sensitive")
+        self.assertEqual(run("100.000", current="102.000")[verdict], "higher")
+        self.assertEqual(run("100.000", move="decreased 0.2")[verdict], "lower")
+        # Exactly touching the half-tick boundary must not exclude a possible tie.
+        self.assertEqual(
+            run("100.000", current="100.000", before="increased 0.0")[verdict],
+            "rounding-sensitive",
+        )
+        self.assertFalse(run("000.000"))
+        self.assertFalse(run("100.000", move="increased 0.01"))
+
+    def test_initial_article_in_bls_pdf_restores_exact_original_quote_only(self):
+        from evaluations.financegym_v2 import workflow as w
+
+        quote = "The index for food increased by 0.2 percent."
+        row = {
+            "publisher": "Bureau of Labor Statistics",
+            "kind": "publisher_pdf",
+            "locator": "p. 3",
+            "edition": self.latest,
+            "text": quote.replace("The ", "T he "),
+        }
+        ref = w.core.Ref(passage="P1", quote=quote)
+        self.assertEqual(w.printed_leader(ref, {"P1": row}).quote, row["text"])
+        for changes in (
+            {"text": row["text"] * 2},
+            {"publisher": "Other"},
+            {"text": row["text"].replace("0.2", "0.3")},
+            {"kind": "wayback"},
+        ):
+            self.assertEqual(w.printed_leader(ref, {"P1": {**row, **changes}}), ref)
+
     def test_requires_identified_annual_unadjusted_next_month_comparison(self):
         self.assertEqual(
             self.periods,

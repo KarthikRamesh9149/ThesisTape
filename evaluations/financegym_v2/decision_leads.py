@@ -138,10 +138,33 @@ def leads(question, evidence, cutoff):
     return checks
 
 
+def closing_decision(question):
+    """Separate the probability of meeting a transaction deadline from eventual approval."""
+    if not (
+        re.search(
+            r"\b(?:acqui\w+|merger|buyout|takeover|deal|combination|spin[- ]?off|divestiture)\b",
+            question,
+            re.IGNORECASE,
+        )
+        and re.search(
+            r"\b(?:will|likely|could|expect\w*|chances?)\b[^?!.]{0,145}\b(?:clos(?:e|ing)|complet\w*)\b[^?!.]{0,90}\b(?:by|before|within|on time)\b",
+            question,
+            re.IGNORECASE,
+        )
+    ):
+        return {}
+    return {
+        "decision": "Is legal completion by the stated deadline more likely than missing it?",
+        "evidence": "Compare the dated timetable with the slowest unresolved condition. Seek vote dates, review stages and financing. Distinguish parallel steps from sequential ones.",
+        "answer": "Lead with the better-supported outcome at the cutoff and a reason, even if confidence is low. An issuer target and a scenario assuming timely approvals do not by themselves rank the paths. If evidence is evenly balanced, say so and identify the deciding signal.",
+        "review": "Check that a planning assumption is not graded as a prediction. Flag a conclusion that contradicts its own ranking or only predicts eventual completion.",
+    }
+
+
 def forecast_focus(question):
     """Match the economic endpoint, not a necessary intermediate milestone."""
     if re.search(
-        r"\b(?:acqui\w+|merger|buyout|takeover|purchase|deal)\b",
+        r"\b(?:acqui\w+|merger|buyout|takeover|purchase|deal|combination|spin[- ]?off|divestiture)\b",
         question,
         re.IGNORECASE,
     ) and re.search(

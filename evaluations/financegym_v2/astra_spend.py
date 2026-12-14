@@ -19,6 +19,7 @@ CLOSED = (
     "8e80db11733bbdb3520666ffd851553bb3c0c3582aedca81869a0a62b0540a70",
     "356f91f314a8d21cdfd22a321fc178ad17cde7b96eb3ab60f882cd9f069d546d",
     "703dcc3a06c428ae419edb73e41a8cbcbe75845ee389c9ace916726c7ee0ac51",
+    "da788690197d5870518bc7a1706502b1d9ef33a4290df5494e16b9cc724cf34d",
 )
 OPENING = D("167.5722916")
 LIMIT = D(83)
@@ -144,10 +145,12 @@ VALIDATION = "d0910f21dd3343b790db03bda4863f1fabd3d0577edf33334bd8963e0625fddf"
 FOLLOW_UP = "869ec8e2054024c73369781362dcca1c09e6bd902404acc8ef7f8b32a7a42d13"
 DELIVERY = "1db15770f1156982db02927a59ad97f5ff61e39168534e0c3566337cfdd82fa2"
 TRANSFER = "75e6c3ecb938ce0bceda4f24af6024a19a06d8a1c86bfd70a7120d42dfc55f25"
+REGRESSION = "b7ea3fa49384e6fd7123cd3e4c0e32a142e33e0c52fe9d4a9dde0a4b8e9675da"
 
 
 def _validation_funding(work, registration, plan, prior, held, allocation):
     """Check each validation panel against the shared ceiling and its protocol."""
+    arms = set(CAPS)
     if registration == VALIDATION:
         filename, expected, tickets_per_arm, limit = "protocol.md", 5, 16, D("18.40")
     elif registration == FOLLOW_UP:
@@ -156,6 +159,15 @@ def _validation_funding(work, registration, plan, prior, held, allocation):
         filename, expected, tickets_per_arm, limit = "delivery.md", 7, 12, D("13.80")
     elif registration == TRANSFER:
         filename, expected, tickets_per_arm, limit = "transfer.md", 8, 12, D("13.80")
+    elif registration == REGRESSION:
+        # Replay only previously undelivered questions. No additional V1 calls.
+        filename, expected, tickets_per_arm, limit = (
+            "repair-regression.md",
+            9,
+            3,
+            D("2.55"),
+        )
+        arms = {"adaptive"}
     else:
         raise ValueError("Unregistered validation panel")
     protocol = work.parent / "dec14-validation" / filename
@@ -177,9 +189,9 @@ def _validation_funding(work, registration, plan, prior, held, allocation):
     )
     require(
         D(plan["protected"]) == held == fresh_spend.RETAINED + FAILED.maximum
-        and len(tickets) == len(paired) == 2 * tickets_per_arm
+        and len(tickets) == len(paired) == len(arms) * tickets_per_arm
         and len({(q, d) for q, d, _ in paired}) == tickets_per_arm
-        and {arm for _, _, arm in paired} == CAPS.keys()
+        and {arm for _, _, arm in paired} == arms
         and prior + allocation == D(plan["ceiling_including_new_spend"]) == ceiling
         and allocation == limit,
         "Unfunded or unpaired validation",
