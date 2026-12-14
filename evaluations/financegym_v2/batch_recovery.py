@@ -226,6 +226,60 @@ def calculation_constraints(groups, editable, calculations):
     }
 
 
+def retain_scoped_edits(groups, patch, targets, editable):
+    """Keep a separable repair when it also repeats another answer's calculations.
+
+    Only ignore proposed extra lines whose checked calculations all remain on
+    untouched answers. Never discard an original line, a forecast, a new
+    calculation, or the sole response to a finding. The full reviewer still
+    has to witness changed text for every open finding.
+    """
+    locked = {
+        cid
+        for name, claims in groups.items()
+        if name not in editable
+        for cid in calculation_ids(claims)
+    }
+    if not locked:
+        return patch, []
+    edits = []
+    excluded = []
+    for edit in patch.edits:
+        if (
+            edit.item not in targets
+            or edit.item in w.FIELDS
+            or len(edit.claims) < 2
+            or calculation_ids(groups.get(edit.item, ()))
+        ):
+            edits.append(edit)
+            continue
+        keep = []
+        ignored = []
+        for c in edit.claims:
+            ids = calculation_ids([c])
+            if (
+                ids
+                and ids <= locked
+                and c.mode in {"fact", "interpretation"}
+                and not w.PROJECTED.search(c.text)
+            ):
+                ignored.append(
+                    {
+                        "item": edit.item,
+                        "duplicated_locked_ids": sorted(ids),
+                        "proposal_sha256": digest(json_bytes(c.model_dump())),
+                    }
+                )
+            else:
+                keep.append(c)
+        if not keep or not ignored:
+            edits.append(edit)
+        else:
+            edits.append(edit.model_copy(update={"claims": keep}))
+            excluded.extend(ignored)
+    return patch.model_copy(update={"edits": edits}), excluded
+
+
 def apply_correction(original, patch, targets):
     edits, prior = {}, claim_groups(original)
     dependent = dependent_outlook(original, targets)
@@ -637,6 +691,9 @@ def _run(job, ask):
             "memo_sha256": digest(parent["memo"].encode()),
             "reasons": {"recovery": ["Original withheld memo was unchanged"]},
         }
+    excluded_edits = []
+    if mixed_patch:
+        patch, excluded_edits = retain_scoped_edits(old, patch, targets, editable)
     draft = apply_correction(job.original["draft"], patch, targets)
     memo, blocks, issues = w.assemble(
         task, needs, draft, job.passages, job.original["calculations"]
@@ -666,6 +723,8 @@ def _run(job, ask):
         },
         "compiler_issues": issues,
     }
+    if excluded_edits:
+        review_input["discarded_duplicate_calculations"] = excluded_edits
     options = None
     if arm == "adaptive":
         if "closing_decision" in writer:
@@ -786,6 +845,11 @@ def _run(job, ask):
                     json_bytes([task.public(), public_needs, parent["evidence"]])
                 ),
                 "reviewed_sha256": memo_sha,
+                **(
+                    {"discarded_duplicate_calculations": excluded_edits}
+                    if excluded_edits
+                    else {}
+                ),
                 "review": review.model_dump(),
                 "failures": failures,
                 "release_state": state,

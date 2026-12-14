@@ -56,6 +56,8 @@ class Unit:
 
 
 def unit(text):
+    if text.casefold() == "dollars per unit":
+        return Unit("$/unit", 0)
     power, kind = None, ""
     per_share = re.search(
         r"(?:/|\bper\s+)\s*(?:(?:diluted|basic|common|ordinary)\s+)*shares?\b",
@@ -325,6 +327,25 @@ def input_unit(spec, passages, computed):
         return Unit(u.kind, u.power if u.power is not None else 0)
     pid, _, num = spec.partition(":")
     passage = passages[pid]
+    if passage.get(
+        "kind"
+    ) == "sec_current_report" and " per-unit segment table " in passage.get(
+        "locator", ""
+    ):
+        from .issuer_events import volume_cells
+
+        cells = volume_cells(passage)
+        if (
+            not cells
+            or num not in cells[1:]
+            or cells[1:].count(num) != 1
+            or sum(m[0] == num for m in NUMBER.finditer(numeric_text(passage["text"])))
+            != 1
+        ):
+            raise ValueError("Unresolved or ambiguous volume table cell")
+        return (Unit("count", 3), Unit("$", 6), Unit("$/unit", 0))[
+            (cells.index(num) - 1) // 2
+        ]
     if passage.get("kind") == "sec_xbrl":
         # The gateway prints raw SEC units before the reporting period.
         fact = re.fullmatch(
@@ -897,6 +918,35 @@ def checked(op, passages, opened, computed, rule):
         powers = [powers[0] - out_power, -2]
     elif typ in {"ratio_percent", "change_percent", "divide"} and len(powers) == 2:
         powers = [powers[0] - powers[1] - (out_power if typ == "divide" else 0), 0]
+    elif typ == "multiply" and len(units) == 2 and Unit("$/unit", 0) in units:
+        from .issuer_events import volume_cells
+
+        change = computed.get(op.left, {})
+        pid, _, literal = op.right.partition(":")
+        cells = volume_cells(passages.get(pid, {}))
+        if (
+            not cells
+            or change.get("operator") != "subtract"
+            or change.get("evidence_ids") != [pid]
+            or out != Unit("$", 6)
+            or (change["left"], change["right"], literal, change["unit"])
+            not in {
+                (
+                    pid + ":" + cells[1],
+                    pid + ":" + cells[2],
+                    cells[6],
+                    "thousand units",
+                ),
+                (
+                    pid + ":" + cells[6],
+                    pid + ":" + cells[5],
+                    cells[1],
+                    "dollars per unit",
+                ),
+            }
+        ):
+            raise ValueError("Use one reported volume row for both effects")
+        powers = [sum(powers) - out_power, 0]
     elif typ == "multiply" and len(powers) == 2:
         rate_count = sum(u.kind == "rate" for u in units)
         if rate_count and (rate_count != 1 or out.kind == "rate"):

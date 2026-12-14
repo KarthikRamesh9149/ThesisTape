@@ -54,3 +54,63 @@ for n,rows in panels.items():
         raise AssertionError("Accepted inconsistent rating")
 """
         subprocess.run([sys.executable, "-B", "-c", check], cwd=self.root, check=True)
+
+    def test_held_out_regression_and_funding_checks_are_portable(self):
+        with TemporaryDirectory() as temp:
+            home = Path(temp)
+            for name in (
+                "delivery.py",
+                "astra.py",
+                "validation.py",
+                "delivery.csv",
+                "unreleased.csv",
+                "confirmation.py",
+                "regressions.csv",
+                "prospective.csv",
+            ):
+                shutil.copyfile(self.root / name, home / name)
+            for item in self.root.glob("adaptive-*.csv"):
+                shutil.copyfile(item, home / item.name)
+            script = [sys.executable, "-B", "confirmation.py"]
+            result = subprocess.run(
+                script, cwd=home, text=True, capture_output=True, check=True
+            )
+            self.assertIn("Fresh event pairs 12", result.stdout)
+            self.assertIn("Original failures with a later release", result.stdout)
+            self.assertIn("Final four, repeated cost pattern only", result.stdout)
+            for name in (
+                "unreleased.csv",
+                "prospective.csv",
+                "regressions.csv",
+                "delivery.csv",
+            ):
+                file = home / name
+                before = file.read_bytes()
+                file.write_bytes(before + bytes([10]))
+                changed = subprocess.run(
+                    script, cwd=home, text=True, capture_output=True, check=False
+                )
+                self.assertNotEqual(changed.returncode, 0)
+                file.write_bytes(before)
+            subprocess.run(
+                [
+                    sys.executable,
+                    "-B",
+                    "-c",
+                    """
+from decimal import Decimal as D
+from confirmation import cost_stress
+p=cost_stress([(D(".25"),D(".25"))])
+assert p["affordable_rotations"]==1
+assert cost_stress([(D(".25"),D(".26"))])["affordable_rotations"]==0
+for pair in ((".20",".19"),("-.01",".10"),(".50",".66")):
+    try:
+        cost_stress([tuple(map(D,pair))])
+    except ValueError:
+        continue
+    raise AssertionError("Invalid charge admitted")
+""",
+                ],
+                cwd=home,
+                check=True,
+            )

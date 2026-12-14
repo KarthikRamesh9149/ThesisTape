@@ -3,7 +3,7 @@
 import json
 import re
 from dataclasses import replace
-from datetime import datetime
+from datetime import datetime, timedelta
 from functools import lru_cache, partial
 from http.client import HTTPException
 from io import BytesIO
@@ -28,6 +28,7 @@ from . import (
     filing_quarters,
     issuer_events,
     issuer_releases,
+    labour_tables,
     ownership,
     policy_documents,
     publisher_search,
@@ -108,7 +109,11 @@ def direct_edition(url, cutoff, raw=None):
         or parts.netloc != parts.hostname
     ):
         return None
-    if lead := publisher_search.macro_lead(url, cutoff):
+    if (
+        lead := publisher_search.macro_lead(url, cutoff)
+        or publisher_search.ppi_lead(url, cutoff)
+        or labour_tables.release(url, cutoff)
+    ):
         if not raw or not raw.startswith(b"%PDF-"):
             return None
         pages = PdfReader(BytesIO(raw)).pages
@@ -379,8 +384,14 @@ class PublicGateway:
 
     def _publisher_record(self, job, found, cutoff):
         periods = publisher_search.cpi_rollover(self.task.question, cutoff)
+        producer_month = publisher_search.ppi_period(self.task.question, cutoff)
+        job_month = labour_tables.period(self.task.question)
         assessments = publisher_search.snb_periods(self.task.question, cutoff)
         request = [cutoff, job.query]
+        if job_month:
+            request.append({"openings_month": job_month.isoformat()})
+        if producer_month:
+            request.append({"ppi_month": producer_month.isoformat()})
         if periods:
             request.append(periods)
         if assessments:
@@ -408,6 +419,14 @@ class PublicGateway:
 
         def eligible(row, passages):
             host = urlsplit(row["url"]).hostname
+            if job_month and host == publisher_search.LABOUR:
+                if labour_tables.extract(passages, job_month, cutoff):
+                    substantive_hosts.add(host)
+                return
+            if producer_month and host == publisher_search.LABOUR:
+                if publisher_search.ppi_passages(passages, self.task.question, cutoff):
+                    substantive_hosts.add(host)
+                return
             if periods and host == publisher_search.LABOUR:
                 role = publisher_search.cpi_role(row["url"], cutoff, periods)
                 if role and any(
@@ -440,6 +459,8 @@ class PublicGateway:
                 not row
                 and not bea_lead(url, cutoff)
                 and not publisher_search.macro_lead(url, cutoff)
+                and not labour_tables.release(url, cutoff)
+                and not publisher_search.ppi_lead(url, cutoff)
                 and not issuer_releases.pdf_route(url, cutoff)
             ):
                 return False
@@ -450,6 +471,21 @@ class PublicGateway:
             if host == publisher_search.SNB and url not in (self.snb_leads or ()):
                 return False
             if host in blocked or url in entries:
+                return False
+            if issue := labour_tables.release(url, cutoff):
+                if (
+                    not job_month
+                    or not 50 <= (issue - job_month).days <= 70
+                    or host in substantive_hosts
+                ):
+                    return False
+            elif job_month and host == publisher_search.LABOUR:
+                return False
+            if release := publisher_search.ppi_lead(url, cutoff):
+                reference = (release.replace(day=1) - timedelta(days=1)).replace(day=1)
+                if reference != producer_month or host in substantive_hosts:
+                    return False
+            elif producer_month and host == publisher_search.LABOUR:
                 return False
             if periods and host == publisher_search.LABOUR:
                 role = publisher_search.cpi_role(url, cutoff, periods)
@@ -589,7 +625,8 @@ class PublicGateway:
             # Bounded, date-addressed earnings series first. No unverified response becomes evidence.
             calendar_query = (
                 self.task.question
-                if periods and host == publisher_search.LABOUR
+                if (periods or producer_month or job_month)
+                and host == publisher_search.LABOUR
                 else context
             )
             for url in publisher_search.calendar_urls(host, calendar_query, end):
@@ -652,6 +689,12 @@ class PublicGateway:
                 "Unapproved publisher edition or changed publisher provenance"
             )
         passages = pdf_passages(row, raw)
+        if labour_tables.release(row["url"], cutoff):
+            return labour_tables.extract(
+                passages, labour_tables.period(self.task.question), cutoff
+            )
+        if publisher_search.ppi_lead(row["url"], cutoff):
+            return publisher_search.ppi_passages(passages, self.task.question, cutoff)
         if row["url"].startswith(
             f"https://{publisher_search.LABOUR}{publisher_search.CPI_PATH}"
         ) and (periods := publisher_search.cpi_rollover(self.task.question, cutoff)):

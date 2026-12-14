@@ -56,6 +56,8 @@ def registration():
             "citation_windows.py",
             "calculations.py",
             "holding_math.py",
+            "labour_tables.py",
+            "reported_changes.py",
             "operand_units.py",
             "coverage.py",
             "consequences.py",

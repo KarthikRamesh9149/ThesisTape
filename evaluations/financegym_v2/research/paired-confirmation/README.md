@@ -1,6 +1,8 @@
 # Can ThesisTape improve on 15.9?
 
-**Latest evidence, 14 December 2026.** The [delivery study](delivery.md) covers two distinct groups of 12 events. It records all 48 assignments, including nine unreleased V2 reports. The [three original failures from panel 7](delivery.md#known-case-regression-checks) have since produced reviewed reports. The study keeps those retests separate. [Measurements](delivery.csv) · [Reproduce](delivery.py)
+**Latest evidence, 14 December 2026.** The [fresh paired comparison](confirmation.md) found a delivery and forecasting deficit. V2 returned 5/12 reports against V1’s 11/12. The later four-case check returned no reports. Five of six older failures have since produced a reviewed report. The new evidence includes the [original assignments](prospective.csv), [regression attempts](regressions.csv), [four later failures](unreleased.csv) and [offline verification](confirmation.py).
+
+**Previous comparison, 14 December 2026.** The [delivery study](delivery.md) covers two distinct groups of 12 events. It records all 48 assignments, including nine unreleased V2 reports. The [three original failures from panel 7](delivery.md#known-case-regression-checks) have since produced reviewed reports. The study keeps those retests separate. [Measurements](delivery.csv) · [Reproduce](delivery.py)
 
 **Earlier comparisons, 14 December 2026.** [Two comparisons](validation.md) test delivery and forecast reasoning on 28 events. V2 made 6 correct calls and delivered 9 reports in the last 12 events. The V1 control made 5 correct calls and delivered 11 reports. [Measurements](validation.csv) · [Replay the comparison](validation.py)
 

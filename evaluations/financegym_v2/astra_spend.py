@@ -29,6 +29,7 @@ CLOSED = (
     "201021f966d8a94af52fc72f6ee94504ec9fd8bc1a5b0247848fc24bae38941a",
     "c1a52c153deb8b425368070b23a264c0f71e24bdf1add1c6a1bd844d2a6d022a",
     "9d9f0a5b10505e2190be7c45a94feda7427eda41009668046babe2b2a7f94be7",
+    "1392a1a74324864ee477721799a153e37b3d37361fd7cf6ad06bcc8d812434c5",
 )
 OPENING = D("167.5722916")
 LIMIT = D(83)
@@ -109,11 +110,8 @@ def _audit(folder, close, plan, seen):
         arm = ticket["arm"]
         row = close["rows"][key]
         cap = (
-            D(".65")
+            ADAPTIVE_CAPS.get(close["registration"], CAPS[arm])
             if arm == "adaptive"
-            and close["registration"] in (DELIVERY_13, DELIVERY_15, DELIVERY_17)
-            else D("0.46")
-            if arm == "adaptive" and close["registration"] == DELIVERY_18
             else CAPS[arm]
         )
         require(
@@ -206,6 +204,16 @@ DELIVERY_17 = "49952174fef9adf7fbdfa8d5122053ca16ef6e0a0c3d6fcc8d4b9170f0553a63"
 
 DELIVERY_18 = "17584e3af2faa960a1d6bb319f957a0bd0a85e4baf4c4cfdab9f069dfa034cdb"
 
+DELIVERY_19 = "41927f8f286d3240e97fdcaab9ce9179d122895732e1b507d59751d2a483a57d"
+
+ADAPTIVE_CAPS = {
+    DELIVERY_13: D(".65"),
+    DELIVERY_15: D(".65"),
+    DELIVERY_17: D(".65"),
+    DELIVERY_18: D(".46"),
+    DELIVERY_19: D(".62"),
+}
+
 
 def _validation_funding(work, registration, plan, prior, held, allocation):
     """Check each validation panel against the shared ceiling and its protocol."""
@@ -257,6 +265,9 @@ def _validation_funding(work, registration, plan, prior, held, allocation):
         arms = {"adaptive"}
     elif registration == DELIVERY_18:
         filename, expected, tickets_per_arm, limit = "panel-18.md", 18, 4, D("1.84")
+        arms = {"adaptive"}
+    elif registration == DELIVERY_19:
+        filename, expected, tickets_per_arm, limit = "panel-19.md", 19, 1, D("0.62")
         arms = {"adaptive"}
     else:
         raise ValueError("Unregistered validation panel")

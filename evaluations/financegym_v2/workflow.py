@@ -28,6 +28,7 @@ from . import (
     ownership,
     publisher_search,
     question_horizon,
+    reported_changes,
     research_policy,
     review_budget,
     table_claims,
@@ -904,12 +905,13 @@ def compile_claim(claim, task, passages, calculations):
             "The answer ends unfinished at the text limit. Split into short complete sentences, each with local evidence."
         )
     holding_math.bind(claim, task.question, calculations)
+    reported_changes.bind(claim, calculations)
     signed_refs = []
     for marker in core.MARK.finditer(claim.text):
         for pid, phrase in calculations.get(marker[3], {}).get("signed_terms", ()):
             if pid not in passages or phrase not in passages[pid]["text"]:
                 raise ValueError(
-                    "A signed rate requires its complete directional witness"
+                    "A signed rate or derived estimate requires its complete directional witness"
                 )
             ref = core.Ref(passage=pid, quote=phrase)
             if ref not in signed_refs:
@@ -1006,7 +1008,15 @@ def compile_claim(claim, task, passages, calculations):
             # the normal exact-value, unit, direction and source checks.
             return "{{" + ident + "|" + literal.removesuffix(" ex-FX") + "}} ex-FX"
         if ident in witnesses and (
-            table_claims.product_count_in_prose(
+            reported_changes.labour_count(
+                literal,
+                clean(passages[ident]["text"]),
+                witnesses[ident],
+                paragraph.text[: match.start()],
+                paragraph.text[match.end() :],
+                task.question,
+            )
+            or table_claims.product_count_in_prose(
                 literal,
                 clean(passages[ident]["text"]),
                 witnesses[ident],
@@ -2142,7 +2152,7 @@ into an obligation or query. Request the reported rates as well as their interpr
 Keep distinct periods, metric definitions and parties. Use one need per decision, avoiding near duplicates.
 For company results include the issuer's formal name in titles and its segment table or earnings release in filing_terms. For economic policy obtain both the latest data release and the decision or minutes that establish the current stance. For deals cover the target's position, financial terms and each step still required before closing. Use these as research leads within existing needs.
 Use a calculation for a required estimate, remaining hurdle, contribution or decomposition even if one operand is itself derived. Ask for both reported segment results and group totals, and request the underlying time series in an economic comparison. Where a deadline matters, search for evidence of progress toward it, including unresolved conditions. Never use a future result to formulate a query.
-For an annual sales target seek the guidance range and a distinct search for the named fiscal year first-half or nine-month revenue, plus the prior full year and matching interim sales. Use the prior residual to check seasonality. For a trade balance request exports, imports and net balances on one basis over both months. Seek earlier releases for comparable moves in the main component and its reversal or persistence. For a forecast across a threshold, search for dated evidence of whether the driver will persist. Compare each change on a consistent basis and separate price, volume and product effects. Offset a component only once. Distinguish a monthly adjusted change from a rolling trend. For a transaction find the original unit terms and reference date. For a contribution separate changes from levels. Request same-release data for both periods plus the unrevised first print if the forecast uses it. Use separate searches for the previous policy decision and the latest one. For a statistical release seek the complete table, adjustment basis, comparison period and first publication. Keep a forecast of the first print separate from the publication date. Do not turn a question's hypothetical holding or threshold into an observed event. Search under both formal and short issuer names when they identify the same company."""
+For an annual sales target seek the guidance range and a distinct search for the named fiscal year first-half or nine-month revenue, plus the prior full year and matching interim sales. Use the prior residual to check seasonality. For a trade balance request exports, imports and net balances on one basis over both months. Seek earlier releases for comparable moves in the main component and its reversal or persistence. For a forecast across a threshold, search for dated evidence of whether the driver will persist. Preserve the full scope of any excluded product category in the calculation labels. A category dominated by one product still includes its other components. Compare each change on a consistent basis and separate price, volume and product effects. Offset a component only once. Distinguish a monthly adjusted change from a rolling trend. For a transaction find the original unit terms and reference date. For a contribution separate changes from levels. Request same-release data for both periods plus the unrevised first print if the forecast uses it. Use separate searches for the previous policy decision and the latest one. For a statistical release seek the complete table, adjustment basis, comparison period and first publication. Keep a forecast of the first print separate from the publication date. Do not turn a question's hypothetical holding or threshold into an observed event. Search under both formal and short issuer names when they identify the same company."""
 )
 
 
@@ -2585,6 +2595,11 @@ def research(task, discover, ask, *, arm="team", allow_repair=True, capture_draf
             evidence[f"P{len(evidence) + 1}"] = passage
     evidence = read_filing(evidence, candidates, task.question, task.cutoff)
     if adaptive:
+        source = reported_changes.paired_revenue_source(
+            task.question, task.cutoff, candidates
+        )
+        if source is not None and source not in evidence.values():
+            evidence[f"P{len(evidence) + 1}"] = source
         # Reranking on newly discovered material must not erase an entire earlier branch.
         research_policy.restore_missing(needs, initial_packet, evidence)
         for passage in forecast_budget.comparisons(
@@ -2614,7 +2629,21 @@ def research(task, discover, ask, *, arm="team", allow_repair=True, capture_draf
         re.IGNORECASE,
     ):
         depth["compute_if_inputs_exist"] = True
-    if (
+    bridge = (
+        arithmetic_tools.volume_plan(task.question, packet(evidence), task.cutoff)
+        if adaptive
+        else None
+    )
+    if bridge:
+        operations = bridge.operations
+        calculations, math_errors = arithmetic_tools.compile_plan(
+            operations, packet(evidence), task.rule
+        )
+        if math_errors:
+            # A partially bound operating row cannot replace the normal arithmetic proposal.
+            bridge = None
+            operations, calculations, math_errors = [], {}, {}
+    if not calculations and (
         plan.requires_calculation
         or (adaptive and depth["compute_if_inputs_exist"])
         or premium
@@ -2665,6 +2694,9 @@ def research(task, discover, ask, *, arm="team", allow_repair=True, capture_draf
             operations, packet(evidence), task.rule
         )
     if adaptive:
+        calculations.update(
+            reported_changes.derive(task.question, task.cutoff, packet(evidence))
+        )
         calculations.update(
             holding_math.derive(task.question, task.cutoff, packet(evidence))
         )
@@ -2784,6 +2816,13 @@ def research(task, discover, ask, *, arm="team", allow_repair=True, capture_draf
         + " For each requested comparison, give both values on a common basis, the difference or relative direction and its implication. In a statement showing both quarter and cumulative figures, use the requested period's level columns, excluding change columns. For a survey, report the initial estimate and its uncertainty when available. Explain how the uncertainty affects your conclusion."
     )
     if adaptive:
+        if any(x.get("signed_terms") for x in calculations.values()):
+            writing += " Use the checked values when answering the requested amount. Cite each underlying source ID. State explicitly which figures are approximations from rounded inputs. Explain differences in precision rather than reporting a rounded estimate as an exact figure."
+        if "C19" in calculations:
+            writing += " The original table with verified units takes precedence over any mean proposal using rounded media figures. "
+            writing += " For a midpoint of two published counts, use the checked result in whole job openings. Distinguish the levels (thousands) from the rates (percent). Cite the total rows for the same seasonal basis."
+        if bridge:
+            writing += " Use prior unit revenue to value the volume gain. Deduct the lower rate across current volume. Cite the units line and numeric row. Rounded operating inputs make the effects approximate. Show the absorption percentage and reconcile to the printed change."
         if any(v.get("holding") for v in calculations.values()):
             writing += " Use each applicable checked holding calculation in its own conditional sentence. Begin with If the holder owns {{Q|exact holding}} target shares at closing, then cite the share result in shares or the approximate reference value in the printed dollars. Replace exact holding with its question literal. Quote the full verbatim terms shown for that result. Use the calculation marker alone for the result. The price is a historical reference, not guaranteed proceeds."
         if routing["forecast_triggers"]:
@@ -3175,6 +3214,11 @@ headings. Mark each figure separately, including digits in a product name."""
                 operations, packet(evidence), task.rule
             )
             if adaptive:
+                calculations.update(
+                    reported_changes.derive(
+                        task.question, task.cutoff, packet(evidence)
+                    )
+                )
                 calculations.update(
                     holding_math.derive(task.question, task.cutoff, packet(evidence))
                 )

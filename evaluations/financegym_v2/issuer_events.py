@@ -372,7 +372,168 @@ class Contents(HTMLParser):
         return any(pattern.search(clean(label)) for label in labels)
 
 
-def announcements(raw, row, question="", *, version=5):
+_QUARTERLY_REPORT = re.compile(
+    r"^(99\.\d{1,2}) [A-Za-z0-9 &.,'-]{1,96} Quarterly Financial Report$", re.IGNORECASE
+)
+_VOLUME_UNITS = "Volume (Thousands of Units); Revenue (Dollars in Millions); Revenue Per Unit (Dollars)"
+_VOLUME_ROW = re.compile(
+    r"([A-Za-z][A-Za-z '&-]{1,49}?) "
+    + r" (?:% )?".join(
+        [
+            r"(?:\$ )?([1-9]\d{0,2}(?:,\d{3})*) (?:\$ )?([1-9]\d{0,2}(?:,\d{3})*) (?:\(\d+\)|\d+|—)"
+        ]
+        * 3
+    )
+    + r"(?: %)?"
+)
+
+
+def volume_question(question):
+    from . import issuer_releases
+
+    history = question.partition("?")[0]
+    return bool(
+        re.search(r"\bvolume[s]?\b", history, re.IGNORECASE)
+        and re.search(r"\brevenue per unit\b", history, re.IGNORECASE)
+        and len(list(issuer_releases.QUARTER.finditer(history))) == 1
+        and len(
+            re.findall(
+                r"\b(?:Q[1-4]|(?:first|second|third|fourth)[ -](?:fiscal )?quarter)\b",
+                history,
+                re.IGNORECASE,
+            )
+        )
+        == 1
+    )
+
+
+def _volume_row(rows, available, question=None):
+    from . import issuer_releases
+
+    if (
+        len(rows) != 6
+        or rows[0] != "VOLUME AND REVENUE (Unaudited)"
+        or rows[1] != _VOLUME_UNITS
+        or rows[3] != "Volume Revenue Revenue Per Unit"
+    ):
+        return None
+    dates = [m[0] for m in issuer_releases.EDITION.finditer(rows[2])]
+    if len(dates) != 2 or rows[2] != "Quarters Ended " + " and ".join(dates):
+        return None
+    try:
+        current, prior = [
+            datetime.strptime(label, "%B %d, %Y").date() for label in dates
+        ]
+        q = (current.month - 1) // 3 + 1
+        if (
+            current != issuer_releases.quarter_end(current.year, q)
+            or prior != issuer_releases.quarter_end(current.year - 1, q)
+            or not 0 <= (day(available) - current).days <= 105
+            or rows[4] != " ".join([f"{current.year} {prior.year} % Change"] * 3)
+        ):
+            return None
+    except ValueError:
+        return None
+    match = _VOLUME_ROW.fullmatch(rows[5])
+    if (
+        not match
+        or match[1].casefold() in {"total", "other", "company"}
+        or (
+            question is not None
+            and (
+                not volume_question(question)
+                or issuer_releases.quarter(question) != (current.year, q)
+                or not re.search(
+                    r"\b" + re.escape(match[1]) + r"\b",
+                    question.partition("?")[0],
+                    re.IGNORECASE,
+                )
+            )
+        )
+    ):
+        return None
+    return match.groups()
+
+
+def volume_cells(p, question=None):
+    if (
+        p.get("kind") != KIND
+        or p.get("publisher") != "SEC EDGAR"
+        or " per-unit segment table " not in p.get("locator", "")
+        or not p.get("url")
+        or p.get("url") != p.get("edition")
+        or not p.get("available")
+    ):
+        return None
+    locator = re.fullmatch(
+        r"EX-99\.\d{1,2} per-unit segment table · (\d{10}-\d{2}-\d{6})",
+        p.get("locator", ""),
+    )
+    if not locator or not re.fullmatch(
+        re.escape(ownership.ARCHIVES)
+        + r"[1-9]\d{0,9}/"
+        + locator[1].replace("-", "")
+        + "/"
+        + FILENAME.pattern,
+        p["url"],
+    ):
+        return None
+    return _volume_row(p["text"].split(" | "), p["available"], question)
+
+
+def volume_sections(body, question, prose, available, core):
+    from . import issuer_releases
+
+    if not volume_question(question):
+        return []
+    headings = [
+        s
+        for s in prose[:6]
+        if "results" in s.lower() and issuer_releases.QUARTER.search(s)
+    ]
+    if (
+        len(headings) != 1
+        or issuer_releases.quarter(headings[0]) != issuer_releases.quarter(question)
+        or not core.intersection(tokens(headings[0]))
+    ):
+        return []
+    found = []
+    for rows in Contents(body).tables:
+        if not 6 <= len(rows) <= 55 or rows[0] != "VOLUME AND REVENUE (Unaudited)":
+            continue
+        if any(
+            re.search(
+                r"\b(?:quarters?|months?|years?|year.to.date|volume|per unit|thousands?|millions?|billions?)\b|% change",
+                r,
+                re.IGNORECASE,
+            )
+            for r in rows[5:]
+        ):
+            continue
+        for line in rows[5:]:
+            items = [*rows[:5], line]
+            if match := _volume_row(items, available, question):
+                found.append((match[0], " | ".join(items)))
+    if len(found) != 1:
+        return []
+    label, text = found[0]
+    out = [(text, "per-unit segment table")]
+    drivers = [
+        line
+        for line in prose
+        if re.match(
+            re.escape(label) + r" volume (?:increased|decreased|rose|fell)\b",
+            line,
+            re.IGNORECASE,
+        )
+        and len(line) <= 650
+    ]
+    if len(drivers) == 1:
+        out.append((drivers[0], "segment discussion"))
+    return out
+
+
+def announcements(raw, row, question="", *, version=16):
     body = raw.decode("utf-8", "replace")
     parser = Contents(body)
     if (
@@ -384,6 +545,14 @@ def announcements(raw, row, question="", *, version=5):
     ):
         raise ValueError("Issuer or form on the 8-K differs from the filing index")
     releases = [name for name in parser.tags if parser.matches(name, CUE, version)]
+    if version >= 16 and volume_question(question):
+        reports = [
+            name
+            for name in parser.tags
+            if parser.matches(name, _QUARTERLY_REPORT, version) and name not in releases
+        ]
+        if len(reports) == 1:
+            return releases[:1] + reports
     if version >= 4 and STOCK.search(question):
         decks = [
             name
@@ -1226,7 +1395,7 @@ def segment_narrative(prose, question):
     )[:2]
 
 
-def excerpts(raw, parent, row, cutoff, name, question, *, version=15):
+def excerpts(raw, parent, row, cutoff, name, question, *, version=16):
     base, available = identity(row, cutoff)
     if name not in announcements(parent, row, question, version=version):
         raise ValueError("Unlinked release")
@@ -1301,6 +1470,28 @@ def excerpts(raw, parent, row, cutoff, name, question, *, version=15):
         re.findall(r"[a-z]+", " ".join(blocks).lower())
     ):
         return []
+    if version >= 16 and volume_question(question):
+        labels = Contents(parent.decode("utf-8", "replace")).tags.get(name, [])
+        reports = [m[1] for t in labels if (m := _QUARTERLY_REPORT.fullmatch(clean(t)))]
+        if reports:
+            if reports != [header[1].removeprefix("EX-")]:
+                return []
+            url = base + name
+            return [
+                Passage(
+                    "SEC " + row[2] + " · " + header[1] + " " + section,
+                    url,
+                    url,
+                    "SEC EDGAR",
+                    available,
+                    KIND,
+                    header[1] + " " + section + " · " + row[1],
+                    text,
+                )
+                for text, section in volume_sections(
+                    body, question, prose, available, core
+                )
+            ]
     deal = DEAL.search(question)
     query = (
         "all-stock exchange consideration premium regulatory approvals transaction close network synergies savings integration shareholders"
@@ -1543,7 +1734,7 @@ def search(cik, question, cutoff, http, html, directory):
     raw = http(ownership.SUBMISSIONS + f"CIK{int(cik):010d}.json", max_bytes=12_000_000)
     status = {
         "source": SOURCE,
-        "statement_version": 15,
+        "statement_version": 16 if volume_question(question) else 15,
         "index_sha256": digest(raw),
         "originals": [],
         "failures": {},
@@ -1603,6 +1794,7 @@ def verify(items, health, cutoff, directory, question):
             13,
             14,
             15,
+            16,
         ):
             raise CaseError("Unrecognised announcement statement version")
         for row, sha, name, child_sha in entry["originals"]:

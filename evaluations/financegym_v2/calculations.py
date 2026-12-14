@@ -107,6 +107,85 @@ For a residual contribution subtract the component change directly from the tota
 )
 
 
+def volume_plan(question, passages, cutoff):
+    """Decompose higher volume against lower unit revenue at prior-year prices."""
+    from .issuer_events import volume_cells, volume_question
+
+    if not volume_question(question) or not re.search(
+        r"\b(?:lost|offset|absorbed|eroded|gave back)\b", question, re.IGNORECASE
+    ):
+        return None
+    matches = [
+        (k, cells)
+        for k, p in passages.items()
+        if p.get("available")
+        and p["available"] <= cutoff
+        and (cells := volume_cells(p, question))
+    ]
+    if len(matches) != 1:
+        return None
+    pid, cells = matches[0]
+    current, prior, sales, previous, price, base = (
+        int(n.replace(",", "")) for n in cells[1:]
+    )
+    if not (current > prior and base > price) or len(set(cells[1:])) != 6:
+        return None
+    # Volumes in thousands and dollars per unit are rounded independently.
+    if any(
+        2 * abs(n * rate - 1000 * revenue) > 1001 + n + rate
+        for n, rate, revenue in ((current, price, sales), (prior, base, previous))
+    ):
+        return None
+    v, v0, r, r0, p, p0 = (pid + ":" + n for n in cells[1:])
+    return Plan(
+        operations=[
+            verified_arithmetic.Calculation(
+                metric=label, operator=operator, left=left, right=right, unit=output
+            )
+            for label, operator, left, right, output in (
+                ("Additional volume", "subtract", v, v0, "thousand units"),
+                (
+                    "Approximate volume benefit at prior unit revenue",
+                    "multiply",
+                    "C1",
+                    p0,
+                    "million dollars",
+                ),
+                (
+                    "Reduction in revenue per unit",
+                    "subtract",
+                    p0,
+                    p,
+                    "dollars per unit",
+                ),
+                (
+                    "Approximate unit revenue offset on current volume",
+                    "multiply",
+                    "C3",
+                    v,
+                    "million dollars",
+                ),
+                (
+                    "Approximate share of volume benefit absorbed",
+                    "ratio_percent",
+                    "C4",
+                    "C2",
+                    "percent",
+                ),
+                (
+                    "Approximate net from rounded operating figures",
+                    "subtract",
+                    "C2",
+                    "C4",
+                    "million dollars",
+                ),
+                ("Change in reported revenue", "subtract", r, r0, "million dollars"),
+                ("Reported revenue growth", "change_percent", r, r0, "percent"),
+            )
+        ]
+    )
+
+
 def retail_spread(op, passages):
     """Convert an explicit monthly movement in words into a signed rate.
 
@@ -353,7 +432,24 @@ def for_display(question, values):
         len(places_requested) != 1
         or len(re.findall(r"decimal places?", question, re.IGNORECASE)) != 1
     ):
-        return values
+        # Keep the full values for arithmetic and the formula appendix.
+        # The narrative should not imply precision beyond reported estimates.
+        return {
+            k: (
+                {
+                    **v,
+                    "value": str(
+                        Decimal(v["value"]).quantize(
+                            Decimal("0.1"), rounding=ROUND_HALF_UP
+                        )
+                    ),
+                }
+                if v.get("rounded_inputs")
+                and v["unit"] in {"million dollars", "percent"}
+                else v
+            )
+            for k, v in values.items()
+        }
     places = places_requested[0].casefold()
     n = (
         int(places)

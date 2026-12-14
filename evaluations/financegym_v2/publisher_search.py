@@ -9,12 +9,19 @@ from functools import lru_cache
 from urllib.parse import urlencode, urlsplit
 from zoneinfo import ZoneInfo
 
+from . import labour_tables
+
 BANK = "www.bankofengland.co.uk"
 BANK_PATH = "/-/media/boe/files/monetary-policy-summary-and-minutes/"
 LABOUR = "www.bls.gov"
 JOBS_PATH = "/news.release/archives/empsit_"
 CPI_PATH = "/news.release/archives/cpi_"
+PPI_PATH = "/news.release/archives/ppi_"
 US = r"\b(?:(?-i:US)\b|U\.S\.|United States\b|BLS\b|Bureau of Labor Statistics\b)"
+PRODUCER = r"\b(?:PPI|producer[ -]prices?|producer inflation)\b"
+PPI_QUERY = re.compile(
+    rf"{US}.{{0,100}}{PRODUCER}|{PRODUCER}.{{0,100}}{US}", re.IGNORECASE
+)
 PRICES = r"\b(?:(?<!-)CPI\b(?!-W)|consumer price(?:s| index| inflation)?\b)"
 CPI_QUERY = re.compile(
     rf"(?<!-)\bCPI-U\b|{US}.{{0,70}}{PRICES}|{PRICES}.{{0,70}}{US}", re.IGNORECASE
@@ -92,6 +99,8 @@ ROUTES = (
         "/sites/default/files/",
     ),
     (r"\bbank of england\b|\bUK\b.{0,38}\b(?:bank rate|MPC)\b", BANK, BANK_PATH),
+    (labour_tables.TOPIC, LABOUR, labour_tables.PATH),
+    (PPI_QUERY.pattern, LABOUR, PPI_PATH),
     (CPI_QUERY.pattern, LABOUR, CPI_PATH),
     (
         r"\bnonfarm payrolls?\b|\bbureau of labor statistics\b(?!.*\b(?:CPI|consumer price))|\b(?:US|U\.S\.|United States|American)\b.{0,52}\b(?:employment report|payrolls?|jobs report)\b",
@@ -402,6 +411,133 @@ def _cpi_urls(query, end):
     ]
 
 
+def ppi_period(question, cutoff):
+    """A single named US producer-price observation, distinct from the outlook."""
+    history = question.partition("?")[0]
+    if not PPI_QUERY.search(history) or CPI_QUERY.search(history):
+        return None
+    named = {
+        datetime.strptime(s, "%B %Y").date()
+        for s in re.findall(rf"\b{_MONTH} 20\d\d\b", history, re.IGNORECASE)
+    }
+    if len(named) == 1:
+        month = named.pop()
+        if month < datetime.fromisoformat(cutoff).date().replace(day=1):
+            return month
+    return None
+
+
+def ppi_lead(url, cutoff):
+    match = re.fullmatch(
+        re.escape(f"https://{LABOUR}{PPI_PATH}") + r"(\d{8})\.pdf", url
+    )
+    if match:
+        try:
+            release = datetime.strptime(match[1], "%m%d%Y").date()
+        except ValueError:
+            return None
+        if release.isoformat() <= cutoff:
+            return release
+    return None
+
+
+def ppi_headline(header, pub):
+    month = pub.replace(day=1) - timedelta(days=1)
+    folded = "".join(header[:900].split())
+    return re.match(
+        r"TransmissionofmaterialinthisreleaseisembargoeduntilUSDL\d{2}-\d{4}"
+        rf"8:30a\.m\.\(ET\){pub:%A},{pub:%B}{pub.day},{pub:%Y}"
+        r"Technicalinformation:.{1,180}?www\.bls\.gov/ppi.{1,100}?"
+        rf"PRODUCERPRICEINDEXES[–—-]{month:%B%Y}"
+        r"TheProducerPriceIndexforfinaldemand"
+        r"(?:(?:rose|increased|advanced|movedup|fell|decreased|declined|edgedup|edgeddown)"
+        r"\d+\.\dpercent|wasunchanged)"
+        rf"in{month:%B},seasonallyadjusted,theU\.S\.BureauofLaborStatisticsreport(ed|s)",
+        folded,
+        re.IGNORECASE,
+    )
+
+
+def ppi_passages(passages, question, cutoff):
+    """Keep literal page-local narratives and the complete header for Table 1 cells."""
+    month = ppi_period(question, cutoff)
+    if not month:
+        return ()
+    pages = {}
+    for p in passages:
+        release = ppi_lead(p.edition, cutoff)
+        if (
+            release
+            and release.isoformat() == p.available
+            and (release.replace(day=1) - timedelta(days=1)).replace(day=1) == month
+            and p.kind == "publisher_pdf"
+            and p.publisher == "Bureau of Labor Statistics"
+            and p.url == p.edition + "#page=" + p.locator.removeprefix("p. ")
+            and p.page_views
+            and any(p.text in v for v in p.page_views)
+        ):
+            pages.setdefault(p.locator, p)
+    cover = pages.get("p. 1")
+    if not cover or not ppi_headline(
+        cover.page_views[0], ppi_lead(cover.edition, cutoff)
+    ):
+        return ()
+    summary = cover.page_views[0].partition("Chart 1.")[0].strip()
+    if len(summary) > 1700:
+        return ()
+    result = [replace(cover, text=summary)]
+    sectors = pages.get("p. 2")
+    details = []
+    if sectors and sectors.edition == cover.edition:
+        body = sectors.page_views[0]
+        parts = re.split(r"(?=Final demand (?:services|goods): )", body)
+        if len(parts) == 3:
+            for part in parts[1:]:
+                section, sep, detail = part.partition("Product detail: ")
+                if len(section) <= 800 and re.search(
+                    rf"\bin {month:%B}\b", section[:190]
+                ):
+                    result.append(replace(sectors, text=section.strip()))
+                    if sep and len(detail) <= 750:
+                        details.append(replace(sectors, text=sep + detail.strip()))
+    for page in pages.values():
+        text = page.page_views[0]
+        if page.edition != cover.edition or not text.startswith(
+            "Table 1. Producer price index percentage changes and weights for Final Demand-Intermediate Demand groupings, seasonally adjusted "
+            + f"[{month:%B %Y}]"
+        ):
+            continue
+        header, _, body = text.partition(" Final Demand Final demand.")
+        prior = month - timedelta(days=1)
+        if (
+            len(header) > 530
+            or "Unadjusted 12-month percent change" not in header
+            or "Seasonally adjusted 1-month percent change" not in header
+            or not re.search(
+                rf"\b{month:%b}\.? {month.year - 1} to {month:%b}\.? {month.year}p\b",
+                header,
+            )
+            or not re.search(rf"\b{prior:%b}\.? to {month:%b}\.?p$", header)
+        ):
+            continue
+        cells = r"(?:\. ){{4,}}FD {} \d+\.\d{{3}}(?: -?\d+\.\d){{6}}(?![\d.]| -?\d)"
+        first = re.match(
+            r"(?: \.){3,} FD 4 100\.000(?: -?\d+\.\d){6} Final demand goods"
+            + cells.format("41"),
+            body,
+        )
+        services = re.findall(r"Final demand services" + cells.format("42"), body)
+        if first and len(services) == 1:
+            result.extend(
+                [
+                    replace(page, text=text[: len(text) - len(body) + first.end()]),
+                    replace(page, text=services[0]),
+                ]
+            )
+        break
+    return tuple(result + details)
+
+
 def calendar_urls(host, query, end):
     """Bounded searches of public release series, including when search indexes return no links."""
     if host == CENSUS:
@@ -416,8 +552,27 @@ def calendar_urls(host, query, end):
             for month in [first, (first - timedelta(days=1)).replace(day=1)]
         ]
     if host == LABOUR:
+        if jobs := labour_tables.period(query):
+            return [
+                f"{labour_tables.ROOT}{d:%m%d%Y}.pdf"
+                for d in labour_tables.candidate_days(jobs, end)
+            ]
+        if period := ppi_period(query, end.isoformat()):
+            first = period.replace(
+                day=monthrange(period.year, period.month)[1]
+            ) + timedelta(days=1)
+            dates = calendar_dates(query, end) + [
+                first.replace(day=d) for d in (14, 15, 13, 16, 12, 11, 17, 18, 10)
+            ]
+            return [
+                f"https://{LABOUR}{PPI_PATH}{d:%m%d%Y}.pdf"
+                for d in dict.fromkeys(dates)
+                if d <= end and d.replace(day=1) == first and d.weekday() < 5
+            ][:6]
         if CPI_QUERY.search(query):
             return _cpi_urls(query, end)
+        if PPI_QUERY.search(query):
+            return []
         first = end.replace(day=1)
         leads = []
         for month in (first, (first - timedelta(days=1)).replace(day=1)):
@@ -1049,7 +1204,22 @@ def macro_edition(url, cutoff, lead, header):
     elif host == LABOUR:
         owner, zone = "Bureau of Labor Statistics", "America/New_York"
         pub = lead
-        if (
+        if urlsplit(url).path.startswith(labour_tables.PATH):
+            if (
+                not pub
+                or labour_tables.release(url, cutoff) != pub
+                or not (ref := labour_tables.headline(header, pub))
+            ):
+                return None
+            title = (
+                f"{owner} Job Openings and Labor Turnover, {ref:%B %Y}, released {pub}"
+            )
+        elif urlsplit(url).path.startswith(PPI_PATH):
+            if not pub or ppi_lead(url, cutoff) != pub or not ppi_headline(header, pub):
+                return None
+            month = pub.replace(day=1) - timedelta(days=1)
+            title = f"{owner} Producer Price Indexes, {month:%B %Y}, released {pub}"
+        elif (
             not pub
             or macro_lead(url, cutoff) != pub
             or not re.search(
@@ -1059,7 +1229,7 @@ def macro_edition(url, cutoff, lead, header):
             )
         ):
             return None
-        if urlsplit(url).path.startswith(CPI_PATH):
+        elif urlsplit(url).path.startswith(CPI_PATH):
             month = pub.replace(day=1) - timedelta(days=1)
             if not cpi_headline(header[:850], month):
                 return None
@@ -2016,6 +2186,18 @@ def macro_context(candidates, question, cutoff, initial, chars):
         ),
     }
     seen = list(initial.values())
+    if ref := labour_tables.period(question):
+        for p in labour_tables.extract(candidates, ref, cutoff):
+            if p not in seen and len(p.text) <= chars:
+                chars -= len(p.text)
+                seen.append(p)
+                yield p
+    if ppi_period(question, cutoff):
+        for p in ppi_passages(candidates, question, cutoff):
+            if p not in seen and len(p.text) <= chars:
+                chars -= len(p.text)
+                seen.append(p)
+                yield p
     for period in approval_periods(question):
         for p in candidates:
             if (
@@ -2062,7 +2244,8 @@ def macro_context(candidates, question, cutoff, initial, chars):
             yield p
     for host, patterns in specs.items():
         if not any(
-            name == host and path != CPI_PATH for name, path in routes(question)
+            name == host and path not in {CPI_PATH, PPI_PATH}
+            for name, path in routes(question)
         ):
             continue
         eligible = [
