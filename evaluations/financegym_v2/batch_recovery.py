@@ -260,6 +260,22 @@ def note_resolution(findings, res, seen):
     return old
 
 
+def constrain_patch(prompt, editable):
+    """Restrict a new adaptive correction to its actual items and claim limits."""
+    if not editable:
+        raise w.ModelContractError("Recovery has no editable items")
+    schema = prompt["text"]["format"]["schema"]
+    props = schema["$defs"]["ItemEdit"]["properties"]
+    props["item"]["enum"] = sorted(editable)
+    schema["properties"]["edits"]["maxItems"] = min(21, len(editable))
+    if set(editable).issubset(w.FIELDS):
+        props["claims"]["maxItems"] = 1
+        prompt["instructions"] += (
+            " Each editable item is an outlook field. Return exactly one claim per edited field."
+            " Bind any supporting fact inside that claim and use its citations."
+        )
+
+
 def constrain_review(prompt, needs, findings):
     """A finding names an objection. It cannot serve as an answer verdict."""
     allowed = sorted(set(needs) | set(w.FIELDS))
@@ -359,6 +375,8 @@ def _run(job, ask):
             constrain_review(data, needs, findings)
             if arm == "adaptive":
                 w.require_all_verdicts(data, needs)
+        elif arm == "adaptive":
+            constrain_patch(data, payload["editable_items"])
         return w.pack_prompt(data)
 
     targets = {k for finding in findings.values() for k in finding["owners"]}

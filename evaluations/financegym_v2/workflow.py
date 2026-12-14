@@ -810,6 +810,28 @@ def compile_claim(claim, task, passages, calculations):
             wrapped = "(" + literal + ")"
             prose_counts[wrapped] = prose_counts.get(wrapped, 0) + 1
             return "{{" + ident + "|" + wrapped + "}}"
+        # A plain month may identify the requested forecast horizon. Keep it
+        # separate from dated facts, quantities and full dates in the question.
+        if (
+            ident == "Q"
+            and MONTH.fullmatch(literal)
+            and claim.mode in {"conditional", "interpretation"}
+        ):
+            prefix = paragraph.text[: match.start()]
+            suffix = paragraph.text[match.end() :]
+            relation = re.search(
+                r"\b(?:in|for|by|during|through|before|after|until|into) $", prefix
+            )
+            if (
+                relation
+                and re.search(
+                    rf"\b{relation[0]}{literal}\b(?![ ,.-]*\d)", task.question
+                )
+                and not re.match(r"(?:\w|[ ,.-]*\d)", suffix)
+                and not adjacent_units(prefix, literal, suffix)
+            ):
+                return literal
+            raise ValueError("Month is not a standalone horizon in the question")
         if ident == "Q" and re.fullmatch(
             rf"(?:the )?(?:{PERIOD_WORD}|{MONTH.pattern} quarter)",
             literal,
@@ -1592,11 +1614,14 @@ def reviewed_math(review, needs, evidence, cutoff):
         *review.unsupported_claims,
     ]:
         need = needs.get(finding.item)
-        if not need or not re.search(
-            r"\b(?:compar\w*|reconcil\w*|contribut\w*|change|growth|increase|decrease|decline|"
-            r"share|proportion|percent\w*|ratio|spread|difference|average|calculate|how much|how many)\b",
-            need.anchor,
-            re.IGNORECASE,
+        if not need or not (
+            assurance.RATE_EFFECT.search(need.anchor)
+            or re.search(
+                r"\b(?:compar\w*|reconcil\w*|contribut\w*|change|growth|increase|decrease|decline|"
+                r"share|proportion|percent\w*|ratio|spread|difference|average|calculate|how much|how many)\b",
+                need.anchor,
+                re.IGNORECASE,
+            )
         ):
             continue
         if re.search(
@@ -1658,6 +1683,8 @@ def reviewed_math(review, needs, evidence, cutoff):
                     "quantified for the same population. Do not substitute an unreported "
                     "mix or treat an annual effect as a partial-period result."
                 )
+        if explicit and assurance.RATE_EFFECT.search(need.anchor):
+            metric = assurance.RATE_GAPS
         targets[finding.item] = metric
         references.extend(re.findall(r"\bP[1-9]\d*\b", reason))
     if not targets:

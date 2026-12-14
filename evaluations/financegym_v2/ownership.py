@@ -3,6 +3,7 @@
 import calendar
 import json
 import re
+import unicodedata
 from collections import defaultdict
 from dataclasses import dataclass
 from datetime import UTC, date, datetime, timedelta
@@ -160,6 +161,21 @@ def named_issuers(question):
             )
 
 
+def _directory_name(value):
+    """Ignore Latin accents for SEC discovery only. Reject ambiguous directory hits."""
+    if value.isascii():
+        return company_name(value)
+    text = "".join(
+        c
+        for c in unicodedata.normalize("NFD", value)
+        if unicodedata.category(c) != "Mn"
+    )
+    # Never silently discard an untransliterated letter to create a different name.
+    if any(c.isalnum() and not c.isascii() for c in text):
+        return ""
+    return company_name(text)
+
+
 def issuers(registry, titles, question):
     # An acronym beside a business segment can also be an unrelated security.
     # The current registry is a directory only. The dated filing must match again.
@@ -181,12 +197,12 @@ def issuers(registry, titles, question):
             hints.append(h)
     excluded.difference_update(symbols)
     wanted = {h: set() for h in hints if h and len(h) <= 100 and h not in excluded}
-    names = {h: company_name(h) for h in wanted}
+    names = {h: _directory_name(h) for h in wanted}
     for row in registry.values():
         cik, ticker, name = (
             str(row["cik_str"]),
             row["ticker"],
-            company_name(row["title"]),
+            _directory_name(row["title"]),
         )
         if re.fullmatch(r"[1-9]\d{0,9}", cik):
             for hint, matches in wanted.items():

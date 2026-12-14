@@ -369,11 +369,29 @@ def contradiction(old, new, forward):
     return []
 
 
+RATE_EFFECT = re.compile(
+    r"\bhow (?:far|much)\b[^?!;]{0,110}\b(?:weigh(?:ed)? on|drag(?:ged)? on|hold back|held back|pull(?:ed)? down)\b"
+    r"(?=[^?!;]{0,110}\b(?:worldwide|global|total|group|overall|consolidated|company|systemwide|growth|rates?)\b)",
+    re.IGNORECASE,
+)
+RATE_GAPS = (
+    "For rates on a common period, measure and basis, calculate two benchmark gaps "
+    "if all three rates are available. Subtract the named segment rate from the "
+    "overall rate, then subtract the overall rate from the rest-of-business rate. "
+    "Show both in percentage points. For amounts in currency use the reported components "
+    "on the same basis. Do not infer a weighted contribution or an "
+    "individual region's effect without its own figures and the required weights."
+)
+
+
 def analysis_plan(question):
+    rate_effect = bool(RATE_EFFECT.search(question))
     return {
-        "compute_if_inputs_exist": bool(DELTA.search(question)),
+        "compute_if_inputs_exist": rate_effect or bool(DELTA.search(question)),
         "basis": "For each named measure find period, scope, comparator, units and denominator together. Keep price vs volume, levels vs changes, total vs segment, survey bases and recurring vs one-off effects separate.",
-        "bridge": "Check the reported total against the sum of named changes and show the residual. Compare like periods. A contribution is a change divided by the relevant change, not a share of sales. Never infer a missing component from a proxy without the identity.",
+        "bridge": RATE_GAPS
+        if rate_effect
+        else "Check the reported total against the sum of named changes and show the residual. Compare like periods. A contribution is a change divided by the relevant change, not a share of sales. Never infer a missing component from a proxy without the identity.",
         "decision": "For each question give a conclusion, strongest dated comparator, why, affected party, cash flow or policy channel, lag and strongest opposing signal. For transactions distinguish gross savings, implementation costs, timing, approvals and net accretion. Orders and recognised sales can move differently.",
         "forecast": "One base case per requested decision with named subject, measure and horizon, dated benchmark and evidence, direction, supported magnitude or reason to avoid a point estimate, uncertainty, causal link, downstream effect, alternative, observable disconfirmation. Separate a forecast from the last observation. Reconcile competing evidence.",
     }
