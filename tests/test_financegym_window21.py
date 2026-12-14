@@ -131,6 +131,22 @@ class WindowTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 self.check()
 
+    def test_public_closure_omits_only_the_private_estimate(self):
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp) / "closed.json"
+            public = w.json_bytes({"state": "closed"})
+            original = w.json_bytes(
+                {"state": "closed", "conditional_owner_estimate": "example"}
+            )
+            path.write_bytes(original)
+            with patch.object(w.subprocess, "check_output", return_value=original):
+                w._verify_local_closure(path, public)
+                with self.assertRaisesRegex(ValueError, "differs from public"):
+                    w._verify_local_closure(path, w.json_bytes({"state": "open"}))
+                path.write_bytes(original.replace(b"example", b"changed"))
+                with self.assertRaisesRegex(ValueError, "Changed development record"):
+                    w._verify_local_closure(path, public)
+
     def test_ledger_binding_and_abort_before_rename(self):
         closed = w.pinned(
             w.DOCS / "closed.json",

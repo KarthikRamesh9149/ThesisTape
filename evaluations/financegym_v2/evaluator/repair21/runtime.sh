@@ -4,7 +4,7 @@ unset OPENAI_API_KEY OPENAI_ADMIN_KEY
 export PYTHONHASHSEED=5901
 base=$PWD; out="$PWD/runs/repair21/${1:?New timing folder name required}"
 mkdir -m700 "$out" "$out/entry"
-git archive -o "$out/tree.tar" 35914737 scripts evaluations
+git archive -o "$out/tree.tar" 641222389c3c2050afad192c92da1fe311ff2dba scripts evaluations
 tar -xf "$out/tree.tar" -C "$out/entry"
 export PATH="$PWD/runs/dec12/old/poppler/bin:$PATH"
 export DYLD_FALLBACK_LIBRARY_PATH="$PWD/runs/dec12/old/poppler/lib:$HOME/.cache/codex-runtimes/codex-primary-runtime/dependencies/native/poppler/poppler/lib:/usr/lib"

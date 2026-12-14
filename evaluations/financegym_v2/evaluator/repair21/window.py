@@ -1,6 +1,7 @@
 """One closed development authority. This file contains no provider or launch path."""
 
 import argparse
+import subprocess
 from decimal import Decimal as D
 from pathlib import Path
 
@@ -119,6 +120,26 @@ def locked_summary():
     }
 
 
+def _verify_local_closure(local, data):
+    """Check the original private ledger without publishing its balance or digest."""
+    original = subprocess.check_output(
+        [
+            "git",
+            "--no-replace-objects",
+            "cat-file",
+            "blob",
+            (
+                "81368ed1941a3c902e43bb7232a275adcbfde264"
+                ":evaluations/financegym_v2/research/repair21/closed.json"
+            ),
+        ],
+        cwd=PROJECT_ROOT,
+    )
+    record = pinned(local, digest(original))
+    del record["conditional_owner_estimate"]
+    require(json_bytes(record) == data, "Closure differs from public records")
+
+
 def seal():
     """Recheck existing records. Never grant, top up, clear or modify a reservation."""
     require(
@@ -128,12 +149,11 @@ def seal():
     with test_spend.project_guard():
         data = json_bytes(locked_summary())
         local = test_spend.RUNS / (ID + "-closed.json")
-        for dest in (local, DOCS / "closed.json"):
-            require(not dest.is_symlink(), "Unexpected ledger path")
-            require(dest.is_file(), "Missing closure record")
-            require(
-                dest.read_bytes() == data, "Already sealed with a different history"
-            )
+        _verify_local_closure(local, data)
+        require(
+            json_bytes(pinned(DOCS / "closed.json", CLOSED)) == data,
+            "Already sealed with a different history",
+        )
         return digest(data)
 
 

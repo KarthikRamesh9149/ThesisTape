@@ -4,7 +4,7 @@ set -eu
 umask 077
 dest="$PWD/runs/repair21"
 mkdir -p "$dest"
-for pair in discovery:92d29cd extension:c524f44 revision:e75bf94 challenge:ddad0ad recovery:2fa3705
+for pair in discovery:e295193ade31 extension:69e19672feaf revision:7dffeb8d78f4 challenge:67653aa61774 recovery:999d32bdd727
 do
  name="${pair%:*}"
  sha="${pair#*:}"

@@ -13,7 +13,9 @@ from ... import workflow as current
 from ...quality_account import require
 from .audit import draft, frozen
 
+# Keep the study ID in the output and extract its public counterpart.
 START = "35914737fb4b58f5a2f0927c80a3451e29110b79"
+PUBLIC_START = "641222389c3c2050afad192c92da1fe311ff2dba"
 
 
 def one(w, traces):
@@ -89,7 +91,7 @@ def compare(root):
                 "archive",
                 "-o",
                 str(archive),
-                START,
+                PUBLIC_START,
                 "scripts",
                 "evaluations/financegym_v2",
             ],
