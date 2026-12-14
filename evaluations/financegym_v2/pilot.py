@@ -80,6 +80,7 @@ def registration():
             "issuer_releases.py",
             "issuer_events.py",
             "statcan_cpi.py",
+            "statcan_labour.py",
             "stats_nz.py",
             "ownership.py",
             "tenders.py",

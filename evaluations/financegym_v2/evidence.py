@@ -22,7 +22,7 @@ from scripts.focused_archive import check_source, terms
 from scripts.run_checkpoint import publish
 from scripts.temporal_web import DELAYS, NEXT, RATE_LOCK, NoRedirect
 
-from . import release_tables, statcan_accounts, statcan_cpi
+from . import release_tables, statcan_accounts, statcan_cpi, statcan_labour
 from .filing_pages import (
     INTENTS,
     disclosure_rows,
@@ -425,6 +425,19 @@ def select(candidates, queries, cutoff, *, limit=16, chars=11500):
                     score *= 2
                 elif "gasoline" in text_lower or "shelter" in text_lower:
                     score *= 1.4
+            if (
+                row.kind == "publisher_pdf"
+                and row.publisher == "Statistics Canada"
+                and row.locator == "p. 1"
+                and statcan_labour.relevant(" ".join(queries))
+                and statcan_labour.cover_period([row])
+                and re.search(
+                    r"\bunemployment rate\b.{0,50}\d(?:\.\d)?\s*%",
+                    row.text,
+                    re.IGNORECASE,
+                )
+            ):
+                score = score * 2 + 20
             if row.kind == "sec_tender":
                 if text_lower.startswith(
                     (
@@ -821,6 +834,11 @@ def find_primary(initial, candidates, question, cutoff, *, chars=3600):
     for p in statcan_cpi.selected(candidates, initial, question, end, chars):
         history.append(p)
         chars -= len(p.text)
+    if statcan_labour.relevant(question):
+        for p in statcan_labour.cover_evidence(candidates, end, question):
+            if p not in initial.values() and p not in history and len(p.text) <= chars:
+                history.append(p)
+                chars -= len(p.text)
     # An employment headline can disagree with the revisions or the household
     # survey. An MPC vote alone leaves out the evidence on domestic inflation.
     from . import publisher_search
@@ -864,6 +882,7 @@ def find_primary(initial, candidates, question, cutoff, *, chars=3600):
                 )
                 or " quarterly outlook " in p.locator
                 or " segment table " in p.locator
+                or " segment discussion " in p.locator
                 or (
                     " attributed rationale " in p.locator
                     and issuer_events.DEAL.search(question)

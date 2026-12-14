@@ -33,6 +33,7 @@ from . import (
     publisher_search,
     statcan_accounts,
     statcan_cpi,
+    statcan_labour,
     stats_nz,
     tenders,
     trade_fact_sheets,
@@ -275,6 +276,7 @@ class PublicGateway:
         self.tender_cache = {}
         self.announcement_cache = {}
         self.cpi_result = None
+        self.labour_result = None
         self.ownership_cache = {}
         self.ownership_xml = http or partial(
             publisher_bytes, accept="application/xml,text/xml"
@@ -536,23 +538,32 @@ class PublicGateway:
         return pdf_passages(row, raw)
 
     def _cpi(self, cutoff):
-        if self.cpi_result is not None:
-            return self.cpi_result
-        found, failures = [], {}
-        for period, urls in statcan_cpi.release_groups(self.task.question, day(cutoff)):
-            manifest = (
-                self.directory
-                / f"consumer-prices-{period[0]}-{period[1]}-{cutoff}.json"
+        if self.cpi_result is None:
+            self.cpi_result = self._monthly_release(
+                cutoff, statcan_cpi, "consumer-prices"
             )
+        return self.cpi_result
+
+    def _labour(self, cutoff):
+        if self.labour_result is None:
+            self.labour_result = self._monthly_release(
+                cutoff, statcan_labour, "labour-force"
+            )
+        return self.labour_result
+
+    def _monthly_release(self, cutoff, series, label):
+        found, failures = [], {}
+        for period, urls in series.release_groups(self.task.question, day(cutoff)):
+            manifest = self.directory / f"{label}-{period[0]}-{period[1]}-{cutoff}.json"
             if manifest.is_file():
                 row = json.loads(manifest.read_bytes())
                 if row["url"] not in urls:
                     raise CaseError(
-                        "Saved price index URL differs from requested vintage"
+                        "Saved monthly release URL differs from requested vintage"
                     )
                 saved = self._saved_pdf(row, cutoff)
-                if statcan_cpi.cover_period(saved) != period:
-                    raise CaseError("Saved CPI print differs from requested month")
+                if series.cover_period(saved) != period:
+                    raise CaseError("Saved release differs from requested month")
                 found.extend(saved)
                 continue
             for url in urls:
@@ -563,7 +574,7 @@ class PublicGateway:
                     raw = self.publisher_http(url, max_bytes=3_000_000)
                     row["sha256"] = digest(raw)
                     pages = pdf_passages(row, raw)
-                    if statcan_cpi.cover_period(pages) != period:
+                    if series.cover_period(pages) != period:
                         continue
                 except (
                     OSError,
@@ -578,16 +589,14 @@ class PublicGateway:
                     if reason in (403, 429) or isinstance(
                         exc, (TimeoutError, ConnectionError)
                     ):
-                        self.cpi_result = found, failures
-                        return self.cpi_result
+                        return found, failures
                     continue
                 publish(self.directory / (row["sha256"] + ".pdf"), raw)
                 publish(manifest, json_bytes(row))
                 self.publisher_attempts[url] = row
                 found.extend(pages)
                 break
-        self.cpi_result = found, failures
-        return self.cpi_result
+        return found, failures
 
     def _accounts(self, cutoff):
         if self.accounts_result is not None:
@@ -822,6 +831,16 @@ class PublicGateway:
                 {
                     "source": "Statistics Canada quarterly expenditure accounts",
                     "direct_editions": len({p.edition for p in accounts}),
+                    "failures": errors,
+                }
+            )
+        if jobs and statcan_labour.relevant(self.task.question):
+            labour, errors = self._labour(cutoff)
+            passages.extend(labour)
+            self.health.append(
+                {
+                    "source": "Statistics Canada Labour Force Survey",
+                    "direct_editions": len({p.edition for p in labour}),
                     "failures": errors,
                 }
             )

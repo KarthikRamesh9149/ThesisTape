@@ -375,7 +375,8 @@ def table_declaration(pid, passages, literal, quotes, display=""):
         from . import issuer_events
 
         basis = (
-            issuer_events.driver_basis(p, literal, quotes)
+            issuer_events.dollar_table_basis(p, literal, quotes)
+            or issuer_events.driver_basis(p, literal, quotes)
             or issuer_events.yield_basis(p, literal, quotes)
             or issuer_events.chart_currency(p, literal, quotes)
         )
@@ -1069,6 +1070,18 @@ def compile_claim(claim, task, passages, calculations):
     return checked
 
 
+def named_decision(text, question):
+    """Match a named decision month to an actual month in the original question."""
+    names = set(MONTH.findall(question))
+    return any(
+        m[1] in names
+        for m in re.finditer(
+            r"\b([A-Z][a-z]+)(?:\}\})? (?:[A-Z]{2,6} |monetary policy |interest rate |policy )?decision\b",
+            text,
+        )
+    )
+
+
 def assemble(task, needs, draft, evidence, calculations):
     passages = {
         k: {**p.public(), "proof": {"locator": p.locator}} for k, p in evidence.items()
@@ -1109,9 +1122,13 @@ def assemble(task, needs, draft, evidence, calculations):
             )
         ):
             issues[key] = ["A watchlist does not give a base-case outcome"]
-        if key == "horizon" and not re.search(
-            r"(?i)\b(?:by|after|before|next|within|through|until|upon|when|during|over|quarter|quarterly|month|year|meeting|release|closing|appraisal|weeks?|days?)\b|\d",
-            claim.text,
+        if (
+            key == "horizon"
+            and not named_decision(claim.text, task.question)
+            and not re.search(
+                r"(?i)\b(?:by|after|before|next|within|through|until|upon|when|during|over|quarter|quarterly|month|year|meeting|release|closing|appraisal|weeks?|days?)\b|\d",
+                claim.text,
+            )
         ):
             issues[key] = ["No time horizon or observable decision event"]
         if key == "base_case" and assurance.unranked(claim.text):
@@ -2006,12 +2023,35 @@ def research(task, discover, ask, *, arm="team", allow_repair=True, capture_draf
             evidence[f"P{len(evidence) + 1}"] = passage
     operations, calculations, math_errors = [], {}, {}
     depth = assurance.analysis_plan(task.question)
-    if plan.requires_calculation or (adaptive and depth["compute_if_inputs_exist"]):
+    premium = (
+        adaptive
+        and bool(
+            re.search(
+                r"\b(?:premium|consideration|offer|cash offered|paying|price|valuation|justify)\b",
+                task.question,
+                re.IGNORECASE,
+            )
+        )
+        and any(
+            re.search(r"\bpremium\b", p.text, re.IGNORECASE) and "%" in p.text
+            for p in evidence.values()
+        )
+    )
+    if (
+        plan.requires_calculation
+        or (adaptive and depth["compute_if_inputs_exist"])
+        or premium
+    ):
         arithmetic = request(
             "research.arithmetic",
             research_model,
             arithmetic_tools.INSTRUCTIONS
-            + (" " + depth["bridge"] + " " + depth["basis"] if adaptive else ""),
+            + (" " + depth["bridge"] + " " + depth["basis"] if adaptive else "")
+            + (
+                " For a takeover, use the stated premium and cash offer per share to infer the unaffected price with price_before_premium when both refer to the same class and date. Preserve the printed currency. For an unqualified $ per share use '$ per share' as the output unit. If the equity value has the same share basis, compare the implied premium in dollars with credible annual savings. Keep transaction value including debt separate. Avoid computing a payback when horizons or units conflict."
+                if premium
+                else ""
+            ),
             {**base, "passages": packet(evidence)},
             arithmetic_tools.Plan,
             1000,
@@ -2068,7 +2108,7 @@ def research(task, discover, ask, *, arm="team", allow_repair=True, capture_draf
             if plan.requires_calculation
             else (
                 "requested bridge"
-                if depth["compute_if_inputs_exist"]
+                if depth["compute_if_inputs_exist"] or premium
                 else "no identified comparison"
             )
         )

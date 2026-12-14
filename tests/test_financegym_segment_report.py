@@ -14,6 +14,51 @@ def table(rows):
 
 
 class TableDelivery(TestCase):
+    def test_preceding_scale_and_signed_row_must_both_be_quoted(self):
+        h = "(Millions of dollars) First Quarter 2024 First Quarter 2023 $ Change % Change"
+        row = "Northern Systems $ 450 $ 470 $ (20) (4 %)"
+        page = {
+            "kind": ie.KIND,
+            "locator": "EX-99.1 table · release",
+            "text": f"Profit by Segment | {h} | {row}",
+        }
+        refs = [h, row]
+        self.assertEqual(
+            ie.dollar_table_basis(page, "$ (20)", refs), "(Millions of dollars)"
+        )
+        for literal in ("20", "(20)", "$ 20", "$ (4 %)", "$ 45", "$ 4500", "$ 2024"):
+            self.assertIsNone(ie.dollar_table_basis(page, literal, refs))
+        for quotes in (
+            [h],
+            [row],
+            [h, "$ 450"],
+            [h.replace("Millions", "Billions"), row],
+        ):
+            self.assertIsNone(ie.dollar_table_basis(page, "$ 450", quotes))
+        for bad in ("EPS ", "Per-share ", "Rate ", "In billions "):
+            line = bad + row
+            other = {**page, "text": page["text"].replace(row, line)}
+            self.assertIsNone(ie.dollar_table_basis(other, "$ 450", [h, line]))
+
+    def test_regional_explanation_stays_with_named_segment(self):
+        q = "Which factors explain changes in Northern Systems’ first-quarter sales?"
+        block = "Northern Systems’ total sales were $600 million in the first quarter of 2024."
+        bullets = [
+            "•Prices increased in the western region.",
+            "•Customers in Asia reduced their stock.",
+        ]
+        other = (
+            "Other Systems’ total sales were $180 million in the first quarter of 2024."
+        )
+        self.assertEqual(
+            ie.segment_narrative([block, *bullets, other, "•A distinct business."], q),
+            [" ".join([block, *bullets])],
+        )
+        self.assertEqual(ie.segment_narrative([other, *bullets], q), [])
+        self.assertEqual(
+            ie.segment_narrative([block, *bullets], "What happened to cash?"), []
+        )
+
     def test_correction_room_and_recheck_remain_funded_together(self):
         prior = {"last_review_input_tokens": 9000, "last_review_output_tokens": 420}
         compact = batch_recovery.allowances(prior, 1, 1, arm="adaptive")

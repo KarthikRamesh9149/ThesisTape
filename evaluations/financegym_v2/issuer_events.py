@@ -1041,7 +1041,44 @@ def segment_sections(body, question):
     return sorted(choices, key=lambda s: (-choices[s], len(s), s))[:3]
 
 
-def excerpts(raw, parent, row, cutoff, name, question, *, version=13):
+def segment_narrative(prose, question):
+    """Retain the named business and its adjoining regional bullets together."""
+    if not re.search(
+        r"\b(?:sales|margins?|revenue|volume|pricing|inventory|inventories|profit)\b",
+        question,
+        re.IGNORECASE,
+    ):
+        return []
+    options = []
+    for i, line in enumerate(prose):
+        subject = re.match(
+            r"^([A-Z][\w&-]*(?: [A-Z][\w&-]*){0,4})(?:[’']s?| (?:segment|division))\s+(?:total |net |operating )?(?:sales|revenue|income|margin|profit)\b",
+            line,
+            re.IGNORECASE,
+        )
+        if (
+            not subject
+            or not re.search(
+                r"(?<!\w)" + re.escape(subject[1]) + r"(?!\w)", question, re.IGNORECASE
+            )
+            or not re.search(r"\b(?:quarter|Q[1-4]|20\d\d)\b", line, re.IGNORECASE)
+        ):
+            continue
+        if not re.search(r"[$€£]\s*\d|\d\s*%", line) or not 65 <= len(line) <= 1000:
+            continue
+        block = line
+        for detail in prose[i + 1 : i + 7]:
+            # A new subject or heading terminates the group.
+            if not detail.startswith(("•", "●")) or len(block) + len(detail) + 1 > 1320:
+                break
+            block += " " + detail
+        options.append(block)
+    return sorted(
+        dict.fromkeys(options), key=lambda s: -len(tokens(question) & tokens(s))
+    )[:2]
+
+
+def excerpts(raw, parent, row, cutoff, name, question, *, version=14):
     base, available = identity(row, cutoff)
     if name not in announcements(parent, row, question, version=version):
         raise ValueError("Unlinked release")
@@ -1187,6 +1224,12 @@ def excerpts(raw, parent, row, cutoff, name, question, *, version=13):
     if version >= 13 and operating_results(question):
         material.extend(
             (text, "segment table") for text in segment_sections(body, question)
+        )
+    if version >= 14 and operating_results(question):
+        material.extend(
+            (p, "segment discussion")
+            for p in segment_narrative(prose, question)
+            if (p, "release") not in material
         )
     if (
         version >= 3
@@ -1349,7 +1392,7 @@ def search(cik, question, cutoff, http, html, directory):
     raw = http(ownership.SUBMISSIONS + f"CIK{int(cik):010d}.json", max_bytes=12_000_000)
     status = {
         "source": SOURCE,
-        "statement_version": 13,
+        "statement_version": 14,
         "index_sha256": digest(raw),
         "originals": [],
         "failures": {},
@@ -1407,6 +1450,7 @@ def verify(items, health, cutoff, directory, question):
             11,
             12,
             13,
+            14,
         ):
             raise CaseError("Unrecognised announcement statement version")
         for row, sha, name, child_sha in entry["originals"]:
@@ -1446,6 +1490,46 @@ def hints(titles, question):
     ):
         names.append(m[0])
     return tuple(dict.fromkeys([*titles, *names]))
+
+
+def dollar_table_basis(p, literal, quotes):
+    """Only a dollar-tagged cell in a quoted operating row can inherit its scale."""
+    if p.get("kind") != KIND or not re.search(r"\btable · ", p.get("locator", "")):
+        return None
+    rows = p["text"].split(" | ")
+    if len(rows) < 3 or not re.fullmatch(r"\$\s*\(?\d[\d,]*(?:\.\d+)?\)?", literal):
+        return None
+    heading = re.match(
+        r"\((?:Thousands|Millions|Billions) of dollars\)", rows[1], re.IGNORECASE
+    )
+    if (
+        not heading
+        or len(re.findall(r"\b20\d\d\b", rows[1])) < 2
+        or not any(rows[1] in q for q in quotes)
+    ):
+        return None
+    if not re.search(
+        r"\b(?:sales|revenues?|profit|income|expenses?|costs?|loss|EBIT(?:DA)?)\b",
+        rows[0],
+        re.IGNORECASE,
+    ) or not re.search(r"\bsegment\b", rows[0], re.IGNORECASE):
+        return None
+    if (
+        len(re.findall(r"\b(?:million|billion|thousand)s?\b", p["text"], re.IGNORECASE))
+        != 1
+    ):
+        return None
+    values = [
+        r
+        for r in rows[2:]
+        if any(r in q for q in quotes)
+        and re.search(r"(?<!\S)" + re.escape(literal) + r"(?![0-9.,)]|\s*%)", r)
+    ]
+    if len(values) != 1 or re.search(
+        r"\b(?:margin|rate|per.share|per.unit|EPS)\b", values[0], re.IGNORECASE
+    ):
+        return None
+    return heading[0]
 
 
 def contribution_points(p, literal, quotes, prefix):
