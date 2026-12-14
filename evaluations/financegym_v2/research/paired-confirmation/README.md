@@ -1,12 +1,14 @@
 # Can ThesisTape improve on 15.9?
 
-**Latest evidence, 14 December 2026.** The [ten-event comparison](fresh.md) found a gain on historical questions but fewer correct calls. The [measurements](fresh.csv) include all 126 assignments across 12 development groups and preserve failed attempts.
+**Latest evidence, 14 December 2026.** The [four-panel study](astra.md) records all [96 assignments](astra.csv) on 48 fresh events. The two workflows tied on correct forecasts and V2 released fewer reports. [Replay the measurements](astra.py)
+
+**Earlier comparison.** The [ten-event comparison](fresh.md) found a gain on historical questions but fewer correct calls. Its [measurements](fresh.csv) preserve all 126 assignments across 12 development groups.
 
 **14 December 2026.** The [earlier six-event test](dec14.md) found unresolved delivery and coverage problems. This page records the earlier two-event comparison.
 
 **Update after the masked reviews.** The [updated scorecard](scorecard.md) records the six agent readings, the provider evidence that resolved all ten historical reservations, and the remaining delivery and coverage problems. The comparison below preserves the evidence and accounting available at the time of the paid tests.
 
-**Hold the 400-question run.** The most recent paid version released one report out of two on each route. The only adaptive release missed an important part of the question. The later code repairs passed local checks but have no new generation or independent grades. Even without a first-place target, this is weak evidence for spending on 400 questions. The [batch runner](../../batch.py) stops when a question remains unresolved after any permitted recovery.
+**Earlier two-event decision.** This version released one report out of two on each route. The only adaptive release missed an important part of the question. The later code repairs passed local checks but have no new generation or independent grades. Even without a first-place target, this is weak evidence for spending on 400 questions. The [batch runner](../../batch.py) stops when a question remains unresolved after any permitted recovery.
 
 The relevant baseline is the [original submission](../audit.md) with 15.9 overall, 23.0 historical and 4.7 forward. The aim for this decision is a clear improvement on that submission. FinanceGym uses [private item-level rubrics](https://financegym.github.io/#leaderboard). A local reader's score cannot be converted into an official percentage.
 

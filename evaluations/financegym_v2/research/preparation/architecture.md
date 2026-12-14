@@ -26,6 +26,23 @@ flowchart TD
     A -->|After review| B["Qualified or withheld. Preserve the decision"]
 ```
 
+## Adaptive workflow used in the latest comparisons
+
+The [development study](../paired-confirmation/astra.md) uses three OpenAI models and Python. The controller sends only the current stage's question, eligible evidence and required context. Model choices are explicit in the [dispatch policy](../../model_meter.py). The role is checked again before a paid request.
+
+| Stage | Responsibility |
+|---|---|
+| Research planner | GPT-6 Luna breaks the question into answerable parts and proposes dated searches. |
+| Researcher | GPT-6 Luna requests missing evidence or a closer look at a source. Python enforces the date and verifies captured originals. |
+| Financial calculations | GPT-6 Luna proposes operations. Python binds the operands to cited values, checks the units and performs the arithmetic. |
+| Forecast analyst | GPT-6.3 Astra proposes a direction, a competing account and a test that could reverse the judgement. |
+| Lead analyst | GPT-6.2 Sol writes the answer and conditional outlook. |
+| Independent reviewer | A separate GPT-6.3 Astra call checks the rendered report against the question and the original excerpts. |
+| Corrections | GPT-6.2 Sol revises affected claims. A fresh GPT-6.3 Astra review checks the result. |
+| Verification | Python checks citations, numbers, dates, required sections, provider receipts and the spending limit. |
+
+The [allocation rule](../../forecast_budget.py) looks for missing comparisons and counterevidence. When there is a gap and an eligible search, the system can spend a follow-up on research. Otherwise a forecast question can receive more reasoning on the available evidence. Both routes share a controller and a release policy. The choice is observational. Comparing their success rates cannot establish which choice would have worked on the same case. A causal experiment would split identical dated evidence into matched-cost alternatives before viewing the outcomes.
+
 ## Why these choices could matter
 
 | Weakness exposed by the first submission | Implemented intervention | Closest check, and what would disprove the benefit |
@@ -52,15 +69,23 @@ For a sales miss, test whether unit volume or price moved, whether discounting c
 |---|---|---|---|
 | Single | Sol | No extra analyst. Author writes outlook. | Sol |
 | Team | Luna | Sol on every case reaching this stage | Sol |
-| Adaptive | Luna with tighter planning rules and deterministic follow-up | Sol if a requested consequence, uncertainty, later year or multiple channels trigger it and funds allow | Sol with coverage tracking and claim protection |
+| Adaptive | GPT-6 Luna and Python | GPT-6.3 Astra when the question, available evidence and remaining budget warrant a forecast call | GPT-6.2 Sol writes and repairs. GPT-6.3 Astra reviews. |
 
 `single` is a strong staged single-model control. It has a separate review call. A comparison with `team` changes planner model and forecasting together. Adaptive changes prompts, search and reservation policy too. No observed difference identifies the causal effect of agent count. Full parallel analyst branches, open-ended debate, automatic model escalation and a paid search product have no measured advantage here. Parallelism in preparation concerned independent development cases. The official scheduler is sequential. Extra investigations are bounded per case.
 
-A request can correct a confirmed schema violation once. It cannot automatically retry an ambiguous billable request. Adaptive forecasting tries to leave $0.125 for later work. The author reserves $0.058 for review. Review preflight requires capacity for at least 900 output tokens. A request can still exhaust its actual ceiling. A forecast note with a bad citation, invalid scope or unsupported countercase does not reach the author. A clear question can still receive an outlook from the author alone.
+A request can correct a confirmed schema violation once. It cannot automatically retry an ambiguous billable request. The adaptive controller reserves review capacity from the evidence length and protects a further US$0.07 for writing before it spends on a forecast. Actual prompts are priced again before dispatch. The adaptive research ceiling is 2,800 output tokens. The forecast ceiling is 3,400 and the first draft is 4,000. The regular review has 2,700. For a large correction the writer may use up to 4,096. A recovery review scales with the prior usage, affected items and findings, up to 4,096. These are maximum allocations. The meter can reduce them or refuse work when funds are insufficient. A forecast note with a bad citation, invalid scope or unsupported countercase does not reach the author. A clear question can still receive an outlook from the author alone.
 
 ### What a dollar buys
 
-The [OpenAI pricing page](https://developers.openai.com/api/docs/pricing/) and model pages for [Luna](https://developers.openai.com/api/docs/models/gpt-6-luna) and [Sol](https://developers.openai.com/api/docs/models/gpt-6.2-sol) were checked against the [rate table](../../../../scripts/sol_provider.py). Rates in USD per million tokens for standard short contexts are shown in input, cached input, 30-minute cache write and output order. Luna 0.10 / 0.01 / 0.125 / 0.50. Sol 2 / 0.10 / 2.50 / 10. The [cost model](budget.json) uses recorded usage including reasoning. The two models returned live structured responses. Terra and Astra alternatives have higher costs than Luna and lack comparative lift data here. The model operating the development environment does not establish availability on the project's API account. Recheck rates, versions, context class, service tier, billing and credentials separately before any future spending. No Batch discount is assumed.
+The [adaptive meter](../../model_meter.py) extends the [original rate card](../../../../scripts/sol_provider.py) without changing the V1 comparison. The following USD amounts per million tokens were used for estimates under the standard short-context schedule.
+
+| Model | Input | Cached input | 30-minute cache write | Output |
+|---|---:|---:|---:|---:|
+| [GPT-6 Luna](https://developers.openai.com/api/docs/models/gpt-6-luna) | 0.10 | 0.01 | 0.125 | 0.50 |
+| [GPT-6.2 Sol](https://developers.openai.com/api/docs/models/gpt-6.2-sol) | 2 | 0.10 | 2.50 | 10 |
+| [GPT-6.3 Astra](https://developers.openai.com/api/docs/models/gpt-6.3-astra) | 8 | 0.40 | 10 | 40 |
+
+The [earlier cost study](budget.json) used a different set of models. The [new comparison](../paired-confirmation/astra.md) reports actual request usage at the recorded prices, including unsuccessful work. Reasoning output counts toward the stage ceiling. Receipts support estimates. The provider invoice remains authoritative. Recheck [current prices](https://developers.openai.com/api/docs/pricing/) and the funding available before any new paid study.
 
 ## Recovery and separation
 
@@ -71,7 +96,7 @@ flowchart LR
     C --> D["One provider dispatch"]
     D --> E{"Durable complete receipt?"}
     E -->|Yes| F["Settle once and replay matching calls"]
-    E -->|Unknown| G["Hold funds. Reconcile externally before resume"]
+    E -->|Unknown| G["Reserve full cost. Block the affected call"]
     F --> H["Review and seal decision, text and links"]
     H --> I["Complete rows in exact public order"]
     H --> J["Separate evaluation after lock"]
