@@ -1476,7 +1476,9 @@ def hints(titles, question):
     names = []
     for t in titles:
         prefix = re.split(
-            r"\s+(?:Q[1-4]\b|FY\s*\d|20\d{2}\b|Form\s+\d|Earnings\b|Annual Report\b|Press Release\b)",
+            r"\s+(?:[-–—]\s+)?(?:Q[1-4]\b|FY\s*\d|20\d{2}\b|Form\s+\d|Earnings\b|Annual Report\b|Press Release\b|"
+            r"(?:reports?|announces?|posts?)\s+(?:its\s+)?(?:fiscal|Q[1-4]|first|second|third|fourth|quarterly|20\d\d)\b|"
+            r"(?:fiscal\s+)?(?:first|second|third|fourth)[ -]quarter\b|quarterly results\b)",
             t,
             maxsplit=1,
             flags=re.IGNORECASE,

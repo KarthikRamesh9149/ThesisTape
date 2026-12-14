@@ -203,6 +203,54 @@ def timing_gap(question, evidence):
     )
 
 
+def quarter_label(text):
+    """Match explicit quarter and year pairs without inferring a fiscal convention."""
+    for m in re.finditer(
+        r"\b(?:Q([1-4])|(first|second|third|fourth)[ -]quarter)\s+(?:of\s+)?"
+        r"(?:(?:fiscal(?: year)?|FY)\s*)?(20\d\d)\b",
+        text,
+        re.IGNORECASE,
+    ):
+        number = (
+            int(m[1])
+            if m[1]
+            else ("first", "second", "third", "fourth").index(m[2].lower()) + 1
+        )
+        yield int(m[3]), number
+
+
+def missing_report_period(question, passages):
+    # Restrict this check to the historical part before a prospective question.
+    history = re.split(
+        r"[?]|\b(?:will|would|likely|expect|forecast|outlook|next)\b",
+        question,
+        maxsplit=1,
+        flags=re.IGNORECASE,
+    )[0]
+    if not re.search(
+        r"\b(?:growth|margin|revenue|sales|earnings|profit|volumes?|income|results)\b",
+        history,
+        re.IGNORECASE,
+    ):
+        return False
+    required = set(quarter_label(history))
+    if not required:
+        return False
+    for p in passages:
+        if not QUANT.search(p.text):
+            continue
+        if re.search(
+            r"\b(?:guidance|forecast|outlook|expects?)\b", p.text, re.IGNORECASE
+        ) and not re.search(
+            r"\b(?:reported|increased|decreased|grew|fell|was|were|rose)\b",
+            p.text,
+            re.IGNORECASE,
+        ):
+            continue
+        required.difference_update(quarter_label(p.title + " " + p.text))
+    return bool(required)
+
+
 def decide(question, needs, evidence, cutoff, extra):
     """This route sees only dated information. Neither outcomes nor grading keys enter."""
     clean = {
@@ -225,6 +273,8 @@ def decide(question, needs, evidence, cutoff, extra):
     contrary = [k for k, p in direct.items() if CONTRAST.search(p.text)]
     asks = bool(FORECAST.search(question))
     missing = []
+    if missing_report_period(question, direct.values()):
+        missing.append("dated reporting period")
     if timing_gap(question, clean):
         missing.append("approval timing")
     # A growth comparison requires an observed baseline. Annual guidance
@@ -297,3 +347,32 @@ GUIDE = """Before choosing the direction compare two concrete paths on the same 
 Distinguish demand, orders, conversion to revenue, and profitability. After a sharp move, check whether a low or high base changes the hurdle. Distinguish temporary deferrals from cancellations. A persistent constraint alone cannot prove deceleration. Seek a change relative to the comparison period and test management's claims against the contrary evidence. For a closing forecast compare time to clear the slowest hurdle with time remaining.
 For a change in growth, test two hurdles. What movement is needed to beat the comparator and why would the next data differ from the current period? A strong current level alone says little about further acceleration. For operating leverage separate volume, realised price and fixed cost absorption. Assess guidance for the exact period before using a run rate. For a policy decision weigh changes since the last vote.
 Give a preferred direction by the specified horizon when defensible, explain the uncertainty and name a leading indicator that would reverse it before the outcome. Do not use the target itself as its own predictor. If evidence cannot rank the alternatives, give a decision under a stated assumption and identify the missing discriminator. Never invent odds, numbers or dates."""
+
+WEIGH = """
+For each hypothesis rank the two outcomes first. In call cite the best leading
+observation, explain why it outweighs the rival and state the assumption. In
+countercase cite the strongest competing observation and an early way to tell.
+Name the respective cited passage IDs in balance.primary and balance.contrary.
+Use observed only for a measured fact, guidance for management expectations,
+proxy for an indirect indicator and assumption for a conditional mechanism without
+a direct signal. Classify the largest remaining uncertainty. If the two paths
+share one source, treat that dependence as a limitation. Confidence describes the
+forecast, not the accuracy of the latest reported number. Keep confidence low
+when the sign turns on rounding or a disputed assumption. Prefer the exact
+period and precision in a table to a rounded headline. If there is no usable
+evidence omit the proposal. Return a single hypothesis per requested comparison.
+"""
+
+DECIDE = """
+Give the reader the preferred outcome first in the answer and in the base case.
+Test the specialist's ranking independently. Say which observation dominates and
+why on the specific comparison. Confidence is a judgement. Never cite a balance
+label or treat two passages from the same release as corroboration. Distinguish
+an adverse level from a worsening trend. If conviction is low but a direction is
+supported, specify it, the assumption, its strongest contrary fact and an early
+reversal test. If neither direction is defensible say precisely what is missing.
+For timing weigh the stated schedule and observed progress before inferring delay
+from generic approval risks. For a growth threshold compare last year's base,
+the target period and any forward guidance. For a close numerical call avoid
+using a rounded tie to infer direction.
+"""

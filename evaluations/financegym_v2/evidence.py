@@ -184,6 +184,10 @@ def pdf_page_passages(title, url, publisher, available, page_number, page, plain
         yield replace(base, text=text)
     for text in release_tables.table_sections(layout):
         yield replace(base, kind=release_tables.TABLE_KIND, text=text, page_views=())
+    if publisher == "Bureau of Economic Analysis" and (
+        sales := release_tables.real_sales(layout)
+    ):
+        yield replace(base, kind=release_tables.TABLE_KIND, text=sales, page_views=())
     if publisher == "Statistics Canada":
         for text in statcan_accounts.demand_tables(layout):
             yield replace(
@@ -1085,6 +1089,15 @@ def find_primary(initial, candidates, question, cutoff, *, chars=3600):
         else []
     )
     chars -= sum(len(p.text) for p in direct)
+    sales_rows = [
+        p
+        for p in release_tables.final_sales_rows(
+            candidates, editions, question, end, chars
+        )
+        if p not in selected
+    ]
+    direct.extend(sales_rows)
+    chars -= sum(len(p.text) for p in sales_rows)
     table_rows = [
         p
         for p in release_tables.contribution_rows(

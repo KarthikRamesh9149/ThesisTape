@@ -237,6 +237,10 @@ def input_unit(spec, passages, computed):
         if not result:
             raise ValueError("Unresolved financial statement cell, unit or exception")
         return unit("$ " + result[1])
+    from . import release_tables
+
+    if release_tables.bea_basis(passage, num):
+        return Unit("rate", 0)
     text = numeric_text(passage["text"])
     if passage.get("kind") in {"wayback", "publisher_pdf"}:
         local_amount = operating_amount(text, num)

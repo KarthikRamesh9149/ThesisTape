@@ -461,6 +461,7 @@ def _run(job, ask):
         "review.recheck",
         prompt(
             w.REVIEW
+            + (w.REVIEW_SCOPE if arm == "adaptive" else "")
             + " Independently inspect each prior finding. For each resolved finding, identify"
             " its ID, the corrected item, and verbatim new wording addressing it. Assign unresolved"
             " findings a missing, partial or wrong verdict as warranted and omit their resolutions."
@@ -516,6 +517,10 @@ def _run(job, ask):
             f"No witnessed resolution for {missing}"
         )
     state = "withheld" if failures else "complete"
+    # The same evidenced, partial-answer standard applies after a repair.
+    # All original findings still need a changed, witnessed resolution.
+    if arm == "adaptive" and failures and not (targets & failures.keys()):
+        state = w.disposition(failures, issues, review, needs, blocks, memo)
     memo_sha = digest(memo.encode())
     return {
         **task.public(),

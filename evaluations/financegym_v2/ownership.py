@@ -163,6 +163,9 @@ def named_issuers(question):
 
 def _directory_name(value):
     """Ignore Latin accents for SEC discovery only. Reject ambiguous directory hits."""
+    # A standalone conjunction can alternate with an ampersand. Do not
+    # rewrite an initialism such as AT&T or expand an abbreviated legal name.
+    value = re.sub(r"(?<=\w)\s+and\s+(?=\w)", " & ", value, flags=re.IGNORECASE)
     if value.isascii():
         return company_name(value)
     text = "".join(

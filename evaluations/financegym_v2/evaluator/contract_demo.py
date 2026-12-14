@@ -114,6 +114,15 @@ def response(stage, prompt, limit):
                     }
                 ]
             }
+            if prompt["text"]["format"]["name"] == "FocusedOutlookNotes":
+                result["hypotheses"][0]["balance"] = {
+                    "primary": outlook["base_case"]["citations"][0]["passage"],
+                    "contrary": outlook["alternative"]["citations"][0]["passage"],
+                    "primary_signal": "guidance",
+                    "contrary_signal": "assumption",
+                    "confidence": "low",
+                    "constraint": "measurement",
+                }
         else:
             result = {
                 "answers": [
