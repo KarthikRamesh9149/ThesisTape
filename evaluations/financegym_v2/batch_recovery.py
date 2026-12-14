@@ -167,6 +167,7 @@ def original_context(session, primary, parent):
         )
     return {
         **{k: original[k] for k in ("calculations", "item_text")},
+        "annual_price_comparison": original.get("annual_price_comparison"),
         "draft": draft,
         "rendered": {
             k: [full_links(c["rendered"], memo) for c in group]
@@ -440,6 +441,22 @@ def preservation_owners(previous, reason, needs):
     ]
 
 
+def recovery_context(task, original, passages):
+    """Only restore a CPI scenario that was delivered to the verified original review."""
+    hints = w.comparison_context(task, passages)
+    saved = original.get("annual_price_comparison")
+    if saved is not None:
+        # Original replay has verified the page bytes. The recovery objects are
+        # reconstructed from public excerpts and no longer have private page views.
+        values = w.arithmetic_tools.cpi_repeat_scenario(
+            task.question, task.cutoff, {k: p.public() for k, p in passages.items()}
+        )
+        if not values or values != saved.get("scenario_check"):
+            raise CaseError("Recovery CPI inputs differ from the reviewed scenario")
+        hints["annual_price_comparison"] = saved
+    return hints
+
+
 def _run(job, ask):
     parent = job.parent
     task = w.Task(parent["question"], parent["cutoff"])
@@ -571,7 +588,7 @@ def _run(job, ask):
             " or forecast. Simply resolving the ranking does not disprove an effect. Keep unaffected text."
         )
     if arm == "adaptive":
-        writer.update(w.comparison_context(task, job.passages))
+        writer.update(recovery_context(task, job.original, job.passages))
         if timing := w.decision_leads.closing_decision(task.question):
             writer["closing_decision"] = timing
     writer_limit, review_limit, protected = allowances(

@@ -25,9 +25,11 @@ Both are the original submitted texts. [Sample task IDs and hashes](docs/finance
 
 ## V2 development results
 
-In the [latest 12-event comparison](evaluations/financegym_v2/research/paired-confirmation/validation.md) on 14 December 2026, V2 delivered 9 reports and got 6 forecasts right. V1 delivered 11 and got 5 right. V2 earned higher blind grades for historical analysis and outlook, but missed three reports. A one-forecast lead is too small to predict a higher FinanceGym score. **V2 has no official score.**
+**V2 has no official score.** In [two development comparisons](evaluations/financegym_v2/research/paired-confirmation/delivery.md), the adaptive workflow delivered 9 of 12 reports on corporate and US economic events, then 6 of 12 on transactions, strategy and international data. It matched V1 on correct forecasts in the first group and trailed it in the second. Both comparisons count missing reports as zero.
 
-[All 56 assignments across two panels](evaluations/financegym_v2/research/paired-confirmation/validation.csv) · [Reproduce the results](evaluations/financegym_v2/research/paired-confirmation/validation.py) · [Earlier 48 events](evaluations/financegym_v2/research/paired-confirmation/astra.md) · [Readiness review](evaluations/financegym_v2/research/repair21/README.md) · [Regulatory decisions](evaluations/financegym_v2/research/archived-decisions/README.md) · [FinanceGym leaderboard](https://financegym.github.io/#leaderboard)
+The [three undelivered cases in the first group](evaluations/financegym_v2/research/paired-confirmation/delivery.md#known-case-regression-checks) now have reviewed reports. The original grades are unchanged. Consistent delivery on new questions remains the main obstacle to a full run.
+
+[Latest 48 assignments](evaluations/financegym_v2/research/paired-confirmation/delivery.csv) · [Reproduce the results](evaluations/financegym_v2/research/paired-confirmation/delivery.py) · [Earlier 28 events](evaluations/financegym_v2/research/paired-confirmation/validation.md) · [First 48 events](evaluations/financegym_v2/research/paired-confirmation/astra.md) · [Readiness review](evaluations/financegym_v2/research/repair21/README.md) · [FinanceGym leaderboard](https://financegym.github.io/#leaderboard)
 
 [Original architecture and model costs](ThesisTape-Architecture.pdf) · [Original workflow diagram](ThesisTape-Architecture.png) · [V2 workflow and routing](evaluations/financegym_v2/research/preparation/architecture.md) · [How the FinanceGym candidate was selected](evaluations/financegym/selection.md)
 

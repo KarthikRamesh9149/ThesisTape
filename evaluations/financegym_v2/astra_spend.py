@@ -20,6 +20,7 @@ CLOSED = (
     "356f91f314a8d21cdfd22a321fc178ad17cde7b96eb3ab60f882cd9f069d546d",
     "703dcc3a06c428ae419edb73e41a8cbcbe75845ee389c9ace916726c7ee0ac51",
     "da788690197d5870518bc7a1706502b1d9ef33a4290df5494e16b9cc724cf34d",
+    "d76c8e6f1c9d06c01cac20f316ba46c43f43fa63af7f63105f2aae5bd5e60960",
 )
 OPENING = D("167.5722916")
 LIMIT = D(83)
@@ -146,6 +147,7 @@ FOLLOW_UP = "869ec8e2054024c73369781362dcca1c09e6bd902404acc8ef7f8b32a7a42d13"
 DELIVERY = "1db15770f1156982db02927a59ad97f5ff61e39168534e0c3566337cfdd82fa2"
 TRANSFER = "75e6c3ecb938ce0bceda4f24af6024a19a06d8a1c86bfd70a7120d42dfc55f25"
 REGRESSION = "b7ea3fa49384e6fd7123cd3e4c0e32a142e33e0c52fe9d4a9dde0a4b8e9675da"
+ROUNDING = "943619740e796ca9ec8bf3807f48d24defee9f11db08fd9228d3748227c464ae"
 
 
 def _validation_funding(work, registration, plan, prior, held, allocation):
@@ -166,6 +168,14 @@ def _validation_funding(work, registration, plan, prior, held, allocation):
             9,
             3,
             D("2.55"),
+        )
+        arms = {"adaptive"}
+    elif registration == ROUNDING:
+        filename, expected, tickets_per_arm, limit = (
+            "rounding-regression.md",
+            10,
+            1,
+            D("0.85"),
         )
         arms = {"adaptive"}
     else:

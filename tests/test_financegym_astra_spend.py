@@ -194,6 +194,20 @@ class DevelopmentCosts(TestCase):
                 check(spend.TRANSFER)
             with self.assertRaises(ValueError):
                 check(amount="2.56")
+            (folder / "rounding-regression.md").write_bytes(b"price check")
+            plan.update(
+                n=10,
+                protocol=spend.digest(b"price check"),
+                tickets=tickets[:1],
+                ceiling_including_new_spend="194.85",
+            )
+            check(spend.ROUNDING, "0.85")
+            with self.assertRaises(ValueError):
+                check(spend.ROUNDING, "0.86")
+            with self.assertRaises(ValueError):
+                check(spend.REGRESSION, "0.85")
+            with patch.dict(plan, tickets=tickets), self.assertRaises(ValueError):
+                check(spend.ROUNDING, "0.85")
 
     def test_no_credit_or_replacement_for_a_service_failure(self):
         incident = spend.FAILED
@@ -260,8 +274,8 @@ class DevelopmentCosts(TestCase):
         total, hold = batch.current_exposure()
         self.assertEqual(hold, fresh_spend.RETAINED + spend.FAILED.maximum)
         self.assertEqual(hold, D("0.1008425"))
-        self.assertEqual(total, D("213.0761420") + D("1.2439569"))
-        self.assertEqual(spend.LIMIT - (total - spend.OPENING) - hold, D("36.1513502"))
+        self.assertEqual(total, D("214.3200989") + D("0.3329391"))
+        self.assertEqual(spend.LIMIT - (total - spend.OPENING) - hold, D("35.8184111"))
         rec = next((HISTORY / "wave-01").rglob("receipts/*.json"))
         with self.assertRaisesRegex(ValueError, "Repeated development receipt"):
             spend.reconcile(

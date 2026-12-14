@@ -184,7 +184,16 @@ def verify_month_baseline(month, suffix, witnesses, passages, question):
         sentence = sentences[0]
         named = set(MONTH_NAME.findall(sentence))
         if named == {month}:
-            return
+            # A repeated month name is not evidence for an observation from another year.
+            stamp = rf"\b{re.escape(month)}\s+((?:19|20)\d{{2}})\b"
+            expected = set(re.findall(stamp, question))
+            printed = set(re.findall(stamp, sentence))
+            if (
+                len(expected) <= 1
+                and len(printed) <= 1
+                and (not expected or printed == expected)
+            ):
+                return
         # The annual BLS headline uses the preceding edition heading for its period.
         url = source.get("edition", "")
         if (

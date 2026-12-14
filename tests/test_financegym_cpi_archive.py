@@ -384,6 +384,25 @@ class CPIRollover(TestCase):
             )
         public = {pid: p.public() for pid, p in selected.items()}
         self.assertEqual(ps.cpi_rollover_evidence(self.question, self.end, public), ids)
+        from evaluations.financegym_v2 import batch_recovery, workflow
+        from scripts.disney_hulu_case import CaseError
+
+        task = workflow.Task(self.question, self.end)
+        original = workflow.comparison_context(task, selected)
+        self.assertIn("annual_price_comparison", original)
+        restored = {k: evidence.Passage(**v) for k, v in public.items()}
+        self.assertEqual(
+            batch_recovery.recovery_context(task, original, restored), original
+        )
+        self.assertNotIn(
+            "annual_price_comparison",
+            batch_recovery.recovery_context(task, {}, restored),
+        )
+        tampered = dict(restored)
+        old = ids["comparison"]
+        tampered[old] = replace(restored[old], text=self.text)
+        with self.assertRaisesRegex(CaseError, "Recovery CPI inputs"):
+            batch_recovery.recovery_context(task, original, tampered)
         changed = replace(selected[ids["comparison"]], text=self.text)
         self.assertFalse(
             ps.cpi_rollover_evidence(

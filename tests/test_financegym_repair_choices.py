@@ -287,6 +287,24 @@ class ForecastWordingTests(unittest.TestCase):
                         with self.assertRaisesRegex(ValueError, "comparison month"):
                             w.compile_claim(c, task, refs, {})
 
+    def test_same_month_from_a_different_year_cannot_supply_the_baseline(self):
+        q = "How did November 2024 inflation change? Will annual inflation be higher in December than in November?"
+        for label in ("November 2020", "November", "November 2024"):
+            text = f"Annual inflation was 3.1% in {label}."
+            with self.subTest(period=label):
+                args = (
+                    "November",
+                    "’s {{P1|3.1%}}.",
+                    {"P1": [text]},
+                    {"P1": {"text": text}},
+                    q,
+                )
+                if label == "November 2024":
+                    w.question_horizon.verify_month_baseline(*args)
+                else:
+                    with self.assertRaisesRegex(ValueError, "comparison month"):
+                        w.question_horizon.verify_month_baseline(*args)
+
     def test_review_floor_is_replayed_and_stays_scoped_to_new_recoveries(self):
         from decimal import Decimal
         from pathlib import Path

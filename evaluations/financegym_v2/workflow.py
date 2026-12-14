@@ -2488,6 +2488,11 @@ mechanisms as evidence. Use separate short markers per figure and per unit, neve
 """
                 + forecast_budget.GUIDE
                 + forecast_budget.WEIGH
+                + (
+                    " Use the projections table qualitatively. Leave numeric median comparisons and their three citations to the lead writer."
+                    if "projection_columns" in ctx
+                    else ""
+                )
                 if adaptive
                 else " Use up to three distinct hypotheses."
             ),

@@ -44,6 +44,9 @@ class ReportedChanges(unittest.TestCase):
             (text.replace("rose", "never rose"), s),
             (text, s.replace("increased", "decreased")),
             (text.replace("5.7", "5.1"), s),
+            (text.replace("April", "March"), s),
+            (text.replace("Trend", "Seasonally adjusted"), s),
+            (text.replace("Trend", "Unadjusted"), s),
         ]:
             with (
                 self.subTest(wrong=wrong, source=source),

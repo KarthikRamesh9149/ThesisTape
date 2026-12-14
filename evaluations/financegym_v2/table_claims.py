@@ -174,7 +174,22 @@ def parenthetical_change(pid, literal, source, quotes, before, after):
             lead[1].lower(), lead[1].lower()
         )
         exact = verb + " by " + lead[2] + " (" + literal + ")"
-        return any(exact in q for q in quotes) and not re.search(
+        if not any(exact in q for q in quotes):
+            return False
+        original = next(s for s in re.split(r"(?<=[.!?;])\s+", source) if exact in s)
+        stated = (
+            re.split(r"(?<=[.!?;])\s+", before)[-1]
+            + " "
+            + re.split(r"(?<=[.!?;])\s+", after)[0]
+        )
+        period = r"\b(?:January|February|March|April|May|June|July|August|September|October|November|December|(?:19|20)\d\d)\b"
+        basis = r"\b(?:trend|(?:not )?seasonally adjusted|unadjusted)\b"
+        for pattern in (period, basis):
+            reported = set(re.findall(pattern, original.lower(), re.IGNORECASE))
+            claimed = set(re.findall(pattern, stated.lower(), re.IGNORECASE))
+            if not claimed <= reported or (pattern == basis and claimed != reported):
+                return False
+        return not re.search(
             r"\b(?:not|never) " + re.escape(exact), source, re.IGNORECASE
         )
     # For a standalone rate require the same measure and direction, with a
