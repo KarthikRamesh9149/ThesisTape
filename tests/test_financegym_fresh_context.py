@@ -20,6 +20,32 @@ DAY = "2023-11-15"
 
 
 class ContextChecks(unittest.TestCase):
+    def test_labelled_reporting_period_survives_but_untrusted_quantities_do_not(self):
+        task = w.Task("How did national output change and why?", "2024-05-15")
+        for term in (
+            "Statistics December 2023 quarter",
+            "Sales fiscal 2023 third-quarter earnings",
+            "Profit FY2023 third quarter",
+        ):
+            job = w.core.Search(query=term, titles=[term], filing_terms=term)
+            self.assertEqual(policy.safe_search(job, task), job)
+        for term in (
+            "2023 quarter",
+            "2023 thirds",
+            "2023 quarters",
+            "2 quarters",
+            "two-thirds",
+            "2023 third payment",
+            "December 2025 quarter",
+            "December 2023 quarter up 12%",
+            "fiscal 2023 third quarter 815 deliveries",
+            "fiscal 2025 third quarter",
+            "$2023 quarter",
+            "June 2023 quarter $19 per share",
+        ):
+            with self.subTest(term=term):
+                self.assertTrue(policy.ungrounded(term, task))
+
     def test_strip_unknown_targets_from_plans_search_fields_and_open_requests(self):
         task = w.Task(
             "How credible is Aerobee's 2023 guidance to deliver 610 aircraft?", DAY
@@ -143,3 +169,49 @@ class ContextChecks(unittest.TestCase):
             w.compile_claim(
                 claim, w.Task("What changed in orders?", DAY), {"P1": src.public()}, {}
             )
+
+
+class NamedIssuerChecks(unittest.TestCase):
+    def compile(
+        self,
+        text,
+        question="What did 2U announce to existing 2U shareholders?",
+        source="2U (Nasdaq: TWOU) announced the filing of a Form 8-K.",
+    ):
+        claim = w.Claim(
+            mode="fact", text=text, citations=[w.core.Ref(passage="P1", quote=source)]
+        )
+        row = {"text": source, "url": "https://example.org/source"}
+        return w.compile_claim(claim, w.Task(question, DAY), {"P1": row}, {})
+
+    def test_verified_digit_name_and_form_survive(self):
+        text = "2U announced that it had filed a Form 8-K."
+        result = self.compile(text)
+        self.assertEqual(result["text"], text)
+        self.assertEqual(result["pids"], ["P1"])
+        self.assertEqual(
+            self.compile("The Form 8-K announced the filing.")["pids"], ["P1"]
+        )
+        with self.assertRaises((CaseError, ValueError)):
+            self.compile(text, source="2U reported sales on a Form 8-K.")
+        with self.assertRaises((CaseError, ValueError)):
+            self.compile(text, question="What did the issuer announce?")
+
+    def test_issuer_label_never_satisfies_a_number(self):
+        for text in (
+            "Sales rose by 3M.",
+            "Volume rose to 3M.",
+            "Revenue rose to $3M.",
+            "The issuer sold 3M shares.",
+            "The issuer plans to pay 3M dollars.",
+            "The fee was 3M%.",
+            "The issuer filed Form 10.",
+            "The issuer filed Form 8.",
+            "Annual sales were 13M.",
+        ):
+            with self.subTest(text=text), self.assertRaises((CaseError, ValueError)):
+                self.compile(
+                    text,
+                    question="What did 3M tell 3M shareholders?",
+                    source="3M (NYSE: MMM) announced a Form 10-Q and Form 8-K.",
+                )

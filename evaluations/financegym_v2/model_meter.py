@@ -53,6 +53,8 @@ from scripts.team_meter import (
     recorded_output as original_output,
 )
 
+from .prompt_packet import review_request
+
 ASTRA_63 = "gpt-6.3-astra"
 # https://developers.openai.com/api/docs/models/gpt-6.3-astra
 MODEL_RATES = {
@@ -197,6 +199,8 @@ def recorded_output(call, stage, prompt, limit, keep_usd=None):
         "output" in call and provider and provider.get("status") != "completed"
     ):
         raise CaseError("Conflicting provider output cannot be replayed")
+    if prompt.get("model") == ASTRA_63:
+        prompt = review_request(stage, prompt)
     if not truncated(call):
         return original_output(call, stage, prompt, limit, keep_usd)
     # Still check the exact original prompt, grant, model and protected reserve.
@@ -495,6 +499,8 @@ class Meter(FrozenMeter):
                 self.provider = OpenAIResponses(
                     project_key(PROJECT_ROOT / ".env.local")
                 )
+        if model == ASTRA_63:
+            prompt = review_request(stage, prompt)
         tokens = self.provider.count(prompt)
         with self.lock:
             self.check_dispatch()

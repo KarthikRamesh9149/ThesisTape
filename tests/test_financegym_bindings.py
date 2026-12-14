@@ -241,7 +241,7 @@ class SupplementTests(TestCase):
         ask = Mock(return_value=json.dumps({"selections": ["E1"]}))
         self.assertEqual(self.run_supplement(ask), [self.early])
         stage, request, limit = ask.call_args.args
-        self.assertEqual(limit, 512)
+        self.assertEqual(limit, 1024)
         self.assertEqual(stage, "research.supplement")
         self.assertEqual(request["model"], "gpt-6-luna")
         self.assertGreater(ask.call_args.kwargs["keep_usd"], 0)

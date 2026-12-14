@@ -104,7 +104,11 @@ def pack_prompt(prompt):
         return prompt
     plain = {**prompt, "input": _compact(context)}
     documents, doc_ids, packed = {}, {}, {}
-    for pid in sorted(passages):
+    # Newly added review passages cannot renumber documents already read.
+    labels = sorted(passages)
+    if "item_text" in context and all(re.fullmatch(r"P[1-9]\d*", k) for k in labels):
+        labels.sort(key=lambda k: int(k[1:]))
+    for pid in labels:
         row = passages[pid]
         if (
             not isinstance(row, dict)
@@ -134,3 +138,58 @@ def pack_prompt(prompt):
         "instructions": prompt["instructions"] + key,
         "input": body,
     }
+
+
+def review_request(stage, prompt):
+    """Mark only the stable public evidence at the start of an Astra review.
+
+    Both blocks form one JSON input. The volatile memo, decisions and new
+    passages remain outside the 30-minute breakpoint. Every review still
+    receives all fields and must assess the full rendered report.
+    """
+    if (
+        stage not in {"review.initial", "review.recheck"}
+        or prompt.get("text", {}).get("format", {}).get("name") != "Review"
+        or not isinstance(prompt.get("input"), str)
+        or REVIEW_KEY not in prompt.get("instructions", "")
+    ):
+        return prompt
+    data = json.loads(prompt["input"])
+    docs = data.get("source_documents", {})
+    passages = data.get("passages", {})
+    ids = tuple(f"P{i}" for i in range(1, 17))
+    if not isinstance(docs, dict) or not isinstance(passages, dict):
+        return prompt
+    for key in ids:
+        row = passages.get(key)
+        doc = docs.get(row.get("doc")) if isinstance(row, dict) else None
+        if (
+            not isinstance(doc, dict)
+            or not str(doc.get("edition", "")).startswith("https://")
+            or not doc.get("available")
+            or doc["available"] > data.get("cutoff", "")
+        ):
+            return prompt
+    # Split at a JSON delimiter. Escaped source strings cannot insert a
+    # second message, role or breakpoint. Never pay to fill a tiny prefix.
+    lead = {key: passages[key] for key in ids}
+    if sum(len(row.get("text", "")) for row in lead.values()) < 4600:
+        return prompt
+    extra = {key: row for key, row in passages.items() if key not in lead}
+    head = '{"passages":' + _compact(lead)[:-1]
+    rest = (
+        ("," + _compact(extra)[1:] if extra else "}")
+        + ","
+        + _compact({k: v for k, v in data.items() if k != "passages"})[1:]
+    )
+    if json.loads(head + rest) != data:
+        raise ValueError("Review evidence changed during packing")
+    content = [
+        {
+            "type": "input_text",
+            "text": head,
+            "prompt_cache_breakpoint": {"mode": "explicit"},
+        },
+        {"type": "input_text", "text": rest},
+    ]
+    return {**prompt, "input": [{"role": "user", "content": content}]}

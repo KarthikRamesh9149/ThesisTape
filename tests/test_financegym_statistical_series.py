@@ -82,6 +82,28 @@ class PublicationDates(TestCase):
                 ps.macro_edition(addr.replace(tag, "eci"), self.cutoff, day, header)
             )
 
+    def test_order_independent_nonfarm_context(self):
+        query = "What did the US productivity gain mean for unit labour costs in nonfarm business?"
+        self.assertEqual(ps.statistical_series(query), "prod2")
+        self.assertEqual(
+            ps.statistical_series(
+                "How did U.S. nonfarm business sector labour productivity change?"
+            ),
+            "prod2",
+        )
+        self.assertIn(
+            "https://www.bls.gov/news.release/archives/prod2_08012024.pdf",
+            ps.statistical_leads(query, "2024-08-05"),
+        )
+        for other in (
+            query.replace("US", "Canadian"),
+            query.replace("nonfarm", "farm"),
+            query.replace("productivity", "employment"),
+            query.replace("unit labour costs", "workers"),
+            query + " And the Employment Cost Index?",
+        ):
+            self.assertIsNone(ps.statistical_series(other))
+
     def test_bounded_candidates_and_request_dates(self):
         dates = ps.statistical_leads(self.question, self.cutoff)
         self.assertIn(self.url, dates)

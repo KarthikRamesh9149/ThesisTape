@@ -518,11 +518,30 @@ def unknown_count(text, question, cutoff):
     return False
 
 
+def reporting_period(match, cutoff):
+    """An explicit reporting period, such as a December quarter, is not a fraction."""
+    if not re.fullmatch(r"(?:19|20)\d\d (?:third|quarter)", match[0], re.IGNORECASE):
+        return False
+    s = match.string
+    if match[0][:4] > cutoff[:4]:
+        return False
+    if match[0].lower().endswith(" third"):
+        return bool(
+            re.search(
+                r"\b(?:fiscal |calendar |FY ?)$", s[: match.start()], re.IGNORECASE
+            )
+            and re.match(r"[ -]quarter\b", s[match.end() :], re.IGNORECASE)
+        )
+    return any(period.end() == match.start() + 4 for period in MONTH.finditer(s))
+
+
 def ungrounded(text, task):
     q = " ".join(task.question.casefold().split())
     if unknown_count(text, q, task.cutoff):
         return True
     for match in AMOUNT.finditer(text):
+        if reporting_period(match, task.cutoff):
+            continue
         value = " ".join(match[0].casefold().split())
         if not re.search(r"(?<![\w.])" + re.escape(value) + r"(?![\w.])", q):
             return True

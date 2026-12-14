@@ -893,7 +893,10 @@ BLS_SERIES = {
         "Import and Export Price Indexes",
     ),
     "prod2": (
-        r"\b(?:nonfarm business (?:sector )?(?:labor )?productivity|productivity and costs)\b",
+        (
+            r"\b(?:nonfarm business (?:sector )?(?:labou?r )?productivity|productivity and costs)\b"
+            r"|\A(?=.*\bnon[- ]?farm business\b)(?=.*\bproductivity\b)(?=.*\b(?:hourly compensation|unit labou?r costs?)\b)"
+        ),
         "Productivity and Costs",
     ),
 }
@@ -905,7 +908,7 @@ def statistical_series(question):
     matches = [
         tag
         for tag, (pattern, _) in BLS_SERIES.items()
-        if re.search(pattern, question, re.IGNORECASE)
+        if re.search(pattern, question, re.IGNORECASE | re.DOTALL)
     ]
     if (
         len(matches) != 1

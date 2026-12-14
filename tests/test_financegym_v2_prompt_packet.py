@@ -134,3 +134,88 @@ class ReviewPacketTests(unittest.TestCase):
         for literal in ("⟦R1.1⟧", "[P1, p. 1][P1]"):
             c = {**ctx, "exact_memo": ctx["exact_memo"] + literal}
             self.assertEqual(self.pack(c)["exact_memo"], c["exact_memo"])
+
+
+class ReviewBillingTests(unittest.TestCase):
+    def make(self, n=16):
+        from evaluations.financegym_v2.model_meter import ASTRA_63
+
+        ctx = ReviewPacketTests().create()
+        rows = {f"P{i}": PromptPacketTests().row(i) for i in range(1, n + 1)}
+        for i, row in enumerate(rows.values()):
+            row["text"] += (
+                " The source recorded a change in reported service volume." * 7
+            )
+            if i >= 16:
+                row.update(
+                    edition="https://example.org/new", url="https://example.org/new"
+                )
+        ctx.update(passages=rows, cutoff="2023-02-16")
+        prompt = {
+            "model": ASTRA_63,
+            "instructions": "Grade",
+            "input": json.dumps(ctx),
+            "text": {"format": {"name": "Review"}},
+        }
+        return pack_prompt(prompt)
+
+    def test_stable_evidence_full_text_and_exact_replay(self):
+        from evaluations.financegym_v2 import model_meter as meter
+        from evaluations.financegym_v2.prompt_packet import review_request, review_text
+
+        prompt = self.make()
+        copy = deepcopy(prompt)
+        wire = review_request("review.initial", prompt)
+        self.assertEqual(copy, prompt)
+        self.assertEqual(len(wire["input"]), 1)
+        self.assertEqual(wire["input"][0]["role"], "user")
+        parts = wire["input"][0]["content"]
+        self.assertEqual(len(parts), 2)
+        self.assertEqual(parts[0]["prompt_cache_breakpoint"], {"mode": "explicit"})
+        self.assertNotIn("prompt_cache_breakpoint", parts[1])
+        self.assertNotIn("memo_layout", parts[0]["text"])
+        self.assertNotIn("item_text", parts[0]["text"])
+        self.assertNotIn("question", parts[0]["text"])
+        self.assertEqual(
+            json.loads("".join(x["text"] for x in parts)), json.loads(prompt["input"])
+        )
+        revised = self.make(23)
+        ctx = json.loads(revised["input"])
+        ctx["item_text"]["R1"][0] = "Changed claim."
+        revised["input"] = json.dumps(ctx)
+        changed = review_request("review.recheck", revised)["input"][0]["content"]
+        self.assertEqual(parts[0], changed[0])
+        self.assertNotEqual(parts[1], changed[1])
+        rebuilt = json.loads("".join(x["text"] for x in changed))
+        self.assertEqual(rebuilt, ctx)
+        self.assertIn("Changed claim.", review_text(rebuilt))
+        payload = meter.generation_request(wire, max_output_tokens=2700)
+        call = {
+            "request_sha256": meter.fingerprint(json_bytes(payload)),
+            "output": "ok",
+            "model": prompt["model"],
+            "max_output_tokens": 2700,
+        }
+        self.assertFalse(payload["store"])
+        self.assertEqual(
+            payload["prompt_cache_options"], {"mode": "explicit", "ttl": "30m"}
+        )
+        self.assertEqual(
+            meter.recorded_output(call, "review.initial", prompt, 2700), "ok"
+        )
+        with self.assertRaisesRegex(meter.CaseError, "fingerprint"):
+            meter.recorded_output(call, "review.initial", revised, 2700)
+
+    def test_no_breakpoint_for_other_stages_short_or_future_inputs(self):
+        from evaluations.financegym_v2.prompt_packet import review_request
+
+        p = self.make()
+        for stage in ("lead.memo", "review.recheck.format", "forecast.analyze"):
+            self.assertIs(review_request(stage, p), p)
+        for other in (
+            self.make(15),
+            {**p, "text": {"format": {"name": "RecoveryReview"}}},
+            {**p, "input": p["input"].replace("2023-02-16", "2023-01-01")},
+            {**p, "input": p["input"].replace("https://", "http://")},
+        ):
+            self.assertIs(review_request("review.initial", other), other)
