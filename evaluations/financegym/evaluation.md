@@ -1,6 +1,16 @@
 # FinanceGym results and submission package
 
-ThesisTape submitted 400 cited reports to FinanceGym on 20 November 2026. Offline replay reproduced all 400 with their original wording, order and cutoff dates. The full project used an estimated USD 138.93 of its USD 140 API budget. FinanceGym’s maintainers determine the official score and rank. [Submitted JSONL](results/answers.jsonl) · [Read two reports](../../docs/financegym-examples/README.md) · [Methodology PDF](methodology.pdf) · [Offline reader](README.md#browse-the-reports-offline) · [FinanceGym leaderboard](https://financegym.github.io/#leaderboard)
+ThesisTape submitted 400 cited reports to FinanceGym on 20 November 2026. Offline replay reproduced all 400 with their original wording, order and cutoff dates. The full project used an estimated USD 138.93 of its USD 140 API budget. [Submitted JSONL](results/answers.jsonl) · [Read two reports](../../docs/financegym-examples/README.md) · [Methodology PDF](methodology.pdf) · [Offline reader](README.md#browse-the-reports-offline)
+
+## External evaluation
+
+| Overall | Standard error | Pre-cutoff | Post-cutoff |
+| ---: | ---: | ---: | ---: |
+| **15.9** | **±0.6** | **23.0** | **4.7** |
+
+FinanceGym’s maintainers communicated these scores directly to the project author for the 400-report submission. Pre-cutoff items grade analysis of information available by the question date. Post-cutoff items grade how well the report anticipated subsequent developments using only that earlier information. As checked on 7 December 2026, the public leaderboard did not display a ThesisTape row. [Benchmark and grading method](https://financegym.github.io/#leaderboard) · [Public leaderboard data at the time of review](https://github.com/financegym/financegym.github.io/blob/5e9781aade17508ca60533f5926d5486b2447e01/assets/leaderboard.js)
+
+The published text offers one way to investigate the low post-cutoff score. Of 400 reports, 120 lack a dedicated `## Outlook` heading. That count describes report structure. Assessing whether a forecast elsewhere in the text earned credit requires the maintainers’ rubric. [Submitted report examples](../../docs/financegym-examples/README.md) · [Project overview](../../docs/research-brief.md)
 
 ## Where the reports came from
 
