@@ -873,9 +873,18 @@ def find_primary(initial, candidates, question, cutoff, *, chars=3600):
                     and issuer_events.CASH_FLOW.search(p.text)
                 )
                 or (
+                    " retail table " in p.locator
+                    and re.search(
+                        r"\b(?:average ticket|customer transactions?)\b",
+                        question,
+                        re.IGNORECASE,
+                    )
+                )
+                or (
                     wants_comparables
                     and (
-                        issuer_events.COMPARABLE.search(p.text)
+                        " retail table " in p.locator
+                        or issuer_events.COMPARABLE.search(p.text)
                         or p.locator.startswith("EX-")
                         and re.match(
                             r"^\*\s*(?:will not include|excludes?|does not include)\b",

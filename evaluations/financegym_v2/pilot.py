@@ -35,6 +35,7 @@ def registration():
         for n in (
             "workflow.py",
             "decision_leads.py",
+            "batch.py",
             "batch_recovery.py",
             "change_binding.py",
             "question_horizon.py",
@@ -43,6 +44,7 @@ def registration():
             "preparation_spend.py",
             "provider_settlement.py",
             "screen_spend.py",
+            "fresh_spend.py",
             "comparison_spend.py",
             "development_spend.py",
             "quality_account.py",

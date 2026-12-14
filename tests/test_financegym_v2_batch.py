@@ -108,6 +108,35 @@ class BatchTests(unittest.TestCase):
         self.factory.assert_not_called()
         self.transport.assert_not_called()
 
+    def test_unknown_hold_blocks_and_known_rejection_consumes_pool_and_credit(self):
+        allowance = Decimal(12) + self.cap
+        base = batch.screen_spend.PROJECT_LIMIT - allowance
+        for prior, credits, held, reason in (
+            (base, Decimal(500), batch.fresh_spend.RETAINED, "funding"),
+            (Decimal(149), allowance, batch.fresh_spend.RETAINED, "funding"),
+            (Decimal(149), Decimal(500), Decimal("0.01"), "Unexpected outstanding"),
+        ):
+            with (
+                self.subTest(prior=prior, credits=credits, held=held),
+                patch.object(batch, "RUN", self.where),
+                patch.object(batch, "current_exposure", return_value=(prior, held)),
+                self.assertRaisesRegex(ValueError, reason),
+            ):
+                batch.funded_run(
+                    self.questions,
+                    "team",
+                    self.cap,
+                    self.registration,
+                    Decimal(500),
+                    credits,
+                    Decimal(500),
+                    self.factory,
+                    root=self.where,
+                )
+        self.assertFalse((self.where / "registration.json").exists())
+        self.factory.assert_not_called()
+        self.transport.assert_not_called()
+
     def test_missing_private_settlement_stops_before_registration_or_provider(self):
         from evaluations.financegym_v2 import provider_settlement
 

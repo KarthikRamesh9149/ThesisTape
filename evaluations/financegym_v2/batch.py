@@ -17,7 +17,14 @@ from scripts.run_checkpoint import own_run, pause_on_signal, publish
 from scripts.sol_baseline import json_bytes
 from scripts.sol_provider import BudgetExhausted
 
-from . import batch_recovery, checkpoint, pilot, preparation_spend, screen_spend
+from . import (
+    batch_recovery,
+    checkpoint,
+    fresh_spend,
+    pilot,
+    preparation_spend,
+    screen_spend,
+)
 from .__main__ import offline
 from .dispatch_trace import Meter
 from .evidence import ROOT, digest
@@ -270,10 +277,17 @@ def settled_history():
     return settled, outstanding
 
 
-def current_exposure():
-    """Count the closed screen once on every official launch or resume under the lock."""
+def comparison_opening():
+    """Balance after the initial screen, before the subsequent comparisons."""
     settled, outstanding = settled_history()
     return screen_spend.reconcile(settled), outstanding
+
+
+def current_exposure():
+    """Include every later first attempt and recovery on official launch or resume."""
+    settled, outstanding = comparison_opening()
+    total, retained = fresh_spend.reconcile(settled, RUN.parent)
+    return total, outstanding + retained
 
 
 def _registered(root, plan, *, create=False):
@@ -466,10 +480,10 @@ def funded_run(
             if prior_exposure is not _prior_exposure:
                 raise ValueError("Official run requires verified project accounting")
             settled, outstanding = current_exposure()
-            if (root.parent / "TT-POOL-20261213-95-fresh").exists():
-                raise ValueError(
-                    "Reconcile the latest development journals before full generation"
-                )
+            # Only the documented rejection is known. Its full reservation
+            # stays in both funding checks. Any other exposure stops here.
+            if outstanding and outstanding != fresh_spend.RETAINED:
+                raise ValueError("Unexpected outstanding development commitments")
             project_cap = min(project_cap, screen_spend.PROJECT_LIMIT)
             contingency = max(contingency, screen_spend.CONTINGENCY)
         else:

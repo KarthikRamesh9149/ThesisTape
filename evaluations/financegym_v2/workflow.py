@@ -598,6 +598,8 @@ def check_comparable_claim(claim, witnesses, passages=None):
     """Check each directly reported figure, then apply the single-figure safeguards."""
     if claim.mode != "conditional":
         change_binding.verify(claim.text, witnesses, passages or {})
+    if claim.mode in {"conditional", "interpretation"} and passages:
+        table_claims.check_rounded_threshold(claim.text, witnesses, passages)
     bindings = [
         (m[1], m[2])
         for m in core.MARK.finditer(claim.text)
@@ -665,6 +667,40 @@ def bind_product_codes(text, witnesses):
 
     # Never inspect or rewrite a pre-existing literal marker or its source ID.
     return re.sub(r"\{\{[^{}\n]*\}\}|" + PRODUCT_CODE.pattern, replace, text)
+
+
+def label_bare_calculations(text, calculations):
+    """Supply an omitted unit before review. Never copy arbitrary model labels."""
+    rates = {
+        "percent": "%",
+        "%": "%",
+        "percentage points": " percentage points",
+        "basis points": " basis points",
+    }
+
+    def label(match):
+        record = calculations.get(match[3])
+        if not record:
+            return match[0]
+        left, right = text[: match.start()], text[match.end() :]
+        if adjacent_units(left, "", right):
+            return match[0]
+        unit = record["unit"].strip().lower()
+        if unit in rates:
+            return match[0] + rates[unit]
+        if re.fullmatch(
+            r"(?:thousand|million|billion|trillion) (?:dollars|euros|pounds|yen|yuan)",
+            unit,
+        ):
+            return match[0] + " " + unit
+        amount = re.fullmatch(
+            r"(usd|cad|aud|eur|gbp|jpy|cny) (thousand|million|billion|trillion)s?", unit
+        )
+        if amount:
+            return amount[1].upper() + " " + match[0] + " " + amount[2]
+        return match[0]
+
+    return core.MARK.sub(label, text)
 
 
 def compile_claim(claim, task, passages, calculations):
@@ -912,7 +948,10 @@ def compile_claim(claim, task, passages, calculations):
     conditional_prefix = "The question assumes " if claim.mode == "conditional" else ""
     paragraph = paragraph.model_copy(update={"text": conditional_prefix + bound})
     labelled, forms = ownership.bind_identifiers(
-        paragraph.text, witnesses, passages, task.cutoff
+        label_bare_calculations(paragraph.text, calculations),
+        witnesses,
+        passages,
+        task.cutoff,
     )
     checked = research_terms.compile_paragraph(
         paragraph.model_copy(update={"text": labelled}),
@@ -1739,6 +1778,10 @@ def research(task, discover, ask, *, arm="team", allow_repair=True, capture_draf
     base = plan_context()
     if adaptive:
         base["research_checks"] = research_policy.instructions(task.question)
+        # Look for the deciding evidence before the last round of searches.
+        focus = decision_leads.forecast_focus(task.question)
+        if focus:
+            base["decision_to_assess"] = focus
         base["economic_hypotheses_to_test"] = financial_drivers.hypotheses(
             task.question, research_policy.lenses(task.question)
         )
@@ -1860,9 +1903,6 @@ def research(task, discover, ask, *, arm="team", allow_repair=True, capture_draf
         paired = decision_leads.leads(task.question, evidence, task.cutoff)
         if paired:
             ctx["paired_readings_to_check_if_material"] = paired
-        focus = decision_leads.forecast_focus(task.question)
-        if focus:
-            ctx["decision_to_assess"] = focus
         ctx["analytical_tests_not_evidence"] = depth
         routing["arithmetic"] = (
             "planner"

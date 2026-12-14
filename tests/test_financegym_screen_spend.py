@@ -30,7 +30,7 @@ class ScreenAccountingTests(unittest.TestCase):
         self.assertEqual(outstanding, 0)
         self.assertEqual(prior, D("147.8849103"))
         settled = prior + D("1.2975735")
-        self.assertEqual(batch.current_exposure(), (settled, D(0)))
+        self.assertEqual(batch.comparison_opening(), (settled, D(0)))
         self.assertEqual(screen.reconcile(prior), settled)
         self.assertEqual(
             screen.PROJECT_LIMIT - settled - screen.CONTINGENCY, D("80.6968092")

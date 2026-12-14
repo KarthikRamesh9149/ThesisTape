@@ -151,8 +151,17 @@ def forecast_focus(question):
     ):
         return (
             "Assess the likelihood of closing within the relevant window separately from eventual clearance. "
-            "Identify the slowest outstanding step, its effect on timing and one observable signal of delay. "
+            "Seek a dated timetable for the slowest unresolved step. Compare the time it could take with the "
+            "window left for closing. Identify one signal of delay. A planning buffer alone cannot rank the two paths. "
             "Do not infer a deadline from the cutoff."
+        )
+    if re.search(r"\bmargins?\b", question, re.IGNORECASE) and re.search(
+        r"\b(?:next|outlook|will|expect\w*|likely)\b", question, re.IGNORECASE
+    ):
+        return (
+            "Seek the requested business unit's sales, costs and margin on the same accounting basis for the "
+            "comparison period. Look for a dated change in price, mix, volume or cost that can move that margin. "
+            "A group result or a definition of margin cannot establish the direction of a segment's margin."
         )
     if re.search(
         r"\b(?:accelerat\w*|rebound|growth rate|faster|slower|improve\w*)\b",
@@ -160,7 +169,9 @@ def forecast_focus(question):
         re.IGNORECASE,
     ):
         return (
-            "Specify what must change versus the named period. Distinguish a rising level from a faster growth rate. "
+            "Seek the prior comparison period and a dated constraint or catalyst. Distinguish a rising level from a faster growth rate. "
+            "For contracts or orders, check how much can turn into revenue by the deadline. "
+            "For a rebound, compare directly with the previous period in words. A rounded headline is not an exact threshold. "
             "Rank the two paths when the evidence permits. State the material assumption and what would falsify it."
         )
     return ""

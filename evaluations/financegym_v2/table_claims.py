@@ -2,6 +2,7 @@
 
 import re
 from datetime import datetime
+from decimal import ROUND_HALF_UP, Decimal
 
 from scripts import research_desk_agent as core
 
@@ -27,6 +28,76 @@ ACCOUNTING_CONTEXT = re.compile(
     r"thousands?|bps|basis points?)\b",
     re.IGNORECASE,
 )
+
+
+def check_rounded_threshold(text, witnesses, passages):
+    """A rounded headline can describe a quarter without defining a precise hurdle."""
+    for mark in core.MARK.finditer(text):
+        pid, value = mark[1], mark[2]
+        if pid not in witnesses or pid not in passages:
+            continue
+        if not re.search(
+            r"\b(?:above|below|exceed(?:s|ing)?|surpass(?:es|ing)?|higher than|lower than|"
+            r"more than|less than|at least|at most) (?:the )?(?:reported )?$",
+            text[: mark.start()],
+            re.IGNORECASE,
+        ):
+            continue
+        amount = re.fullmatch(
+            r"([€£$])(\d{1,12}\.\d{1,2}) billion", value, re.IGNORECASE
+        )
+        if not amount:
+            continue
+        src = passages[pid]
+        if not src.get("edition") or not src.get("locator"):
+            continue
+        headline = re.compile(
+            r"\b(net bookings|new orders|net sales|total sales|net income|revenue|revenues|"
+            r"operating income|operating profit|gross profit) in (Q[1-4]) of "
+            + re.escape(value)
+            + r"(?![a-z])",
+            re.IGNORECASE,
+        )
+        hits = {
+            m.groups() for quote in witnesses[pid] for m in headline.finditer(quote)
+        }
+        if len(hits) != 1:
+            continue
+        metric, quarter = hits.pop()
+        currency = {"€": "euros", "£": "pounds", "$": "dollars"}[amount[1]]
+        table = re.compile(
+            rf"\bmillions of {currency}\b(?: unless otherwise indicated)?\)? "
+            rf"Q[1-4] 20\d\d {quarter} (20\d\d) (?!Q[1-4]\b)"
+            rf".{{0,420}}?\b{re.escape(metric)}\d? [\d,]+ (\d{{1,3}}(?:,\d{{3}}){{1,4}})"
+            rf"(?![\d,.]| \d)",
+            re.IGNORECASE,
+        )
+        # Only compare the indicated column from the very same printed page.
+        # Different publishers, dates and contradictory rows are not interchangeable.
+        matches = {
+            m.groups()
+            for row in passages.values()
+            if all(
+                row.get(k) == src.get(k)
+                for k in ("edition", "locator", "available", "publisher")
+            )
+            for m in table.finditer(clean(row["text"]))
+        }
+        if len(matches) != 1:
+            continue
+        year, cell = matches.pop()
+        if not re.search(rf"\b{quarter} {year}\b", src["text"], re.IGNORECASE):
+            continue
+        baseline = Decimal(cell.replace(",", "")) / 1000
+        rounded = Decimal(amount[2])
+        if (
+            baseline != rounded
+            and baseline.quantize(rounded, rounding=ROUND_HALF_UP) == rounded
+        ):
+            raise ValueError(
+                "Rounded headline used as a hard forecast threshold. Compare with the "
+                "previous quarter in words or cite the more precise table row and its units."
+            )
 
 
 def positive_currency_comparison(literal, source, quotes, before):

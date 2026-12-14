@@ -440,6 +440,72 @@ COMPARABLE = re.compile(
 )
 
 
+def retail_detail(body, prose, available):
+    """Keep an embedded sales table together with its own period labels and exclusions."""
+    for rows in Contents(body).tables:
+        for i in range(1, len(rows) - 2):
+            head = rows[i]
+            match = re.match(
+                r"^Selected Sales Data\s*(\(\d+\))?\s+", head, re.IGNORECASE
+            )
+            if not match or not re.fullmatch(
+                r"(?:Three Months|(?:Thirteen|13) Weeks) Ended (?:Fiscal Year|(?:Six|Nine|Twelve) Months) Ended",
+                rows[i - 1],
+                re.IGNORECASE,
+            ):
+                continue
+            # Keep both reporting bases. Never infer a change unit or backfill
+            # a missing period from another table on the same page.
+            cols = head[match.end() :].split("% Change")
+            if len(cols) != 3 or cols[2] or cols[0].strip() != cols[1].strip():
+                continue
+            stamp = r"([A-Za-z]{3,9} \d{1,2}, 20\d\d)"
+            dates = re.fullmatch(stamp + " " + stamp, cols[0].strip())
+            if not dates:
+                continue
+            try:
+                recent, previous = [
+                    datetime.strptime(t, "%B %d, %Y").date() for t in dates.groups()
+                ]
+            except ValueError:
+                continue
+            if recent > day(available) or not 350 <= (recent - previous).days <= 380:
+                continue
+            volume, ticket = rows[i + 1 : i + 3]
+            if not re.match(
+                r"^Customer transactions \(in (?:millions|thousands)\) \d",
+                volume,
+                re.IGNORECASE,
+            ):
+                continue
+            if not re.match(r"^Average ticket (?:[$€£] )?\d", ticket, re.IGNORECASE):
+                continue
+            if not all(
+                len(re.findall(r"\b\d[\d,]*(?:\.\d+)?\b", s)) == 6
+                for s in (volume, ticket)
+            ):
+                continue
+            # Two complete rows form one original contiguous selection. The
+            # footnote has to identify this section in the same exhibit.
+            parts = rows[i - 1 : i + 3]
+            if marker := match[1]:
+                notes = [
+                    s
+                    for s in prose
+                    if re.match(
+                        re.escape(marker) + r"\s*Selected Sales Data\b",
+                        s,
+                        re.IGNORECASE,
+                    )
+                ]
+                if len(notes) != 1 or len(notes[0]) > 350 or not notes[0].endswith("."):
+                    continue
+                parts.append(notes[0])
+            text = clean(" | ".join(parts))
+            if len(text) <= 1050:
+                yield text
+
+
 def comparable_sections(body, prose):
     """A quarterly label can precede a short rate table rather than occupy a cell."""
     content = Contents(body)
@@ -671,7 +737,7 @@ def registrant(parent):
     return [next(iter(record.issuers)).encode("utf-8")]
 
 
-def excerpts(raw, parent, row, cutoff, name, question, *, version=10):
+def excerpts(raw, parent, row, cutoff, name, question, *, version=11):
     base, available = identity(row, cutoff)
     if name not in announcements(parent, row, question, version=version):
         raise ValueError("Unlinked release")
@@ -874,6 +940,16 @@ def excerpts(raw, parent, row, cutoff, name, question, *, version=10):
                     material.append((z, "release"))
     if version >= 7 and NII.search(question):
         material.extend(bank_sections(body))
+    if version >= 11 and (
+        COMPARABLE.search(question)
+        or re.search(
+            r"\b(?:average ticket|customer transactions?)\b", question, re.IGNORECASE
+        )
+    ):
+        material.extend(
+            (s, "retail table")
+            for s in list(dict.fromkeys(retail_detail(body, prose, available)))[:2]
+        )
     if version >= 6 and COMPARABLE.search(question):
         material.extend(comparable_sections(body, prose))
     if (
@@ -958,7 +1034,7 @@ def search(cik, question, cutoff, http, html, directory):
     raw = http(ownership.SUBMISSIONS + f"CIK{int(cik):010d}.json", max_bytes=12_000_000)
     status = {
         "source": SOURCE,
-        "statement_version": 10,
+        "statement_version": 11,
         "index_sha256": digest(raw),
         "originals": [],
         "failures": {},
@@ -1002,7 +1078,19 @@ def verify(items, health, cutoff, directory, question):
         if entry.get("source") != SOURCE:
             continue
         version = entry.get("statement_version", 1)
-        if type(version) is not int or version not in (1, 2, 3, 4, 5, 6, 7, 8, 9, 10):
+        if type(version) is not int or version not in (
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+        ):
             raise CaseError("Unrecognised announcement statement version")
         for row, sha, name, child_sha in entry["originals"]:
             parent = read_saved_file(original(directory, sha))
