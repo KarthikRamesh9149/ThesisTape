@@ -305,6 +305,80 @@ def constrain_review(prompt, needs, findings):
     )
 
 
+def changed_claims(current, previous, findings):
+    """Index only newly rendered claims under the answer that actually changed."""
+    options = {}
+    for fid, finding in findings.items():
+        choices = {}
+        for owner in finding["owners"]:
+            prior = w.clean(" ".join(previous.get(owner, ())))
+            for n, text in enumerate(current.get(owner, ()), 1):
+                for i, sentence in enumerate(
+                    re.split(r"(?<=[.!?])\s+(?=[A-Z])", text), 1
+                ):
+                    if 12 <= len(sentence) <= 800 and w.clean(sentence) not in prior:
+                        choices[f"{owner}.{n}.{i}"] = (owner, sentence)
+        options[fid] = choices
+    return options
+
+
+def select_changes(prompt, options):
+    """Bind each objection to the revised claim IDs it can legitimately use."""
+    schema = prompt["text"]["format"]["schema"]
+    del schema["$defs"]["Resolution"]
+    properties = {}
+    for fid, choices in options.items():
+        by_owner = {}
+        for cid, (owner, _) in choices.items():
+            by_owner.setdefault(owner, []).append(cid)
+        groups = [
+            {
+                "type": "array",
+                "items": {"type": "string", "enum": ids},
+                "maxItems": len(ids),
+            }
+            for ids in by_owner.values()
+        ]
+        if not groups:
+            raise w.ModelContractError("Cannot review an unchanged finding")
+        properties[fid] = groups[0] if len(groups) == 1 else {"anyOf": groups}
+    schema["properties"]["resolutions"] = {
+        "type": "object",
+        "required": list(properties),
+        "properties": properties,
+        "additionalProperties": False,
+    }
+    prompt["instructions"] += (
+        " For each prior finding, select the changed claims that fully resolve it."
+        " changed_sentences maps these IDs to exact new wording."
+        " Select only IDs listed for that finding, from a single owner."
+        " Check the new wording against the original objection and the sources."
+        " If any part remains unresolved, return [] for that finding and mark the"
+        " shortcoming in checks. A wording change alone is insufficient."
+    )
+
+
+def read_selection(text, options):
+    """Restore exact witnesses from model choices before normal release checks."""
+    try:
+        data = json.loads(text)
+    except (ValueError, TypeError) as exc:
+        raise w.ModelContractError("Invalid recovery review") from exc
+    picks = data.get("resolutions") if isinstance(data, dict) else None
+    if not isinstance(picks, dict) or picks.keys() != options.keys():
+        raise w.ModelContractError("Expected one decision per finding")
+    resolutions = []
+    for fid, ids in picks.items():
+        if not isinstance(ids, list):
+            raise w.ModelContractError("Invalid recovery choices")
+        for cid in ids:
+            if not isinstance(cid, str) or cid not in options[fid]:
+                raise w.ModelContractError("Unknown or unchanged recovery claim")
+            owner, witness = options[fid][cid]
+            resolutions.append(Resolution(finding=fid, item=owner, witness=witness))
+    return RecoveryReview.model_validate({**data, "resolutions": resolutions})
+
+
 def _run(job, ask):
     parent = job.parent
     task = w.Task(parent["question"], parent["cutoff"])
@@ -392,14 +466,7 @@ def _run(job, ask):
             constrain_review(data, needs, findings)
             if arm == "adaptive":
                 w.require_all_verdicts(data, needs)
-                data["instructions"] += (
-                    " For each resolution use only wording absent from previous_item_text for that item."
-                    " Compare each proposed quote to the old item before returning. A repeated sentence"
-                    " is context, never proof of a correction. Do not add one as an extra resolution."
-                    " Address each finding separately using only one of its listed owners. Even"
-                    " when a correction affects several items, all quotes for that finding must"
-                    " come from the same owner. Do not reuse an omission ID for other findings."
-                )
+                select_changes(data, options)
         elif arm == "adaptive":
             constrain_patch(data, payload["editable_items"])
         return w.pack_prompt(data)
@@ -494,15 +561,41 @@ def _run(job, ask):
         },
         "compiler_issues": issues,
     }
+    options = None
+    if arm == "adaptive":
+        options = changed_claims(
+            review_input["item_text"], review_input["previous_item_text"], findings
+        )
+        review_input["changed_sentences"] = {
+            cid: sentence
+            for choices in options.values()
+            for cid, (_, sentence) in choices.items()
+        }
+        unchanged = [key for key, choices in options.items() if not choices]
+        if unchanged:
+            return {
+                **task.public(),
+                "state": "withheld",
+                "memo": memo,
+                "memo_sha256": digest(memo.encode()),
+                "reasons": {
+                    "recovery": [f"No changed claim for {key}" for key in unchanged]
+                },
+            }
     text = ask(
         "review.recheck",
         prompt(
             w.REVIEW
             + (w.REVIEW_SCOPE if arm == "adaptive" else "")
-            + " Independently inspect each prior finding. For each resolved finding, identify"
-            " its ID, the corrected item, and verbatim new wording addressing it. Assign unresolved"
-            " findings a missing, partial or wrong verdict as warranted and omit their resolutions."
-            " The prior finding itself is never a source."
+            + " Independently inspect each prior finding."
+            + (
+                ""
+                if arm == "adaptive"
+                else " For each resolved finding, identify its ID, the corrected item, and verbatim"
+                " new wording addressing it. Assign unresolved findings a missing, partial or wrong"
+                " verdict as warranted and omit their resolutions."
+            )
+            + " The prior finding itself is never a source."
             + (
                 " Test the entire revised outlook against its new base case. Flag an alternative or"
                 " reversal that depends on a forecast that was withdrawn. A linked edit cannot"
@@ -520,7 +613,11 @@ def _run(job, ask):
         return checkpoint.failed(
             task, "Insufficient funding for independent recovery review"
         )
-    review = RecoveryReview.model_validate_json(text)
+    review = (
+        read_selection(text, options)
+        if options is not None
+        else RecoveryReview.model_validate_json(text)
+    )
     failures = w.assess(
         memo, blocks, issues, needs, review, job.original["calculations"]
     )

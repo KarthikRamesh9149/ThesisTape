@@ -72,7 +72,7 @@ PAIRS = (
         ),
     ),
     (
-        r"comparable sales|same.store sales|discretionary spending|traffic|renewals?|membership",
+        r"comparable[ -](?:store[ -])?sales|same.store sales|discretionary spending|traffic|renewals?|membership",
         (
             (
                 "Did volume or price drive the change?",

@@ -32,7 +32,7 @@ TOPICS = (
         r"\b(?:up|grew|down|rose|fell|increased|declined|growth of)\s+(?:by )?\d+(?:\.\d+)?\s*(?:%|percent)",
     ),
     (
-        r"comparable sales|same.store sales",
+        r"comparable[ -](?:store[ -])?sales|same.store sales",
         r"comparable (?:store )?sales|same.store sales",
         r"\d(?:\.\d+)?\s*(?:%|percent)",
     ),
@@ -88,6 +88,84 @@ def deal_background(question, passage):
     )
 
 
+def companion_rows(question, visible, candidates, cutoff, room):
+    """Keep missing components of a reported total from the same dated release."""
+    history = question.partition("?")[0]
+    periods = set(quarter_label(history))
+    if len(periods) > 1:
+        return []
+    selectors = []
+    if re.search(r"\b(?:postpaid|wireless)\b", question, re.IGNORECASE) and re.search(
+        r"\b(?:phone|handset)s?\b", question, re.IGNORECASE
+    ):
+        for segment in ("consumer", "business"):
+            selectors.append(
+                re.compile(
+                    rf"\b{segment}\b.{{0,165}}?(?:"
+                    r"\b\d[\d,]* (?:wireless )?(?:retail )?(?:postpaid )?(?:phone|handset) net (?:add\w*|loss\w*)"
+                    r"|(?:phone|handset) net (?:add\w*|loss\w*).{0,35}?\d[\d,]*)",
+                    re.IGNORECASE,
+                )
+            )
+    if re.search(
+        r"\b(?:basket|ticket|transaction size|order value)\b", question, re.IGNORECASE
+    ):
+        selectors.append(
+            re.compile(
+                r"\b(?:average unit (?:retail|price)|unit pric\w*|AUR|average selling price)\w*"
+                r".{0,105}\b(?:units?|items?|pieces) per (?:transaction|purchase|order)\b",
+                re.IGNORECASE,
+            )
+        )
+    if not selectors:
+        return []
+
+    def edition(p):
+        return p.edition, p.available, p.kind, p.publisher, p.title
+
+    eligible = {
+        edition(p)
+        for p in visible
+        if (p.kind in policy.PRIMARY or p.kind == "wayback")
+        and policy.admissible(p, cutoff)
+    }
+    selected = []
+    for pattern in selectors:
+        if any(pattern.search(p.text) for p in (*visible, *selected)):
+            continue
+        options = []
+        for p in candidates:
+            if (
+                edition(p) not in eligible
+                or not policy.admissible(p, cutoff)
+                or len(p.text) > room
+                or not pattern.search(p.text)
+            ):
+                continue
+            body = set(quarter_label(p.text))
+            observed = body or set(quarter_label(p.title))
+            if periods and observed != periods:
+                continue
+            options.append((bool(periods & body), p))
+        if options:
+            _, best = max(
+                options,
+                key=lambda pair: (
+                    pair[0],
+                    pair[1].kind in policy.PRIMARY,
+                    pair[1].available,
+                    -len(pair[1].text),
+                    pair[1].url,
+                    pair[1].text,
+                ),
+            )
+            selected.append(best)
+            room -= len(best.text)
+            if len(selected) == 2:
+                break
+    return selected
+
+
 def comparisons(question, evidence, candidates, cutoff):
     """Bring back a small number of dated comparator rows lost to general ranking."""
     specs = [
@@ -95,9 +173,13 @@ def comparisons(question, evidence, candidates, cutoff):
         for topic, metric, measure in TOPICS
         if re.search(topic, question, re.IGNORECASE)
     ]
-    if not specs or not evidence:
+    if not evidence:
         return []
     visible = list(evidence.values())
+    candidates = list(candidates)
+    added = companion_rows(question, visible, candidates, cutoff, 1650)
+    if len(added) == 2 or not specs:
+        return added
     editions = {p.edition for p in visible}
     anchors = policy.tokens(question)
     # Require an issuer or subject named in the source when taking a different edition.
@@ -138,8 +220,7 @@ def comparisons(question, evidence, candidates, cutoff):
             "annual",
         }
     }
-    room = 1650
-    added = []
+    room = 1650 - sum(len(p.text) for p in added)
     for metric, measure in specs:
         if any(
             measured(p, metric, measure)
@@ -266,31 +347,51 @@ def growth_comparison(question, rule=None):
         "for the same metric and scope. Cite the latest reported growth rate. "
         "Last year's sales are the denominator of a growth rate. Last year's growth "
         "rate is a separate comparison. State both readings if ambiguous. Use the latest "
-        "quarter's growth rate to test the call and its reversal, including a tie."
+        "quarter's growth rate to test the call and its reversal. A tie rules out "
+        "both acceleration and a slowdown. Keep the user's forecast wording as the anchor."
     )
 
 
 def check_growth_reversal(context, blocks, issues):
-    """Catch an explicit year-ago hurdle when the latest-quarter comparator is missing."""
-    if "growth_comparison" not in context:
+    """Check the same growth comparison in the answer, scenarios and reversal."""
+    guide = context.get("growth_comparison", "")
+    match = re.match(r"Compare Q[1-4] year-over-year growth with Q([1-4])\b", guide)
+    if not match:
         return
-    for claim in blocks.get("reversal", ()):
-        text = claim["text"].lower()
-        if re.search(
-            r"\b(?:above|below|exceed\w*|beat\w*|clear\w*|match\w*)\s+(?:the )?"
-            r"(?:prior[ -]year|year[ -]earlier|year[ -]ago|last year)(?:['’]s)?\s+\d+(?:\.\d+)?\s*%",
-            text,
-        ) and not re.search(
-            r"\b(?:Q[1-4]|(?:first|second|third|fourth|prior|last|preceding|latest|previous|reported|current)[ -]quarter)\b"
-            r".{0,45}?\d+(?:\.\d+)?\s*%|\d+(?:\.\d+)?\s*%.{0,35}?\b(?:prior|preceding|latest|previous|reported|current)[ -]quarter\b",
-            text,
+    prior = int(match[1])
+    ordinal = ("first", "second", "third", "fourth")[prior - 1]
+    basis = (
+        rf"\b(?:Q{prior}|(?:{ordinal}|prior|last|preceding|latest|previous|reported|current)"
+        r"[ -]quarter)\b"
+    )
+    rate = r"\d+(?:\.\d+)?\s*%"
+    old_hurdle = (
+        r"\b(?:above|below|exceed\w*|beat\w*|clear\w*|match\w*|against|than|versus)"
+        r"\s+(?:the )?(?:prior[ -]year|year[ -]earlier|year[ -]ago|last year)"
+        rf"(?:['’]s)?\s+{rate}"
+    )
+    forward = context.get("question", "").partition("?")[2]
+    forecast_items = {
+        k
+        for k, need in context.get("needs", {}).items()
+        if need.get("anchor") and need["anchor"] in forward
+    }
+    for item in sorted({"base_case", "alternative", "reversal"} | forecast_items):
+        texts = [claim["text"].lower() for claim in blocks.get(item, ())]
+        body = " ".join(texts)
+        if not re.search(old_hurdle, body):
+            continue
+        # A mention of the *target* quarter does not establish the baseline.
+        without_old = re.sub(old_hurdle, "", body)
+        if not re.search(
+            rf"{basis}.{{0,45}}?{rate}|{rate}.{{0,35}}?{basis}",
+            without_old,
             re.IGNORECASE,
         ):
-            issues.setdefault("reversal", []).append(
-                "The reversal uses a year-ago rate as its hurdle. Check it against the "
-                "latest reported quarter's growth rate on the same basis."
+            issues.setdefault(item, []).append(
+                f"The {item} comparison uses a year-ago rate as its hurdle. Check it "
+                f"against Q{prior} growth on the same basis, including a tie."
             )
-            return
 
 
 def missing_report_period(question, passages):

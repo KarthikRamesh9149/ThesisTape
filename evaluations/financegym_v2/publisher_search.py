@@ -10,6 +10,12 @@ BANK = "www.bankofengland.co.uk"
 BANK_PATH = "/-/media/boe/files/monetary-policy-summary-and-minutes/"
 LABOUR = "www.bls.gov"
 JOBS_PATH = "/news.release/archives/empsit_"
+CPI_PATH = "/news.release/archives/cpi_"
+US = r"\b(?:(?-i:US)\b|U\.S\.|United States\b|BLS\b|Bureau of Labor Statistics\b)"
+PRICES = r"\b(?:(?<!-)CPI\b(?!-W)|consumer price(?:s| index| inflation)?\b)"
+CPI_QUERY = re.compile(
+    rf"(?<!-)\bCPI-U\b|{US}.{{0,70}}{PRICES}|{PRICES}.{{0,70}}{US}", re.IGNORECASE
+)
 CENSUS = "www.census.gov"
 CONSTRUCTION = "/construction/nrc/pdf/"
 ISSUE = "newresconst_"
@@ -37,8 +43,9 @@ ROUTES = (
         "/sites/default/files/",
     ),
     (r"\bbank of england\b|\bUK\b.{0,38}\b(?:bank rate|MPC)\b", BANK, BANK_PATH),
+    (CPI_QUERY.pattern, LABOUR, CPI_PATH),
     (
-        r"\b(?:nonfarm payrolls?|bureau of labor statistics)\b|\b(?:US|U\.S\.|United States|American)\b.{0,52}\b(?:employment report|payrolls?|jobs report)\b",
+        r"\bnonfarm payrolls?\b|\bbureau of labor statistics\b(?!.*\b(?:CPI|consumer price))|\b(?:US|U\.S\.|United States|American)\b.{0,52}\b(?:employment report|payrolls?|jobs report)\b",
         LABOUR,
         JOBS_PATH,
     ),
@@ -145,6 +152,37 @@ def construction_months(text, end):
     return [previous, (previous - timedelta(days=1)).replace(day=1)]
 
 
+def _cpi_months(text, end):
+    """Use observation months, ignoring a forecast after the historical question."""
+    history = text.partition("?")[0]
+    named = []
+    for value in re.findall(r"\b[A-Za-z]{3,9} 20\d\d\b", history):
+        try:
+            named.append(datetime.strptime(value, "%B %Y").date())
+        except ValueError:
+            continue
+    if named:
+        return sorted({m for m in named if m < end.replace(day=1)}, reverse=True)[:2]
+    return construction_months("", end)
+
+
+def _cpi_urls(query, end):
+    """Bounded discovery only. The printed header must confirm both dates."""
+    days = []
+    explicit = calendar_dates(query, end)
+    for ref in _cpi_months(query, end):
+        first = ref.replace(day=monthrange(ref.year, ref.month)[1]) + timedelta(days=1)
+        days.extend(d for d in explicit if d.replace(day=1) == first)
+        for day in (12, 13, 14, 10, 11, 15, 16, 9, 8, 17):
+            candidate = first.replace(day=day)
+            if candidate <= end and candidate.weekday() < 5:
+                days.append(candidate)
+    return [
+        f"https://{LABOUR}{CPI_PATH}{d:%m%d%Y}.pdf"
+        for d in list(dict.fromkeys(days))[:6]
+    ]
+
+
 def calendar_urls(host, query, end):
     """Bounded searches of public release series, including when search indexes return no links."""
     if host == CENSUS:
@@ -159,6 +197,8 @@ def calendar_urls(host, query, end):
             for month in [first, (first - timedelta(days=1)).replace(day=1)]
         ]
     if host == LABOUR:
+        if CPI_QUERY.search(query):
+            return _cpi_urls(query, end)
         first = end.replace(day=1)
         leads = []
         for month in (first, (first - timedelta(days=1)).replace(day=1)):
@@ -237,6 +277,13 @@ def calendar_urls(host, query, end):
 
 
 def substantive(host, query, passages):
+    if host == LABOUR and CPI_QUERY.search(query):
+        return any(
+            urlsplit(p.edition).path.startswith(CPI_PATH)
+            and p.locator == "p. 1"
+            and _cpi_reference(p.edition, p.available, query)
+            for p in passages
+        )
     if host == "www.federalreserve.gov" and re.search(
         r"FOMC|target range|rate decision|policy rate|federal funds",
         query,
@@ -290,7 +337,10 @@ def macro_lead(url, cutoff):
                 month = datetime.strptime(match[2] + " " + match[1], "%B %Y").date()
                 return month if month.isoformat() <= cutoff else None
         if parsed.hostname == LABOUR:
-            match = re.fullmatch(re.escape(JOBS_PATH) + r"(\d{8})\.pdf", parsed.path)
+            match = re.fullmatch(
+                rf"(?:{re.escape(JOBS_PATH)}|{re.escape(CPI_PATH)})(\d{{8}})\.pdf",
+                parsed.path,
+            )
             if match:
                 d = datetime.strptime(match[1], "%m%d%Y").date()
                 return d if d.isoformat() <= cutoff else None
@@ -299,9 +349,34 @@ def macro_lead(url, cutoff):
     return None
 
 
+def _cpi_reference(url, available, question):
+    """A CPI edition reports on the month before its verified publication day."""
+    release = macro_lead(url, available)
+    if not release or release.isoformat() != available:
+        return None
+    month = (release.replace(day=1) - timedelta(days=1)).replace(day=1)
+    if month in _cpi_months(question, release):
+        return month
+    return None
+
+
+def _cpi_headline(text, month):
+    # Some BLS editions split individual words in the PDF text layer. Only the
+    # check uses folded whitespace. The delivered excerpt remains verbatim.
+    return re.search(
+        rf"CONSUMERPRICEINDEX[–—-]{month:%B%Y}(?:The)?"
+        r"ConsumerPriceIndexforAllUrbanConsumers\(CPI-U\)"
+        r"(?:(?:rose|increased|fell|decreased|declined)\d+(?:\.\d+)?percent|wasunchanged)"
+        rf"in{month:%B}onaseasonallyadjustedbasis",
+        "".join(text.split()),
+        re.IGNORECASE,
+    )
+
+
 def macro_edition(url, cutoff, lead, header):
     """Read actual release date, not the earlier MPC meeting or the payroll reference month."""
     host = urlsplit(url).hostname
+    title = None
     if host == CENSUS:
         owner, zone = "U.S. Census Bureau", "America/New_York"
         announcement = re.search(
@@ -344,19 +419,22 @@ def macro_edition(url, cutoff, lead, header):
     elif host == LABOUR:
         owner, zone = "Bureau of Labor Statistics", "America/New_York"
         pub = lead
-        if not (
-            re.search(
-                r"embargoed until.{1,95}\b"
-                + pub.strftime("%B ")
-                + str(pub.day)
-                + ", "
-                + str(pub.year)
-                + r"\b",
+        if (
+            not pub
+            or macro_lead(url, cutoff) != pub
+            or not re.search(
+                rf"embargoed until.{{1,95}}\b{pub:%B} {pub.day}, {pub:%Y}\b",
                 header[:300],
                 re.IGNORECASE,
             )
-            and re.search(r"THE EMPLOYMENT SITUATION", header[:850], re.IGNORECASE)
         ):
+            return None
+        if urlsplit(url).path.startswith(CPI_PATH):
+            month = pub.replace(day=1) - timedelta(days=1)
+            if not _cpi_headline(header[:850], month):
+                return None
+            title = f"{owner} Consumer Price Index, {month:%B %Y}, released {pub}"
+        elif not re.search(r"THE EMPLOYMENT SITUATION", header[:850], re.IGNORECASE):
             return None
     else:
         return None
@@ -366,15 +444,76 @@ def macro_edition(url, cutoff, lead, header):
         "id": url.rsplit("/", 1)[-1],
         "date": pub.isoformat(),
         "available": pub.isoformat(),
-        "title": f"{owner} release of {pub}",
+        "title": title or f"{owner} release of {pub}",
         "url": url,
         "zone": zone,
         "publisher": owner,
     }
 
 
+def _cpi_context(candidates, question, cutoff, seen, chars):
+    """Retain the original dated CPI-U narrative, never a detached rate or chart."""
+    editions = {}
+    for p in [*seen, *candidates]:
+        if (
+            p.kind == "publisher_pdf"
+            and p.available <= cutoff
+            and p.edition.startswith(f"https://{LABOUR}{CPI_PATH}")
+            and p.locator in {"p. 1", "p. 2", "p. 3", "p. 4"}
+            and (month := _cpi_reference(p.edition, p.available, question))
+        ):
+            editions.setdefault((month, p.edition), []).append(p)
+    for (month, url), pages in sorted(editions.items(), reverse=True):
+        headline = next(
+            (p for p in pages if p.locator == "p. 1" and _cpi_headline(p.text, month)),
+            None,
+        )
+        if not headline:
+            continue
+        if headline not in seen:
+            if len(headline.text) > chars:
+                return
+            yield headline
+            seen.append(headline)
+            chars -= len(headline.text)
+        # Monthly and annual movements often have opposite signs. Require a
+        # month next to the rate and keep the full qualifying source passage.
+        change = (
+            r"(?:rose|increased|fell|declined|decreased) \d+(?:\.\d+)? percent"
+            r"|was unchanged"
+        )
+        for component in (
+            r"shelter index|index for shelter",
+            r"(?<!food and )energy index|index for energy",
+            r"index for all items less food and energy|all items less food and energy index",
+            r"gasoline index|index for gasoline",
+        ):
+            pattern = re.compile(
+                rf"\b(?:{component}) (?:{change}) (?:in {month:%B}|over the month)\b",
+                re.IGNORECASE,
+            )
+            if any(p.edition == url and pattern.search(p.text) for p in seen):
+                continue
+            eligible = [
+                p for p in pages if pattern.search(p.text) and len(p.text) <= chars
+            ]
+            if eligible:
+                pick = max(
+                    eligible,
+                    key=lambda p: (
+                        f"in {month:%B}" in pattern.search(p.text)[0],
+                        "gasoline index" in p.text.lower(),
+                        -len(p.text),
+                    ),
+                )
+                yield pick
+                seen.append(pick)
+                chars -= len(pick.text)
+        return
+
+
 def macro_context(candidates, question, cutoff, initial, chars):
-    """Select distinct clauses from the latest eligible policy and employment editions."""
+    """Select distinct clauses from verified editions for the requested series."""
     specs = {
         CENSUS: (
             r"authorized by building permits.{0,145}percent",
@@ -396,8 +535,14 @@ def macro_context(candidates, question, cutoff, initial, chars):
         ),
     }
     seen = list(initial.values())
+    if CPI_QUERY.search(question):
+        for p in _cpi_context(candidates, question, cutoff, seen, chars):
+            chars -= len(p.text)
+            yield p
     for host, patterns in specs.items():
-        if not any(name == host for name, _ in routes(question)):
+        if not any(
+            name == host and path != CPI_PATH for name, path in routes(question)
+        ):
             continue
         eligible = [
             p
@@ -405,6 +550,7 @@ def macro_context(candidates, question, cutoff, initial, chars):
             if p.kind == "publisher_pdf"
             and p.available <= cutoff
             and urlsplit(p.edition).hostname == host
+            and not urlsplit(p.edition).path.startswith(CPI_PATH)
             and macro_lead(p.edition, cutoff)
         ]
         if not eligible:

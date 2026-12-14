@@ -1852,9 +1852,14 @@ Do not ask the analyst to verify the entire premise before reasoning."""
 def first_request(task, arm):
     if arm not in ARMS:
         raise ValueError("Unknown arm")
+    instructions = ADAPTIVE_PLAN if arm == "adaptive" else PLAN
+    if arm == "adaptive" and (
+        comparison := forecast_budget.growth_comparison(task.question, task.rule)
+    ):
+        instructions += " " + comparison
     return typed_prompt(
         stage_model("orchestrator.plan", arm),
-        ADAPTIVE_PLAN if arm == "adaptive" else PLAN,
+        instructions,
         task.public(),
         Plan,
     )
