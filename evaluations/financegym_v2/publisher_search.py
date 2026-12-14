@@ -5,6 +5,7 @@ import re
 from calendar import month_name, monthrange
 from dataclasses import dataclass, replace
 from datetime import datetime, timedelta
+from functools import lru_cache
 from urllib.parse import urlencode, urlsplit
 from zoneinfo import ZoneInfo
 
@@ -982,6 +983,249 @@ def _projection_context(candidates, question, cutoff, seen, chars):
         yield from parts
 
 
+_ONS_RETAIL = re.compile(
+    r"https://web\.archive\.org/web/(\d{14})(id_)?/https://www\.ons\.gov\.uk/"
+    r"businessindustryandtrade/retailindustry/bulletins/retailsales/([a-z]+20\d\d)/pdf"
+)
+_ONS_TABLES = {
+    "KPSA3": ("ON PREVIOUS MONTH", "J5EC J45W IEEZ IEFC IEEW IEFO IEFR IEFF J5DL JO6C"),
+    "KPSA4": (
+        "3 MONTHS ON PREVIOUS 3 MONTHS",
+        "J5EG J45R IEFA IEFD IEEX IEFP IEFS IEFG J5DR JO6D",
+    ),
+}
+_ONS_COLUMNS = (
+    "all incl fuel, all excl fuel, food, total non-food, non-specialised, "
+    "clothing, household goods, other, non-store retailing, fuel"
+)
+
+
+def _ons_period(question, url, cutoff, *, raw=False):
+    m = _ONS_RETAIL.fullmatch(url)
+    if (
+        not m
+        or bool(m[2]) != raw
+        or not re.search(
+            r"\b(?:Great Britain|British|UK|United Kingdom|ONS)\b",
+            question,
+            re.IGNORECASE,
+        )
+        or not re.search(r"\bretail sales\b", question, re.IGNORECASE)
+    ):
+        return None
+    dates = re.findall(
+        rf"\b({_MONTH} 20\d\d)\b", question.partition("?")[0], re.IGNORECASE
+    )
+    if len(dates) != 1 or dates[0].replace(" ", "").lower() != m[3]:
+        return None
+    period = datetime.strptime(dates[0], "%B %Y").date()
+    try:
+        captured = datetime.strptime(m[1], "%Y%m%d%H%M%S").date()
+    except ValueError:
+        return None
+    following = period.replace(
+        day=monthrange(period.year, period.month)[1]
+    ) + timedelta(days=1)
+    if captured.isoformat() <= cutoff and captured.replace(day=1) == following:
+        return period
+
+
+def _ons_row(lines, period):
+    """Accept one published volume series in its declared order, above the revision panel."""
+    if not lines or lines[0] not in _ONS_TABLES:
+        return None
+    basis, codes = _ONS_TABLES[lines[0]]
+    if (
+        len(lines) < 14
+        or lines[1:3]
+        != [
+            "RETAIL SALES INDEX: VOLUME SEASONALLY ADJUSTED",
+            "PERCENTAGE CHANGE " + basis,
+        ]
+        or lines.count(codes) != 1
+    ):
+        return None
+    start = lines.index(codes)
+    if "AGG 21 AGG 21X AGG 1 AGG 12 47.19 AGG 5 AGG 7 AGG 13 AGG 14 47.30" not in lines[
+        3:start
+    ] or "Non-store" not in " ".join(lines[3:start]):
+        return None
+    stops = [
+        i for i, line in enumerate(lines) if line.startswith("Revision to percentage ")
+    ]
+    if len(stops) != 1 or stops[0] <= start + 1:
+        return None
+    rows = lines[start + 1 : stops[0]]
+    year_starts = [
+        i for i, line in enumerate(rows) if line.startswith(f"{period.year} Jan ")
+    ]
+    if len(year_starts) != 1:
+        return None
+    current = rows[year_starts[0] :]
+    if len(current) != period.month:
+        return None
+    for month, line in enumerate(current, 1):
+        prefix = (
+            (f"{period.year} " if month == 1 else "")
+            + period.replace(month=month).strftime("%b")
+            + " "
+        )
+        if not line.startswith(prefix):
+            return None
+    if not re.fullmatch(
+        r"(?:20\d\d )?[A-Z][a-z]{2}(?: [−-]?\d+\.\d+){10}", current[-1]
+    ):
+        return None
+    return " ".join(lines[: start + 1]), current[-1]
+
+
+@lru_cache(maxsize=2)
+def _ons_pages(raw, period, available):
+    from io import BytesIO
+
+    from pypdf import PdfReader
+
+    pdf = PdfReader(BytesIO(raw), strict=False)
+    if not 1 <= len(pdf.pages) <= 320:
+        return ()
+    cover = " ".join((pdf.pages[0].extract_text() or "").split())
+    release = re.search(r"Release date: (\d{1,2} \w+ 20\d\d)\b", cover)
+    if not release or f"Retail sales, Great Britain: {period:%B %Y}" not in cover:
+        return ()
+    try:
+        printed = datetime.strptime(release[1], "%d %B %Y").date()
+    except ValueError:
+        return ()
+    if (
+        printed <= period.replace(day=monthrange(period.year, period.month)[1])
+        or printed.isoformat() > available
+    ):
+        return ()
+    found = {}
+    for page_no, page in enumerate(pdf.pages[1:], 2):
+        lines = [
+            " ".join(line.split())
+            for line in (page.extract_text() or "").splitlines()
+            if line.strip()
+        ]
+        text = " ".join(lines)
+        if (
+            text.startswith(f"Page {page_no} of ")
+            and f"{period:%B %Y}" in text
+            and "sales volumes" in text.lower()
+            and f"three months to {period:%B %Y}" in text
+        ):
+            for sentence in re.split(r"(?<=[.!?]) ", text):
+                if (
+                    f"three months to {period:%B %Y}" in sentence
+                    and "%" in sentence
+                    and "three months"
+                    in sentence.split(f"three months to {period:%B %Y}")[-1]
+                ):
+                    found.setdefault("trend", []).append((page_no, text, (sentence,)))
+                    break
+        if pair := _ons_row(lines, period):
+            found.setdefault(lines[0], []).append((page_no, text, pair))
+    return tuple(
+        (key, *entries[0])
+        for key, entries in found.items()
+        if key == "trend" or len(entries) == 1
+    )
+
+
+def ons_retail_context(saved, result, question, cutoff):
+    """Use only hash-matched original PDF bytes, retaining one witness per physical page."""
+    from scripts.focused_archive import check_source
+
+    from .evidence import Passage, digest
+
+    if result["request"]["max_date"] != cutoff:
+        return []
+    out, seen = [], set()
+    for item in result["sources"]:
+        url = item["url"].partition("#:~:text=")[0]
+        if item["kind"] != "wayback" or url not in saved or url in seen:
+            continue
+        period = _ons_period(question, url, cutoff)
+        if not period:
+            continue
+        source = check_source(item, cutoff)
+        raw = saved[url]
+        if (
+            not raw.startswith(b"%PDF-")
+            or digest(raw) != source["proof"]["original_sha256"]
+        ):
+            continue
+        seen.add(url)
+        for key, page, text, parts in _ons_pages(raw, period, source["available"]):
+            title = f"Retail sales, Great Britain: {period:%B %Y}"
+            if key in _ONS_TABLES:
+                title += f" | {key} | volume, seasonally adjusted | percentage change {_ONS_TABLES[key][0].lower()} | columns: {_ONS_COLUMNS}"
+            for part in parts:
+                if len(part) <= 850 and part in text:
+                    out.append(
+                        Passage(
+                            title,
+                            f"{url}#page={page}",
+                            url,
+                            "www.ons.gov.uk",
+                            source["available"],
+                            "publisher_pdf",
+                            f"p. {page}",
+                            part,
+                            (text,),
+                        )
+                    )
+    return out
+
+
+def _ons_context(candidates, question, cutoff, seen, chars):
+    groups = {}
+    for p in candidates:
+        period = _ons_period(question, p.edition, cutoff)
+        if (
+            not period
+            or p.publisher != "www.ons.gov.uk"
+            or p.available > cutoff
+            or p.available.replace("-", "") != _ONS_RETAIL.fullmatch(p.edition)[1][:8]
+        ):
+            continue
+        if p.kind == "publisher_pdf" and p.page_views and p.text in p.page_views[0]:
+            groups.setdefault((p.edition, p.locator, p.title), {})[p.text] = p
+        elif (
+            p.kind == "wayback"
+            and f"three months to {period:%B %Y}" in p.text
+            and "sales volumes" in p.text.lower()
+            and "previous three months" in p.text
+        ):
+            groups.setdefault((p.edition, "legacy", p.title), {})[p.text] = p
+    used = set()
+    for (edition, locator, title), group in sorted(
+        groups.items(), key=lambda kv: kv[0][1] == "legacy"
+    ):
+        key = next((k for k in _ONS_TABLES if f" | {k} | " in title), "trend")
+        if key in used or (key != "trend" and len(group) != 2):
+            continue
+        if locator == "legacy":
+            shortest = min(group, key=lambda v: (len(v), v))
+            group = {shortest: group[shortest]}
+        missing = [
+            p
+            for p in group.values()
+            if not any(
+                old.edition == edition
+                and (key == "trend" or old.locator == locator)
+                and p.text in old.text
+                for old in seen
+            )
+        ]
+        if sum(len(p.text) for p in missing) <= chars:
+            used.add(key)
+            for p in missing:
+                chars -= len(p.text)
+                yield p
+
+
 _ABS_HOST = "www.abs.gov.au"
 _ABS_STATS = "/statistics/labour/employment-and-unemployment/labour-force-australia/"
 _ABS_NEWS = "/media-centre/media-releases/"
@@ -1059,20 +1303,23 @@ def _abs_sections(blocks, period):
     """Keep the published national headings with their own consecutive observations."""
     for basis in ("seasonally adjusted", "trend"):
         heading = f"In {basis} terms, in {period:%B %Y}:"
-        if blocks.count(heading) != 1:
-            continue
-        start = blocks.index(heading) + 1
-        rows = {}
-        for block in blocks[start : start + len(_ABS_METRICS) + 1]:
-            m = _ABS_READING.fullmatch(block)
-            if not m:
-                break
-            if m[1] in rows:
-                rows.clear()
-                break
-            rows[m[1]] = block
-        if {"unemployment rate", "participation rate", "employment"} <= rows.keys():
-            yield " ".join([heading, *rows.values()])
+        sections = []
+        for start, label in enumerate(blocks, 1):
+            if label != heading:
+                continue
+            rows = {}
+            for block in blocks[start : start + len(_ABS_METRICS) + 1]:
+                m = _ABS_READING.fullmatch(block)
+                if not m:
+                    break
+                if m[1] in rows:
+                    rows.clear()
+                    break
+                rows[m[1]] = block
+            if {"unemployment rate", "participation rate", "employment"} <= rows.keys():
+                sections.append(" ".join([heading, *rows.values()]))
+        if len(sections) == 1:
+            yield sections[0]
 
 
 def _abs_news(text, period):
@@ -1250,6 +1497,10 @@ def macro_context(candidates, question, cutoff, initial, chars):
         ),
     }
     seen = list(initial.values())
+    for p in _ons_context(candidates, question, cutoff, seen, min(chars, 2200)):
+        chars -= len(p.text)
+        seen.append(p)
+        yield p
     for p in _abs_context(candidates, question, cutoff, seen, min(chars, 2000)):
         chars -= len(p.text)
         seen.append(p)

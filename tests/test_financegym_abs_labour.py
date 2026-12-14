@@ -132,6 +132,14 @@ class ABSLabour(unittest.TestCase):
             all("unemployment rate remained at 3.8%." in p.text for p in rows)
         )
 
+    def test_repeated_chart_heading_is_distinct_from_a_second_full_panel(self):
+        brief = GROUPS + [TREND, GROUPS[1]]
+        complete = GROUPS + [TREND, *GROUPS[1:4]]
+        self.assertEqual(len(context([capture(blocks=brief)], fallback=True)), 2)
+        partial = context([capture(blocks=complete)], fallback=True)
+        self.assertEqual(len(partial), 1)
+        self.assertTrue(partial[0].text.startswith(MONTHLY))
+
     def test_no_wrong_period_or_fake_or_changed_capture(self):
         raw, doc = capture()
         for wrong in (

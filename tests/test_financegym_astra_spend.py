@@ -274,8 +274,13 @@ class DevelopmentCosts(TestCase):
         total, hold = batch.current_exposure()
         self.assertEqual(hold, fresh_spend.RETAINED + spend.FAILED.maximum)
         self.assertEqual(hold, D("0.1008425"))
-        self.assertEqual(total, D("214.3200989") + D("0.3329391"))
-        self.assertEqual(spend.LIMIT - (total - spend.OPENING) - hold, D("35.8184111"))
+        # Preserve the exact earlier reconciliation and add each new panel once.
+        accrued = D("214.3200989") + D("0.3329391")
+        self.assertEqual(
+            spend.LIMIT - (accrued - spend.OPENING) - hold, D("35.8184111")
+        )
+        self.assertEqual(total, accrued + D("2.0253728"))
+        self.assertEqual(spend.LIMIT - (total - spend.OPENING) - hold, D("33.7930383"))
         rec = next((HISTORY / "wave-01").rglob("receipts/*.json"))
         with self.assertRaisesRegex(ValueError, "Repeated development receipt"):
             spend.reconcile(

@@ -5,6 +5,7 @@ import re
 from collections import defaultdict
 from datetime import date, timedelta
 from decimal import Decimal
+from itertools import pairwise
 
 from scripts.sol_baseline import fingerprint, json_bytes
 from scripts.temporal_web import CONCEPTS, checked_doc, doc
@@ -18,9 +19,40 @@ INSTANT = {
     "CommonStocksIncludingAdditionalPaidInCapital",
 }
 FORMS = {"10-Q", "10-Q/A", "10-K", "10-K/A", "20-F", "20-F/A", "40-F", "40-F/A"}
+REVENUE = {
+    "Revenues",
+    "SalesRevenueNet",
+    "RevenueFromContractWithCustomerExcludingAssessedTax",
+}
 
 
-def report_periods(http, cik, wanted):
+def guidance_period(question):
+    """Only a named fiscal-year sales bridge warrants an additional duration."""
+    years = set(
+        re.findall(r"\b(?:FY\s*|fiscal (?:year )?)(20\d\d)\b", question, re.IGNORECASE)
+    )
+    if (
+        len(years) != 1
+        or not re.search(r"\b(?:sales|revenues?)\b", question, re.IGNORECASE)
+        or not re.search(
+            r"\b(?:guidance|outlook|range|target|forecast)\b", question, re.IGNORECASE
+        )
+    ):
+        return None
+    half = re.search(
+        r"\b(?:(?:first|second)[ -]half|[12]H|H[12]|six[ -]months?)\b",
+        question,
+        re.IGNORECASE,
+    )
+    nine = re.search(
+        r"\b(?:fourth[ -]quarter|Q4|nine[ -]months?)\b", question, re.IGNORECASE
+    )
+    if bool(half) == bool(nine):
+        return None
+    return int(years.pop()), 2 if half else 3
+
+
+def report_periods(http, cik, wanted, *, fiscal_starts=None):
     """Verify each report end and find the preceding as-filed quarter boundary."""
     prefix = f"https://data.sec.gov/submissions/CIK{int(cik):010d}"
     index = json.loads(http(prefix + ".json", max_bytes=12_000_000))
@@ -28,6 +60,7 @@ def report_periods(http, cik, wanted):
         return {}
     resolved = {}
     boundaries = {}
+    annual = {}
     last_filed = max(filed for _, filed, _ in wanted)
     first_filed = str(
         date.fromisoformat(min(filed for _, filed, _ in wanted)) - timedelta(days=245)
@@ -44,6 +77,8 @@ def report_periods(http, cik, wanted):
             if not end or form not in FORMS or not end <= filed <= last_filed:
                 continue
             boundaries[end] = min(filed, boundaries.get(end, filed))
+            if form in {"10-K", "10-K/A"}:
+                annual[end] = min(filed, annual.get(end, filed))
             if key in wanted:
                 if key in resolved and resolved[key] != (end, primary):
                     raise ValueError(
@@ -83,11 +118,36 @@ def report_periods(http, cik, wanted):
         if start and not 61 <= (date.fromisoformat(end) - start).days + 1 <= 121:
             start = None
         periods[key] = (str(start) if start else None, end, primary)
+        if fiscal_starts is not None and start and key[2] in {"10-Q", "10-Q/A"}:
+            last = max(
+                (d for d, filed in annual.items() if d < end and filed <= key[1]),
+                default=None,
+            )
+            if last:
+                dates = sorted(
+                    date.fromisoformat(d)
+                    for d, filed in boundaries.items()
+                    if last <= d <= end and filed <= key[1]
+                )
+                if all(80 <= (b - a).days <= 100 for a, b in pairwise(dates)):
+                    fiscal_starts[key] = (
+                        len(dates) - 1,
+                        str(dates[0] + timedelta(days=1)),
+                    )
     return periods
 
 
 def quarterly_docs(
-    http, cik, period, cutoff, *, ending=None, fiscal=True, calendar=False, latest=False
+    http,
+    cik,
+    period,
+    cutoff,
+    *,
+    ending=None,
+    fiscal=True,
+    calendar=False,
+    latest=False,
+    include_ytd=False,
 ):
     """Use fiscal labels in eligible filings, or an explicitly requested ending date/month."""
     if not re.fullmatch(r"[1-9]\d{0,9}", cik):
@@ -149,7 +209,10 @@ def quarterly_docs(
                 )
     if not groups:
         return []
-    indexed = report_periods(http, cik, set(groups))
+    starts = (
+        {} if include_ytd and fiscal and not calendar and quarter in {2, 3} else None
+    )
+    indexed = report_periods(http, cik, set(groups), fiscal_starts=starts)
     documents = []
     if latest:
         # Never rank on today's company-facts frames or an amendment from after the cutoff.
@@ -163,8 +226,17 @@ def quarterly_docs(
     ):
         acc, filed, form = key
         cells = defaultdict(set)
+        cumulative = set()
         for end, tag, unit, start, value in groups[key]:
             if end != reported_end or (tag, unit, start, end) in seen:
+                continue
+            if (
+                starts
+                and starts.get(key) == (quarter, start)
+                and tag in REVENUE
+                and unit in {"USD", "EUR", "GBP", "CAD", "AUD", "JPY", "CNY"}
+            ):
+                cumulative.add((tag, unit, start, value))
                 continue
             if start and start != reported_start:
                 continue
@@ -176,6 +248,9 @@ def quarterly_docs(
                 continue
             cells[(tag, unit, start)].add(value)
         seen.update((*cell, reported_end) for cell in cells)
+        seen.update(
+            (tag, unit, start, reported_end) for tag, unit, start, _ in cumulative
+        )
         rows = sorted(
             (tag, unit, start, next(iter(values)))
             for (tag, unit, start), values in cells.items()
@@ -206,4 +281,33 @@ def quarterly_docs(
                 cutoff,
             )
         )
+        # Keep the quarter intact. Require the same revenue concept and currency in
+        # the same filing and expose the cumulative fact with its own period label.
+        if len(cumulative) == 1:
+            tag, unit, start, value = next(iter(cumulative))
+            if not any((t, u) == (tag, unit) for t, u, _, _ in rows):
+                continue
+            label = "first half" if quarter == 2 else "first nine months"
+            scope = f"fiscal {year} {label} revenue, {start} to {reported_end}"
+            stamp = {
+                **proof,
+                "original_sha256": fingerprint(
+                    json_bytes([reported_end, sorted(cumulative)])
+                ),
+                "locator": f"Form {form}, {scope}",
+            }
+            line = f"{tag} = {value} {unit}; period {start} to {reported_end}. SEC {form} filed {filed}."
+            documents.append(
+                checked_doc(
+                    doc(
+                        f"SEC {form}, {scope}, accession {acc}",
+                        url,
+                        filed,
+                        "sec_xbrl",
+                        stamp,
+                        [line],
+                    ),
+                    cutoff,
+                )
+            )
     return documents

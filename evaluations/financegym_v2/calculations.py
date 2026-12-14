@@ -103,7 +103,7 @@ INSTRUCTIONS = (
 compute each period's ratio using its own numerator and denominator. Then request mean with the distinct
 earlier C identifiers in inputs. Use the same unit for every period. The calculator counts the periods. For an explicitly requested magnitude (such as cash dividends paid from a signed cash flow), use absolute with one sourced left operand and null right; preserve the original sign otherwise.
 If a period's sales are missing, a profit amount and its own explicitly paired margin in the same passage can imply estimated sales. Use divide with the printed amount on the left and the printed percent number on the right. Subtract the resulting C from each applicable annual sales boundary to estimate remaining sales. Keep rounded inputs approximate.
-For a residual contribution subtract the component change directly from the total change. Compare that gross residual to the relevant net change with ratio_percent, and measure offsets separately. Use bare printed numerals and 'million dollars' for generic dollar results. The calculator converts verified scales and percent factors. Never invent a conversion operand."""
+For a residual contribution subtract the component change directly from the total change. A change reported as an amount is already an operand. Never subtract a zero placeholder or multiply by an invented one to copy it. Subtract it directly using its own passage ID, currency and printed scale. Do not manufacture a period by adding the same quarter across different years. Compare that gross residual to the relevant net change with ratio_percent, and measure offsets separately. Use bare printed numerals and 'million dollars' for generic dollar results. The calculator converts verified scales and percent factors. Never invent a conversion operand."""
 )
 
 
@@ -138,6 +138,55 @@ def evaluate(op, passages, opened, calculated, rule):
     }
 
 
+def direct_change(op, operations, passages, values, errors):
+    """Prove a residual against a *printed* component, never a synthetic zero.
+
+    A malformed identity operation stays invalid and its C number is never
+    usable. A downstream request for total change less that component can use
+    the change as printed, provided the amounts are independently bound.
+    """
+    if (
+        op.operator != "subtract"
+        or op.left not in values
+        or values[op.left]["operator"] != "subtract"
+        or op.right not in errors
+    ):
+        return op
+    rejected = operations[int(op.right[1:]) - 1]
+    if rejected.operator != "subtract" or not re.fullmatch(
+        r"P[1-9]\d*:[0-9]+(?:\.[0-9]+)?", rejected.left
+    ):
+        return op
+    pid, amount = rejected.left.split(":")
+    if (
+        pid not in passages
+        or rejected.right != pid + ":0"
+        or not re.search(
+            r"\b(?:increase|gain|growth|rise|change)\b", rejected.metric, re.IGNORECASE
+        )
+        or not re.search(
+            r"\b(?:exclud\w*|outside|without|other|residual|non[- ])",
+            op.metric,
+            re.IGNORECASE,
+        )
+    ):
+        return op
+    text = passages[pid]["text"]
+    # Do not conflate levels, reversals or a reported decrease with a positive
+    # contribution. Require an explicit currency change and its unambiguous scale.
+    token = re.escape(amount)
+    change = rf"(?<![0-9.,(−-])\${token} (thousand|million|billion|trillion)(?:\s*or\s+\d+(?:\.\d+)?\s*%)?\s*increase\b"
+    matches = list(re.finditer(change, text, re.IGNORECASE))
+    if len(matches) != 1 or re.search(
+        r"\b(?:not|no|negative|minus)\s*$", text[: matches[0].start()], re.IGNORECASE
+    ):
+        return op
+    scale = operand_units.unit("$ " + matches[0][1].lower())
+    if operand_units.unit(rejected.unit) != scale:
+        return op
+    return op.model_copy(update={"right": rejected.left})
+
+
 def compile_plan(operations, passages, rule):
     opened = {key: SimpleNamespace(text=p["text"]) for key, p in passages.items()}
     values, errors = {}, {}
@@ -145,6 +194,7 @@ def compile_plan(operations, passages, rule):
         ctx.prec = 28
         for i, op in enumerate(operations, 1):
             key = f"C{i}"
+            op = direct_change(op, operations, passages, values, errors)
             metric = re.sub(
                 r"\b(?:FY\s?(?:19|20)\d{2}|[QH][1-4])\b",
                 "",
@@ -168,6 +218,12 @@ def compile_plan(operations, passages, rule):
                     values,
                     rule,
                 )
+                refs = op.inputs if isinstance(op, Mean) else (op.left, op.right)
+                if any(values.get(ref, {}).get("assumption") for ref in refs):
+                    values[key]["assumption"] = operand_units.DOLLAR_SCENARIO
+                    values[key]["label"] = (
+                        "Same dollar currency assumed for " + values[key]["label"]
+                    )
             except (ValueError, ArithmeticError) as exc:
                 errors[key] = str(exc)
     return values, errors

@@ -303,6 +303,7 @@ class PublicGateway:
         self.trade_sheet_http = http or trade_fact_sheets.fetch
         self.duty_captures = {}
         self.abs_captures = {}
+        self.ons_captures = {}
         self.archive = FocusedArchive(
             task.cutoff,
             self.directory,
@@ -322,6 +323,14 @@ class PublicGateway:
 
     def _read_archive(self, url, **limits):
         raw = archive_fetch(self.http, url, **limits)
+        if (
+            len(self.ons_captures) < 2
+            and raw.startswith(b"%PDF-")
+            and publisher_search._ons_period(
+                self.task.question, url, self.task.cutoff, raw=True
+            )
+        ):
+            self.ons_captures[url.replace("id_/https:", "/https:", 1)] = raw
         publisher_search.remember_abs_capture(
             self.abs_captures, url, raw, self.task.question, self.task.cutoff
         )
@@ -767,6 +776,17 @@ class PublicGateway:
         # A follow-up can request a comparison quarter different from the opening question.
         source = job.query if issuer_releases.quarter(job.query) else self.task.question
         period = issuer_releases.quarter(source)
+        bridge = filing_quarters.guidance_period(self.task.question)
+        if (
+            bridge
+            and not period
+            and re.search(r"\b(?:sales|revenues?)\b", job.query, re.IGNORECASE)
+            and not re.search(
+                r"\b(?:calendar|Q[1-4]|quarter)\b", job.query, re.IGNORECASE
+            )
+            and set(re.findall(r"\b20\d\d\b", job.query)) <= {str(bridge[0])}
+        ):
+            period = bridge
         financial = issuer_releases.METRICS.search(text) or re.search(
             r"\b(?:assets?|cash|debt|equity|EPS|capital expenditure|R&D)\b",
             text,
@@ -824,6 +844,7 @@ class PublicGateway:
                     fiscal=fiscal,
                     calendar=calendar,
                     latest=latest,
+                    include_ytd=period == bridge,
                 )
             self.sec_cache[key] = title, filings
         title, filings = self.sec_cache[key]
@@ -1044,6 +1065,12 @@ class PublicGateway:
         for job in jobs:
             found = self._archive_search(job, cutoff)
             passages.extend(archived_passages(found, cutoff))
+            if self.ons_captures:
+                passages.extend(
+                    publisher_search.ons_retail_context(
+                        self.ons_captures, found, self.task.question, cutoff
+                    )
+                )
             passages.extend(
                 publisher_search.abs_release_context(
                     self.archive, self.abs_captures, found, self.task.question, cutoff

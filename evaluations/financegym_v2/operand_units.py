@@ -495,11 +495,85 @@ def paired_percent(op, passages):
     )
 
 
+DOLLAR_SCENARIO = (
+    "This estimate assumes the guidance uses the same dollar currency as the filing. "
+)
+
+
+def revenue_scenario(op, passages, units):
+    """Allow an explicit same-currency scenario for a single issuer and fiscal period.
+
+    Keep generic dollars in the guide. Nothing here proves an exchange rate or
+    promotes an unqualified dollar sign to an ISO currency in the original text.
+    """
+    if (
+        op.operator != "subtract"
+        or len(units) != 2
+        or units[0].kind != "$"
+        or units[0].power not in {6, 9}
+        or units[1] != Unit("USD", 0)
+        or not all(s.partition(":")[0] in passages for s in [op.left, op.right])
+        or not re.fullmatch(
+            r"(?:USD (?:million|billion)|(?:million|billion) dollars)",
+            op.unit,
+            re.IGNORECASE,
+        )
+    ):
+        return False
+    guide = passages[op.left.split(":")[0]]
+    filing = passages[op.right.split(":")[0]]
+    if (
+        guide.get("kind") != "wayback"
+        or filing.get("kind") != "sec_xbrl"
+        or not re.fullmatch(
+            r"(?:RevenueFromContractWithCustomerExcludingAssessedTax|SalesRevenueNet|Revenues) = \d+ USD; period \d{4}-\d\d-\d\d to \d{4}-\d\d-\d\d\. SEC 10-Q filed \d{4}-\d\d-\d\d\.",
+            filing["text"],
+        )
+    ):
+        return False
+    scope = re.fullmatch(
+        r"(.{3,75}) — SEC 10-Q, fiscal (20\d\d) (first half|first nine months) revenue, (\d{4}-\d\d-\d\d to \d{4}-\d\d-\d\d), accession \d{10}-\d\d-\d{6}",
+        filing.get("title", ""),
+    )
+    if not scope or scope[4] not in filing["text"]:
+        return False
+    company, year = map(re.escape, scope.group(1, 2))
+    period = "2" if scope[3] == "first half" else "3"
+    title = guide.get("title", "")
+    if not re.match(
+        rf"^{company}\b(?:[,. ]+(?:Inc|Corp|Ltd)\.?)?(?: \([A-Z.]+\))? (?:reports |announces )?Q{period} (?:fiscal )?{year}\b",
+        title,
+        re.IGNORECASE,
+    ):
+        return False
+    text = guide["text"]
+    if re.search(
+        r"\b(?:[A-Za-z]{1,3}\$|AUD|CAD|NZD|HKD|SGD|EUR|GBP|JPY|CNY|Canadian|Australian|acquisition|segment|constant currency)\b|[€£¥]",
+        title + " " + text,
+        re.IGNORECASE,
+    ):
+        return False
+    matched = re.search(
+        rf"\b{company}\b(?: is)? (?:maintaining|maintains|reaffirms|raised|reiterates)(?: its)? fiscal {year} guidance,? (?:projecting |with |for )?(?:a )?revenue range of \$(\d+(?:\.\d+)?) (million|billion) to \$(\d+(?:\.\d+)?) (million|billion)\b",
+        text,
+        re.IGNORECASE,
+    )
+    return bool(
+        matched
+        and text.count("$") == 2
+        and matched[2].lower() == matched[4].lower()
+        and op.left.split(":")[1] in {matched[1], matched[3]}
+    )
+
+
 def checked(op, passages, opened, computed, rule):
     """Keep the original operand IDs and show every power-of-ten conversion in the formula."""
     specs = [op.left] + ([op.right] if op.right is not None else [])
     numbers = [arithmetic.operands(s, opened, computed) for s in specs]
     units = [input_unit(s, passages, computed) for s in specs]
+    scenario = revenue_scenario(op, passages, units)
+    if scenario:
+        units[1] = Unit("$", 0)
     out = unit(op.unit)
     # Preserve an explicitly printed generic dollar unit. A requested ISO
     # expansion is not evidence for that currency. No currency conversion.
@@ -650,6 +724,9 @@ def checked(op, passages, opened, computed, rule):
         update={"left": keys[0], "right": keys[1] if op.right is not None else None}
     )
     result = arithmetic.checked_operation(converted, opened, scaled, rule)
+    if scenario:
+        result["assumption"] = DOLLAR_SCENARIO
+        result["label"] = "Same dollar currency assumed for " + result["label"]
     result["left"] = op.left
     if op.right is not None:
         result["right"] = op.right

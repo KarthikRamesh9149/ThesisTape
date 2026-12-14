@@ -553,6 +553,7 @@ PERIOD_WORD = (
 COMPOUND_PERIOD = re.compile(
     rf"(?:(?:the )?(?:end|start|beginning) of (?:fiscal |calendar )?{YEAR}"
     rf"|(?:the )?(?:end|start|beginning) of (?:January|February|March|April|May|June|July|August|September|October|November|December) {YEAR}"
+    rf"|(?:fiscal|calendar) (?:year )?{YEAR}"
     rf"|(?:fiscal|calendar) {PERIOD_CODE} (?:FY\s*)?{YEAR}"
     rf"|(?:fiscal|calendar) (?:first|second|third|fourth)[ -]quarter (?:of )?{YEAR}"
     rf"|{PERIOD_CODE} FY\s*{YEAR}|(?:the )?{PERIOD_WORD} (?:of )?(?:FY\s*|fiscal |calendar )?{YEAR}"
@@ -1278,6 +1279,12 @@ def compile_claim(claim, task, passages, calculations):
         paragraph.text, claim.mode, task.question, task.cutoff, witnesses, passages
     )
     conditional_prefix = "The question assumes " if claim.mode == "conditional" else ""
+    if any(
+        calculations.get(m[3], {}).get("assumption")
+        == arithmetic_tools.operand_units.DOLLAR_SCENARIO
+        for m in core.MARK.finditer(bound)
+    ):
+        bound = arithmetic_tools.operand_units.DOLLAR_SCENARIO + bound
     paragraph = paragraph.model_copy(update={"text": conditional_prefix + bound})
     labelled, forms = ownership.bind_identifiers(
         label_bare_calculations(paragraph.text, calculations),
@@ -1824,6 +1831,15 @@ def request(
             require_all_verdicts(message, payload["needs"])
         if schema is FocusedOutlookNotes:
             constrain_forecast_ids(message, payload["passages"])
+        if schema in (Draft, RepairDraft) and "needs" in payload:
+            ids = list(payload["needs"])
+            if ids and all(re.fullmatch(r"R[1-9]\d*", key) for key in ids):
+                message["text"]["format"]["schema"]["$defs"]["Answer"]["properties"][
+                    "need"
+                ] = {
+                    "type": "string",
+                    "enum": ids,
+                }
         kwargs = {} if protect is None else {"keep_usd": protect}
         return ask(name, pack_prompt(message), limit, **kwargs)
 
@@ -2002,7 +2018,7 @@ into an obligation or query. Request the reported rates as well as their interpr
 Keep distinct periods, metric definitions and parties. Use one need per decision, avoiding near duplicates.
 For company results include the issuer's formal name in titles and its segment table or earnings release in filing_terms. For economic policy obtain both the latest data release and the decision or minutes that establish the current stance. For deals cover the target's position, financial terms and each step still required before closing. Use these as research leads within existing needs.
 Use a calculation for a required estimate, remaining hurdle, contribution or decomposition even if one operand is itself derived. Ask for both reported segment results and group totals, and request the underlying time series in an economic comparison. Where a deadline matters, search for evidence of progress toward it, including unresolved conditions. Never use a future result to formulate a query.
-Do not ask the analyst to verify the entire premise before reasoning."""
+Use financial statements that include the latest cumulative period and both business units. For sales targets, also look for management’s margin reconciliation. Ask for separately published component movements as well as levels. Do not ask the analyst to verify the entire premise before reasoning."""
 )
 
 
@@ -2483,6 +2499,16 @@ def research(task, discover, ask, *, arm="team", allow_repair=True, capture_draf
             "research.arithmetic",
             research_model,
             arithmetic_tools.INSTRUCTIONS
+            + (
+                " Use the cumulative first-half or nine-month revenue explicitly labelled in the filing, if present. For the same issuer and fiscal year subtract that filed amount directly from each printed annual revenue endpoint. Use raw source digits, including every zero, and keep dollar outputs in million dollars. Never add mismatched periods."
+                if adaptive
+                and any(
+                    "first half revenue," in row.title
+                    or "first nine months revenue," in row.title
+                    for row in evidence.values()
+                )
+                else ""
+            )
             + (" " + depth["bridge"] + " " + depth["basis"] if adaptive else "")
             + (
                 " For a takeover, use the stated premium and cash offer per share to infer the unaffected price with price_before_premium when both refer to the same class and date. Preserve the printed currency. For an unqualified $ per share use '$ per share' as the output unit. If the equity value has the same share basis, compare the implied premium in dollars with credible annual savings. Keep transaction value including debt separate. Avoid computing a payback when horizons or units conflict."
@@ -2633,7 +2659,8 @@ def research(task, discover, ask, *, arm="team", allow_repair=True, capture_draf
                 " Compare a period-matched starting profit with any charges on the same accounting basis. A drag alone cannot establish a loss. If genuinely unresolved, identify both bounds and the missing evidence."
             )
         writing += """ Verify every quotation against the BODY of the identified passage. Titles and search terms are not witnesses. Quote a movement's full sentence with its direction, basis and period. Give facts with parenthesised amounts their own fact claim. For a two-segment comparison give observed performance of both sides, even if the exact profit measures are missing. When an estimate uses a rounded margin, call the estimate approximate. Separate nominal contributions from any inference about real demand.
-In the first answer about a future event and the base case, name the outcome you favour on balance and why the strongest contrary fact carries less weight. Assess the assumption itself. Distinguish low confidence from no evidence. For a deadline explicitly favour a close by the deadline or a miss, with the observed timing evidence. If genuinely balanced, identify the unresolved step and give a conditional scenario. Keep the same conclusion in both places.
+In the first answer about a future event and the base case, name the outcome you favour on balance and why the strongest contrary fact carries less weight. Assess the assumption itself. Distinguish low confidence from no evidence. For a deadline explicitly favour a close by the deadline or a miss, with the observed timing evidence. If genuinely balanced, identify the unresolved step and give a conditional scenario. Keep the same conclusion in both places. For a dated transaction, compare a timely close with a delay or failure using the time still available at the cutoff, management's stated window, approval stage and the process most likely to delay it. Missing exact approval dates lower confidence but are not by themselves evidence for a tie. Weigh evidence both ways and prefer the direction with fewer unsupported assumptions. Do not give equal odds or assert a particular risk has materialised without evidence.
+When required, show the remaining pace for each end of guidance. Use checked period amounts, converted by the calculator. Distinguish a gross change outside one category from the net change after offsetting costs, imports or declines. A subtotal cannot be attributed to a single constituent without evidence. If a document reports two businesses in a table under each metric, first compare their same-quarter columns.
 Use short, complete claims. Stop well before the character limit and split independent facts into separate claims.
 Use the space saved by short citations for omitted comparisons. When available include the current measure, a like-for-like prior observation, underlying drivers with scale and what the strongest opposing evidence changes. Check the relevant business line against the group, and name the adverse exposure even if the headline improved. Read the period row and scale of a segment table before using it. Do not silently borrow the group's units. When reporting a deal distinguish signing, closing, payment and integration. For macro questions connect the measured change to the policy stance and transmission lag.
 For a question about the credibility of guidance, state the target and progress on the same basis, the implied remaining pace and the constraint on achieving it. If the evidence supports a lean, specify whether hitting or missing is more likely. 'Plausible' does not rank the alternatives. Label any assumption, and identify exactly what remains unobservable if ranking would require guessing. For a position change, distinguish shares sold from the remaining stake.

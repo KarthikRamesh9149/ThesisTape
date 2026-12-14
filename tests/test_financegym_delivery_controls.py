@@ -271,6 +271,36 @@ class EvidenceChecks(TestCase):
         with self.assertRaises((ValueError, CaseError)):
             w.compile_claim(claim, task, {**passages, "P3": passages["P2"]}, {})
 
+    def test_exact_fiscal_period_is_a_label_not_a_quantity(self):
+        q = w.Task("How credible is the fiscal 2022 revenue outlook?", "2022-06-12")
+        witness = "The forecast assumes no further decline in orders."
+        page = {
+            "P1": {
+                "text": witness,
+                "url": "https://example.org/a",
+                "locator": "a",
+                "proof": {"locator": "a"},
+            }
+        }
+        claim = w.Claim(
+            mode="interpretation",
+            text="The {{Q|fiscal 2022}} outlook is fragile if orders fall.",
+            citations=[w.core.Ref(passage="P1", quote=witness)],
+        )
+        self.assertIn(
+            "fiscal 2022 outlook", w.compile_claim(claim, q, page, {})["text"]
+        )
+        for value in ("calendar 2022", "fiscal 2023", "fiscal 2022 million"):
+            with self.subTest(value=value), self.assertRaises((ValueError, CaseError)):
+                w.compile_claim(
+                    claim.model_copy(
+                        update={"text": claim.text.replace("fiscal 2022", value)}
+                    ),
+                    q,
+                    page,
+                    {},
+                )
+
     def test_deadline_is_distinct_from_eventual_approval(self):
         q = "Will the acquisition close by 30 June 2025?"
         for text in [

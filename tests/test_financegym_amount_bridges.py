@@ -152,6 +152,38 @@ class MixedAmounts(TestCase):
             Decimal(rows["C5"]["value"]).quantize(Decimal(".1")), Decimal("166.7")
         )
 
+    def test_verify_residual_from_direct_amount_keep_invalid_operation_rejected(self):
+        sources = {"P1": pdf(self.table), "P2": pdf(self.change)}
+        ops = [
+            operation("P1:22500", "P1:20000"),
+            {
+                **operation("P2:1.5", "P2:0", unit="billion dollars"),
+                "metric": "category increase",
+            },
+            {**operation("C1", "C2"), "metric": "increase outside the category"},
+        ]
+        rows, errors = run(ops, sources)
+        self.assertEqual(set(errors), {"C2"})
+        self.assertNotIn("C2", rows)
+        self.assertEqual(rows["C3"]["right"], "P2:1.5")
+        self.assertEqual(rows["C3"]["evidence_ids"], ["P1", "P2"])
+        self.assertEqual(Decimal(rows["C3"]["value"]), 1000)
+        self.assertEqual(calculations.dependencies(["C3"], rows), ["C1", "C3"])
+        for attr, value in (
+            ("unit", "million dollars"),
+            ("right", "P2:1"),
+            ("left", "P2:2.5"),
+            ("operator", "add"),
+        ):
+            bad = [ops[0], {**ops[1], attr: value}, ops[2]]
+            result, _ = run(bad, sources)
+            self.assertNotIn("C3", result)
+        for change in ("decrease", "margin", "growth rate", "decline"):
+            result, _ = run(
+                ops, {**sources, "P2": pdf(self.change.replace("increase", change))}
+            )
+            self.assertNotIn("C3", result)
+
     def test_no_implicit_conversion_operand_or_cross_unit_relabelling(self):
         for text, op in (
             (self.change, operation("P1:1.5", "P1:1,000", "multiply")),
@@ -175,3 +207,70 @@ class MixedAmounts(TestCase):
                 rows, errors = run([op], {"P1": pdf(text)})
                 self.assertFalse(rows)
                 self.assertIn("C1", errors)
+
+
+class DollarScenario(TestCase):
+    def setUp(self):
+        self.p = {
+            "P1": {
+                "title": "Example Ltd (EX) Reports Q2 Fiscal 2023 Results",
+                "kind": "wayback",
+                "text": "Example reaffirms its fiscal 2023 guidance, projecting a revenue range of $1.3 billion to $1.4 billion.",
+                "available": "2023-05-01",
+                "url": "https://example.org/s",
+            },
+            "P2": {
+                "title": "Example — SEC 10-Q, fiscal 2023 first half revenue, 2022-10-01 to 2023-03-31, accession 0123456789-23-123456",
+                "kind": "sec_xbrl",
+                "text": "SalesRevenueNet = 710500000 USD; period 2022-10-01 to 2023-03-31. SEC 10-Q filed 2023-04-28.",
+                "available": "2023-04-28",
+                "url": "https://example.org/q",
+            },
+        }
+        self.first = operation("P1:1.3", "P2:710500000")
+
+    def test_explicit_scenario_survives_calculation_chain_and_rendering(self):
+        from evaluations.financegym_v2 import workflow as w
+
+        vals, err = run(
+            [self.first, operation("P1:1.4", "P2:710500000"), operation("C2", "C1")],
+            self.p,
+        )
+        self.assertFalse(err)
+        self.assertEqual(Decimal(vals["C1"]["value"]), Decimal("589.5"))
+        for calc in vals.values():
+            self.assertIn("assumes", calc["assumption"])
+            self.assertEqual(calc["unit"], "million dollars")
+        claim = w.Claim(
+            text="Reaching the guidance floor would require {{C1}} million dollars in remaining sales.",
+            mode="interpretation",
+            citations=[
+                w.core.Ref(passage=k, quote=p["text"]) for k, p in self.p.items()
+            ],
+        )
+        result = w.compile_claim(
+            claim,
+            w.Task("What is the implied sales hurdle?", "2023-05-02"),
+            self.p,
+            vals,
+        )
+        self.assertIn("same dollar currency", result["text"])
+
+    def test_mixed_issuers_currency_period_and_rates_are_rejected(self):
+        for k, column, old, new in [
+            ("P1", "title", "Example", "Other"),
+            ("P1", "text", "Example", "Peer"),
+            ("P2", "title", "2023 first half", "2021 first half"),
+            ("P2", "text", "USD", "CAD"),
+            ("P1", "title", "Q2", "Q3"),
+            ("P1", "text", "revenue", "segment revenue"),
+            ("P1", "text", "$1.4", "C$1.4"),
+            ("P1", "text", "$1.4", "A$1.4"),
+            ("P1", "text", "Example", "Canadian currency. Example"),
+            ("P1", "kind", "wayback", "unknown"),
+            ("P2", "text", "SalesRevenueNet", "Receivables"),
+            ("P1", "text", "$1.4 billion", "$1.4 million"),
+        ]:
+            change = {**self.p[k], column: self.p[k][column].replace(old, new)}
+            with self.subTest(change=new):
+                self.assertTrue(run([self.first], {**self.p, k: change})[1])

@@ -21,6 +21,7 @@ CLOSED = (
     "703dcc3a06c428ae419edb73e41a8cbcbe75845ee389c9ace916726c7ee0ac51",
     "da788690197d5870518bc7a1706502b1d9ef33a4290df5494e16b9cc724cf34d",
     "d76c8e6f1c9d06c01cac20f316ba46c43f43fa63af7f63105f2aae5bd5e60960",
+    "b678db40550481871905660e4ae52bb93b1fce18db10f4da1021eaf50ac7368e",
 )
 OPENING = D("167.5722916")
 LIMIT = D(83)
@@ -149,6 +150,8 @@ TRANSFER = "75e6c3ecb938ce0bceda4f24af6024a19a06d8a1c86bfd70a7120d42dfc55f25"
 REGRESSION = "b7ea3fa49384e6fd7123cd3e4c0e32a142e33e0c52fe9d4a9dde0a4b8e9675da"
 ROUNDING = "943619740e796ca9ec8bf3807f48d24defee9f11db08fd9228d3748227c464ae"
 
+DELIVERY_11 = "94c08b8f2a5f10527360602b3a03d832d726fb8bddc28f51306752adf6ee01c1"
+
 
 def _validation_funding(work, registration, plan, prior, held, allocation):
     """Check each validation panel against the shared ceiling and its protocol."""
@@ -177,6 +180,9 @@ def _validation_funding(work, registration, plan, prior, held, allocation):
             1,
             D("0.85"),
         )
+        arms = {"adaptive"}
+    elif registration == DELIVERY_11:
+        filename, expected, tickets_per_arm, limit = "panel-11.md", 11, 6, D("5.10")
         arms = {"adaptive"}
     else:
         raise ValueError("Unregistered validation panel")
