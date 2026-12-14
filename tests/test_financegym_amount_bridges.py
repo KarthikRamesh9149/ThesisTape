@@ -202,6 +202,63 @@ class MixedAmounts(TestCase):
     )
     change = "The group grew,postinga$1.5 billionor 8.4%increase."
 
+    def test_table_operand_links_include_the_exact_calculation_page(self):
+        from evaluations.financegym_v2 import workflow as w
+
+        dated = {"available": "2024-04-03"}
+        p = {
+            "P1": pdf(self.table, "p. 1") | dated,
+            "P2": pdf(self.balance, "p. 3") | dated,
+        }
+        vals, errors = run(
+            [
+                operation("P1:22500", "P1:20000"),
+                operation("P1:21000", "P1:19100"),
+                operation("C1", "C2"),
+            ],
+            p,
+        )
+        self.assertFalse(errors)
+        claim = w.Claim(
+            mode="fact",
+            text="The change in sales less incremental costs is {{C3}} million dollars.",
+            citations=[
+                w.core.Ref(passage="P2", quote="Sales Goods 20,000 22,500 12.5"),
+                w.core.Ref(passage="P2", quote="Costs Goods 19,100 21,000 9.9"),
+            ],
+        )
+        task = w.Task("How much did sales less costs change?", "2024-04-04")
+        result = w.compile_claim(claim, task, p, vals)
+        self.assertEqual(result["pids"], ["P2", "P1"])
+        self.assertIn("600 million dollars", result["text"])
+        self.assertEqual(len(claim.citations), 2)
+        self.assertTrue(
+            all(r["quote"] in p[r["passage"]]["text"] for r in result["citations"])
+        )
+        for patch in (
+            {"edition": "other.pdf"},
+            {"available": "2024-04-04"},
+            {"available": "2024-04-05"},
+            {"kind": "wayback"},
+            {"text": self.table.replace("millions", "billions")},
+            {"text": self.table + " 20,000"},
+            {"text": self.table.replace("22,500", "22,501")},
+            {"text": self.table.replace("March 2024", "April 2024")},
+            {"text": self.table.replace("20,000 22,500", "22,500 20,000")},
+        ):
+            with (
+                self.subTest(patch=patch),
+                self.assertRaisesRegex(w.core.CaseError, "both original operands"),
+            ):
+                w.compile_claim(claim, task, p | {"P1": p["P1"] | patch}, vals)
+        with self.assertRaisesRegex(w.core.CaseError, "both original operands"):
+            w.compile_claim(
+                claim.model_copy(update={"citations": claim.citations[:1]}),
+                task,
+                p,
+                vals,
+            )
+
     def test_only_a_realised_positive_component_can_repair_a_residual(self):
         ops = [
             operation("P1:22500", "P1:20000"),
@@ -354,6 +411,65 @@ class DollarScenario(TestCase):
             },
         }
         self.first = operation("P1:1.3", "P2:710500000")
+
+    def test_reported_guidance_summary_and_prior_sales_stay_conditional(self):
+        url = "https://www.sec.gov/Archives/edgar/data/123/"
+        p = {
+            "P1": self.p["P1"]
+            | {
+                "text": "Net loss $33 million. Fiscal 2023 Guidance: Maintained, with revenue projections ranging from $1,300 million to $1,400 million and adjusted EBITDA between $250 million to $280 million."
+            },
+            "P2": self.p["P2"]
+            | {
+                "url": url + "current",
+                "locator": "Form 10-Q, fiscal 2023 first half revenue, 2022-10-01 to 2023-03-31",
+            },
+            "P3": {
+                "kind": "sec_xbrl",
+                "url": url + "annual",
+                "locator": "Form 10-K, prior fiscal 2022 full year revenue, 2021-10-01 to 2022-09-30",
+                "text": "SalesRevenueNet = 1260000000 USD; period 2021-10-01 to 2022-09-30. SEC 10-K filed 2022-11-18.",
+            },
+            "P4": {
+                "kind": "sec_xbrl",
+                "url": url + "prior",
+                "locator": "Form 10-Q, prior fiscal 2022 first half revenue, 2021-10-01 to 2022-03-31",
+                "text": "SalesRevenueNet = 760000000 USD; period 2021-10-01 to 2022-03-31. SEC 10-Q filed 2022-05-05.",
+            },
+        }
+        ops = [
+            operation("P3:1260000000", "P4:760000000"),
+            operation("P1:1300", "P2:710500000"),
+            operation("P1:1400", "P2:710500000"),
+            operation("C2", "C1"),
+            operation("C3", "C1", "change_percent", "percent"),
+        ]
+        vals, errors = run(ops, p)
+        self.assertFalse(errors)
+        self.assertEqual(
+            [Decimal(r["value"]) for r in vals.values()],
+            list(map(Decimal, ["500", "589.5", "689.5", "89.5", "37.9"])),
+        )
+        self.assertEqual(vals["C1"]["unit"], "USD million")
+        self.assertNotIn("assumption", vals["C1"])
+        self.assertTrue(
+            all("assumes" in vals[k]["assumption"] for k in ("C2", "C3", "C4", "C5"))
+        )
+        for key, attr, old, new in [
+            ("P1", "text", "2023", "2022"),
+            ("P1", "text", "Net loss", "Canadian net loss"),
+            ("P1", "text", "revenue", "segment revenue"),
+            ("P1", "text", "Maintained", "Withdrawn"),
+            ("P3", "url", "123", "999"),
+            ("P2", "url", "123", "321"),
+            ("P4", "locator", "first half", "first nine months"),
+            ("P4", "text", "USD", "EUR"),
+            ("P3", "text", "SalesRevenueNet", "Revenues"),
+        ]:
+            with self.subTest(key=key, change=new):
+                changed = p | {key: p[key] | {attr: p[key][attr].replace(old, new)}}
+                self.assertNotIn("C4", run(ops, changed)[0])
+        self.assertFalse(run([operation("P1:250", "P2:710500000")], p)[0])
 
     def test_guide_currency_and_period_qualifiers_after_the_amounts(self):
         for extension in (

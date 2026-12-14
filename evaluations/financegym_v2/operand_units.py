@@ -623,6 +623,26 @@ def revenue_scenario(op, passages, units):
         re.IGNORECASE,
     ):
         return False
+    # A labelled annual guidance line can contain a separate EBITDA range.
+    # Only a single reported, unqualified revenue interval is eligible.
+    bound = r"\$((?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?) (million|billion)"
+    summary = re.search(
+        rf"(?:^|[.!?]\s+)Fiscal {year} Guidance:\s*(?:Maintained|Reaffirmed), with revenue projections ranging from {bound} to {bound}"
+        r"(?: and adjusted EBITDA between \$[\d,.]+ million (?:to|and) \$[\d,.]+ million)?\.?$",
+        text,
+        re.IGNORECASE,
+    )
+    if summary:
+        return bool(
+            summary[2].lower() == summary[4].lower()
+            and len(re.findall(r"\bguidance\b", text, re.IGNORECASE)) == 1
+            and not re.search(
+                r"\b(?:withdrawn|superseded|hypothetical|prior guidance|another issuer|competitor|rival)\b",
+                scope_text,
+                re.IGNORECASE,
+            )
+            and op.left.partition(":")[2] in {summary[1], summary[3]}
+        )
     matched = re.search(
         rf"\b{company}\b(?: is)? (?:maintaining|maintains|reaffirms|raised|reiterates)(?: its)? fiscal {year} guidance,? (?:projecting |with |for )?(?:a )?revenue range of \$(\d+(?:\.\d+)?) (million|billion) to \$(\d+(?:\.\d+)?) (million|billion)\b",
         text,
@@ -638,6 +658,87 @@ def revenue_scenario(op, passages, units):
             re.IGNORECASE,
         )
         and op.left.split(":")[1] in {matched[1], matched[3]}
+    )
+
+
+def _seasonal_issuer(operands, passages):
+    """Identify the issuer and year for a verified prior annual less interim flow."""
+    if len(operands) != 2:
+        return None
+    labels = []
+    for spec, form, term in zip(
+        operands,
+        ("10-K", "10-Q"),
+        ("full year", "first half|first nine months"),
+        strict=True,
+    ):
+        p = passages.get(spec.partition(":")[0], {})
+        issuer = re.match(
+            r"https://www\.sec\.gov/Archives/edgar/data/(\d+)/", p.get("url", "")
+        )
+        scope = re.fullmatch(
+            rf"Form {form}, prior fiscal (20\d\d) (?:{term}) revenue, (\d{{4}}-\d\d-\d\d) to (\d{{4}}-\d\d-\d\d)",
+            p.get("locator", ""),
+        )
+        if (
+            p.get("kind") != "sec_xbrl"
+            or not issuer
+            or not scope
+            or f"period {scope[2]} to {scope[3]}." not in p["text"]
+        ):
+            return None
+        labels.append(
+            (
+                issuer[1],
+                int(scope[1]),
+                scope[2],
+                p["text"].partition(" = ")[0],
+                scope[3],
+            )
+        )
+    if labels[0][:4] == labels[1][:4] and labels[1][4] < labels[0][4]:
+        return labels[0]
+
+
+def _same_sales_basis(specs, passages, computed):
+    """Extend an explicit dollar scenario only to its own filed seasonal comparison."""
+    if len(specs) != 2 or not all(s in computed for s in specs):
+        return False
+    current, prior = (computed[s] for s in specs)
+    if current.get("assumption") != DOLLAR_SCENARIO or any(
+        r["operator"] != "subtract" for r in (current, prior)
+    ):
+        return False
+    scope = _seasonal_issuer([prior["left"], prior["right"]], passages)
+    if not scope:
+        return False
+    cik, year, _, concept, last = scope
+    prior_row = passages[prior["right"].partition(":")[0]]
+    duration = (
+        "first half" if "first half" in prior_row["locator"] else "first nine months"
+    )
+    actual = passages.get(current["right"].partition(":")[0], {})
+    return (
+        actual.get("kind") == "sec_xbrl"
+        and actual.get("url", "").startswith(
+            f"https://www.sec.gov/Archives/edgar/data/{cik}/"
+        )
+        and actual.get("locator", "").startswith(
+            f"Form 10-Q, fiscal {year + 1} {duration} revenue, "
+        )
+        and actual["text"].startswith(concept + " = ")
+        and last == _prior_period_end(actual["text"])
+    )
+
+
+def _prior_period_end(raw):
+    from datetime import date, timedelta
+
+    start = re.search(r"; period (\d{4}-\d\d-\d\d) to ", raw)
+    return (
+        (date.fromisoformat(start[1]) - timedelta(days=1)).isoformat()
+        if start
+        else None
     )
 
 
@@ -671,6 +772,21 @@ def checked(op, passages, opened, computed, rule):
     scenario = revenue_scenario(op, passages, units)
     if scenario:
         units[1] = Unit("$", 0)
+    # Carry explicit USD through the prior-year subtraction. Mixing this with
+    # generic dollars is conditional on the same issuer and adjacent fiscal years.
+    if (
+        op.operator == "subtract"
+        and units == [Unit("USD", 0), Unit("USD", 0)]
+        and op.unit.lower() in {"million dollars", "billion dollars"}
+        and _seasonal_issuer(specs, passages)
+    ):
+        op = op.model_copy(update={"unit": "USD " + op.unit.lower().split()[0]})
+    elif (
+        op.operator in {"subtract", "change_percent"}
+        and [u.kind for u in units] == ["$", "USD"]
+        and _same_sales_basis(specs, passages, computed)
+    ):
+        units[1] = Unit("$", units[1].power)
     out = unit(op.unit)
     # Preserve an explicitly printed generic dollar unit. A requested ISO
     # expansion is not evidence for that currency. No currency conversion.
