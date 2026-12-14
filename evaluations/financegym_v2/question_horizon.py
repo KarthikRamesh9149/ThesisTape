@@ -26,7 +26,7 @@ ISSUER = re.compile(r"^https://www\.sec\.gov/Archives/edgar/data/(\d+)/")
 
 MEETING = re.compile(
     r"\{\{Q\|((?:January|February|March|April|May|June|July|August|September|October|November|December)"
-    r" (?:policy |monetary policy |rate )?(?:meeting|decision))\}\}"
+    r"(?P<short>\}\})? (?:policy |monetary policy |rate )?(?:meeting|decision))(?(short)|\}\})"
 )
 
 
@@ -37,10 +37,12 @@ def named_meeting(text, mode, question, units):
 
     def plain(match):
         before, after = text[: match.start()], text[match.end() :]
+        # The marker may cover the month alone or the whole named meeting.
+        label = match[1].replace("}}", "")
         if (
             re.search(r"\b(?:at|for|during|into) the $", before, re.IGNORECASE)
             and re.search(
-                r"\b(?:at|for|during|into) the " + re.escape(match[1]) + r"\b", question
+                r"\b(?:at|for|during|into) the " + re.escape(label) + r"\b", question
             )
             and re.search(
                 r"\b(?:likely|likelier|unlikely|could|would|expect(?:s|ed)?|may|might|chance|probability)\b",
@@ -48,9 +50,9 @@ def named_meeting(text, mode, question, units):
                 re.IGNORECASE,
             )
             and not re.match(r"(?:\w|[/-]|\s*(?:\d|(?:of|in|on)\s+\d))", after)
-            and not units(before, match[1], after)
+            and not units(before, label, after)
         ):
-            return match[1]
+            return label
         return match[0]
 
     return MEETING.sub(plain, text)
@@ -162,8 +164,74 @@ def comparison_quarter(text, mode, question, units):
     return text
 
 
+def requested_successor(text, mode, question, units):
+    """Use only the named next quarter. Do not print an inferred year as a fact."""
+    if mode != "conditional" or "{{Q|" not in text:
+        return text
+    names = r"first|second|third|fourth"
+    periods = list(
+        re.finditer(rf"\b(?:({names})[ -]quarter|Q([1-4]))\b", question, re.IGNORECASE)
+    )
+    years = re.findall(r"\b(?:19|20)\d\d\b", question)
+    if len(periods) != 2 or len(years) != 1:
+        return text
+    prior, target = periods
+    basis = re.match(
+        rf" (?:(fiscal|calendar) )?{years[0]}\b", question[prior.end() :], re.IGNORECASE
+    )
+    if not basis or re.search(
+        r"\b(?:FY|fiscal|calendar)\b",
+        question[: prior.end()] + " " + question[prior.end() + basis.end() :],
+        re.IGNORECASE,
+    ):
+        return text
+
+    def number(m):
+        return ORDINAL.index(m[1].lower()) + 1 if m[1] else int(m[2])
+
+    n = number(prior)
+    if number(target) != n % 4 + 1 or not re.search(
+        r"\b(?:will|likely|expect\w*|would|could|should)\b[^?.!]*$",
+        question[prior.end() : target.start()],
+        re.IGNORECASE,
+    ):
+        return text
+    qualifier = (basis[1] + " ") if basis[1] else ""
+    year = int(years[0]) + (n == 4)
+    ordinal = ORDINAL[n % 4] + " quarter"
+    marker = re.compile(
+        rf"\{{\{{Q\|(?:the )?(?:{ordinal}|Q{n % 4 + 1}) (?:of )?{qualifier}{year}\}}\}}",
+        re.IGNORECASE,
+    )
+
+    def horizon(m):
+        prefix, suffix = text[: m.start()], text[m.end() :]
+        sentence = (
+            re.split(r"[.?!;]\s+", prefix)[-1] + " " + re.split(r"[.?!;]\s+", suffix)[0]
+        )
+        if (
+            not re.search(
+                r"\b(?:in|during|for|into|through) (?:the )?$", prefix, re.IGNORECASE
+            )
+            or not re.search(
+                r"\b(?:would|expect\w*|likely|could|should|might|may)\b",
+                sentence,
+                re.IGNORECASE,
+            )
+            or re.match(
+                r"(?:[\w/%+-]|\s*(?:\d|(?:of|in|on)\s+\d))", suffix, re.IGNORECASE
+            )
+            or units(prefix, m[0], suffix)
+        ):
+            return m[0]
+        return ("" if prefix.lower().endswith("the ") else "the ") + ordinal
+
+    return marker.sub(horizon, text)
+
+
 def relative_quarter(text, mode, question, units):
     """Only convert the unique successor of a stated period to the requested relative label."""
+    text = requested_successor(text, mode, question, units)
     text = comparison_quarter(text, mode, question, units)
     if not NEXT.search(text) or not re.search(
         r"\bnext quarter\b", question, re.IGNORECASE

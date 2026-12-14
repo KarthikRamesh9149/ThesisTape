@@ -51,14 +51,21 @@ def _source_lines(layout):
 
 
 def _header(lines):
+    # Some historical BEA editions print the right-hand line label directly
+    # against the final year. Parse that one form without rewriting the quote.
+    if len(lines) < 5:
+        return None
+    label = lines[2]
+    stuck = re.fullmatch(r"(Line(?: 20\d{2}){2,}) Line(20\d{2})", label)
+    if stuck and (REAL_TABLE.fullmatch(lines[0]) or CONTRIBUTIONS.fullmatch(lines[0])):
+        label = f"{stuck[1]} {stuck[2]} Line"
     if not (
-        len(lines) >= 5
-        and lines[1] == ANNUAL
-        and re.fullmatch(r"Line(?: 20\d{2}){2,} Line", lines[2])
+        lines[1] == ANNUAL
+        and re.fullmatch(r"Line(?: 20\d{2}){2,} Line", label)
         and re.fullmatch(r"Q[1-4](?: Q[1-4])+", lines[3])
     ):
         return None
-    years = list(map(int, YEAR.findall(lines[2])))
+    years = list(map(int, YEAR.findall(label)))
     quarters = [int(v[1]) for v in lines[3].split()]
     if any(q != p % 4 + 1 for p, q in itertools.pairwise(quarters)):
         return None
@@ -357,7 +364,14 @@ def _excerpt(header, scope, selected):
 
 def contribution_rows(passages, editions, question, cutoff, chars):
     """Return original-page excerpts with full headers, complete rows and a hard character budget."""
-    if chars <= 0 or not QUESTION.search(question):
+    component_query = re.search(
+        r"\b(?:GDP|gross domestic product)\b", question, re.IGNORECASE
+    ) and re.search(
+        r"\b(?:inventor(?:y|ies)|consumption|net exports|fixed investment)\b",
+        question,
+        re.IGNORECASE,
+    )
+    if chars <= 0 or not (QUESTION.search(question) or component_query):
         return []
     wanted = _topics(question)
     years = set(YEAR.findall(question))
@@ -394,7 +408,19 @@ def contribution_rows(passages, editions, question, cutoff, chars):
                 )
             )
         header, rows = _rows(p.text, topics)
-        if years and not years.intersection(YEAR.findall(" ".join(header))):
+        normalized = _source_lines(p.text)
+        bea_components = (
+            _bea(p.edition, p.url, p.locator)
+            and normalized
+            and CONTRIBUTIONS.fullmatch(normalized[0])
+            and _aligned(p.edition, normalized)
+        )
+        if not QUESTION.search(question) and not bea_components:
+            continue
+        if bea_components:
+            if years and str(_header(normalized)[1][0]) not in years:
+                continue
+        elif years and not years.intersection(YEAR.findall(" ".join(header))):
             continue
         found, groups = set(), {}
         while rows and sum(map(len, groups.values())) < 5:

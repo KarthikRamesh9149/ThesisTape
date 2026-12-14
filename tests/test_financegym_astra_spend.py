@@ -40,6 +40,64 @@ class DevelopmentCosts(TestCase):
             ):
                 spend.reconcile(spend.OPENING, root, {"prior"})
 
+    def test_validation_keeps_prior_holds_and_smaller_limits(self):
+        with TemporaryDirectory() as d:
+            parent = Path(d)
+            protocol = parent / "dec14-validation" / "protocol.md"
+            protocol.parent.mkdir()
+            protocol.write_bytes(b"sealed")
+            tickets = [
+                {"question": str(i), "cutoff": "2024-01-01", "arm": arm}
+                for i in range(16)
+                for arm in spend.CAPS
+            ]
+            plan = {
+                "protocol": spend.digest(b"sealed"),
+                "tickets": tickets,
+                "protected": ".1008425",
+                "credit_floor": "40.00",
+                "ceiling_including_new_spend": "206.6945944",
+            }
+
+            def check(prior="188.2945944", held=".1008425", allocation="18.40"):
+                spend._validation_funding(
+                    parent / "work",
+                    spend.VALIDATION,
+                    plan,
+                    D(prior),
+                    D(held),
+                    D(allocation),
+                )
+
+            check()
+            for changes in (
+                {"protected": ".042365"},
+                {"credit_floor": "30.50"},
+                {"ceiling_including_new_spend": "211"},
+                {"tickets": tickets[:-1] + [tickets[0]]},
+                {"tickets": tickets[:-1] + [dict(tickets[-1], cutoff="2024-01-02")]},
+            ):
+                with (
+                    patch.dict(plan, changes),
+                    self.assertRaisesRegex(ValueError, "Unfunded or unpaired"),
+                ):
+                    check()
+            for kwargs in (
+                {"prior": "167.5722916"},
+                {"held": "0"},
+                {"allocation": "18.41"},
+            ):
+                with self.assertRaisesRegex(ValueError, "Unfunded or unpaired"):
+                    check(**kwargs)
+            with (
+                patch.object(spend.screen_spend, "PROJECT_LIMIT", D("218.79")),
+                self.assertRaisesRegex(ValueError, "Unfunded or unpaired"),
+            ):
+                check()
+            protocol.write_bytes(b"changed")
+            with self.assertRaisesRegex(ValueError, "Unverified development protocol"):
+                check()
+
     def test_no_credit_or_replacement_for_a_service_failure(self):
         incident = spend.FAILED
         with self.assertRaisesRegex(ValueError, "Unrecognised pending"):
@@ -105,8 +163,8 @@ class DevelopmentCosts(TestCase):
         total, hold = batch.current_exposure()
         self.assertEqual(hold, fresh_spend.RETAINED + spend.FAILED.maximum)
         self.assertEqual(hold, D("0.1008425"))
-        self.assertEqual(total, D("188.2945944"))
-        self.assertEqual(spend.LIMIT - (total - spend.OPENING) - hold, D("62.1768547"))
+        self.assertEqual(total, D("195.6971380"))
+        self.assertEqual(spend.LIMIT - (total - spend.OPENING) - hold, D("54.7743111"))
         rec = next((HISTORY / "wave-01").rglob("receipts/*.json"))
         with self.assertRaisesRegex(ValueError, "Repeated development receipt"):
             spend.reconcile(

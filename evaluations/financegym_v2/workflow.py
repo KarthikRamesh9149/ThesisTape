@@ -1179,6 +1179,18 @@ def named_decision(text, question):
     )
 
 
+def ranked_comparison(text):
+    """A condition can track a baseline without making the claim a watchlist."""
+    return bool(
+        re.search(
+            r"(?i)\b(?:is|are|seems?|looks?)\s+(?:(?:more|most)\s+)?likely\s+to\s+"
+            r"(?:come in|finish|end|be|land|run|settle|close)\s+(?:above|below)\b",
+            text,
+        )
+        and not re.search(r"(?i)\b(?:whether|watch for|look out for)\b|\?", text)
+    )
+
+
 def assemble(task, needs, draft, evidence, calculations):
     passages = {
         k: {**p.public(), "proof": {"locator": p.locator}} for k, p in evidence.items()
@@ -1213,6 +1225,7 @@ def assemble(task, needs, draft, evidence, calculations):
         if (
             key == "base_case"
             and re.search(r"(?i)\b(?:monitor|watch|track|look out for)\b", claim.text)
+            and not ranked_comparison(claim.text)
             and not re.search(
                 r"(?i)\b(?:rise|fall|increase|decrease|hold|remain|stay|higher|lower|strengthen|weaken|stable|narrow|widen|lead to)\b",
                 claim.text,
@@ -1617,6 +1630,20 @@ def decode(output, schema, payload):
     return obj
 
 
+def constrain_forecast_ids(message, passages):
+    """Require one available reference per side. The compiler checks its actual citation."""
+    allowed = sorted(passages)
+    schema = message["text"]["format"]["schema"]
+    if not allowed:
+        schema["properties"]["hypotheses"]["maxItems"] = 0
+        return
+    if not all(re.fullmatch(r"P[1-9][0-9]{0,8}", pid) for pid in allowed):
+        raise ModelContractError("Invalid forecast passage ID")
+    props = schema["$defs"]["EvidenceBalance"]["properties"]
+    for name in ("primary", "contrary"):
+        props[name] = {"type": "string", "enum": allowed}
+
+
 def require_all_verdicts(message, needs):
     """Bound the review to the actual answer and outlook items in this packet."""
     expected = [*needs, *FIELDS]
@@ -1648,6 +1675,8 @@ def request(
     def dispatch(name, message):
         if schema is Review and model == ASTRA_63:
             require_all_verdicts(message, payload["needs"])
+        if schema is FocusedOutlookNotes:
+            constrain_forecast_ids(message, payload["passages"])
         kwargs = {} if protect is None else {"keep_usd": protect}
         return ask(name, pack_prompt(message), limit, **kwargs)
 

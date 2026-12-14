@@ -352,7 +352,11 @@ WEIGH = """
 For each hypothesis rank the two outcomes first. In call cite the best leading
 observation, explain why it outweighs the rival and state the assumption. In
 countercase cite the strongest competing observation and an early way to tell.
-Name the respective cited passage IDs in balance.primary and balance.contrary.
+For balance.primary select exactly one ID cited by call. For balance.contrary
+select exactly one ID cited by countercase. When citing multiple passages choose
+the most probative one for each side. Use a conditional verb like "would" on
+both sides. Use the question marker only for a literal in the question, never
+for a synonymous period. Spell out a period in words if the figure is not needed.
 Use observed only for a measured fact, guidance for management expectations,
 proxy for an indirect indicator and assumption for a conditional mechanism without
 a direct signal. Classify the largest remaining uncertainty. If the two paths

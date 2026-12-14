@@ -103,6 +103,127 @@ class ReviewTests(unittest.TestCase):
                     status["confidence"], "low" if value == "assumption" else "moderate"
                 )
 
+    def test_forecast_schema_accepts_only_current_single_passages_including_repair(
+        self,
+    ):
+        calls = []
+
+        def ask(stage, prompt, limit, **kwargs):
+            calls.append(stage)
+            schema = prompt["text"]["format"]["schema"]
+            props = schema["$defs"]["EvidenceBalance"]["properties"]
+            for name in ("primary", "contrary"):
+                self.assertEqual(
+                    props[name], {"type": "string", "enum": ["P1", "P4", "P9"]}
+                )
+            return "bad json" if len(calls) == 1 else '{"hypotheses":[]}'
+
+        notes = w.request(
+            "forecast.analyze",
+            w.ASTRA_63,
+            "Forecast",
+            {"passages": {"P9": {}, "P4": {}, "P1": {}}},
+            w.FocusedOutlookNotes,
+            300,
+            ask,
+        )
+        self.assertEqual(calls, ["forecast.analyze", "forecast.analyze.format"])
+        self.assertFalse(notes.hypotheses)
+        msg = w.typed_prompt(w.ASTRA_63, "Forecast", {}, w.FocusedOutlookNotes)
+        with self.assertRaises(w.ModelContractError):
+            w.constrain_forecast_ids(msg, {"P1 and P4:": {}})
+        w.constrain_forecast_ids(msg, {})
+        self.assertEqual(
+            msg["text"]["format"]["schema"]["properties"]["hypotheses"]["maxItems"], 0
+        )
+
+    def test_ranked_direction_survives_a_condition_about_tracking_guidance(self):
+        self.assertTrue(
+            w.ranked_comparison(
+                "Net additions are more likely to come in below last quarter if conditions track management expectations."
+            )
+        )
+        for text in (
+            "Monitor whether sales are likely to come in below last quarter.",
+            "Are sales likely to come in below the forecast? Watch demand.",
+            "Track demand and monitor results below the target.",
+            "I would monitor the appraisal process closely.",
+        ):
+            self.assertFalse(w.ranked_comparison(text))
+
+    def test_repair_calculations_do_not_move_to_the_outlook(self):
+        from types import SimpleNamespace
+
+        from evaluations.financegym_v2 import batch_recovery as recovery
+
+        groups = {
+            "R2": [SimpleNamespace(text="Agreed change {{C5}}")],
+            "R3": [SimpleNamespace(text="Measured share {{C1}}")],
+        }
+        rules = recovery.calculation_constraints(
+            groups, {"base_case", "R3"}, {"C1": {}, "C5": {}, "C4": {}}
+        )
+        self.assertEqual(
+            rules["keep_on_original_item"], {"R3": ["C1"], "base_case": []}
+        )
+        self.assertEqual(rules["unused_available"], ["C4"])
+
+    def test_named_successor_only_preserves_the_horizon_actually_requested(self):
+        def render(text, q, mode="conditional"):
+            return w.question_horizon.relative_quarter(text, mode, q, w.adjacent_units)
+
+        q = "What happened in first-quarter 2024? Will sales be higher in the second quarter?"
+        text = "Sales are likely to rise in {{Q|the second quarter of 2024}} if volume holds."
+        self.assertEqual(
+            render(text, q),
+            "Sales are likely to rise in the second quarter if volume holds.",
+        )
+        fiscal = q.replace("2024", "fiscal 2025")
+        label = text.replace("2024", "fiscal 2025")
+        self.assertEqual(
+            render(label, fiscal),
+            "Sales are likely to rise in the second quarter if volume holds.",
+        )
+        for malformed, question in (
+            (text, fiscal),
+            (label, q),
+            (text.replace("2024", "2025"), q),
+            (text.replace("second", "third"), q),
+            (text.replace("}}", "}} million"), q),
+            (text.replace("}}", "}} 2025"), q),
+            (text.replace("are likely to rise", "rose"), q),
+            (text, q + " Compare to 2022."),
+            (text, q.replace("first", "fourth")),
+            (text, q.replace("second quarter", "third quarter")),
+            (text, q.replace("Will", "Did")),
+        ):
+            self.assertEqual(render(malformed, question), malformed)
+        self.assertEqual(render(text, q, "fact"), text)
+
+    def test_month_only_marker_cannot_change_a_named_meeting(self):
+        question = "Is a reduction likely at the July policy decision?"
+        raw = "I would lean toward a hold at the {{Q|July}} policy decision if inflation persists."
+
+        def render(text, mode="conditional"):
+            return w.question_horizon.named_meeting(
+                text, mode, question, w.adjacent_units
+            )
+
+        expected = raw.replace("{{Q|July}}", "July")
+        self.assertEqual(render(raw), expected)
+        self.assertEqual(
+            render(raw.replace("July}} policy decision", "July policy decision}}")),
+            expected,
+        )
+        for bad in (
+            raw.replace("July", "June"),
+            raw.replace("policy decision", "rate meeting"),
+            raw.replace("decision", "decision on 31 July"),
+            raw.replace("I would lean toward", "The board chose"),
+        ):
+            self.assertEqual(render(bad), bad)
+        self.assertEqual(render(raw, "fact"), raw)
+
     def test_resolver_and_title_require_unique_legal_prefix(self):
         names = issuer_events.hints(
             ["Alloy and Coatings — Reports First Quarter 2024"], ""
@@ -183,6 +304,41 @@ class ReleaseTests(unittest.TestCase):
             self.assertFalse(self.sales(replace(self.p, **change)), change)
         self.assertIsNone(
             release_tables.real_sales(self.raw.replace("Line 2023 2024 Line", ""))
+        )
+
+    def test_older_gdp_header_and_component_question_keep_the_source_text(self):
+        header = "Line 2023 2023 Line2024\nQ4 Q1 Q2"
+        q = "What do private inventories and consumption show about real GDP in Q2 2024?"
+        snippet = self.table.replace("Line 2023 2024 Line\nQ1 Q2", header).replace(
+            "-0.34", "0.21 -0.34"
+        )
+        p = replace(self.p, text=snippet)
+
+        def find(p, question=q):
+            return release_tables.contribution_rows(
+                [p], [p.edition], question, evidence.day("2024-07-25"), 1600
+            )
+
+        [source] = find(p)
+        self.assertIn("Line2024", source.text)
+        self.assertEqual(
+            release_tables.bea_basis(source.public(), "0.82"), release_tables.PP
+        )
+        self.assertFalse(find(p, q.replace("2024", "2025")))
+        for defect in ("Line2023", "Line2026", "Line2024a", "Year2024"):
+            self.assertFalse(find(replace(p, text=snippet.replace("Line2024", defect))))
+        self.assertFalse(find(replace(p, available="2024-07-26")))
+        self.assertFalse(
+            find(
+                replace(
+                    p,
+                    edition="https://example.com/report.pdf",
+                    url="https://example.com/report.pdf#page=7",
+                )
+            )
+        )
+        self.assertFalse(
+            find(p, "How is inventory turnover affecting the gross margin?")
         )
 
     def test_scope_and_basis_follow_the_original_row(self):

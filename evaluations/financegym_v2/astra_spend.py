@@ -4,7 +4,7 @@ from decimal import Decimal as D
 
 from scripts.run_checkpoint import receipt_path
 
-from . import fresh_spend
+from . import fresh_spend, screen_spend
 from .evidence import digest
 from .quality_account import pinned, require
 
@@ -15,6 +15,7 @@ CLOSED = (
     "090304a37aa6ca3d67887989f019738fb2a7c22565de9626bf2615ef18501617",
     "7842237fbb6f3faaed6595781e5d8d93c663bf4ac15538b4dafe8ec31c967984",
     "12abea22d350645a3d52f3aa252fbe139f558d04cbec14350ef72f6418dffe9e",
+    "2561e130dca20a756737667650f36328e7f1f5e95ee59119f36f69fad5d9b6fd",
 )
 OPENING = D("167.5722916")
 LIMIT = D(83)
@@ -136,6 +137,39 @@ def _audit(folder, close, plan, seen):
     return totals
 
 
+VALIDATION = "d0910f21dd3343b790db03bda4863f1fabd3d0577edf33334bd8963e0625fddf"
+
+
+def _validation_funding(work, registration, plan, prior, held, allocation):
+    """Bind the fifth comparison to its remaining balance and unchanged protocol."""
+    protocol = work.parent / "dec14-validation" / "protocol.md"
+    require(
+        registration == VALIDATION
+        and protocol.is_file()
+        and not protocol.parent.is_symlink()
+        and not protocol.is_symlink()
+        and digest(protocol.read_bytes()) == plan["protocol"],
+        "Unverified development protocol",
+    )
+    tickets = plan["tickets"]
+    paired = {(t["question"], t["cutoff"], t["arm"]) for t in tickets}
+    ceiling = min(
+        OPENING + LIMIT - held,
+        screen_spend.PROJECT_LIMIT - screen_spend.CONTINGENCY - held,
+        prior + D(plan["credit_floor"]) - screen_spend.CONTINGENCY - held,
+        prior + D("18.40"),
+    )
+    require(
+        D(plan["protected"]) == held == fresh_spend.RETAINED + FAILED.maximum
+        and len(tickets) == len(paired) == 32
+        and len({(q, d) for q, d, _ in paired}) == 16
+        and {arm for _, _, arm in paired} == CAPS.keys()
+        and prior + allocation == D(plan["ceiling_including_new_spend"]) == ceiling
+        and allocation == D("18.40"),
+        "Unfunded or unpaired validation",
+    )
+
+
 def reconcile(prior, root, seen):
     """Reprice every call and reject previously observed IDs, orphan files and changed closes."""
     path = root / NAME
@@ -175,6 +209,12 @@ def reconcile(prior, root, seen):
         pinned(work / f"cases-{n:02d}.json", plan["cases"])
         pinned(work / f"directions-{n:02d}.json", plan["criteria_seal"])
         tickets = plan["tickets"]
+        protected = fresh_spend.RETAINED + retained
+        assigned = sum(D(t["cap_usd"]) for t in tickets)
+        if n == 5:
+            _validation_funding(
+                work, close["registration"], plan, prior, protected, assigned
+            )
         require(
             close["closed"]
             and not close["pending"]
@@ -187,9 +227,8 @@ def reconcile(prior, root, seen):
             and D(plan["opening"]) == prior
             and len(tickets) == len(close["rows"])
             and {t["case"] for t in tickets} == close["rows"].keys()
-            and D(plan["prior_upper_bound"]) == fresh_spend.RETAINED
-            and prior + fresh_spend.RETAINED + sum(D(t["cap_usd"]) for t in tickets)
-            <= OPENING + LIMIT,
+            and D(plan["prior_upper_bound"]) == protected
+            and prior + protected + assigned <= OPENING + LIMIT,
             "Incomplete, unfunded or overlapping development panel",
         )
         _continuation(folder, close, work, n)

@@ -210,16 +210,27 @@ def dependent_outlook(original, targets):
     return set(w.FIELDS) - targets
 
 
+def calculation_ids(claims):
+    return {cid for c in claims for cid in re.findall(r"\{\{(C[1-9]\d*)\}\}", c.text)}
+
+
+def calculation_constraints(groups, editable, calculations):
+    """Expose the same ownership constraints that apply_correction enforces."""
+    assigned = {k: calculation_ids(cs) for k, cs in groups.items()}
+    free = set(calculations).difference(*assigned.values())
+    return {
+        "keep_on_original_item": {
+            k: sorted(assigned.get(k, set())) for k in sorted(editable)
+        },
+        "unused_available": sorted(free),
+    }
+
+
 def apply_correction(original, patch, targets):
     edits, prior = {}, claim_groups(original)
     dependent = dependent_outlook(original, targets)
 
-    def calculations(claims):
-        return {
-            cid for c in claims for cid in re.findall(r"\{\{(C[1-9]\d*)\}\}", c.text)
-        }
-
-    origin_ids = {k: calculations(cs) for k, cs in prior.items()}
+    origin_ids = {k: calculation_ids(cs) for k, cs in prior.items()}
     used_anywhere = set().union(*origin_ids.values())
     for edit in patch.edits:
         if (
@@ -231,7 +242,7 @@ def apply_correction(original, patch, targets):
                 "Recovery edits must belong to distinct affected items"
             )
         original_ids = origin_ids.get(edit.item, set())
-        revised_ids = calculations(edit.claims)
+        revised_ids = calculation_ids(edit.claims)
         if original_ids - revised_ids or (revised_ids & used_anywhere) - original_ids:
             raise w.ModelContractError(
                 "A recovery cannot remove or reassign a checked calculation from its original item"
@@ -391,6 +402,10 @@ def _run(job, ask):
             k: [c.model_dump() for c in old.get(k, ())] for k in sorted(editable)
         },
     }
+    if arm == "adaptive" and job.original["calculations"]:
+        writer["calculation_constraints"] = calculation_constraints(
+            old, editable, job.original["calculations"]
+        )
     link_rules = ""
     if dependent:
         writer["conditional_items"] = sorted(dependent)
@@ -417,6 +432,13 @@ def _run(job, ask):
             " ranking under explicit assumptions. A lack of confirmation is not evidence for the opposite."
             " A reviewer allegation is not evidence. Keep each claim under 500 characters."
             " Use separate complete claims for the comparison and its implications. Never end mid-sentence."
+            + (
+                " Keep each listed calculation on its original item only. Never copy a calculation "
+                "from another item even if a reviewer asks for it. Use the cited inputs or direction "
+                "of change instead. Only unused_available IDs can be added to a new item."
+                if "calculation_constraints" in writer
+                else ""
+            )
             + link_rules,
             writer,
             RecoveryPatch,
