@@ -34,13 +34,20 @@ class FreshReceipts(unittest.TestCase):
         with (
             patch.object(batch, "comparison_opening", return_value=(OPENING, D(".08"))),
             patch.object(
+                batch.astra_spend,
+                "reconcile",
+                return_value=(OPENING + COST + D("1.15"), D(".04")),
+            ) as more,
+            patch.object(
                 spend, "reconcile", return_value=(OPENING + COST, spend.RETAINED)
             ) as replay,
         ):
             self.assertEqual(
-                batch.current_exposure(), (OPENING + COST, D(".08") + spend.RETAINED)
+                batch.current_exposure(),
+                (OPENING + COST + D("1.15"), D(".08") + spend.RETAINED + D(".04")),
             )
-            replay.assert_called_once_with(OPENING, batch.RUN.parent)
+            replay.assert_called_once_with(OPENING, batch.RUN.parent, checked_ids=set())
+            more.assert_called_once_with(OPENING + COST, batch.RUN.parent, set())
 
     @unittest.skipUnless(
         (
@@ -53,7 +60,10 @@ class FreshReceipts(unittest.TestCase):
     )
     def test_repeatable_full_charge_including_nonrelease_and_legacy(self):
         expected = OPENING + COST
-        self.assertEqual(batch.current_exposure(), (expected, spend.RETAINED))
+        with patch.object(
+            batch.astra_spend, "reconcile", side_effect=lambda prior, *_: (prior, D(0))
+        ):
+            self.assertEqual(batch.current_exposure(), (expected, spend.RETAINED))
         self.assertEqual(
             spend.reconcile(OPENING, batch.RUN.parent), (expected, spend.RETAINED)
         )

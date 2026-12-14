@@ -18,6 +18,7 @@ from scripts.sol_baseline import json_bytes
 from scripts.sol_provider import BudgetExhausted
 
 from . import (
+    astra_spend,
     batch_recovery,
     checkpoint,
     fresh_spend,
@@ -286,8 +287,10 @@ def comparison_opening():
 def current_exposure():
     """Include every later first attempt and recovery on official launch or resume."""
     settled, outstanding = comparison_opening()
-    total, retained = fresh_spend.reconcile(settled, RUN.parent)
-    return total, outstanding + retained
+    seen = set()
+    total, retained = fresh_spend.reconcile(settled, RUN.parent, checked_ids=seen)
+    total, later_hold = astra_spend.reconcile(total, RUN.parent, seen)
+    return total, outstanding + retained + later_hold
 
 
 def _registered(root, plan, *, create=False):
@@ -479,14 +482,10 @@ def funded_run(
         if root.resolve() == RUN.resolve():
             if prior_exposure is not _prior_exposure:
                 raise ValueError("Official run requires verified project accounting")
-            if (RUN.parent / "TT-ASTRA-20261214-83").exists():
-                raise ValueError(
-                    "Reconcile the Astra development journal before a funded benchmark"
-                )
             settled, outstanding = current_exposure()
-            # Only the documented rejection is known. Its full reservation
-            # stays in both funding checks. Any other exposure stops here.
-            if outstanding and outstanding != fresh_spend.RETAINED:
+            # Both verified service interruptions stay reserved in the project
+            # and credit checks. An unknown or partial balance cannot be spent.
+            if outstanding != fresh_spend.RETAINED + astra_spend.FAILED.maximum:
                 raise ValueError("Unexpected outstanding development commitments")
             project_cap = min(project_cap, screen_spend.PROJECT_LIMIT)
             contingency = max(contingency, screen_spend.CONTINGENCY)

@@ -1,13 +1,14 @@
 """Check the dated development supplements against the same finite project balance."""
 
 from decimal import Decimal as D
+from typing import NamedTuple
 
 from scripts.run_checkpoint import load, load_receipt, receipt_path
 from scripts.sol_baseline import json_bytes
 from scripts.sol_provider import ASTRA, LUNA, MODEL, reservation_cost, usage_cost
 from scripts.team_meter import verify_ledger
 
-from . import screen_spend
+from . import model_meter, screen_spend
 from .evidence import digest
 from .quality_account import pinned, require
 
@@ -38,32 +39,50 @@ RETAINED = D("0.042365")
 STAGE = "review.initial"
 
 
-def _failed_request(path, record, summary, pending, ticket, version, seen):
-    """Recognise one failed dispatch by its exact pre-existing evidence."""
+class FailedDispatch(NamedTuple):
+    """A single service failure with a pinned maximum, never a spending credit."""
+
+    registration: str
+    case: str
+    record: str
+    trace: str
+    stage: str
+    maximum: D
+
+
+def _failed_request(
+    path, record, summary, pending, ticket, version, seen, *, incident=None
+):
+    """Require exact evidence for one recorded service failure."""
+    if incident is None:
+        incident = FailedDispatch(
+            STOPPED_PLAN, "snacks", STOPPED_RUN, STOPPED_TRACE, STAGE, RETAINED
+        )
+    stage = incident.stage
     require(
-        version == STOPPED_PLAN
-        and ticket["case"] == "snacks"
+        version == incident.registration
+        and ticket["case"] == incident.case
         and ticket["arm"] == "adaptive"
-        and summary["record"] == STOPPED_RUN
+        and summary["record"] == incident.record
         and summary["state"] == "interrupted"
         and not summary["result"]
-        and summary["trace"] == STOPPED_TRACE
-        and summary["refused_stage"] == STAGE
+        and summary["trace"] == incident.trace
+        and summary["refused_stage"] == stage
         and record["state"] == "running"
-        and record["events"][-1] == ["reserve", STAGE]
-        and pending == {STAGE: RETAINED}
-        and D(summary["unpriced_max"]) == RETAINED,
+        and record["events"][-1] == ["reserve", stage]
+        and pending == {stage: incident.maximum}
+        and D(summary["unpriced_max"]) == incident.maximum,
         "Unrecognised pending request",
     )
-    request = record["calls"][STAGE]
+    request = record["calls"][stage]
     evidence = pinned(
-        path / f"provider-request-{digest(STAGE.encode())}.json", STOPPED_TRACE
+        path / f"provider-request-{digest(stage.encode())}.json", incident.trace
     )
     ids = (evidence["client_request_id"], evidence["request_id"])
     require(
         evidence["http_status"] == 503
         and evidence["checkpoint_id"] == record["checkpoint_id"]
-        and evidence["stage"] == STAGE
+        and evidence["stage"] == stage
         and request["model"] == MODEL
         and all(ids)
         and ids[0] != ids[1]
@@ -71,9 +90,9 @@ def _failed_request(path, record, summary, pending, ticket, version, seen):
         and evidence["request_sha256"] == request["request_sha256"]
         and "provider" not in request
         and "receipt_sha256" not in request
-        and not receipt_path(path, STAGE).exists()
-        and not receipt_path(path, STAGE).is_symlink()
-        and RETAINED
+        and not receipt_path(path, stage).exists()
+        and not receipt_path(path, stage).is_symlink()
+        and incident.maximum
         == D(request["reservation_usd"])
         == reservation_cost(
             request["input_tokens_preflight"], request["max_output_tokens"], MODEL
@@ -83,12 +102,23 @@ def _failed_request(path, record, summary, pending, ticket, version, seen):
     seen.update(ids)
 
 
-def _meter(path, summary, ticket, version, seen, remaining):
+def _meter(
+    path, summary, ticket, version, seen, remaining, *, upgraded=False, incident=None
+):
     record = pinned(path / "run.json", summary["record"])
     legacy = ticket["arm"] == "v1"
-    paid, pending = verify_ledger(record, partial=True)
+    verify = model_meter.verify_ledger if upgraded else verify_ledger
+    estimate = model_meter.usage_cost if upgraded else usage_cost
+    reserve = model_meter.reservation_cost if upgraded else reservation_cost
+    paid, pending = verify(record, partial=True)
+    if upgraded:
+        require(
+            bool(pending) == (incident is not None), "Unmatched development reservation"
+        )
     if pending:
-        _failed_request(path, record, summary, pending, ticket, version, seen)
+        _failed_request(
+            path, record, summary, pending, ticket, version, seen, incident=incident
+        )
     binding = record["assignment" if legacy else "ticket"]
     require(
         binding["registration"] == version
@@ -141,6 +171,8 @@ def _meter(path, summary, ticket, version, seen, remaining):
             if legacy
             else (LUNA if stage.startswith(("orchestrator.", "research.")) else MODEL)
         )
+        if upgraded and not legacy:
+            service = model_meter.stage_model(stage, ticket["arm"])
         require(
             digest(json_bytes(receipt))
             == c["receipt_sha256"]
@@ -162,12 +194,10 @@ def _meter(path, summary, ticket, version, seen, remaining):
             and receipt["request_sha256"] == c["request_sha256"]
             and D(c["estimated_model_cost_usd"])
             == D(calls[stage]["cost"])
-            == usage_cost(receipt["provider"], expected_model=service)
+            == estimate(receipt["provider"], expected_model=service)
             <= D(c["reservation_usd"])
             == D(calls[stage]["reserve"])
-            == reservation_cost(
-                c["input_tokens_preflight"], c["max_output_tokens"], service
-            ),
+            == reserve(c["input_tokens_preflight"], c["max_output_tokens"], service),
             "Unverified development receipt",
         )
         seen.add(trace["client_request_id"])
@@ -195,7 +225,7 @@ def _screen_ids(root):
     return ids
 
 
-def reconcile(prior, root):
+def reconcile(prior, root, *, checked_ids=None):
     """Recompute the charges on restart. A partial wave holds the balance."""
     path = root / NAME
     require(
@@ -418,4 +448,6 @@ def reconcile(prior, root):
         )
         version = seal
     require(held == RETAINED, "Missing service reservation")
+    if checked_ids is not None:
+        checked_ids.update(seen)
     return prior, held
