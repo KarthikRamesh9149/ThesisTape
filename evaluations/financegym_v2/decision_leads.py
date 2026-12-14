@@ -209,6 +209,7 @@ def timing_review(question, blocks):
         return {}
     caution = re.search(
         r"\b(?:eventual(?:ly)?|planning (?:case|assumption)|(?:remains?|is) unresolved|"
+        r"unranked|neither\b[^.!?]{1,115}\bnor\b[^.!?]{0,48}\b(?:better supported|favou?red)|"
         r"neither (?:deadline |completion )?(?:outcome|path|side) (?:leads|is favo[u]?red)|"
         r"(?:would be|is) favo[u]?red (?:only )?if|equally (?:likely|plausible)|"
         r"no basis to|cannot (?:rank|establish|favo[u]?r)|do(?:es)? not (?:establish|favo[u]?r)|"

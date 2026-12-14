@@ -339,6 +339,41 @@ def balance_level(row, literal, quotes):
             rf"\bBalances Goods ({NUMBER_CELL}) ({NUMBER_CELL}) \.\.\.(?= |$)", text
         )
     )
+    if len(headings) == 1 and len(values) == 1:
+        head, tail = headings[0], values[0]
+        account = text[head.end() : tail.start()]
+        if (
+            account.startswith(" Exports Goods ")
+            and " Imports Goods " in account
+            and not re.search(
+                r"\b(?:Table\s*\d|Chart|thousand|million|billion|percent|revision)",
+                account,
+                re.IGNORECASE,
+            )
+            and any(head[0] in q for q in quotes)
+        ):
+            # The third number in each reported flow is a percentage.
+            # The two levels cannot inherit that column's unit or vice versa.
+            flow = list(
+                re.finditer(
+                    rf"\b(?:Exports|Imports) Goods ({NUMBER_CELL}) ({NUMBER_CELL}) ({NUMBER_CELL})(?= |$)",
+                    account,
+                )
+            )
+            places = [
+                (c, col)
+                for c in flow
+                for col, v in enumerate(c.groups())
+                if literal == v and any(c[0] in q for q in quotes)
+            ]
+            if (
+                len(places) == 1
+                and len(flow) == 2
+                and flow[0][0].startswith("Exports ")
+                and flow[1][0].startswith("Imports ")
+                and literal not in tail.groups()
+            ):
+                return "% change" if places[0][1] == 2 else head[5]
     if len(headings) != 1 or len(values) != 1:
         return None
     head, item = headings[0], values[0]

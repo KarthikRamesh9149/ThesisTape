@@ -301,9 +301,26 @@ class EvidenceChecks(TestCase):
                     {},
                 )
 
+    def test_first_monthly_estimate_is_a_dated_question_horizon(self):
+        q = "Will the first ONS estimate for March indicate growth?"
+        self.assertTrue(
+            w.named_decision(
+                "Test against the first ONS retail sales estimate for March.", q
+            )
+        )
+        for text in (
+            "An estimate for March",
+            "The first estimate for May",
+            "The first estimate for March 2028",
+            "The first estimate for today",
+        ):
+            self.assertFalse(w.named_decision(text, q))
+
     def test_deadline_is_distinct_from_eventual_approval(self):
         q = "Will the acquisition close by 30 June 2025?"
         for text in [
+            "A close is unranked. A likely approval is possible.",
+            "Neither a close next June nor a miss is better supported. I would favour a close if timing permits.",
             "I favour eventual approval.",
             "Neither deadline outcome leads. A close would be favored if all approvals arrive.",
             "The two paths look equally likely.",

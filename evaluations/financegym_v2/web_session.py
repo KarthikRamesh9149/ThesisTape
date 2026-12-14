@@ -14,6 +14,7 @@ from . import (
     duty_schedule,
     issuer_events,
     ownership,
+    publisher_search,
     stats_nz,
     tenders,
     trade_fact_sheets,
@@ -131,6 +132,9 @@ def restore_passages(envelope, cutoff, directory=None, question=None):
         raise CaseError("Invalid public passage in web search receipt")
     passages = [Passage(**p) for p in rows]
     validate_passages(passages, cutoff)
+    publisher_search.verify_approvals(
+        passages, envelope.get("search_health", []), directory, question, cutoff
+    )
     stats_nz.verify(
         passages, envelope.get("search_health", []), cutoff, directory, question
     )

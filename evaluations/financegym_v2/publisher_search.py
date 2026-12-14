@@ -555,6 +555,180 @@ def substantive(host, query, passages):
     )
 
 
+SNB = "www.snb.ch"
+SNB_INDEX = f"https://{SNB}/en/the-snb/mandates-goals/monetary-policy/decisions"
+_SNB_PATH = (
+    r"/publications/communication/press-releases(?:/(20\d\d)|-restricted)/pre_(20\d{6})"
+)
+_SNB_ASSET = "/public/asset/en/www-snb-ch"
+_SNB_QUARTER = re.compile(
+    r"\b(?:(\d{1,2}) )?(March|June|September|December|Q[1-4])\b"
+    r"(?: (\d{1,2})\b,?)?(?: (20\d\d)\b)?",
+    re.IGNORECASE,
+)
+
+
+def snb_periods(question, cutoff):
+    """Only use dates explicitly named in a comparison, never a forecast outcome."""
+    # Comparison instructions can follow an initial question. Stop at
+    # the prospective clause, not the first question mark.
+    history = re.split(
+        r"\b(?:will|would|what are the odds|how likely|do you expect|"
+        r"(?:is|are)\b[^.?!]{0,100}\b(?:likely|expected|going to))\b",
+        question,
+        maxsplit=1,
+        flags=re.IGNORECASE,
+    )[0]
+    if (
+        not re.search(r"\b(?:Swiss National Bank|SNB)\b", history, re.IGNORECASE)
+        or not re.search(
+            r"\b(?:assessments?|monetary policy|policy rates?|inflation forecasts?)\b",
+            history,
+            re.IGNORECASE,
+        )
+        or not re.search(
+            r"\b(?:compar\w*|differ\w*|chang\w*|shift\w*|revis\w*|versus|vs|relative|between|from|contrast\w*|across|and)\b",
+            history,
+            re.IGNORECASE,
+        )
+    ):
+        return ()
+    matches = list(_SNB_QUARTER.finditer(history))
+    years = {m[4] for m in matches if m[4]}
+    if len(matches) != 2 or not years:
+        return ()
+    periods = []
+    for m in matches:
+        month = m[2].title()
+        if month.startswith("Q"):
+            if m[1] or m[3]:
+                return ()
+            month = month_name[3 * int(month[1])]
+        year = m[4] or next(iter(years))
+        if m[1] and m[3]:
+            return ()
+        stamp = m[1] or m[3]
+        try:
+            d = datetime.strptime(f"{stamp or 1} {month} {year}", "%d %B %Y").date()
+        except ValueError:
+            return ()
+        if d.isoformat() > cutoff:
+            return ()
+        periods.append(d.isoformat() if stamp else d.isoformat()[:7])
+    return tuple(sorted(periods)) if periods[0][:7] != periods[1][:7] else ()
+
+
+def snb_links(raw, periods, cutoff):
+    """Only the official index supplies leads. Do not expose index text or undated links."""
+    from html.parser import HTMLParser
+
+    by_period = {period: set() for period in periods}
+
+    class Links(HTMLParser):
+        def handle_starttag(self, tag, attrs):
+            if tag != "a":
+                return
+            hrefs = [v for k, v in attrs if k == "href" and v]
+            if len(hrefs) != 1:
+                return
+            href = hrefs[0].removeprefix("https://" + SNB)
+            m = re.fullmatch("/en" + _SNB_PATH, href)
+            if not m:
+                return
+            url = f"https://{SNB}{_SNB_ASSET}{href[3:]}/publications0_en/pre_{m[2]}.en.pdf"
+            if date := macro_lead(url, cutoff):
+                for period, urls in by_period.items():
+                    if date.isoformat().startswith(period):
+                        urls.add(url)
+
+    parser = Links()
+    parser.feed(raw.decode("utf-8"))
+    parser.close()
+    return tuple(next(iter(group)) for group in by_period.values() if len(group) == 1)
+
+
+def _snb_header(pub):
+    when = f"{pub.day} {pub:%B %Y}"
+    return (
+        r"^Press release Page 1/[1-9]\d? Communications .{1,180}? "
+        rf"(?:Zurich|Berne|Bern), {when} Monetary policy assessment of {when} "
+        r"(?=Swiss National Bank .{1,95}?SNB policy rate)"
+    )
+
+
+def _snb_context(candidates, question, cutoff, seen, chars):
+    periods = snb_periods(question, cutoff)
+    if not periods:
+        return
+    pages = {}
+    for p in candidates:
+        if (
+            p.publisher != "Swiss National Bank"
+            or p.kind != "publisher_pdf"
+            or urlsplit(p.edition).netloc != SNB
+            or p.locator != "p. 1"
+            or p.url != p.edition + "#page=1"
+            or not p.page_views
+            or p.text not in p.page_views[0]
+            or not p.available.startswith(periods)
+            or not (pub := macro_lead(p.edition, cutoff))
+            or pub.isoformat() != p.available
+        ):
+            continue
+        text = p.page_views[0]
+        h = re.match(_snb_header(pub), text)
+        if not h:
+            continue
+        body = text[h.end() :]
+        sentences = re.split(r"(?<=[.!?]) (?=[A-Z])", body)
+        forecast = re.search(
+            r"\bThe (?:new )?conditional inflation forecast .{1,815}?(?= Global economic growth\b|$)",
+            body,
+        )
+        parts = [sentences[0]]
+        if (
+            forecast
+            and "average annual inflation" in forecast[0]
+            and "SNB policy rate" in forecast[0]
+        ):
+            parts.append(forecast[0])
+        else:
+            parts.extend(
+                s
+                for s in sentences
+                if "average annual inflation" in s
+                or "assumption that the SNB policy rate" in s
+            )
+        parts.extend(
+            s
+            for s in sentences
+            if re.search(
+                r"foreign exchange market|foreign currency|further tightening|adjust its monetary policy|inflationary pressure",
+                s,
+                re.IGNORECASE,
+            )
+        )
+        pages[p.edition] = (p, parts)
+    # Interleave editions so the newest release cannot consume the entire allowance.
+    for rank in range(max((len(parts) for _, parts in pages.values()), default=0)):
+        for url in sorted(pages):
+            p, parts = pages[url]
+            if rank >= len(parts):
+                continue
+            text = parts[rank]
+            if (
+                len(text) > min(850, chars)
+                or text not in p.page_views[0]
+                or any(
+                    old.edition == url and old.locator == p.locator and text in old.text
+                    for old in seen
+                )
+            ):
+                continue
+            chars -= len(text)
+            yield replace(p, text=text)
+
+
 def macro_lead(url, cutoff):
     """Identify a publication series. A month in a URL does not supply a release day."""
     parsed = urlsplit(url)
@@ -566,6 +740,22 @@ def macro_lead(url, cutoff):
     ):
         return None
     try:
+        if parsed.hostname == SNB:
+            match = re.fullmatch(
+                r"https://www\.snb\.ch"
+                + _SNB_ASSET
+                + _SNB_PATH
+                + r"/publications0_en/pre_\2\.en\.pdf",
+                url,
+            )
+            if not match or (match[1] and match[1] != match[2][:4]):
+                return None
+            date = datetime.strptime(match[2], "%Y%m%d").date()
+            return (
+                date
+                if date.month in (3, 6, 9, 12) and date.isoformat() <= cutoff
+                else None
+            )
         if parsed.hostname == FED:
             match = re.fullmatch(re.escape(SEP_PATH) + r"(20\d{6})\.pdf", parsed.path)
             if match:
@@ -788,7 +978,18 @@ def macro_edition(url, cutoff, lead, header):
     """Read actual release date, not the earlier MPC meeting or the payroll reference month."""
     host = urlsplit(url).hostname
     title = None
-    if host == FED:
+    if host == SNB:
+        owner, zone = "Swiss National Bank", "Europe/Zurich"
+        pub = lead
+        if (
+            not pub
+            or macro_lead(url, cutoff) != pub
+            or not re.match(_snb_header(pub), header)
+            or "inflation forecast" not in header
+        ):
+            return None
+        title = f"{owner} Monetary policy assessment of {pub.day} {pub:%B %Y}"
+    elif host == FED:
         owner, zone = "Federal Reserve", "America/New_York"
         pub = lead
         if (
@@ -1277,6 +1478,268 @@ def _ons_context(candidates, question, cutoff, seen, chars):
 
 
 _ABS_HOST = "www.abs.gov.au"
+ABS_APPROVALS = "ABS Building Approvals release-day tables"
+_APPROVAL_PATH = (
+    "/statistics/industry/building-and-construction/building-approvals-australia/"
+)
+
+
+def approval_periods(question):
+    history = question.partition("?")[0]
+    if not re.search(
+        r"\b(?:Australian?|(?-i:ABS))\b", question, re.IGNORECASE
+    ) or not re.search(
+        r"\b(?:dwelling|building|housing) approvals?\b", history, re.IGNORECASE
+    ):
+        return ()
+    months = re.findall(rf"\b({_MONTH} 20\d\d)\b", history, re.IGNORECASE)
+    if not 1 <= len(months) <= 2:
+        return ()
+    target = datetime.strptime(months[-1], "%B %Y").date()
+    prior = (target - timedelta(days=1)).replace(day=1)
+    if len(months) == 2 and datetime.strptime(months[0], "%B %Y").date() != prior:
+        return ()
+    return target, prior
+
+
+def _approval_url(period):
+    return f"https://{_ABS_HOST}{_APPROVAL_PATH}{period:%b-%Y}".lower()
+
+
+def _approval_stamp(url, period, cutoff):
+    match = _ABS_ARCHIVE.fullmatch(url)
+    if (
+        not match
+        or match[2]
+        or url != f"https://web.archive.org/web/{match[1]}/" + _approval_url(period)
+    ):
+        return None
+    try:
+        stamp = datetime.strptime(match[1], "%Y%m%d%H%M%S").date()
+    except ValueError:
+        return None
+    end = period.replace(day=monthrange(period.year, period.month)[1])
+    return (
+        stamp
+        if end < stamp <= end + timedelta(days=45) and stamp.isoformat() <= cutoff
+        else None
+    )
+
+
+def approval_passage(raw, url, period, cutoff):
+    """Check the dated edition and cross-check its key figures against both national series."""
+    from .evidence import Passage, clean
+    from .issuer_events import Contents
+
+    stamp = _approval_stamp(url, period, cutoff)
+    if not stamp or len(raw) > 3_000_000:
+        return None
+    body = raw.decode("utf-8", "replace")
+    title = f"Building Approvals, Australia, {period:%B %Y} | Australian Bureau of Statistics"
+    dates = re.findall(
+        r'Released</div>\s*<div class="field__item">\s*(\d{1,2}/\d{2}/20\d\d)</div>',
+        body,
+    )
+    if (
+        re.findall(r"<title>([^<]+)</title>", body.partition("</head>")[0]) != [title]
+        or re.findall(
+            r'Reference period</div>\s*<div class="field__item">([^<]+)</div>', body
+        )
+        != [period.strftime("%B %Y")]
+        or len(dates) != 1
+        or dates[0].lstrip("0") != stamp.strftime("%d/%m/%Y").lstrip("0")
+    ):
+        return None
+    heads = [
+        f"{period:%B} key figures",
+        "Dwelling units approved (a)",
+        "Dwellings approved, by building type (a)",
+    ]
+    tables = {}
+    for tag in re.findall(
+        r"<table\b[^>]*>.*?</table>", body, re.IGNORECASE | re.DOTALL
+    ):
+        m = re.search(r"<caption>([^<]+)</caption>", tag)
+        if not m or m[1] not in heads:
+            continue
+        if m[1] in tables or re.search(
+            r"(?i)<(?:script|style)|\bhidden\b|display:\s*none", tag
+        ):
+            return None
+        parsed = Contents(tag).tables
+        if len(parsed) != 1:
+            return None
+        tables[m[1]] = parsed[0]
+    if len(tables) != 3:
+        return None
+    summary, totals, split = (tables[k] for k in heads)
+    if (
+        len(summary) < 6
+        or summary[:2]
+        != [
+            f"{period:%b %y} (no.) Monthly change (%) Yearly change (%)",
+            "Seasonally adjusted",
+        ]
+        or summary[5] != "Trend"
+        or not totals
+        or totals[0]
+        not in {
+            "Seasonally adjusted Trend",
+            "Seasonally adjusted (Dwellings approved no.) Trend (Dwellings approved no.)",
+        }
+        or split[:1]
+        != [
+            "Seasonally adjusted - Private sector houses (no.) Trend - Private sector houses (no.) Seasonally adjusted - Private sector dwellings excluding houses (no.) Trend - Private sector dwellings excluding houses (no.)"
+        ]
+    ):
+        return None
+    count = r"\d{1,3}(?:,\d{3})*"
+    names = [
+        "Total dwelling units approved",
+        "Private sector houses",
+        "Private sector dwellings excluding houses",
+    ]
+    for name, row in zip(names, summary[2:5]):
+        if not re.fullmatch(re.escape(name) + rf" {count} -?\d+\.\d -?\d+\.\d", row):
+            return None
+    previous = period - timedelta(days=1)
+    for table, width in ((totals, 2), (split, 4)):
+        for when, row in zip((previous, period), table[-2:]):
+            prefix = when.strftime("%b-%y")
+            if not re.fullmatch(prefix + f"(?: {count}){{{width}}}", row):
+                return None
+            if sum(line.startswith(prefix + " ") for line in table) != 1:
+                return None
+    current = [totals[-1].split()[1], split[-1].split()[1], split[-1].split()[3]]
+    if current != [line.split()[-3] for line in summary[2:5]]:
+        return None
+    text = clean(
+        " | ".join(
+            [
+                f"Reference period {period:%B %Y}",
+                "Released " + dates[0],
+                heads[0],
+                *summary[:5],
+                heads[1],
+                totals[0],
+                *totals[-2:],
+                heads[2],
+                split[0],
+                *split[-2:],
+            ]
+        )
+    )
+    return Passage(
+        title, url, url, _ABS_HOST, stamp.isoformat(), "wayback", ABS_APPROVALS, text
+    )
+
+
+def approval_search(question, cutoff, saved, directory, http):
+    """Try the end of the next month, then two days later. Never follow a redirect."""
+    from http.client import HTTPException
+
+    from scripts.disney_hulu_case import CaseError, read_saved_file
+    from scripts.run_checkpoint import publish
+
+    from .evidence import day, digest
+
+    rows, proofs, failures = [], [], {}
+    for period in approval_periods(question):
+        target = _approval_url(period)
+        after = period.replace(
+            day=monthrange(period.year, period.month)[1]
+        ) + timedelta(days=1)
+        if after > day(cutoff):
+            continue
+        end = after.replace(day=monthrange(after.year, after.month)[1])
+        tried = set()
+        for probe in [
+            None,
+            *dict.fromkeys(min(end + timedelta(days=d), day(cutoff)) for d in (0, 2)),
+        ]:
+            try:
+                if probe is None:
+                    choices = sorted(
+                        u for u in saved if _approval_stamp(u, period, cutoff)
+                    )
+                else:
+                    lead = "https://archive.org/wayback/available?" + urlencode(
+                        {"url": target, "timestamp": probe.strftime("%Y%m%d235959")}
+                    )
+                    data = json.loads(http(lead, max_bytes=30000))
+                    found = data.get("archived_snapshots", {}).get("closest", {})
+                    stamp = found.get("timestamp", "")
+                    edition = f"https://web.archive.org/web/{stamp}/{target}"
+                    if (
+                        found.get("available") is not True
+                        or str(found.get("status")) != "200"
+                        or found.get("url") not in (edition, "http:" + edition[6:])
+                        or not _approval_stamp(edition, period, cutoff)
+                    ):
+                        continue
+                    choices = [edition]
+                for url in choices:
+                    if url in tried:
+                        continue
+                    tried.add(url)
+                    raw = saved.get(url)
+                    if raw is None:
+                        raw = http(
+                            url.replace("/https:", "id_/https:", 1), max_bytes=3_000_000
+                        )
+                    row = approval_passage(raw, url, period, cutoff)
+                    if not row:
+                        continue
+                    sha = digest(raw)
+                    path = directory / f"abs-approvals-{sha}.html"
+                    if not path.exists():
+                        publish(path, raw)
+                    if read_saved_file(path) != raw:
+                        raise CaseError("Changed ABS approval original")
+                    rows.append(row)
+                    proofs.append([url, sha])
+                    break
+                else:
+                    continue
+                break
+            except (
+                OSError,
+                HTTPException,
+                ValueError,
+                AttributeError,
+                TypeError,
+            ) as exc:
+                if isinstance(exc, CaseError):
+                    raise
+                failures[target] = getattr(exc, "code", type(exc).__name__)
+    return rows, {"source": ABS_APPROVALS, "originals": proofs, "failures": failures}
+
+
+def verify_approvals(rows, health, directory, question, cutoff):
+    from scripts.disney_hulu_case import CaseError, read_saved_file
+
+    from .evidence import digest
+
+    actual = [p for p in rows if p.locator == ABS_APPROVALS]
+    proofs = [h for h in health if h.get("source") == ABS_APPROVALS]
+    if not actual and not proofs:
+        return
+    if not directory or not question or len(proofs) != 1:
+        raise CaseError("Missing ABS approval proof")
+    expected, periods = [], set(approval_periods(question))
+    for url, sha in proofs[0]["originals"]:
+        period = next((p for p in periods if _approval_stamp(url, p, cutoff)), None)
+        if not period or not re.fullmatch(r"[0-9a-f]{64}", sha):
+            raise CaseError("Invalid ABS approval edition")
+        periods.remove(period)
+        raw = read_saved_file(directory / f"abs-approvals-{sha}.html")
+        if digest(raw) != sha or not (p := approval_passage(raw, url, period, cutoff)):
+            raise CaseError("Changed ABS approval source")
+        expected.append(p)
+    if actual != expected:
+        raise CaseError("Approval rows differ from the archived edition")
+
+
 _ABS_STATS = "/statistics/labour/employment-and-unemployment/labour-force-australia/"
 _ABS_NEWS = "/media-centre/media-releases/"
 _ABS_ARCHIVE = re.compile(
@@ -1345,7 +1808,13 @@ def remember_abs_capture(saved, url, raw, question, cutoff):
     """Keep only already-fetched, relevant archive responses until their proofs arrive."""
     if _ABS_HOST not in url or len(raw) > 3_000_000 or len(saved) >= 4:
         return
-    if _abs_edition(url, _abs_period(question), cutoff, raw=True):
+    if _abs_edition(url, _abs_period(question), cutoff, raw=True) or (
+        "id_/https:" in url
+        and any(
+            _approval_stamp(url.replace("id_/https:", "/https:", 1), p, cutoff)
+            for p in approval_periods(question)
+        )
+    ):
         saved[url.replace("id_/https:", "/https:", 1)] = raw
 
 
@@ -1547,6 +2016,25 @@ def macro_context(candidates, question, cutoff, initial, chars):
         ),
     }
     seen = list(initial.values())
+    for period in approval_periods(question):
+        for p in candidates:
+            if (
+                p.locator == ABS_APPROVALS
+                and p.kind == "wayback"
+                and p.publisher == _ABS_HOST
+                and p.url == p.edition
+                and (stamp := _approval_stamp(p.url, period, cutoff))
+                and p.available == stamp.isoformat()
+            ):
+                if p not in seen and len(p.text) <= chars:
+                    chars -= len(p.text)
+                    seen.append(p)
+                    yield p
+                break
+    for p in _snb_context(candidates, question, cutoff, seen, min(chars, 3000)):
+        chars -= len(p.text)
+        seen.append(p)
+        yield p
     for p in _ons_context(candidates, question, cutoff, seen, min(chars, 2200)):
         chars -= len(p.text)
         seen.append(p)

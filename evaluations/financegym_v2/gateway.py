@@ -303,6 +303,7 @@ class PublicGateway:
         self.trade_sheet_http = http or trade_fact_sheets.fetch
         self.duty_captures = {}
         self.abs_captures = {}
+        self.abs_approvals = None
         self.ons_captures = {}
         self.archive = FocusedArchive(
             task.cutoff,
@@ -313,6 +314,8 @@ class PublicGateway:
         self.library = None
         self.health = []
         self.publisher_attempts = {}
+        self.snb_leads = None
+        self.snb_failures = {}
         self.blocked_publishers = {}
         self.accounts_result = None
         self.nz_result = None
@@ -376,9 +379,12 @@ class PublicGateway:
 
     def _publisher_record(self, job, found, cutoff):
         periods = publisher_search.cpi_rollover(self.task.question, cutoff)
+        assessments = publisher_search.snb_periods(self.task.question, cutoff)
         request = [cutoff, job.query]
         if periods:
             request.append(periods)
+        if assessments:
+            request.append({"snb_assessments": assessments})
         key = digest(json_bytes(request))
         manifest = self.directory / f"publishers-v4-{key}.json"
         if manifest.exists():
@@ -441,6 +447,8 @@ class PublicGateway:
             if url in attempted or len(entries) >= 4:
                 return False
             host = urlsplit(url).hostname
+            if host == publisher_search.SNB and url not in (self.snb_leads or ()):
+                return False
             if host in blocked or url in entries:
                 return False
             if periods and host == publisher_search.LABOUR:
@@ -448,7 +456,8 @@ class PublicGateway:
                 if not role or role in cpi_roles:
                     return False
             attempted.add(url)
-            counts[stage] = counts.get(stage, 0) + 1
+            if host != publisher_search.SNB or url not in self.publisher_attempts:
+                counts[stage] = counts.get(stage, 0) + 1
             is_pdf = False
             try:
                 cached = self.publisher_attempts.get(url)
@@ -481,6 +490,9 @@ class PublicGateway:
                 PyPdfError,
             ) as exc:
                 reason = getattr(exc, "code", type(exc).__name__)
+                if host == publisher_search.SNB:
+                    self.snb_failures[host] = reason
+                    self.publisher_attempts[url] = False
                 if reason in (404, 410):
                     self.publisher_attempts[url] = False
                 else:
@@ -497,6 +509,48 @@ class PublicGateway:
             except (OSError, HTTPException, ValueError, KeyError) as exc:
                 failures[tag] = getattr(exc, "code", type(exc).__name__)
                 return []
+
+        if assessments:
+            pair_key = digest(json_bytes([cutoff, assessments]))
+            pair_file = self.directory / f"snb-assessments-{pair_key}.json"
+            if self.snb_leads is None and pair_file.is_file():
+                saved = json.loads(pair_file.read_bytes())["entries"]
+                if len(saved) != 2 or not all(
+                    urlsplit(row["url"]).netloc == publisher_search.SNB
+                    and row["date"].startswith(period)
+                    for row, period in zip(saved, assessments, strict=True)
+                ):
+                    raise ValueError("Wrong Swiss assessment pair")
+                for row in saved:
+                    self._saved_pdf(row, cutoff)
+                    self.publisher_attempts[row["url"]] = row
+                self.snb_leads = tuple(row["url"] for row in saved)
+            if self.snb_leads is None:
+                counts["snb_index"] = 1
+                self.snb_leads = ()
+                try:
+                    index = self.calendar_http(
+                        publisher_search.SNB_INDEX, max_bytes=1_000_000
+                    )
+                    self.snb_leads = publisher_search.snb_links(
+                        index, assessments, cutoff
+                    )
+                except (OSError, HTTPException, ValueError) as exc:
+                    self.snb_failures["snb_index"] = getattr(
+                        exc, "code", type(exc).__name__
+                    )
+            for url in self.snb_leads:
+                try_url(url, "snb_assessment")
+            if (
+                len(self.snb_leads) == 2
+                and all(url in entries for url in self.snb_leads)
+                and not pair_file.exists()
+            ):
+                publish(
+                    pair_file,
+                    json_bytes({"entries": [entries[url] for url in self.snb_leads]}),
+                )
+            failures.update(self.snb_failures)
 
         for url in [
             *search(query, "publisher_discovery"),
@@ -584,6 +638,10 @@ class PublicGateway:
         return record
 
     def _saved_pdf(self, row, cutoff):
+        if urlsplit(row["url"]).hostname == publisher_search.SNB and not row[
+            "date"
+        ].startswith(publisher_search.snb_periods(self.task.question, cutoff)):
+            raise ValueError("Swiss assessment outside the specified comparison")
         if not re.fullmatch(r"[0-9a-f]{64}", row["sha256"]):
             raise CaseError("Invalid publisher object hash")
         raw = (self.directory / (row["sha256"] + ".pdf")).read_bytes()
@@ -1149,6 +1207,18 @@ class PublicGateway:
                     },
                 }
             )
+        if jobs and publisher_search.approval_periods(self.task.question):
+            if self.abs_approvals is None:
+                self.abs_approvals = publisher_search.approval_search(
+                    self.task.question,
+                    cutoff,
+                    self.abs_captures,
+                    self.directory,
+                    self.http,
+                )
+            rows, proof = self.abs_approvals
+            passages.extend(rows)
+            self.health.append(proof)
         if jobs and federal_register.search_term(self.task.question):
             verified, problems = federal_register.archived_documents(
                 passages,

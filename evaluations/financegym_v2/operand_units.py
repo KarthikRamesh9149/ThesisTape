@@ -126,6 +126,14 @@ def amount_token(literal, text):
         )
         price = re.fullmatch(rf"(?:{MONEY})\s*(\d+(?:\.\d+)?)", literal)
         if not suffix and not price:
+            scaled = re.fullmatch(rf"(\d+(?:\.\d+)?) ({SCALE})", literal, re.IGNORECASE)
+            if scaled and re.search(
+                r"(?<![0-9.,(−-])\$\s*"
+                + re.escape(literal)
+                + r"(?:\b|or \d+(?:\.\d+)?%(?:increase|decrease)\b)",
+                text,
+            ):
+                return scaled[1]
             return literal
         escaped = re.escape(literal)
         if re.search(r"[-+−(]\s*" + escaped, text):

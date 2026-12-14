@@ -107,7 +107,107 @@ For a residual contribution subtract the component change directly from the tota
 )
 
 
+def retail_spread(op, passages):
+    """Convert an explicit monthly movement in words into a signed rate.
+
+    The model supplies the sign. Check both rates against the same official
+    edition. A level, price, volume comparison or forecast cannot supply it.
+    """
+    if (
+        op.operator != "subtract"
+        or op.unit.casefold() != "percentage points"
+        or not re.search(r"\b(?:gap|spread|difference)\b", op.metric, re.IGNORECASE)
+        or re.search(r"\b(?:volume|real|annual|quarterly)\b", op.metric, re.IGNORECASE)
+    ):
+        return None
+    rates = []
+    for spec in (op.left, op.right):
+        token = re.fullmatch(
+            r"(P[1-9]\d*):([−-]?)([0-9]{1,2}(?:\.[0-9]{1,2})?)%?", spec or ""
+        )
+        if not token or token[1] not in passages:
+            return None
+        p = passages[token[1]]
+        if (
+            p.get("kind") != "publisher_pdf"
+            or p.get("publisher") != "Statistics Canada"
+            or not re.fullmatch(
+                r"https://www150\.statcan\.gc\.ca/n1/daily-quotidien/(\d{6})/dq\1[a-z]-eng\.pdf",
+                p.get("edition", ""),
+            )
+            or not p.get("available")
+            or p.get("locator") != "p. 1"
+        ):
+            return None
+        pattern = re.compile(
+            rf"\b(?P<series>(?:Core retail|Retail) sales)(?:—which exclude [^—.]{{4,130}}—| )"
+            rf"(?P<verb>rose|grew|increased|were up|fell|declined|decreased|were down)(?: by)? {re.escape(token[3])}%(?: to \$[\d.]+ (?:billion|million))?"
+            r" in (?P<month>January|February|March|April|May|June|July|August|September|October|November|December)(?=[,.]|$)"
+        )
+        hits = [
+            m
+            for m in pattern.finditer(p["text"])
+            if not re.search(
+                r"\b(?:volume|real|annual|year over year|forecast|expected|not|if)\b[^.!?]{0,90}$",
+                p["text"][: m.start()],
+                re.IGNORECASE,
+            )
+        ]
+        if len(hits) != 1:
+            return None
+        m = hits[0]
+        negative = m["verb"] in {"fell", "declined", "decreased", "were down"}
+        if bool(token[2]) != negative:
+            return None
+        rates.append(
+            (
+                token[1],
+                m["month"],
+                m["series"].startswith("Core"),
+                token[3],
+                Decimal(token[3]) * (-1 if negative else 1),
+                m[0],
+            )
+        )
+    first, second = rates
+    row = passages[first[0]]
+    if (
+        first[1] != second[1]
+        or first[2] == second[2]
+        or any(
+            row[k] != passages[second[0]][k]
+            for k in ("available", "edition", "locator")
+        )
+        or not any(
+            re.search(
+                rf"\bRetail\s*trade,\s*{first[1]} 20\d\d\b",
+                passages[x[0]]["text"],
+                re.IGNORECASE,
+            )
+            for x in rates
+        )
+    ):
+        return None
+
+    def name(r):
+        return "core" if r[2] else "total"
+
+    return {
+        "label": f"Monthly retail sales growth, {name(first)} less {name(second)}",
+        "expression": f"({first[4]}) − ({second[4]})",
+        "operator": "subtract",
+        "unit": "percentage points",
+        "evidence_ids": list(dict.fromkeys(v[0] for v in rates)),
+        "value": str(first[4] - second[4]),
+        "left": first[0] + ":" + first[3],
+        "right": second[0] + ":" + second[3],
+        "signed_terms": [[x[0], x[5]] for x in rates],
+    }
+
+
 def evaluate(op, passages, opened, calculated, rule):
+    if op.operator == "subtract" and (row := retail_spread(op, passages)):
+        return row
     if not isinstance(op, Mean):
         op = operand_units.printed_operands(op, opened, passages)
     if isinstance(op, Magnitude):

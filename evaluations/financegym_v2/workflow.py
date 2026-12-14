@@ -904,6 +904,16 @@ def compile_claim(claim, task, passages, calculations):
             "The answer ends unfinished at the text limit. Split into short complete sentences, each with local evidence."
         )
     holding_math.bind(claim, task.question, calculations)
+    signed_refs = []
+    for marker in core.MARK.finditer(claim.text):
+        for pid, phrase in calculations.get(marker[3], {}).get("signed_terms", ()):
+            if pid not in passages or phrase not in passages[pid]["text"]:
+                raise ValueError(
+                    "A signed rate requires its complete directional witness"
+                )
+            ref = core.Ref(passage=pid, quote=phrase)
+            if ref not in signed_refs:
+                signed_refs.append(ref)
     refs = [repair_reference(ref, passages, task.cutoff) for ref in claim.citations]
     if refs != claim.citations:
         # Preserve the model response. If every citation to an ID moved to one
@@ -958,11 +968,34 @@ def compile_claim(claim, task, passages, calculations):
     paragraph = paragraph.model_copy(
         update={"text": bind_product_codes(text, witnesses)}
     )
-    table_refs = []
+    table_refs = [r for r in signed_refs if r not in paragraph.citations]
     prose_counts = {}
 
     def corroborate(match):
         ident, literal, _ = match.groups()
+        if (
+            ident in witnesses
+            and re.fullmatch(r"[−-]?\d+(?:\.\d+)?%", literal)
+            and not paragraph.text[match.end() :].startswith("%")
+        ):
+            # Bind only the printed change cell. The row and complete column
+            # header must both support the claim when it reaches the reviewer.
+            body = clean(passages[ident]["text"])
+            header = re.search(
+                rf"{table_claims.MONTH_NAME} 20\d\d[rp]? {table_claims.MONTH_NAME} 20\d\d[rp]? {table_claims.MONTH_NAME} to {table_claims.MONTH_NAME} 20\d\d millions of dollars % change",
+                body,
+            )
+            if (
+                header
+                and table_claims.balance_level(
+                    passages[ident], literal[:-1], [*witnesses[ident], header[0]]
+                )
+                == "% change"
+            ):
+                if header[0] not in witnesses[ident]:
+                    witnesses[ident].append(header[0])
+                    table_refs.append(core.Ref(passage=ident, quote=header[0]))
+                return "{{" + ident + "|" + literal[:-1] + "}}%"
         if ident in witnesses and table_claims.positive_currency_comparison(
             literal,
             clean(passages[ident]["text"]),
@@ -1363,6 +1396,8 @@ def compile_claim(claim, task, passages, calculations):
         passages,
         task.cutoff,
     )
+    if not {r.passage for r in signed_refs} <= {r.passage for r in paragraph.citations}:
+        raise ValueError("Cite both original signed rate operands in this claim")
     checked = research_terms.compile_paragraph(
         paragraph.model_copy(update={"text": labelled}),
         task.question,
@@ -1390,6 +1425,16 @@ def compile_claim(claim, task, passages, calculations):
 def named_decision(text, question):
     """Match a named decision month to an actual month in the original question."""
     names = set(MONTH.findall(question))
+    # A first estimate for a named month is itself an observable event.
+    for m in re.finditer(
+        r"\b(?:first|initial|advance) (?:[A-Za-z-]{2,20} ){0,4}(?:estimate|reading|print) for ([A-Z][a-z]+)\b(?![ ,.-]*\d)",
+        text,
+    ):
+        if m[1] in names and re.search(
+            rf"\b(?:first|initial|advance) (?:[A-Za-z-]{{2,20}} ){{0,4}}(?:estimate|reading|print) for {m[1]}\b(?![ ,.-]*\d)",
+            question,
+        ):
+            return True
     return any(
         m[1] in names
         for m in re.finditer(
@@ -2089,7 +2134,7 @@ into an obligation or query. Request the reported rates as well as their interpr
 Keep distinct periods, metric definitions and parties. Use one need per decision, avoiding near duplicates.
 For company results include the issuer's formal name in titles and its segment table or earnings release in filing_terms. For economic policy obtain both the latest data release and the decision or minutes that establish the current stance. For deals cover the target's position, financial terms and each step still required before closing. Use these as research leads within existing needs.
 Use a calculation for a required estimate, remaining hurdle, contribution or decomposition even if one operand is itself derived. Ask for both reported segment results and group totals, and request the underlying time series in an economic comparison. Where a deadline matters, search for evidence of progress toward it, including unresolved conditions. Never use a future result to formulate a query.
-For an annual sales target find the matching interim cumulative revenue, prior-year comparable and guidance range. For a transaction find the original unit terms and reference date. For a contribution separate changes from levels. For a statistical release seek the complete table, adjustment basis, comparison period and first publication. Keep a forecast of the first print separate from the publication date. Do not turn a question's hypothetical holding or threshold into an observed event. Search under both formal and short issuer names when they identify the same company."""
+For an annual sales target find the matching interim cumulative revenue, prior-year comparable and guidance range. For a transaction find the original unit terms and reference date. For a contribution separate changes from levels. Request same-release data for both periods plus the unrevised first print if the forecast uses it. Use separate searches for the previous policy decision and the latest one. For a statistical release seek the complete table, adjustment basis, comparison period and first publication. Keep a forecast of the first print separate from the publication date. Do not turn a question's hypothetical holding or threshold into an observed event. Search under both formal and short issuer names when they identify the same company."""
 )
 
 
@@ -2571,7 +2616,7 @@ def research(task, discover, ask, *, arm="team", allow_repair=True, capture_draf
             research_model,
             arithmetic_tools.INSTRUCTIONS
             + (
-                " For a share attributable to a component, subtract the amount excluding it from the same-basis total, then use ratio_percent with that difference over the full total. Do not average a total and an excluded subtotal. Use the explicit amount token when its number also appears in a date."
+                " For a share attributable to a component, subtract the amount excluding it from the same-basis total, then use ratio_percent with that difference over the full total. Do not average a total and an excluded subtotal. For changes in counts take both differences before computing the ratio. For multi-column statements copy negative cells including their parentheses. Use the explicit amount token when its number also appears in a date."
                 if adaptive
                 and re.search(
                     r"\b(?:what (?:percentage|portion|share|fraction)|attributable to|excluding)\b",
@@ -2588,6 +2633,12 @@ def research(task, discover, ask, *, arm="team", allow_repair=True, capture_draf
                     or "first nine months revenue," in row.title
                     for row in evidence.values()
                 )
+                else ""
+            )
+            + (
+                " For monthly retail growth gaps subtract the signed rates in percentage points. A decline is negative. Cite the original release page for both amounts. For national counts compare both months in the later release to decompose its change. Keep the initial prior-month comparator distinct. For monthly growth quote the change column and both periods. Use current-vintage values for a contribution, and the earlier first estimate separately for a first-print comparison."
+                if adaptive
+                and re.search(r"\b(?:retail|approvals)\b", task.question, re.IGNORECASE)
                 else ""
             )
             + (" " + depth["bridge"] + " " + depth["basis"] if adaptive else "")
@@ -2746,7 +2797,7 @@ def research(task, discover, ask, *, arm="team", allow_repair=True, capture_draf
                 " Compare a period-matched starting profit with any charges on the same accounting basis. A drag alone cannot establish a loss. If genuinely unresolved, identify both bounds and the missing evidence."
             )
         writing += """ Verify every quotation against the BODY of the identified passage. Titles and search terms are not witnesses. Quote a movement's full sentence with its direction, basis and period. Give facts with parenthesised amounts their own fact claim. For a two-segment comparison give observed performance of both sides, even if the exact profit measures are missing. When an estimate uses a rounded margin, call the estimate approximate. Separate nominal contributions from any inference about real demand.
-In the first answer about a future event and the base case, name the outcome you favour on balance and why the strongest contrary fact carries less weight. Assess the assumption itself. Distinguish low confidence from no evidence. For a deadline explicitly favour a close by the deadline or a miss, with the observed timing evidence. If genuinely balanced, identify the unresolved step and give a conditional scenario. Keep the same conclusion in both places. For a dated transaction, compare a timely close with a delay or failure using the time still available at the cutoff, management's stated window, approval stage and the process most likely to delay it. Missing exact approval dates lower confidence but are not by themselves evidence for a tie. Weigh evidence both ways and prefer the direction with fewer unsupported assumptions. Do not give equal odds or assert a particular risk has materialised without evidence.
+In the first answer about a future event and the base case, name the outcome you favour on balance and why the strongest contrary fact carries less weight. Assess the assumption itself. Distinguish low confidence from no evidence. For a deadline explicitly favour a close by the deadline or a miss, with the observed timing evidence. If genuinely balanced, identify the unresolved step and give a conditional scenario. If a dated source supports a lean and you instead abstain or reverse it, identify the observed evidence that outweighs it. Do not turn a management midpoint into a ceiling or assume a repeat beat without updated operating evidence. Address seasonality, scope, and denominator changes where they can reverse the prediction. Keep the same conclusion in both places. For a dated transaction, compare a timely close with a delay or failure using the time still available at the cutoff, management's stated window, approval stage and the process most likely to delay it. Missing exact approval dates lower confidence but are not by themselves evidence for a tie. Weigh evidence both ways and prefer the direction with fewer unsupported assumptions. Do not give equal odds or assert a particular risk has materialised without evidence.
 Report an available checked estimate in the corresponding numbered answer. Quote every input. Separate the reported change from the inferred contribution. Use a plain month name for a requested reporting month, and a separate cited source for the release date. When required, show the remaining pace for each end of guidance. Use checked period amounts, converted by the calculator. Distinguish a gross change outside one category from the net change after offsetting costs, imports or declines. A subtotal cannot be attributed to a single constituent without evidence. If a document reports two businesses in a table under each metric, first compare their same-quarter columns.
 Use short, complete claims. Stop well before the character limit and split independent facts into separate claims.
 Use the space saved by short citations for omitted comparisons. When available include the current measure, a like-for-like prior observation, underlying drivers with scale and what the strongest opposing evidence changes. Check the relevant business line against the group, and name the adverse exposure even if the headline improved. Read the period row and scale of a segment table before using it. Do not silently borrow the group's units. When reporting a deal distinguish signing, closing, payment and integration. For macro questions connect the measured change to the policy stance and transmission lag.
@@ -2757,7 +2808,7 @@ between them. Distinguish the dated baseline from a new forecast. State the most
 who would act, what observable change would follow, when, and why an alternative is less likely.
 Use only warranted precision. Show a conflicting signal where the evidence allows it. Use the shortest
 sufficient citations. Aim for fewer than 8,000 characters of prose. No generic premise disclaimer.
-Compare requested figures directly on the same basis. For contribution to growth distinguish changes
+For a paired monetary-policy comparison give both dated projections, their rate assumptions, and the change. Compare requested figures directly on the same basis. For contribution to growth distinguish changes
 in dollars from share of current sales. Give scale from checked figures when possible. If a calculation
 is unavailable, show both sourced inputs, state the limitation briefly and give the supported direction.
 Keep one consistent conditional judgement. A recommendation is different from a prediction. Weigh the competing paths at the time requested. Where the evidence cannot rank outcomes, give the break-even condition and the supported direction under stated assumptions. Do not replace the requested metric with an easier proxy. Prefer an observable precursor to merely restating the final outcome.
