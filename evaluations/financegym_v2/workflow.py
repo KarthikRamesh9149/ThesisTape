@@ -24,6 +24,7 @@ from . import (
     forecast_budget,
     forecasting,
     ownership,
+    publisher_search,
     question_horizon,
     research_policy,
     review_budget,
@@ -701,23 +702,24 @@ def check_comparable_claim(claim, witnesses, passages=None):
     support = " ".join(q for q in witnesses[pid] if core.literal_in(value, q))
     months_in_claim = set(MONTH.findall(claim.text))
     months_in_source = set(MONTH.findall(support))
+    # A Fed table prints the prior meeting beside its two adjoining rows.
+    # Check the actual column and meeting before treating it as a date mismatch.
     if (
         len(months_in_claim) == len(months_in_source) == 1
         and months_in_claim != months_in_source
+        and (
+            not passages
+            or not publisher_search.projection_median(
+                pid,
+                passages,
+                witnesses,
+                value,
+                core.MARK.sub(lambda m: m[2] or "", claim.text),
+                passages[pid].get("available", ""),
+            )
+        )
     ):
-        # A Fed table prints the prior meeting beside its two adjoining rows.
-        # Check the actual column and meeting before treating it as a date mismatch.
-        from . import publisher_search
-
-        if not passages or not publisher_search.projection_median(
-            pid,
-            passages,
-            witnesses,
-            value,
-            core.MARK.sub(lambda m: m[2] or "", claim.text),
-            passages[pid].get("available", ""),
-        ):
-            raise ValueError("Claim assigns the figure to a different month")
+        raise ValueError("Claim assigns the figure to a different month")
     up, down = bool(UP.search(support)), bool(DOWN.search(support))
     # A different sentence may describe a different component or period. Do not
     # attribute its verb to the figure. The reviewer still sees the whole paragraph.
@@ -871,6 +873,9 @@ def compile_claim(claim, task, passages, calculations):
         text, claim.mode, task.question, task.cutoff, witnesses, passages
     )
     text = question_horizon.named_meeting(
+        text, claim.mode, task.question, adjacent_units
+    )
+    text = question_horizon.labelled_quarter(
         text, claim.mode, task.question, adjacent_units
     )
     text = question_horizon.bind_quarter_codes(
@@ -1048,8 +1053,6 @@ def compile_claim(claim, task, passages, calculations):
                 and "Memo: Projected appropriate policy path Federal funds rate "
                 in source_text
             ):
-                from . import publisher_search
-
                 display = core.MARK.sub(lambda m: m[2] or "", paragraph.text)
                 if claimed != {"percent"} or not publisher_search.projection_median(
                     ident, passages, witnesses, literal, display, task.cutoff
@@ -1691,6 +1694,11 @@ def constrain_forecast_ids(message, passages):
         return
     if not all(re.fullmatch(r"P[1-9][0-9]{0,8}", pid) for pid in allowed):
         raise ModelContractError("Invalid forecast passage ID")
+    # The specialist hands off short, two-sided leads. Full-length answer claims
+    # and four excerpts per side can exhaust the reserved response before review.
+    claim = schema["$defs"]["Claim"]["properties"]
+    claim["citations"]["maxItems"] = 2
+    claim["text"]["maxLength"] = 520
     props = schema["$defs"]["EvidenceBalance"]["properties"]
     for name in ("primary", "contrary"):
         props[name] = {"type": "string", "enum": allowed}
@@ -1891,10 +1899,105 @@ Do not ask the analyst to verify the entire premise before reasoning."""
 )
 
 
+def comparison_search(question, cutoff):
+    """Select the dated evidence needed to compare equivalent periods."""
+    if publisher_search.wants_projections(question):
+        return (
+            "Find both the policy decision and the projections table. Separate the target year "
+            "from the two publication dates and next meeting. Compare like-year medians, not the longer-run path."
+        )
+    if publisher_search.cpi_rollover(question, cutoff):
+        return (
+            "Get both the current all-items CPI-U release and the forecast month's year-earlier release. "
+            "Locate original unadjusted monthly changes separately from revised adjusted data."
+        )
+    if len(set(re.findall(r"\bQ[1-4]\b", question))) > 1 and re.search(
+        r"year.over.year|same.store|comparable.store", question, re.IGNORECASE
+    ):
+        return (
+            "For quarterly rates obtain each prior-year base and operating drivers. "
+            "Separate existing locations from openings, transactions from spending and quarterly results from annual guidance."
+        )
+    return ""
+
+
+def projection_ids(task, evidence):
+    """Supply the same verified page references to both first draft and repair."""
+    groups = {}
+    for pid, p in evidence.items():
+        if (
+            p.publisher == "Federal Reserve"
+            and p.kind == "publisher_pdf"
+            and p.locator == "p. 2"
+            and p.available <= task.cutoff
+            and p.url == p.edition + "#page=2"
+            and p.edition.startswith(
+                f"https://{publisher_search.FED}{publisher_search.SEP_PATH}"
+            )
+        ):
+            pub = publisher_search.macro_lead(p.edition, task.cutoff)
+            if pub and p.available == pub.isoformat():
+                groups.setdefault(pub, []).append((pid, p.text))
+    for pub, entries in sorted(groups.items(), reverse=True):
+        if (
+            meeting := publisher_search._meeting_month(task.question)
+        ) and meeting != pub.replace(day=1):
+            continue
+        years, patterns, _ = publisher_search._projection_layout(pub)
+        roles = {}
+        proof = []
+        for key, pattern in zip(
+            ("years", "rates", "definition"), patterns, strict=True
+        ):
+            matches = [
+                (pid, m) for pid, text in entries if (m := re.fullmatch(pattern, text))
+            ]
+            if len(matches) != 1:
+                break
+            roles[key] = matches[0][0]
+            proof.append(matches[0][1])
+        if len(roles) == 3 and publisher_search._projection_vectors(pub, years, *proof):
+            return roles
+    return {}
+
+
+def comparison_context(task, evidence):
+    """Only refer to actual passage IDs in the final packet."""
+    context = question_horizon.forecast_wording(task.question)
+    price_ids = publisher_search.cpi_rollover_evidence(
+        task.question, task.cutoff, evidence
+    )
+    if price_ids:
+        context["annual_price_comparison"] = {
+            "unadjusted_CPI_U_passages": price_ids,
+            "basis": (
+                "Compare the incoming unadjusted change to the change leaving the twelve-month window. "
+                "A larger change raises unrounded annual inflation. The rounded readings may tie. "
+                "Use CPI-U, not CPI-W. Seasonally adjusted revisions cannot establish that hurdle. "
+                "Weigh the available drivers, say what could reverse the view and why."
+            ),
+        }
+    if publisher_search.wants_projections(task.question) and (
+        columns := projection_ids(task, evidence)
+    ):
+        context["projection_columns"] = {
+            "passages": columns,
+            "basis": (
+                "Use the federal funds rate Median columns before central tendency and range. Give one rate per claim with %. "
+                "Name its meeting month, median federal funds rate and year-end target year. "
+                "Each rate needs exact quotes from the year heading, rate row and year-end definition. "
+                "Compare the same year across meetings. Keep longer-run values separate from annual projections."
+            ),
+        }
+    return context
+
+
 def first_request(task, arm):
     if arm not in ARMS:
         raise ValueError("Unknown arm")
     instructions = ADAPTIVE_PLAN if arm == "adaptive" else PLAN
+    if arm == "adaptive" and (search := comparison_search(task.question, task.cutoff)):
+        instructions += " " + search
     if arm == "adaptive" and (
         comparison := forecast_budget.growth_comparison(task.question, task.rule)
     ):
@@ -2283,17 +2386,7 @@ def research(task, discover, ask, *, arm="team", allow_repair=True, capture_draf
         "calculation_errors": math_errors,
     }
     if adaptive:
-        ctx.update(question_horizon.forecast_wording(task.question))
-        if any(
-            "Memo: Projected appropriate policy path Federal funds rate " in p.text
-            for p in evidence.values()
-        ):
-            ctx["projection_columns"] = (
-                "For the federal funds rate use the Median columns, before central tendency and range. "
-                "Give one rate per claim with %. Name the meeting month, year-end target year and median federal funds rate. "
-                "Quote the column headings, rate row and year-end definition from the same page. "
-                "The longer-run value is separate from every calendar year."
-            )
+        ctx.update(comparison_context(task, evidence))
     policy = forecasting.policy_reference(task.question, task.cutoff, evidence)
     if policy:
         ctx["policy_comparator"] = policy

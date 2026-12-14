@@ -2,7 +2,7 @@
 
 import json
 import re
-from calendar import monthrange
+from calendar import month_name, monthrange
 from dataclasses import dataclass, replace
 from datetime import datetime, timedelta
 from urllib.parse import urlencode, urlsplit
@@ -217,10 +217,177 @@ def _cpi_months(text, end):
     return construction_months("", end)
 
 
+_MONTH = r"(?:" + "|".join(month_name[1:]) + r")"
+_NSA_CHANGE = (
+    r"(?:(?:increased|decreased|rose|fell|declined) \d+\.\d percent|was unchanged)"
+)
+_NSA_PARAGRAPH = re.compile(
+    r"\bN ?ot seasonally adjusted CPI measures T ?he Consumer Price Index for "
+    r"All Urban Consumers \(CPI-U\) "
+    + _NSA_CHANGE
+    + r" over the last 12 months to an index level of \d+\.\d{3} \(1982-84=100\)\. "
+    r"For the month, the index " + _NSA_CHANGE + r" prior to seasonal adjustment\."
+)
+
+
+def cpi_rollover(question, cutoff):
+    """Identify the departing month in an explicit US all-items annual comparison."""
+    split = re.search(
+        r"\b(?:will|do you expect|would|is)\b[^?.!]+\?\s*$", question, re.IGNORECASE
+    )
+    if not split:
+        return None
+    history, forecast = question[: split.start()], split[0]
+    if (
+        not CPI_QUERY.search(history)
+        or not re.search(US, history, re.IGNORECASE)
+        or not re.search(
+            r"\b(?:12[ -]month|year[ -]over[ -]year|annual|yoy)\b",
+            forecast,
+            re.IGNORECASE,
+        )
+        or not re.search(
+            r"\b(?:unadjusted|not seasonally adjusted)\b", forecast, re.IGNORECASE
+        )
+        or not re.search(r"\ball[ -]items CPI-U\b", forecast, re.IGNORECASE)
+        or re.search(
+            r"\b(?:core|excluding|less food|CPI-W|C-CPI-U|chained)\b",
+            forecast,
+            re.IGNORECASE,
+        )
+    ):
+        return None
+    past = re.findall(rf"\b({_MONTH}) (20\d\d)\b", history, re.IGNORECASE)
+    match = re.search(
+        rf"\b(?:higher|lower|greater|smaller|faster|slower) in ({_MONTH})(?: (20\d\d))? "
+        rf"than (?:in )?({_MONTH})(?: (20\d\d))?\?\s*$",
+        forecast,
+        re.IGNORECASE,
+    )
+    if len(past) != 1 or not match:
+        return None
+    current = datetime.strptime(" ".join(past[0]), "%B %Y").date()
+    target = current.replace(
+        day=monthrange(current.year, current.month)[1]
+    ) + timedelta(days=1)
+    if (
+        target != datetime.fromisoformat(cutoff).date().replace(day=1)
+        or match[1].casefold() != target.strftime("%B").casefold()
+        or match[3].casefold() != current.strftime("%B").casefold()
+        or (match[2] and int(match[2]) != target.year)
+        or (match[4] and int(match[4]) != current.year)
+    ):
+        return None
+    return {
+        "current_month": current.strftime("%B %Y"),
+        "forecast_month": target.strftime("%B %Y"),
+        "comparison_month": target.replace(year=target.year - 1).strftime("%B %Y"),
+    }
+
+
+def cpi_role(url, cutoff, periods):
+    """Classify discovery URLs only. Admission still requires the publisher PDF."""
+    if periods and url.startswith(f"https://{LABOUR}{CPI_PATH}"):
+        release = macro_lead(url, cutoff)
+        if release:
+            month = (release.replace(day=1) - timedelta(days=1)).strftime("%B %Y")
+            for role in ("current", "comparison"):
+                if periods[role + "_month"] == month:
+                    return role
+    return None
+
+
+def _nsa_role(row, cutoff, periods):
+    url = row.get("edition", "")
+    role = cpi_role(url, cutoff, periods)
+    if role:
+        published = macro_lead(url, cutoff).isoformat()
+        if (
+            row.get("kind") == "publisher_pdf"
+            and row.get("publisher") == "Bureau of Labor Statistics"
+            and row.get("available") == published
+            and row.get("title")
+            == (
+                "Bureau of Labor Statistics Consumer Price Index, "
+                f"{periods[role + '_month']}, released {published}"
+            )
+            and row.get("locator") == "p. 4"
+            and row.get("url") == url + "#page=4"
+        ):
+            return role
+    return None
+
+
+def cpi_rollover_evidence(question, cutoff, evidence):
+    """Resolve only complete, unambiguous, exact paragraph IDs after reranking."""
+    periods = cpi_rollover(question, cutoff)
+    if not periods:
+        return {}
+    result = {}
+    for pid, passage in evidence.items():
+        row = passage if isinstance(passage, dict) else passage.public()
+        role = _nsa_role(row, cutoff, periods)
+        if role and _NSA_PARAGRAPH.fullmatch(row.get("text", "")):
+            if not isinstance(passage, dict) and (
+                not passage.page_views
+                or _NSA_PARAGRAPH.findall(passage.page_views[0]) != [passage.text]
+            ):
+                return {}
+            if role in result:
+                return {}
+            result[role] = pid
+    return result if len(result) == 2 else {}
+
+
+def _unadjusted_paragraphs(passages, cutoff, periods):
+    """Extract complete, population-specific text from a single verified page."""
+    selected = {}
+    for p in passages:
+        if p.locator != "p. 4" or not p.page_views:
+            continue
+        role = _nsa_role(p.public(), cutoff, periods)
+        if not role or not any(p.text in view for view in p.page_views):
+            continue
+        hits = _NSA_PARAGRAPH.findall(p.page_views[0])
+        if len(hits) != 1:
+            return {}
+        row = replace(p, text=hits[0])
+        if role in selected and selected[role] != row:
+            return {}
+        selected[role] = row
+    return selected
+
+
+def cpi_release_passages(passages, cutoff, periods):
+    """The companion contributes just its unadjusted CPI-U reading, never other series."""
+    pair = _unadjusted_paragraphs(passages, cutoff, periods)
+    if "comparison" in pair:
+        return (pair["comparison"],)
+    # Keep the latest narrative and component context. Isolate CPI-U before
+    # the neighbouring CPI-W and chained CPI-U paragraphs can be merged.
+    current = [
+        p
+        for p in passages
+        if p.locator in {"p. 1", "p. 2", "p. 3"}
+        and cpi_role(p.edition, cutoff, periods) == "current"
+    ]
+    if "current" in pair:
+        current.append(pair["current"])
+    return tuple(current)
+
+
 def _cpi_urls(query, end):
     """Bounded discovery only. The printed header must confirm both dates."""
     days = []
     explicit = calendar_dates(query, end)
+    periods = cpi_rollover(query, end.isoformat())
+    if periods:
+        # Interleave the two publication windows within the existing six probes.
+        leads = [
+            _cpi_urls("US CPI " + periods[k], end)
+            for k in ("current_month", "comparison_month")
+        ]
+        return [u for pair in zip(*leads) for u in pair][:6]
     for ref in _cpi_months(query, end):
         first = ref.replace(day=monthrange(ref.year, ref.month)[1]) + timedelta(days=1)
         days.extend(d for d in explicit if d.replace(day=1) == first)
@@ -843,6 +1010,15 @@ def macro_context(candidates, question, cutoff, initial, chars):
             chars -= len(p.text)
             yield p
     if CPI_QUERY.search(question):
+        periods = cpi_rollover(question, cutoff)
+        if periods:
+            rows = _unadjusted_paragraphs(candidates, cutoff, periods)
+            needed = [p for p in rows.values() if p not in seen]
+            if sum(len(p.text) for p in needed) <= chars:
+                for p in needed:
+                    chars -= len(p.text)
+                    seen.append(p)
+                    yield p
         for p in _cpi_context(candidates, question, cutoff, seen, chars):
             chars -= len(p.text)
             yield p

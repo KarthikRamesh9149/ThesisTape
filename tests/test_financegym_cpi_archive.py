@@ -11,7 +11,7 @@ from unittest.mock import patch
 from pypdf import PdfWriter
 from pypdf.generic import DecodedStreamObject, DictionaryObject, NameObject
 
-from evaluations.financegym_v2 import evidence, gateway
+from evaluations.financegym_v2 import evidence, gateway, web_session
 from evaluations.financegym_v2 import publisher_search as ps
 
 QUESTION = "How did US consumer prices change in September 2023? Will CPI-U rise faster in October?"
@@ -26,9 +26,8 @@ HEADER = (
 )
 
 
-def sample_pdf(modified):
+def sample_pdf(modified, header=HEADER, trailing=None):
     writer = PdfWriter()
-    page = writer.add_blank_page(width=800, height=400)
     font = DictionaryObject(
         {
             NameObject("/Type"): NameObject("/Font"),
@@ -36,12 +35,17 @@ def sample_pdf(modified):
             NameObject("/BaseFont"): NameObject("/Helvetica"),
         }
     )
-    page[NameObject("/Resources")] = DictionaryObject(
-        {NameObject("/Font"): DictionaryObject({NameObject("/F1"): font})}
-    )
-    content = DecodedStreamObject()
-    content.set_data(f"BT /F1 5 Tf 5 300 Td ({HEADER}) Tj ET".encode())
-    page[NameObject("/Contents")] = content
+    texts = [header]
+    if trailing:
+        texts.extend(["Second page", "Third page", trailing])
+    for text in texts:
+        page = writer.add_blank_page(width=1800, height=400)
+        page[NameObject("/Resources")] = DictionaryObject(
+            {NameObject("/Font"): DictionaryObject({NameObject("/F1"): font})}
+        )
+        content = DecodedStreamObject()
+        content.set_data(f"BT /F1 5 Tf 5 300 Td ({text}) Tj ET".encode())
+        page[NameObject("/Contents")] = content
     writer.add_metadata({"/ModDate": modified})
     data = BytesIO()
     writer.write(data)
@@ -184,3 +188,182 @@ class CPIArchives(TestCase):
         self.assertFalse(selected("September 2023 Canadian CPI"))
         rows.remove(cover)
         self.assertFalse(selected())
+
+
+class CPIRollover(TestCase):
+    question = (
+        "What did the March 2024 US CPI report show? Will the annual rise in "
+        "unadjusted all-items CPI-U be higher in April than in March?"
+    )
+    end = "2024-04-15"
+    latest = URL.replace("10122023", "04122024")
+    older = URL.replace("10122023", "05122023")
+    text = (
+        "Not seasonally adjusted CPI measures The Consumer Price Index for All Urban "
+        "Consumers (CPI-U) increased 1.1 percent over the last 12 months to an index "
+        "level of 123.456 (1982-84=100). For the month, the index increased 0.1 percent "
+        "prior to seasonal adjustment."
+    )
+
+    def setUp(self):
+        self.periods = ps.cpi_rollover(self.question, self.end)
+        self.cover = (
+            HEADER.replace("Thursday, October 12, 2023", "Friday, April 12, 2024")
+            .replace("SEPTEMBER 2023", "MARCH 2024")
+            .replace("in September", "in March")
+        )
+        self.adjacent = " The Consumer Price Index for Urban Wage Earners (CPI-W) rose."
+        self.prior = (
+            HEADER.replace("Thursday, October", "Friday, May")
+            .replace("SEPTEMBER", "APRIL")
+            .replace("in September", "in April")
+        )
+        self.pdfs = {
+            self.latest: sample_pdf(
+                "D:20240411100000-04'00'", self.cover, self.text + self.adjacent
+            ),
+            self.older: sample_pdf(
+                "D:20230511100000-04'00'",
+                self.prior,
+                (self.text + self.adjacent).replace("123.456", "121.234"),
+            ),
+        }
+
+    def test_requires_identified_annual_unadjusted_next_month_comparison(self):
+        self.assertEqual(
+            self.periods,
+            {
+                "current_month": "March 2024",
+                "forecast_month": "April 2024",
+                "comparison_month": "April 2023",
+            },
+        )
+        for old, new in (
+            ("US CPI", "Canadian CPI"),
+            ("US CPI", "Canadian CPI-U"),
+            ("unadjusted", "seasonally adjusted"),
+            ("annual", "monthly"),
+            ("all-items", "core"),
+            ("CPI-U", "CPI-W"),
+            ("CPI-U", "C-CPI-U"),
+            ("in April", "in May"),
+            ("in April", "in April 2025"),
+            ("than in March", "than in February"),
+        ):
+            self.assertIsNone(
+                ps.cpi_rollover(self.question.replace(old, new), self.end)
+            )
+        self.assertIsNone(ps.cpi_rollover(self.question, "2024-03-31"))
+        leads = ps.calendar_urls(ps.LABOUR, self.question, date.fromisoformat(self.end))
+        self.assertLessEqual(len(leads), 6)
+        self.assertEqual(leads[:2], [self.latest, self.older])
+        self.assertTrue(all(ps.macro_lead(url, self.end) for url in leads))
+        rollover = (
+            self.question.replace("March 2024", "December 2023")
+            .replace("in April", "in January")
+            .replace("in March", "in December")
+        )
+        self.assertEqual(
+            ps.cpi_rollover(rollover, "2024-01-15")["comparison_month"], "January 2023"
+        )
+
+    def test_replay_select_and_primary_keep_exact_pair_and_current_headline(self):
+        calls = []
+
+        def fetch(url, **limits):
+            calls.append(url)
+            return self.pdfs[url]
+
+        task = SimpleNamespace(question=self.question, cutoff=self.end)
+        job = SimpleNamespace(query="US CPI March 2024", titles=[], filing_terms="")
+        with (
+            TemporaryDirectory() as directory,
+            patch.object(gateway, "candidates", return_value=[URL, self.latest]),
+            patch.object(
+                gateway.PublicGateway,
+                "_archive_search",
+                return_value={
+                    "sources": [],
+                    "request": {"max_date": self.end},
+                    "service_failures": {},
+                },
+            ),
+        ):
+            reader = gateway.PublicGateway(task, directory, None, http=fetch)
+            reader.library = []
+            rows = reader([job], self.end)
+            self.assertEqual(calls, [self.latest, self.older])
+            record = reader._publisher_record(job, {"sources": []}, self.end)
+            self.assertEqual(len(record["entries"]), 2)
+            self.assertEqual(calls, [self.latest, self.older])
+            old = next(r for r in record["entries"] if r["url"] == self.older)
+            (reader.directory / (old["sha256"] + ".pdf")).write_bytes(
+                self.pdfs[self.older] + b"x"
+            )
+            with self.assertRaisesRegex(ValueError, "bytes have changed"):
+                reader._saved_pdf(old, self.end)
+        packet = web_session.restore_passages(
+            {
+                "passages": [p.public() for p in rows],
+                "pdf_page_witnesses": web_session.page_witnesses(rows),
+            },
+            self.end,
+        )
+        selected = evidence.select(packet, [job.query], self.end, limit=1)
+        for p in evidence.find_primary(
+            selected, packet, self.question, self.end
+        ).values():
+            if p not in selected.values():
+                selected[f"P{len(selected) + 1}"] = p
+        self.assertTrue(any(self.cover in p.text for p in selected.values()))
+        self.assertFalse(any("CPI-W" in p.text for p in selected.values()))
+        ids = ps.cpi_rollover_evidence(self.question, self.end, selected)
+        self.assertEqual(set(ids), {"current", "comparison"})
+        for role, pid in ids.items():
+            p = selected[pid]
+            self.assertIn(p.text, p.page_views[0])
+            self.assertEqual(p.locator, "p. 4")
+            self.assertEqual(
+                p.edition, self.latest if role == "current" else self.older
+            )
+        public = {pid: p.public() for pid, p in selected.items()}
+        self.assertEqual(ps.cpi_rollover_evidence(self.question, self.end, public), ids)
+        changed = replace(selected[ids["comparison"]], text=self.text)
+        self.assertFalse(
+            ps.cpi_rollover_evidence(
+                self.question, self.end, {**selected, ids["comparison"]: changed}
+            )
+        )
+        prior = public[ids["comparison"]]
+        for wrong in (
+            {"publisher": "Other"},
+            {"title": public[ids["current"]]["title"]},
+            {"available": "2023-05-13"},
+            {"locator": "p. 3"},
+            {"text": self.text.replace("CPI-U", "CPI-W")},
+            {"text": self.text + self.adjacent},
+            {
+                "text": self.text.replace(
+                    "prior to seasonal adjustment", "after adjustment"
+                )
+            },
+        ):
+            altered = {**public, ids["comparison"]: {**prior, **wrong}}
+            self.assertFalse(ps.cpi_rollover_evidence(self.question, self.end, altered))
+        self.assertFalse(
+            ps.cpi_rollover_evidence(self.question, self.end, {**public, "P99": prior})
+        )
+
+    def test_wrong_edition_future_or_missing_page_witness_cannot_supply_companion(self):
+        pdf = self.pdfs[self.older]
+        self.assertIsNone(gateway.direct_edition(self.latest, self.end, pdf))
+        self.assertIsNone(gateway.direct_edition(self.older, "2023-05-11", pdf))
+        row = gateway.direct_edition(self.older, self.end, pdf)
+        for text in (self.text.replace("CPI-U", "CPI-W"), self.text + " " + self.text):
+            bad = sample_pdf("D:20230511100000-04'00'", self.prior, text)
+            rows = evidence.pdf_passages({**row, "sha256": evidence.digest(bad)}, bad)
+            self.assertFalse(ps.cpi_release_passages(rows, self.end, self.periods))
+        rows = evidence.pdf_passages({**row, "sha256": evidence.digest(pdf)}, pdf)
+        stripped = [replace(p, page_views=()) for p in rows]
+        self.assertFalse(ps.cpi_release_passages(stripped, self.end, self.periods))
+        self.assertFalse(ps.cpi_release_passages(rows, "2023-05-11", self.periods))

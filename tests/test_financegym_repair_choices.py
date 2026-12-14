@@ -154,6 +154,39 @@ class ForecastWordingTests(unittest.TestCase):
         ):
             self.assertEqual(mark(text), text)
 
+    def test_keep_the_explicit_basis_on_a_named_forecast_comparator(self):
+        q = "How did fiscal Q2 2024 sales change? Will same-store sales growth slow in fiscal Q3 relative to Q2?"
+        text = "The benchmark for {{Q|fiscal Q3}} is the prior period growth rate."
+        bind = w.question_horizon.labelled_quarter
+        self.assertIn("fiscal {{Q|Q3}}", bind(text, "fact", q, w.adjacent_units))
+        for bad in (
+            text.replace("fiscal", "calendar"),
+            text.replace("Q3", "Q4"),
+            text.replace("Q3}}", "Q3}} 2025"),
+            text.replace("benchmark for", "growth in"),
+            text.replace("for ", "for calendar "),
+        ):
+            self.assertEqual(bind(bad, "fact", q, w.adjacent_units), bad)
+        self.assertEqual(
+            w.question_horizon.forecast_wording(q)["forecast_period_wording"][
+                "phrases"
+            ],
+            ["in fiscal {{Q|Q3}} relative to {{Q|Q2}}"],
+        )
+        self.assertFalse(
+            w.question_horizon.forecast_wording(q.replace("Q2?", "Q2 2024?"))
+        )
+        task = w.Task(q, "2024-08-15")
+        self.assertIn(
+            "prior-year base", w.first_request(task, "adaptive")["instructions"]
+        )
+        self.assertNotIn(
+            "prior-year base", w.first_request(task, "team")["instructions"]
+        )
+        self.assertEqual(
+            json.loads(w.first_request(task, "adaptive")["input"]), task.public()
+        )
+
     def test_write_only_the_horizon_in_the_question(self):
         for phrase, example in [
             ("in October", "in {{Q|October}}"),
@@ -286,6 +319,64 @@ class ForecastWordingTests(unittest.TestCase):
             meter.funded_limit(
                 "review.recheck", w.MODEL, 8821, balance, 899, ticket=ticket
             )
+
+
+class FilingLabels(unittest.TestCase):
+    def test_spelled_document_metadata_is_not_a_financial_operand(self):
+        p = {
+            "kind": "sec_filing",
+            "publisher": "Example Company",
+            "locator": "Risk Factors",
+            "title": "Example Company — SEC 10-Q, accession 0000000001-23-000018",
+            "edition": w.ownership.ARCHIVES + "1/000000000123000018/report.htm",
+            "available": "2023-10-13",
+            "text": "The transaction remains subject to approvals.",
+        }
+        p["url"] = p["edition"] + "#:~:text=The%20transaction"
+        task = w.Task("What could delay closing?", "2023-10-14")
+
+        def render(label="Form 10-Q", **changes):
+            claim = w.Claim(
+                mode="fact",
+                text="The " + label + " describes conditions for completion.",
+                citations=[w.core.Ref(passage="P1", quote=p["text"])],
+            )
+            return w.compile_claim(
+                claim,
+                task,
+                {"P1": {**p, **changes, "proof": {"locator": p["locator"]}}},
+                {},
+            )["text"]
+
+        self.assertIn("Form 10-Q", render())
+        for label in [
+            "Form 10-K",
+            "Form 10-Q/A",
+            "Form 10-Q million",
+            "Form 10-Q and $10 million",
+        ]:
+            with self.assertRaises(ValueError):
+                render(label)
+        for changes in [
+            {"kind": "wayback"},
+            {"edition": p["edition"].replace("018", "019")},
+            {"available": "2023-10-15"},
+            {"url": "https://example.org"},
+            {"title": "Form 10-Q"},
+        ]:
+            with self.assertRaises(ValueError):
+                render(**changes)
+
+    def test_specialist_cannot_spend_full_writer_length_on_every_hypothesis(self):
+        msg = w.typed_prompt(w.ASTRA_63, "Forecast", {}, w.FocusedOutlookNotes)
+        w.constrain_forecast_ids(msg, {"P1": {}})
+        fields = msg["text"]["format"]["schema"]["$defs"]["Claim"]["properties"]
+        self.assertEqual(
+            (fields["citations"]["maxItems"], fields["text"]["maxLength"]), (2, 520)
+        )
+        self.assertEqual(
+            w.Claim.model_json_schema()["properties"]["text"]["maxLength"], 800
+        )
 
 
 class PrintedUnitsTests(unittest.TestCase):

@@ -571,7 +571,7 @@ def _run(job, ask):
             " or forecast. Simply resolving the ranking does not disprove an effect. Keep unaffected text."
         )
     if arm == "adaptive":
-        writer.update(w.question_horizon.forecast_wording(task.question))
+        writer.update(w.comparison_context(task, job.passages))
     writer_limit, review_limit, protected = allowances(
         job.original, len(editable), len(findings), arm=arm
     )

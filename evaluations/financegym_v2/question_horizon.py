@@ -92,6 +92,30 @@ def bind_quarter_codes(text, mode, question, units):
     return re.sub(r"\{\{[^{}]*\}\}|" + code.pattern, bind, text, flags=re.IGNORECASE)
 
 
+def labelled_quarter(text, mode, question, units):
+    """Preserve a verbatim period when the writer marked the qualifier with the quarter."""
+
+    def replace(m):
+        before, after = text[: m.start()], text[m.end() :]
+        if (
+            not re.search(rf"\b{m[1]} {m[2]}\b(?![ ,.-]*\d| (?:FY|of)\b)", question)
+            or re.search(r"\b(?:fiscal|calendar|FY|year) $", before, re.IGNORECASE)
+            or re.match(r"(?:[\w/%+-]|[ ,.-]*\d| (?:of |FY|fiscal |calendar ))", after)
+            or units(before, m[1] + " " + m[2], after)
+        ):
+            return m[0]
+        if mode == "fact" and not (
+            re.search(
+                r"\b(?:benchmark|comparator|baseline) for $", before, re.IGNORECASE
+            )
+            and re.match(r" (?:is|was) ", after)
+        ):
+            return m[0]
+        return m[1] + " {{Q|" + m[2] + "}}"
+
+    return re.sub(r"\{\{Q\|(fiscal|calendar) (Q[1-4])\}\}", replace, text)
+
+
 def forecast_wording(question):
     """Offer verbatim horizon labels without supplying a date or an answer."""
     relation = re.compile(
@@ -114,6 +138,18 @@ def forecast_wording(question):
         if MONTH_NAME.fullmatch(label) or re.fullmatch(r"Q[1-4]", label):
             label = "{{Q|" + label + "}}"
         labels.append(m[1] + " " + label)
+    for m in re.finditer(
+        r"\b(in|for|during) (fiscal|calendar) (Q[1-4]) relative to (Q[1-4])(?=[?.]|$)",
+        question,
+    ):
+        if m[3] != m[4] and re.search(
+            r"\b(?:will|would|could|likely)\b[^?.!]*$",
+            question[: m.start()],
+            re.IGNORECASE,
+        ):
+            labels.append(
+                m[1] + " " + m[2] + " {{Q|" + m[3] + "}} relative to {{Q|" + m[4] + "}}"
+            )
     if not labels:
         return {}
     return {

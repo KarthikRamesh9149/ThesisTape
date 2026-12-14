@@ -482,7 +482,7 @@ def replay_transactions(raw, original, cik, start, end):
 # These identifiers are document metadata. They are never numeric operands.
 # The filing type comes from the title reconstructed by the XML reader.
 SEC_NAMES = re.compile(
-    r"\{\{[^{}\n]*\}\}|(?<![\w$%.\-])(?:Form 4(?:/A)?|Rule 10b5-1)"
+    r"\{\{[^{}\n]*\}\}|(?<![\w$%.\-])(?:Form 4(?:/A)?|Rule 10b5-1|Form 10-[QK])"
     r"(?![\w%/+\-]|[.,]\d|\s*(?:%|[£$€]|million\b|billion\b|shares?\b|units?\b|percent\b|bps\b))",
     re.IGNORECASE,
 )
@@ -490,13 +490,42 @@ LABELS = {
     "Form 4": "◇FILING◇",
     "Form 4/A": "◇AMENDMENT◇",
     "Rule 10b5-1": "◇TRADINGRULE◇",
+    "Form 10-Q": "◇QUARTERLYREPORT◇",
+    "Form 10-K": "◇ANNUALREPORT◇",
 }
+
+
+def periodic_form(row, term, cutoff):
+    """Require the same dated SEC document, accession, form and canonical URL."""
+    if (
+        row.get("kind") != "sec_filing"
+        or not row.get("available")
+        or day(row["available"]) > day(cutoff)
+    ):
+        return False
+    issued = re.fullmatch(
+        r".+ — SEC (10-[QK]), accession (\d{10}-\d\d-\d{6})", row.get("title", "")
+    )
+    url = row.get("edition", "")
+    return bool(
+        issued
+        and term == "Form " + issued[1]
+        and re.fullmatch(
+            re.escape(ARCHIVES)
+            + r"[1-9]\d*/"
+            + issued[2].replace("-", "")
+            + r"/[A-Za-z0-9._-]+\.html?",
+            url,
+        )
+        and row.get("url", "").split("#:~:text=")[0] == url
+        and row.get("locator")
+    )
 
 
 def bind_identifiers(text, witnesses, passages, cutoff):
     """Protect only fully spelled, directly cited filing labels during number validation."""
     labels = {}
-    if "Form 4" not in text and "Rule 10b5-1" not in text:
+    if not any(term in text for term in LABELS):
         return text, labels
     if "◇" in text:
         raise ValueError("Reserved document label in claim")
@@ -505,6 +534,17 @@ def bind_identifiers(text, witnesses, passages, cutoff):
         term = match[0]
         if term not in LABELS:
             return term
+        if term in {"Form 10-Q", "Form 10-K"}:
+            filings = [
+                passages[k]
+                for k in witnesses
+                if passages[k].get("kind") == "sec_filing"
+            ]
+            if not filings or not all(periodic_form(p, term, cutoff) for p in filings):
+                return term
+            token = LABELS[term]
+            labels[token] = (term, labels.get(token, (term, 0))[1] + 1)
+            return token
         for pid, quotes in witnesses.items():
             row = passages[pid]
             if (

@@ -362,7 +362,11 @@ class PublicGateway:
         }
 
     def _publisher_record(self, job, found, cutoff):
-        key = digest(json_bytes([cutoff, job.query]))
+        periods = publisher_search.cpi_rollover(self.task.question, cutoff)
+        request = [cutoff, job.query]
+        if periods:
+            request.append(periods)
+        key = digest(json_bytes(request))
         manifest = self.directory / f"publishers-v4-{key}.json"
         if manifest.exists():
             return json.loads(manifest.read_bytes())
@@ -381,9 +385,22 @@ class PublicGateway:
         query = job.query
         context = query + " " + self.task.question
         fed_pages = []
+        cpi_roles = set()
 
         def eligible(row, passages):
             host = urlsplit(row["url"]).hostname
+            if periods and host == publisher_search.LABOUR:
+                role = publisher_search.cpi_role(row["url"], cutoff, periods)
+                if role and any(
+                    p.locator == "p. 4"
+                    for p in publisher_search.cpi_release_passages(
+                        passages, cutoff, periods
+                    )
+                ):
+                    cpi_roles.add(role)
+                if len(cpi_roles) == 2:
+                    substantive_hosts.add(host)
+                return
             if host == publisher_search.FED and publisher_search.wants_projections(
                 context
             ):
@@ -413,6 +430,10 @@ class PublicGateway:
             host = urlsplit(url).hostname
             if host in blocked or url in entries:
                 return False
+            if periods and host == publisher_search.LABOUR:
+                role = publisher_search.cpi_role(url, cutoff, periods)
+                if not role or role in cpi_roles:
+                    return False
             attempted.add(url)
             counts[stage] = counts.get(stage, 0) + 1
             is_pdf = False
@@ -499,7 +520,12 @@ class PublicGateway:
             if host in substantive_hosts or host in blocked or len(entries) >= 4:
                 continue
             # Bounded, date-addressed earnings series first. No unverified response becomes evidence.
-            for url in publisher_search.calendar_urls(host, context, end):
+            calendar_query = (
+                self.task.question
+                if periods and host == publisher_search.LABOUR
+                else context
+            )
+            for url in publisher_search.calendar_urls(host, calendar_query, end):
                 exists = try_url(url, "release_calendar")
                 if (
                     host == "www.nintendo.co.jp"
@@ -554,7 +580,12 @@ class PublicGateway:
             raise ValueError(
                 "Unapproved publisher edition or changed publisher provenance"
             )
-        return pdf_passages(row, raw)
+        passages = pdf_passages(row, raw)
+        if row["url"].startswith(
+            f"https://{publisher_search.LABOUR}{publisher_search.CPI_PATH}"
+        ) and (periods := publisher_search.cpi_rollover(self.task.question, cutoff)):
+            return publisher_search.cpi_release_passages(passages, cutoff, periods)
+        return passages
 
     def _cpi(self, cutoff):
         if self.cpi_result is None:

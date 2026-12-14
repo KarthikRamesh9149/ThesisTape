@@ -205,6 +205,20 @@ class ProjectionArchive(TestCase):
             f"P{i}": next(p for p in full.values() if p.text == excerpt)
             for i, excerpt in enumerate((HEADER, ROWS, BASIS), 1)
         }
+        task = w.Task(QUESTION, DAY)
+        self.assertIn(
+            "projections table", w.first_request(task, "adaptive")["instructions"]
+        )
+        columns = w.comparison_context(task, page)["projection_columns"]["passages"]
+        self.assertEqual(columns, {"years": "P1", "rates": "P2", "definition": "P3"})
+        self.assertEqual(
+            w.projection_ids(
+                task, {k: evidence.Passage(**p.public()) for k, p in page.items()}
+            ),
+            columns,
+        )
+        self.assertFalse(w.projection_ids(task, {"P1": page["P1"]}))
+        self.assertFalse(w.projection_ids(w.Task(QUESTION, "2023-09-19"), page))
         packet = {
             pid: {**p.public(), "proof": {"locator": p.locator}}
             for pid, p in page.items()

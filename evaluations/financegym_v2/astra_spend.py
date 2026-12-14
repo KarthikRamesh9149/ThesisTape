@@ -18,6 +18,7 @@ CLOSED = (
     "2561e130dca20a756737667650f36328e7f1f5e95ee59119f36f69fad5d9b6fd",
     "8e80db11733bbdb3520666ffd851553bb3c0c3582aedca81869a0a62b0540a70",
     "356f91f314a8d21cdfd22a321fc178ad17cde7b96eb3ab60f882cd9f069d546d",
+    "703dcc3a06c428ae419edb73e41a8cbcbe75845ee389c9ace916726c7ee0ac51",
 )
 OPENING = D("167.5722916")
 LIMIT = D(83)
@@ -142,6 +143,7 @@ def _audit(folder, close, plan, seen):
 VALIDATION = "d0910f21dd3343b790db03bda4863f1fabd3d0577edf33334bd8963e0625fddf"
 FOLLOW_UP = "869ec8e2054024c73369781362dcca1c09e6bd902404acc8ef7f8b32a7a42d13"
 DELIVERY = "1db15770f1156982db02927a59ad97f5ff61e39168534e0c3566337cfdd82fa2"
+TRANSFER = "75e6c3ecb938ce0bceda4f24af6024a19a06d8a1c86bfd70a7120d42dfc55f25"
 
 
 def _validation_funding(work, registration, plan, prior, held, allocation):
@@ -152,6 +154,8 @@ def _validation_funding(work, registration, plan, prior, held, allocation):
         filename, expected, tickets_per_arm, limit = "followup.md", 6, 12, D("13.80")
     elif registration == DELIVERY:
         filename, expected, tickets_per_arm, limit = "delivery.md", 7, 12, D("13.80")
+    elif registration == TRANSFER:
+        filename, expected, tickets_per_arm, limit = "transfer.md", 8, 12, D("13.80")
     else:
         raise ValueError("Unregistered validation panel")
     protocol = work.parent / "dec14-validation" / filename
