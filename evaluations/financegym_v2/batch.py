@@ -33,6 +33,21 @@ from .web_session import WebSession
 from .workflow import ARMS, ModelContractError, Task, first_request, release, research
 
 RUN = ROOT.parents[1] / "runs/financegym-v2/final-400"
+# Independent of the development ledger. This ceiling is not launch approval.
+BENCHMARK_LIMIT = Decimal(100)
+
+
+def benchmark_budget(plan, approved):
+    """Enforce the total on the original registration, including partial restarts."""
+    amount = Decimal(plan["maximum_usd"])
+    if (
+        not amount.is_finite()
+        or not Decimal(0) < amount <= BENCHMARK_LIMIT
+        or not approved.is_finite()
+        or approved < 0
+    ):
+        raise ValueError("Benchmark funding exceeds the USD 100 ceiling or is invalid")
+    return min(approved, BENCHMARK_LIMIT)
 
 
 def prepare(
@@ -426,6 +441,16 @@ def funded_run(
         raise ValueError(
             "Review the registration produced by prepare for this candidate"
         )
+    if (
+        make_provider is not None
+        and len(plan["assignments"]) == 400
+        and root.resolve() != RUN.resolve()
+    ):
+        raise ValueError(
+            "A full benchmark requires the single registered run directory"
+        )
+    if root.resolve() == RUN.resolve() or len(plan["assignments"]) == 400:
+        authorized = benchmark_budget(plan, authorized)
     root.mkdir(parents=True, exist_ok=True)
     with project_guard(root.parent), own_run(root):
         tickets = plan["assignments"]
@@ -508,6 +533,8 @@ def funded_run(
             raise ValueError(
                 "Insufficient confirmed funding for every remaining assignment"
             )
+        if make_provider is None:
+            return {"fundable": True, "remaining_usd": str(remaining)}
         if not existing:
             _registered(root, plan, create=True)
         provider = make_provider()

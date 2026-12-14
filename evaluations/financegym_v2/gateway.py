@@ -302,6 +302,7 @@ class PublicGateway:
         self.trade_fact_sheets = None
         self.trade_sheet_http = http or trade_fact_sheets.fetch
         self.duty_captures = {}
+        self.abs_captures = {}
         self.archive = FocusedArchive(
             task.cutoff,
             self.directory,
@@ -321,6 +322,9 @@ class PublicGateway:
 
     def _read_archive(self, url, **limits):
         raw = archive_fetch(self.http, url, **limits)
+        publisher_search.remember_abs_capture(
+            self.abs_captures, url, raw, self.task.question, self.task.cutoff
+        )
         # Only captures already read by the date-gated archive can supply a table.
         if (
             duty_schedule.TOPIC.search(self.task.question)
@@ -1040,6 +1044,11 @@ class PublicGateway:
         for job in jobs:
             found = self._archive_search(job, cutoff)
             passages.extend(archived_passages(found, cutoff))
+            passages.extend(
+                publisher_search.abs_release_context(
+                    self.archive, self.abs_captures, found, self.task.question, cutoff
+                )
+            )
             passages.extend(
                 target_context(self.archive, found, self.task.question, cutoff)
             )

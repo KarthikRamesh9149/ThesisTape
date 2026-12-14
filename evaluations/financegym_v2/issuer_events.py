@@ -899,7 +899,141 @@ BUSINESS_ROW = re.compile(
 PERIOD_ROW = re.compile(r"\b(?:20\d\d|Q[1-4]['’]\d{2})\b")
 
 
-def segment_sections(body, question):
+def _segment_schedule(context, rows, following, question, prose, available):
+    """A metric-first schedule must repeat the same named businesses and columns."""
+    from . import issuer_releases
+
+    caption = re.search(
+        r"\bsegment (?:results|information|data|performance) "
+        r"(\((?:dollars )?in (?:millions|billions|thousands)"
+        r"(?:[,;] (?:except percentages|unaudited)){0,2}\))$",
+        context,
+        re.IGNORECASE,
+    )
+    if (
+        not caption
+        or not re.search(r"\b(?:margins?|profitability)\b", question, re.IGNORECASE)
+        or not re.fullmatch(r"(?:three months|quarter) ended", rows[0], re.IGNORECASE)
+        or len(rows) > 40
+        or re.search(
+            r"\b(?:20\d\d|(?:quarter|months?|year|weeks?) (?:ended|ending)|"
+            r"millions?|thousands?|billions?|year.to.date)\b",
+            " ".join(rows[2:]),
+            re.IGNORECASE,
+        )
+    ):
+        return None
+    labels = [m[0] for m in issuer_releases.EDITION.finditer(rows[1])]
+    if len(labels) != 2 or " ".join(labels) != rows[1]:
+        return None
+    try:
+        current, prior = (datetime.strptime(s, "%B %d, %Y").date() for s in labels)
+        ending = issuer_releases.specified_ending(question)
+    except ValueError:
+        return None
+    if (
+        not 350 <= (current - prior).days <= 380
+        or (available and not 0 <= (day(available) - current).days <= 105)
+        or (ending and not current.isoformat().startswith(ending))
+    ):
+        return None
+    # A fiscal quarter number comes from the issuer's release heading. A
+    # September closing date alone cannot identify a particular fiscal quarter.
+    requested = re.search(
+        r"\b(?:Q([1-4])|(first|second|third|fourth)[ -](?:fiscal[ -])?quarter)\b",
+        question,
+        re.IGNORECASE,
+    )
+    if requested:
+        index = (
+            int(requested[1])
+            if requested[1]
+            else issuer_releases.ORDINALS.index(requested[2].lower()) + 1
+        )
+        periods = {
+            issuer_releases.quarter(p)
+            for p in prose[:6]
+            if re.search(r"\b(?:earnings|results)\b", p, re.IGNORECASE)
+            and issuer_releases.QUARTER.search(p)
+        }
+        expected = issuer_releases.quarter(question) if not ending else None
+        if len(periods) != 1:
+            return None
+        period = periods.pop()
+        if (
+            period[1] != index
+            or (expected and expected != period)
+            or period[0] not in {current.year, current.year + 1}
+        ):
+            return None
+
+    def group(pattern, percentage=False):
+        starts = [
+            i for i, s in enumerate(rows) if re.fullmatch(pattern, s, re.IGNORECASE)
+        ]
+        if len(starts) != 1:
+            return []
+        literal = r"(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?"
+        value = rf"(?:\({literal}\)|[−-]?{literal})"
+        cell = value + r" ?%" if percentage else r"(?:\$ ?)?" + value
+        result = []
+        for line in rows[starts[0] + 1 :]:
+            if line.endswith(":") or re.match(
+                r"(?:total|consolidated)\b", line, re.IGNORECASE
+            ):
+                break
+            match = re.fullmatch(rf"([A-Za-z][\w &’'./-]{{0,55}}?) {cell} {cell}", line)
+            if not match:
+                return []
+            result.append(match[1])
+        return result
+
+    names = group(r"(?:net )?(?:sales|revenues?):")
+    if (
+        len(names) < 2
+        or len(set(names)) != len(names)
+        or not any(
+            group(f"{basis} (?:profit|income):") == names
+            and group(f"{basis} margins?:", True) == names
+            for basis in ("gross", "operating")
+        )
+    ):
+        return None
+    # A shortened row label is admissible only if the adjoining issuer note
+    # explicitly pairs it with an expansion used in the question.
+    note = re.match(
+        r"[^.]{0,90}\breportable segments: [^.]{1,220}\."
+        r"(?: In the table above, [^.]{1,300}\.)?",
+        following,
+        re.IGNORECASE,
+    )
+
+    def mentioned(name):
+        acronym = re.fullmatch(r"[A-Z]{2,6}", name)
+        if re.search(
+            rf"(?<!\w){re.escape(name)}(?!\w)",
+            question,
+            0 if acronym else re.IGNORECASE,
+        ):
+            return True
+        if note and acronym:
+            words = " ".join(letter + r"[a-z-]*" for letter in name)
+            alias = re.search(
+                rf"\b({words}) \([“\"]{name}[”\"]\)", note[0], re.IGNORECASE
+            )
+            if alias and re.search(
+                rf"\b{re.escape(alias[1])}\b", question, re.IGNORECASE
+            ):
+                return True
+        return False
+
+    if sum(map(mentioned, names)) < 2:
+        return None
+    text = " | ".join([caption[1], *rows] + ([note[0]] if note else []))
+    return text if len(text) <= 1500 else None
+
+
+def segment_sections(body, question, *, version=15, available=None, prose=None):
     """Retain printed row and column headings for large comparative tables.
 
     Keep rows intact. Do not carry a segment label into the next block or
@@ -938,7 +1072,9 @@ def segment_sections(body, question):
         )
 
     choices = {}
-    for context, raw_rows in zip(parsed.contexts, parsed.tables, strict=True):
+    contexts = [*parsed.contexts, clean(parsed.context)]
+    for i, raw_rows in enumerate(parsed.tables):
+        context = contexts[i]
         rows = [clean(r.replace("\u200b", " ")) for r in raw_rows if r.strip()]
         if (
             len(rows) < 5
@@ -946,6 +1082,18 @@ def segment_sections(body, question):
             or not PERIOD_ROW.search(" ".join(rows[:4]))
         ):
             continue
+        if version >= 15 and "segment" in context.lower():
+            schedule = _segment_schedule(
+                context,
+                rows,
+                contexts[i + 1],
+                question,
+                prose if prose is not None else ExhibitProse(body).paragraphs,
+                available,
+            )
+            if schedule:
+                choices[schedule] = 40
+                continue
         # Keep the actual local unit label only when it ends the table caption.
         scale = re.search(
             r"\((?:dollars )?in (?:thousands|millions|billions)(?:, except [^()]{1,60})?\)(?: \(unaudited\))?:?$",
@@ -1078,7 +1226,7 @@ def segment_narrative(prose, question):
     )[:2]
 
 
-def excerpts(raw, parent, row, cutoff, name, question, *, version=14):
+def excerpts(raw, parent, row, cutoff, name, question, *, version=15):
     base, available = identity(row, cutoff)
     if name not in announcements(parent, row, question, version=version):
         raise ValueError("Unlinked release")
@@ -1223,7 +1371,10 @@ def excerpts(raw, parent, row, cutoff, name, question, *, version=14):
                 material.append((item, label))
     if version >= 13 and operating_results(question):
         material.extend(
-            (text, "segment table") for text in segment_sections(body, question)
+            (text, "segment table")
+            for text in segment_sections(
+                body, question, version=version, available=available, prose=prose
+            )
         )
     if version >= 14 and operating_results(question):
         material.extend(
@@ -1392,7 +1543,7 @@ def search(cik, question, cutoff, http, html, directory):
     raw = http(ownership.SUBMISSIONS + f"CIK{int(cik):010d}.json", max_bytes=12_000_000)
     status = {
         "source": SOURCE,
-        "statement_version": 14,
+        "statement_version": 15,
         "index_sha256": digest(raw),
         "originals": [],
         "failures": {},
@@ -1451,6 +1602,7 @@ def verify(items, health, cutoff, directory, question):
             12,
             13,
             14,
+            15,
         ):
             raise CaseError("Unrecognised announcement statement version")
         for row, sha, name, child_sha in entry["originals"]:

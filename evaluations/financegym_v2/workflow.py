@@ -17,6 +17,7 @@ from scripts.team_report import typed_prompt
 from . import (
     assurance,
     change_binding,
+    citation_windows,
     consequences,
     coverage,
     decision_leads,
@@ -34,7 +35,7 @@ from . import (
 from . import calculations as arithmetic_tools
 from .dependencies import read_filing
 from .evidence import clean, day, digest, find_primary, open_pages, select
-from .model_meter import ASTRA_63, stage_model
+from .model_meter import ASTRA_63, TRUNCATED, stage_model
 from .prompt_packet import pack_prompt
 from .table_claims import CURRENCY, NUMBER_CELL, SCALE
 
@@ -861,14 +862,61 @@ def printed_leader(ref, passages):
     return core.Ref(passage=ref.passage, quote=exact)
 
 
+def repair_reference(ref, passages, cutoff):
+    """Correct a transposed ID only for a unique complete quote in the same dated edition."""
+    ref = printed_leader(ref, passages)
+    source = passages.get(ref.passage)
+    q = clean(ref.quote)
+    if (
+        not source
+        or q in clean(source["text"])
+        or len(q) < 36
+        or len(re.findall(r"[a-zA-Z]{3,}", q)) < 4
+        or not source.get("edition")
+        or not source.get("available")
+        or day(source["available"]) > day(cutoff)
+        or not source.get("publisher")
+        or not source.get("kind")
+    ):
+        return ref
+    # A repeated line cannot identify a statement, table column or date.
+    matches = [
+        key for key, row in passages.items() for _ in range(clean(row["text"]).count(q))
+    ]
+    if len(matches) != 1:
+        return ref
+    row = passages[matches[0]]
+    if not all(
+        row.get(field) == source[field]
+        for field in ("edition", "available", "publisher", "kind")
+    ):
+        return ref
+    return core.Ref(passage=matches[0], quote=ref.quote)
+
+
 def compile_claim(claim, task, passages, calculations):
     if len(claim.text) >= 780 and not re.search(r"""[.!?][\s)"'’”]*$""", claim.text):
         raise ValueError(
             "The answer ends unfinished at the text limit. Split into short complete sentences, each with local evidence."
         )
-    refs = [printed_leader(ref, passages) for ref in claim.citations]
+    refs = [repair_reference(ref, passages, task.cutoff) for ref in claim.citations]
     if refs != claim.citations:
-        claim = claim.model_copy(update={"citations": refs})
+        # Preserve the model response. If every citation to an ID moved to one
+        # passage, move its markers with it. Never guess the owner of a number.
+        text = claim.text
+        moves = {}
+        for old, new in zip(claim.citations, refs):
+            moves.setdefault(old.passage, set()).add(new.passage)
+        text = re.sub(
+            r"\{\{(P[1-9]\d*)\|",
+            lambda m: (
+                "{{" + next(iter(moves[m[1]])) + "|"
+                if len(moves.get(m[1], ())) == 1
+                else m[0]
+            ),
+            text,
+        )
+        claim = claim.model_copy(update={"citations": refs, "text": text})
     paragraph = core.Paragraph(
         section="Answer", text=claim.text, citations=claim.citations
     )
@@ -930,6 +978,18 @@ def compile_claim(claim, task, passages, calculations):
                     witnesses[ident],
                     paragraph.text[: match.start()],
                     paragraph.text[match.end() :],
+                )
+            )
+            or (
+                claim.mode == "interpretation"
+                and citation_windows.interpreted_change(
+                    ident,
+                    literal,
+                    clean(passages[ident]["text"]),
+                    witnesses[ident],
+                    paragraph.text[: match.start()],
+                    paragraph.text[match.end() :],
+                    task.question,
                 )
             )
         ):
@@ -1134,7 +1194,7 @@ def compile_claim(claim, task, passages, calculations):
                 # Keep percentage and per-share exceptions away from monetary units.
                 headers = []
                 scale = re.match(
-                    r"^\((?:dollars )?in (thousands|millions|billions)(?:, except [^()]{1,60})?\)",
+                    r"^\((?:dollars )?in (thousands|millions|billions)(?:, except [^()]{1,60}|; except percentages(?:; unaudited)?)?\)",
                     source_text,
                     re.IGNORECASE,
                 )
@@ -1769,6 +1829,25 @@ def request(
 
     prompt = typed_prompt(model, instructions, payload, schema, effort=effort)
     output = dispatch(stage, prompt)
+    if output is TRUNCATED:
+        if stage == "forecast.analyze" and schema is FocusedOutlookNotes:
+            # The writer and independent reviewer still have the entire source packet.
+            # Repeating this optional call would spend the protected writing budget.
+            return TRUNCATED
+        compact = typed_prompt(
+            model,
+            instructions
+            + " The previous response exceeded its limit. Start afresh. Keep all required items,"
+            " use the shortest sufficient exact quotes and one concise sentence per claim."
+            " Omit optional details. Never abbreviate a source figure or omit a required check.",
+            payload,
+            schema,
+            effort="low",
+        )
+        retry = dispatch(stage + ".format", compact)
+        if retry is None or retry is TRUNCATED:
+            raise ModelContractError("No complete replacement for a truncated response")
+        return decode(retry, schema, payload)
     if output is None and protect is not None:
         return None
     try:
@@ -1922,6 +2001,7 @@ could disconfirm a premise. Never put a value, target, calendar event or outcome
 into an obligation or query. Request the reported rates as well as their interpretation for comparisons.
 Keep distinct periods, metric definitions and parties. Use one need per decision, avoiding near duplicates.
 For company results include the issuer's formal name in titles and its segment table or earnings release in filing_terms. For economic policy obtain both the latest data release and the decision or minutes that establish the current stance. For deals cover the target's position, financial terms and each step still required before closing. Use these as research leads within existing needs.
+Use a calculation for a required estimate, remaining hurdle, contribution or decomposition even if one operand is itself derived. Ask for both reported segment results and group totals, and request the underlying time series in an economic comparison. Where a deadline matters, search for evidence of progress toward it, including unresolved conditions. Never use a future result to formulate a query.
 Do not ask the analyst to verify the entire premise before reasoning."""
 )
 
@@ -2387,6 +2467,13 @@ def research(task, discover, ask, *, arm="team", allow_repair=True, capture_draf
             for p in evidence.values()
         )
     )
+    if adaptive and re.search(
+        r"\b(?:estimate (?:the )?(?:remaining|second[- ]half|implied)|"
+        r"how much of|what (?:share|fraction|portion) of|how (?:much|many) .* needed)\b",
+        task.question,
+        re.IGNORECASE,
+    ):
+        depth["compute_if_inputs_exist"] = True
     if (
         plan.requires_calculation
         or (adaptive and depth["compute_if_inputs_exist"])
@@ -2473,30 +2560,25 @@ def research(task, discover, ask, *, arm="team", allow_repair=True, capture_draf
             digest(json_bytes(p.public())) for p in evidence.values()
         ]
     if arm == "team" or (adaptive and routing["forecast_triggers"]):
+        forecast_input = forecast_budget.specialist_packet(ctx) if adaptive else ctx
+        if adaptive:
+            routing["specialist_passages"] = list(forecast_input["passages"])
         notes = request(
             "forecast.analyze",
             stage_model("forecast.analyze", arm),
             FORECAST
             + (
-                """
-Use your first hypothesis for the exact future event requested, ahead of background interpretation. Use a second only for a distinct requested outcome. Limit each side to 65 words and at most two short exact witnesses. Set mode to conditional for BOTH call and countercase.
-Give a testable lean against a stated comparator and its strongest contrary driver. When relevant trace
-one more link through implementation, timing, pricing, unit economics or a stakeholder response.
-Prefer the most consequential plausible development over a catalogue. Use a dated precedent only when
-genuinely comparable. State what makes it transferable or what breaks it. Never treat the suggested
-mechanisms as evidence. Use separate short markers per figure and per unit, never a multi-value range.
-"""
-                + forecast_budget.GUIDE
+                forecast_budget.RANKING
                 + forecast_budget.WEIGH
                 + (
-                    " Use the projections table qualitatively. Leave numeric median comparisons and their three citations to the lead writer."
+                    " Check projection_columns before comparing forecasts."
                     if "projection_columns" in ctx
                     else ""
                 )
                 if adaptive
                 else " Use up to three distinct hypotheses."
             ),
-            ctx,
+            forecast_input,
             FocusedOutlookNotes if adaptive else OutlookNotes,
             3400 if adaptive else 1450,
             ask,
@@ -2505,12 +2587,15 @@ mechanisms as evidence. Use separate short markers per figure and per unit, neve
             else None,
             effort=allocation["effort"] if adaptive else "low",
         )
-        if notes is None:
-            routing["skipped_for_cost"] = True
+        if notes is None or notes is TRUNCATED:
+            routing["skipped_for_cost" if notes is None else "forecast_truncated"] = (
+                True
+            )
             notes = OutlookNotes(hypotheses=[])
         sources = {
             k: {**p.public(), "proof": {"locator": p.locator}}
             for k, p in evidence.items()
+            if k in forecast_input["passages"]
         }
         verified, leads, decisions = forecast_decisions(
             notes, needs, task, sources, calculations
@@ -2547,7 +2632,9 @@ mechanisms as evidence. Use separate short markers per figure and per unit, neve
                 " The question asks whether earnings cross zero. Explicitly lean toward a loss or a profit if defensible and state the dated basis and the assumption that could reverse that lean."
                 " Compare a period-matched starting profit with any charges on the same accounting basis. A drag alone cannot establish a loss. If genuinely unresolved, identify both bounds and the missing evidence."
             )
-        writing += """ Use short, complete claims. Stop well before the character limit and split independent facts into separate claims.
+        writing += """ Verify every quotation against the BODY of the identified passage. Titles and search terms are not witnesses. Quote a movement's full sentence with its direction, basis and period. Give facts with parenthesised amounts their own fact claim. For a two-segment comparison give observed performance of both sides, even if the exact profit measures are missing. When an estimate uses a rounded margin, call the estimate approximate. Separate nominal contributions from any inference about real demand.
+In the first answer about a future event and the base case, name the outcome you favour on balance and why the strongest contrary fact carries less weight. Assess the assumption itself. Distinguish low confidence from no evidence. For a deadline explicitly favour a close by the deadline or a miss, with the observed timing evidence. If genuinely balanced, identify the unresolved step and give a conditional scenario. Keep the same conclusion in both places.
+Use short, complete claims. Stop well before the character limit and split independent facts into separate claims.
 Use the space saved by short citations for omitted comparisons. When available include the current measure, a like-for-like prior observation, underlying drivers with scale and what the strongest opposing evidence changes. Check the relevant business line against the group, and name the adverse exposure even if the headline improved. Read the period row and scale of a segment table before using it. Do not silently borrow the group's units. When reporting a deal distinguish signing, closing, payment and integration. For macro questions connect the measured change to the policy stance and transmission lag.
 For a question about the credibility of guidance, state the target and progress on the same basis, the implied remaining pace and the constraint on achieving it. If the evidence supports a lean, specify whether hitting or missing is more likely. 'Plausible' does not rank the alternatives. Label any assumption, and identify exactly what remains unobservable if ranking would require guessing. For a position change, distinguish shares sold from the remaining stake.
 When a measure has a stock and a flow, give both levels from the same release. For recurring revenue give the ending base, the additions and separate guidance periods. For regional results establish the group baseline too.
@@ -2602,6 +2689,10 @@ headings. Mark each figure separately, including digits in a product name."""
             **review_text_fields(needs, blocks),
             "compiler_issues": issues,
         }
+        if adaptive and (
+            timing_review := decision_leads.timing_review(task.question, blocks)
+        ):
+            check_input["check_deadline_against_evidence"] = timing_review
         if adaptive and "annual_price_comparison" in ctx:
             check_input["annual_price_comparison"] = ctx["annual_price_comparison"]
         if excluded:
@@ -2610,7 +2701,12 @@ headings. Mark each figure separately, including digits in a product name."""
             "review.initial" if attempt == 0 else "review.recheck",
             stage_model("review.initial" if attempt == 0 else "review.recheck", arm),
             REVIEW
-            + (REVIEW_SCOPE if adaptive else "")
+            + (
+                REVIEW_SCOPE
+                + " Grade the likelihood judgement on its reasoning. A dated, evidence-backed lean may be low-confidence. Distinguish an unranked possibility from a forecast. For a deadline, check the relative likelihood of on-time versus late completion, not only ultimate success. For direct items use a short witness and a concise reason. Give actionable reasons for defects."
+                if adaptive
+                else ""
+            )
             + " Review every claim in each item. Quote exact local text for partial or wrong too. A missing comparison may be partial. A wrong amount, sign, time, denominator, financial basis, unsupported causal claim or contrary evidence that overturns the conclusion is material. Mark it wrong and name that exact assertion in unsupported_claims. Do not infer absence from silence. Check if the base case, mechanism, horizon, alternative and reversal agree with each direct answer."
             + " For each direct verdict copy a short verbatim excerpt of 12 to 120 characters from ONE string in that item's item_text. Keep punctuation unchanged. Inspect every claim even when the witness is short. Never splice separate answers."
             + (

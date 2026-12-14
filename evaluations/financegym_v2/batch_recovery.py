@@ -14,13 +14,12 @@ from scripts.research_team import check_configuration, new_record
 from scripts.run_checkpoint import publish
 from scripts.sol_baseline import json_bytes
 from scripts.sol_provider import BudgetExhausted
-from scripts.team_meter import recorded_output
 
 from . import checkpoint
 from . import workflow as w
 from .dispatch_trace import Meter
 from .evidence import Passage, digest
-from .model_meter import RECOVERY_POLICY, reservation_cost, stage_model
+from .model_meter import RECOVERY_POLICY, recorded_output, reservation_cost, stage_model
 from .prompt_packet import review_text
 
 POLICY = RECOVERY_POLICY

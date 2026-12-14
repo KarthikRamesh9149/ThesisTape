@@ -101,7 +101,9 @@ INSTRUCTIONS = (
     verified_arithmetic.INSTRUCTIONS
     + """ For an offset question compute both changes on the same period basis in dollars, then the uncovered difference and share offset when meaningful. Prefer the original table to rounded media figures. Use the quarter columns instead of the year-to-date columns for a single quarter. For a multi-year average of a financial ratio, first
 compute each period's ratio using its own numerator and denominator. Then request mean with the distinct
-earlier C identifiers in inputs. Use the same unit for every period. The calculator counts the periods. For an explicitly requested magnitude (such as cash dividends paid from a signed cash flow), use absolute with one sourced left operand and null right; preserve the original sign otherwise."""
+earlier C identifiers in inputs. Use the same unit for every period. The calculator counts the periods. For an explicitly requested magnitude (such as cash dividends paid from a signed cash flow), use absolute with one sourced left operand and null right; preserve the original sign otherwise.
+If a period's sales are missing, a profit amount and its own explicitly paired margin in the same passage can imply estimated sales. Use divide with the printed amount on the left and the printed percent number on the right. Subtract the resulting C from each applicable annual sales boundary to estimate remaining sales. Keep rounded inputs approximate.
+For a residual contribution subtract the component change directly from the total change. Compare that gross residual to the relevant net change with ratio_percent, and measure offsets separately. Use bare printed numerals and 'million dollars' for generic dollar results. The calculator converts verified scales and percent factors. Never invent a conversion operand."""
 )
 
 

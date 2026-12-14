@@ -555,3 +555,104 @@ from generic approval risks. For a growth threshold compare last year's base,
 the target period and any forward guidance. For a close numerical call avoid
 using a rounded tie to infer direction.
 """
+
+
+def specialist_packet(context):
+    """Spend the specialist's context on the decision and its counterevidence.
+
+    The writer and reviewer keep the full packet. Never cut a table, use titles
+    as observations, or pass a calculation without all of its original evidence.
+    """
+    rows = context["passages"]
+    forward = context.get("forward_obligations", {})
+    packet = {
+        k: v
+        for k, v in context.items()
+        if k
+        in {
+            "question",
+            "cutoff",
+            "comparison_rule",
+            "forward_obligations",
+            "closing_decision",
+            "growth_comparison",
+            "annual_price_comparison",
+            "projection_columns",
+            "policy_comparator",
+            "decision_to_assess",
+            "comparison_check",
+            "timing_check",
+            "calculations",
+        }
+    }
+    packet["needs"] = {key: n["anchor"] for key, n in context["needs"].items()}
+    if len(rows) <= 10:
+        return {**packet, "passages": rows}
+
+    words = policy.tokens(" ".join(forward.values()) or context["question"])
+    topic = policy.tokens(context["question"])
+    preferred = set()
+    for value in context.get("calculations", {}).values():
+        preferred.update(value["evidence_ids"])
+    for name in ("annual_price_comparison", "projection_columns", "policy_comparator"):
+        preferred.update(re.findall(r"\bP[1-9]\d*\b", str(context.get(name, {}))))
+    leads = context.get("evidence_leads_to_verify", {})
+    for key in forward:
+        preferred.update(leads.get(key, [])[:2])
+
+    def priority(key):
+        row = rows[key]
+        text = row["text"]
+        terms = policy.tokens(text)
+        return (
+            3 * len(words & terms)
+            + len(topic & terms)
+            + 2 * (row["kind"] in policy.PRIMARY)
+            + bool(QUANT.search(text))
+            + bool(CONDITION.search(text))
+        )
+
+    ranked = sorted(rows, key=priority, reverse=True)
+    for role in (CONTRAST, CONDITION, QUANT):
+        preferred.update([k for k in ranked if role.search(rows[k]["text"])][:2])
+    if "closing_decision" in packet:
+        for pattern in (
+            r"clos(?:ing|e)|complet\w*",
+            r"vot\w*|approv\w*|regulat\w*|antitrust",
+        ):
+            preferred.update(
+                [
+                    k
+                    for k in ranked
+                    if re.search(pattern, rows[k]["text"], re.IGNORECASE)
+                ][:2]
+            )
+    # Preserve the leading text of more than one source where possible.
+    editions = set()
+    for key in ranked:
+        if rows[key]["edition"] not in editions and len(editions) < 3:
+            preferred.add(key)
+            editions.add(rows[key]["edition"])
+    selected = set(rows) & preferred
+    for key in ranked:
+        if len(selected) >= 9:
+            break
+        selected.add(key)
+    packet["passages"] = {pid: row for pid, row in rows.items() if pid in selected}
+    return packet
+
+
+RANKING = """
+Answer the precise event in the question first. Use one hypothesis unless there
+are separate forecast targets. In the first sentence of call say which path you
+would favour at the cutoff, then why it is more likely on balance. In countercase
+explain the strongest opposing fact and what observable signal would change the
+ordering. Use at most 45 words per side. Use a short exact quote for each signal.
+Each side must be conditional. Classify both signals and the main uncertainty.
+A shared edition counts once. If no path has an evidential edge, identify the
+missing discriminator and the assumption under which a direction holds. No invented odds.
+For deadlines weigh the progress already observed and the remaining critical path.
+A later completion counts as missing the deadline. A timetable is evidence of intent,
+not a guarantee. Do not make on-time approval itself the premise for predicting an
+on-time close. A tentative lean can be justified without a precise approval date.
+"""

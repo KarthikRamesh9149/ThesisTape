@@ -9,10 +9,9 @@ from scripts.research_team import check_configuration
 from scripts.run_checkpoint import load, load_receipt, publish, receipt_path
 from scripts.sol_baseline import json_bytes
 from scripts.sol_provider import BudgetExhausted
-from scripts.team_meter import recorded_output
 
 from .evidence import day, digest
-from .model_meter import verify_ledger
+from .model_meter import recorded_output, truncated, verified_limit, verify_ledger
 from .web_session import PendingSearch, WebSession
 from .workflow import ModelContractError, Task, release, research
 
@@ -77,6 +76,10 @@ def billed_output_failure(folder, record):
         return None
     last = record["events"][-1][1]
     final = record["calls"][last]
+    # A fully accounted limit has a continuation. Do not misclassify a
+    # failure in the following count or lookup as a failed generation.
+    if truncated(final):
+        return None
     if "output" in final or final["provider"]["status"] not in {
         "completed",
         "incomplete",
@@ -112,6 +115,9 @@ def billed_output_failure(folder, record):
         if stage == last:
             if "output" in receipt or not receipt.get("output_error"):
                 raise CaseError("No verified provider output error")
+        elif truncated(call):
+            if not verified_limit(call, receipt):
+                raise CaseError("Changed output-limit receipt")
         elif (
             provider["status"] != "completed"
             or "output" not in call

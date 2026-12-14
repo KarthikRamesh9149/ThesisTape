@@ -13,7 +13,14 @@ from threading import Lock
 from time import perf_counter
 
 from scripts.disney_hulu_case import CaseError
-from scripts.run_checkpoint import PauseRequested, publish, save_receipt
+from scripts.run_checkpoint import (
+    PauseRequested,
+    load,
+    load_receipt,
+    publish,
+    receipt_path,
+    save_receipt,
+)
 from scripts.sol_baseline import (
     PROJECT_ROOT,
     fingerprint,
@@ -41,7 +48,9 @@ from scripts.team_meter import (
     check_decision_order,
     event_time,
     provider_receipt,
-    recorded_output,
+)
+from scripts.team_meter import (
+    recorded_output as original_output,
 )
 
 ASTRA_63 = "gpt-6.3-astra"
@@ -76,6 +85,45 @@ def stage_model(stage, arm):
     if role in {"lead.memo", "lead.revise"}:
         return MODEL
     raise CaseError("Unknown research role")
+
+
+TRUNCATED = object()
+
+
+def truncated(call):
+    """A settled output limit is neither a refusal nor an unknown dispatch."""
+    p = call.get("provider", {})
+    return (
+        call.get("discarded") == "max_output_tokens"
+        and "output" not in call
+        and p.get("status") == "incomplete"
+        and p.get("incomplete_details") == {"reason": "max_output_tokens"}
+        and p.get("usage", {}).get("output_tokens") == call["max_output_tokens"]
+        and bool(call.get("receipt_sha256"))
+    )
+
+
+def verified_limit(call, receipt):
+    """Require the same usable billing identities on live settlement and resume."""
+    return (
+        truncated(call)
+        and "output" not in receipt
+        and bool(receipt.get("output_error"))
+        and all(
+            isinstance(receipt["ids"].get(k), str) and receipt["ids"][k].strip()
+            for k in ("request_id", "response_id")
+        )
+    )
+
+
+def recorded_output(call, stage, prompt, limit, keep_usd=None):
+    if not truncated(call):
+        return original_output(call, stage, prompt, limit, keep_usd)
+    # Still check the exact original prompt, grant, model and protected reserve.
+    # The sentinel exists only in memory. Partial text is never persisted or read.
+    return original_output(
+        {**call, "output": TRUNCATED}, stage, prompt, limit, keep_usd
+    )
 
 
 def reservation_cost(input_tokens: int, max_output_tokens: int, model: str) -> Decimal:
@@ -175,6 +223,16 @@ RECOVERY_POLICY = "localized-patch-linked-outlook-full-review-v5"
 
 
 def funded_limit(stage, model, input_tokens, available, desired, *, ticket=None):
+    # Size only the bounded replacement of an adaptive call. The receipt
+    # retains its distinct stage and request fingerprint for offline replay.
+    replacement = (
+        stage.endswith(".format")
+        and ticket is not None
+        and ticket.get("arm") == "adaptive"
+        and not ticket.get("policy")
+    )
+    if replacement:
+        stage = stage.removesuffix(".format")
     if stage not in (
         "lead.memo",
         "lead.memo_repair",
@@ -199,7 +257,11 @@ def funded_limit(stage, model, input_tokens, available, desired, *, ticket=None)
         and ticket.get("arm") == "adaptive"
         and ticket.get("policy") == RECOVERY_POLICY
     )
-    minimum = REVIEW_MIN_OUTPUT if recovery else 768
+    minimum = (
+        REVIEW_MIN_OUTPUT
+        if recovery or (replacement and stage.startswith("review."))
+        else 768
+    )
     if recovery and desired < minimum:
         raise CaseError("Recovery review request below its minimum")
     return min(desired, affordable) if affordable >= min(minimum, desired) else desired
@@ -236,6 +298,66 @@ class Meter(FrozenMeter):
             self.record.update(calls={}, events=[])
             self.save()
 
+    def restore(self):
+        """Replay V2 charges, allowing only explicitly discarded, receipted output limits."""
+        ticket = self.record.get("ticket", {})
+        if ticket.get("arm") != "adaptive" or ticket.get("policy"):
+            return super().restore()
+        calls = self.record["calls"]
+        ids_path = self.directory / "provider-ids.json"
+        self.ids = load(ids_path) if ids_path.exists() else {}
+        journal = self.directory / "receipts"
+        expected = {receipt_path(self.directory, s) for s in calls}
+        if (
+            set(self.ids) - calls.keys()
+            or journal.is_symlink()
+            or set(journal.glob("*.json")) - expected
+        ):
+            raise CaseError("Unexpected private receipt or provider identifier")
+        recovered = []
+        for stage, call in calls.items():
+            path = receipt_path(self.directory, stage)
+            if not path.exists():
+                if stage in self.pending:
+                    continue
+                raise CaseError(f"Missing private provider receipt for {stage}")
+            receipt = load_receipt(path)
+            if (
+                receipt["checkpoint_id"] != self.record.get("checkpoint_id")
+                or receipt["stage"] != stage
+                or receipt["request_sha256"] != call["request_sha256"]
+                or fingerprint(json_bytes(receipt["ids"]))
+                != receipt["provider"]["ids_sha256"]
+                or (stage in self.ids and self.ids[stage] != receipt["ids"])
+            ):
+                raise CaseError(f"Private receipt does not match {stage}")
+            if stage in self.pending:
+                self.settle(stage, receipt)
+                recovered.append(stage)
+            if (
+                call.get("receipt_sha256") != fingerprint(json_bytes(receipt))
+                or call["provider"] != receipt["provider"]
+                or call.get("output") != receipt.get("output")
+                or (truncated(call) and not verified_limit(call, receipt))
+            ):
+                raise CaseError(f"Saved output or receipt changed for {stage}")
+            if not truncated(call) and (
+                "output" not in call or call["provider"]["status"] != "completed"
+            ):
+                raise CaseError(
+                    f"{stage} was billed without usable output; its charge is retained"
+                )
+            self.ids[stage] = receipt["ids"]
+        if self.pending:
+            self.record["state"] = "needs_reconciliation"
+            self.save()
+            raise CaseError(
+                "Unconfirmed provider dispatch; its charge remains reserved"
+            )
+        if self.ids:
+            publish(ids_path, json_bytes(self.ids))
+        return recovered
+
     def settle(self, stage, receipt):
         call = self.record["calls"][stage]
         provider = receipt["provider"]
@@ -255,6 +377,17 @@ class Meter(FrozenMeter):
         try:
             check_usage(call, cost)
             if "output_error" in receipt:
+                ticket = self.record.get("ticket", {})
+                if (
+                    ticket.get("arm") == "adaptive"
+                    and not ticket.get("policy")
+                    and not stage.endswith(".format")
+                    and verified_limit(
+                        {**call, "discarded": "max_output_tokens"}, receipt
+                    )
+                ):
+                    call["discarded"] = "max_output_tokens"
+                    return
                 raise CaseError(receipt["output_error"])
             call["output"] = receipt["output"]
         finally:
@@ -338,7 +471,7 @@ class Meter(FrozenMeter):
                 self.settle(stage, receipt)
                 if self.pause is not None and self.pause.is_set():
                     raise PauseRequested
-                return call["output"]
+                return TRUNCATED if truncated(call) else call["output"]
         except Exception:
             with self.lock:
                 self.stopped = True
@@ -398,8 +531,24 @@ def verify_ledger(record: dict, *, partial=False):
         elif event == "settle" and stage in pending:
             cost = usage_cost(call["provider"], expected_model=model)
             check_usage(call, cost)
+            if "discarded" in call and (
+                not truncated(call)
+                or record.get("ticket", {}).get("arm") != "adaptive"
+                or record["ticket"].get("policy")
+                or stage.endswith(".format")
+                or call["model"] != stage_model(stage, "adaptive")
+            ):
+                raise CaseError("Invalid discarded generation")
             if cost != Decimal(call["estimated_model_cost_usd"]) or (
-                not partial and call["provider"]["status"] != "completed"
+                not partial
+                and call["provider"]["status"] != "completed"
+                and not (
+                    truncated(call)
+                    and (
+                        stage == "forecast.analyze"
+                        or stage + ".format" in record["calls"]
+                    )
+                )
             ):
                 raise CaseError(
                     "Provider receipt does not support the saved cost or completion"

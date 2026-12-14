@@ -239,6 +239,44 @@ def operating_amount(text, number):
     return unit("$ " + header[1])
 
 
+_MIXED_HEAD = re.compile(
+    r"\bTable\s*\d+ [^%$€£¥]{1,180}?\bcurrent\s*dollars "
+    r"((?:[A-Z][a-z]+ 20\d{2}[rp]? ){2,3})"
+    r"[A-Z][a-z]+ to (?:[A-Z][a-z]+ |20\d\d |to ){2,8}"
+    r"(thousands|millions|billions) of dollars % change "
+)
+
+
+def mixed_table_amount(text, number):
+    """Read only amount cells in a dated two/three-period amount + change table."""
+    head = _MIXED_HEAD.search(text)
+    if (
+        not head
+        or text.count(" of dollars % change ") != 1
+        or HEADER.search(text)
+        or sum(
+            m[0].replace(",", "") == number.replace(",", "")
+            for m in NUMBER.finditer(text)
+        )
+        != 1
+    ):
+        return None
+    periods = len(re.findall(r"20\d\d", head[1]))
+    # Flattened source columns are integer amounts, then printed decimal
+    # rates or explicit missing-value marks. Stop at the first irregular row.
+    row = re.compile(
+        r"(?:[A-Za-z][A-Za-z'-]* ){1,8}"
+        rf"((?:-?\d{{1,3}}(?:,\d{{3}})* ){{{periods}}})"
+        rf"(?:(?:-?\d+\.\d+|\.\.\.)(?: |$)){{{periods - 1}}}(?![0-9%$.,-])"
+    )
+    start = head.end()
+    while line := row.match(text, start):
+        if number in line[1].split():
+            return unit("$ " + head[2])
+        start = line.end()
+    return None
+
+
 def input_unit(spec, passages, computed):
     if spec in computed:
         u = unit(computed[spec]["unit"])
@@ -269,6 +307,12 @@ def input_unit(spec, passages, computed):
     if release_tables.bea_basis(passage, num):
         return Unit("rate", 0)
     text = numeric_text(passage["text"])
+    if passage.get("kind") == "publisher_pdf" and " of dollars % change " in text:
+        amount = mixed_table_amount(text, num)
+        if amount:
+            return amount
+        if _MIXED_HEAD.search(text):
+            raise ValueError("Unresolved cell in a mixed amount and percentage table")
     if passage.get("kind") in {"wayback", "publisher_pdf"}:
         local_amount = operating_amount(text, num)
         if local_amount:
@@ -286,6 +330,23 @@ def input_unit(spec, passages, computed):
         if m[0].replace(",", "") != numeric_key:
             continue
         left, right = text[: m.start()], text[m.end() :]
+        # PDF extraction can join the article to a dollar symbol and "or"
+        # to its multiplier. Never read a lower-case article as Australian
+        # dollars or borrow a different scale from the rest of the page.
+        if (
+            passage.get("kind") == "publisher_pdf"
+            and re.search(r"[a-z]a\$$", left)
+            and re.match(r" (?:thousand|million|billion|trillion)[a-z]", right)
+        ):
+            local = re.match(
+                r" (thousand|million|billion|trillion)or \d+(?:\.\d+)?%"
+                r"(?:increase|decrease|rise|decline|fall)\b",
+                right,
+            )
+            if not local:
+                raise ValueError("Unverified joined PDF amount and scale")
+            seen.add(unit("$ " + local[1]))
+            continue
         prefix, suffix = BEFORE.search(left), AFTER.match(right)
         u = unit((prefix[1] if prefix else "") + " " + (suffix[1] if suffix else ""))
         if u.kind == "rate" or u.power is not None:
@@ -395,6 +456,45 @@ def magnitude(op, passages, opened, computed):
     }
 
 
+def paired_percent(op, passages):
+    """Check the local link between an amount and its quoted percentage."""
+    pid, _, amount = op.left.partition(":")
+    other, _, rate = op.right.partition(":")
+    if pid != other or pid not in passages:
+        return False
+    text = numeric_text(passages[pid]["text"])
+    pair = [m for m in NUMBER.finditer(text) if m[0] in {amount, rate}]
+    if len(pair) != 2 or pair[0][0] != amount or pair[1][0] != rate:
+        return False
+    bridge = text[pair[0].end() : pair[1].start()]
+    suffix = text[pair[1].end() :]
+    scale = r"\s*(?:(?:thousand|million|billion|trillion)s?\s*)?,?\s*"
+    if re.search(
+        rf"\b(?:negative|minus)\s*(?:{MONEY})?\s*$",
+        text[: pair[0].start()],
+        re.IGNORECASE,
+    ):
+        return False
+    # Adjacency alone is insufficient: another division or an earlier
+    # period can have its own margin in the same sentence.
+    if not re.match(r"\s*(?:%|percent\b)(?!\s*points?)", suffix, re.IGNORECASE):
+        return False
+    return bool(
+        re.fullmatch(
+            scale
+            + r"(?:(?:representing|equivalent to|at|or|with)\s+)?(?:a\s+)?(?:margin|share)(?: of)?\s+",
+            bridge,
+            re.IGNORECASE,
+        )
+        or (
+            re.fullmatch(
+                scale + r"(?:or|representing|equivalent to)\s+", bridge, re.IGNORECASE
+            )
+            and re.match(r"\s*(?:%|percent) of\b", suffix, re.IGNORECASE)
+        )
+    )
+
+
 def checked(op, passages, opened, computed, rule):
     """Keep the original operand IDs and show every power-of-ten conversion in the formula."""
     specs = [op.left] + ([op.right] if op.right is not None else [])
@@ -428,7 +528,26 @@ def checked(op, passages, opened, computed, rule):
         "spread_basis_points",
         "divide",
     }
-    if comparable and len(units) == 2:
+    by_percent = (
+        typ == "divide"
+        and len(units) == 2
+        and units[0].kind in CURRENCIES.values()
+        and units[1].kind == "rate"
+    )
+    if by_percent:
+        # A directly printed amount and percentage imply a same-unit base.
+        # A point change, spread or basis-point quote is not such a percentage.
+        if (
+            units[0].power is None
+            or units[0].kind != out.kind
+            or units[1].power != 0
+            or numbers[1][0] == 0
+            or not paired_percent(op, passages)
+        ):
+            raise ValueError(
+                "Use a paired amount and nonzero percentage in the same currency"
+            )
+    elif comparable and len(units) == 2:
         a, b = units
         per_share = (
             typ == "divide" and b.kind == "shares" and a.kind in CURRENCIES.values()
@@ -477,7 +596,9 @@ def checked(op, passages, opened, computed, rule):
         if not compatible(units[0].kind, out.kind):
             raise ValueError("Output unit differs from the cited operands")
     powers = [u.power or 0 for u in units]
-    if typ in {"ratio_percent", "change_percent", "divide"} and len(powers) == 2:
+    if by_percent:
+        powers = [powers[0] - out_power, -2]
+    elif typ in {"ratio_percent", "change_percent", "divide"} and len(powers) == 2:
         powers = [powers[0] - powers[1] - (out_power if typ == "divide" else 0), 0]
     elif typ == "multiply" and len(powers) == 2:
         rate_count = sum(u.kind == "rate" for u in units)

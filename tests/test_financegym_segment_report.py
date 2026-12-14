@@ -201,6 +201,16 @@ class TableDelivery(TestCase):
             )
         with self.assertRaises(ValueError):
             evaluate(base, [refs[0]])
+        heading = "(in millions; except percentages; unaudited)"
+        p["text"] = p["text"].replace("(in millions)", heading)
+        self.assertIn("300", evaluate(base, [refs[0], ("P1", heading)])["text"])
+        with self.assertRaises(ValueError):
+            evaluate(base, [refs[0]])
+        with self.assertRaises(ValueError):
+            evaluate(
+                "Sales reached {{P1|20}} million.",
+                [("P1", "Margin 20 % 15 %"), ("P1", heading)],
+            )
 
     def test_earnings_without_keyword(self):
         q = "In the second quarter how did operating losses at Summit West change?"

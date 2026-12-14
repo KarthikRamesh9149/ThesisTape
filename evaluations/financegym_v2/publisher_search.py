@@ -982,6 +982,251 @@ def _projection_context(candidates, question, cutoff, seen, chars):
         yield from parts
 
 
+_ABS_HOST = "www.abs.gov.au"
+_ABS_STATS = "/statistics/labour/employment-and-unemployment/labour-force-australia/"
+_ABS_NEWS = "/media-centre/media-releases/"
+_ABS_ARCHIVE = re.compile(
+    r"https://web\.archive\.org/web/(\d{14})(id_)?/https://www\.abs\.gov\.au"
+    r"(/[a-z0-9/-]+)"
+)
+_ABS_METRICS = (
+    "unemployment rate",
+    "participation rate",
+    "employment",
+    "employment to population ratio",
+    "underemployment rate",
+    "monthly hours worked",
+    "full-time employment",
+    "part-time employment",
+)
+_ABS_READING = re.compile(
+    r"("
+    + "|".join(_ABS_METRICS)
+    + r") (?:remained at|increased (?:by|to)|decreased (?:by|to)|rose (?:by|to)|fell (?:by|to)) "
+    r"\d[\d,.]*(?:%| million)?(?: to [\d,]+ people)?\."
+)
+
+
+def _abs_period(question):
+    history = question.partition("?")[0]
+    if not re.search(
+        r"\b(?:Australia(?:n)?|(?-i:ABS))\b", question, re.IGNORECASE
+    ) or not re.search(
+        r"\b(?:jobs?|employment|unemployment|underemployment|labour force|participation)\b",
+        question,
+        re.IGNORECASE,
+    ):
+        return None
+    dates = re.findall(rf"\b({_MONTH} 20\d\d)\b", history, re.IGNORECASE)
+    return datetime.strptime(dates[0], "%B %Y").date() if len(dates) == 1 else None
+
+
+def _abs_edition(url, period, cutoff, *, raw=False):
+    m = _ABS_ARCHIVE.fullmatch(url)
+    if not period or not m or bool(m[2]) != raw:
+        return None
+    try:
+        captured = datetime.strptime(m[1], "%Y%m%d%H%M%S").date()
+    except ValueError:
+        return None
+    release_month = period.replace(
+        day=monthrange(period.year, period.month)[1]
+    ) + timedelta(days=1)
+    if captured.isoformat() > cutoff or captured.replace(day=1) != release_month:
+        return None
+    if m[3] == _ABS_STATS + period.strftime("%b-%Y").lower():
+        return "statistics", captured.isoformat()
+    if m[3].startswith(_ABS_NEWS):
+        slug = m[3][len(_ABS_NEWS) :]
+        if (
+            re.fullmatch(r"[a-z0-9-]+", slug)
+            and period.strftime("%B").lower() in slug.split("-")
+            and {"employment", "unemployment", "labour"} & set(slug.split("-"))
+        ):
+            return "news", captured.isoformat()
+    return None
+
+
+def remember_abs_capture(saved, url, raw, question, cutoff):
+    """Keep only already-fetched, relevant archive responses until their proofs arrive."""
+    if _ABS_HOST not in url or len(raw) > 3_000_000 or len(saved) >= 4:
+        return
+    if _abs_edition(url, _abs_period(question), cutoff, raw=True):
+        saved[url.replace("id_/https:", "/https:", 1)] = raw
+
+
+def _abs_sections(blocks, period):
+    """Keep the published national headings with their own consecutive observations."""
+    for basis in ("seasonally adjusted", "trend"):
+        heading = f"In {basis} terms, in {period:%B %Y}:"
+        if blocks.count(heading) != 1:
+            continue
+        start = blocks.index(heading) + 1
+        rows = {}
+        for block in blocks[start : start + len(_ABS_METRICS) + 1]:
+            m = _ABS_READING.fullmatch(block)
+            if not m:
+                break
+            if m[1] in rows:
+                rows.clear()
+                break
+            rows[m[1]] = block
+        if {"unemployment rate", "participation rate", "employment"} <= rows.keys():
+            yield " ".join([heading, *rows.values()])
+
+
+def _abs_news(text, period):
+    """Match body observations only. Generic announcements do not establish a rate."""
+    month = period.strftime("%B")
+    first = re.split(r"(?<=[.?!])\s+", text)[0]
+    if any(
+        token != period.strftime("%B %Y")
+        for token in re.findall(rf"\b{_MONTH} 20\d\d\b", first)
+    ):
+        return None
+    prior = (period - timedelta(days=1)).strftime("%B")
+    patterns = (
+        rf"\bseasonally adjusted underemployment rate\b.{{0,55}}\d.{{0,60}} in {month} {period.year}\b",
+        rf"\b(?:employment and unemployment|participation rate) in {month}\b.*?participation rate .{{0,65}}\d",
+        r"\bemployment (?:rising|growing|increasing|falling|decreasing) by .{0,30}\d.*?unemployed .{0,40}\d",
+        rf"\bseasonally adjusted monthly hours worked .{{0,50}}between {prior} and {month}\b",
+        rf"\bseasonally adjusted unemployment rate .{{0,80}}\d.{{0,30}}in {month}\b",
+    )
+    if len(text) <= 400:
+        return next(
+            (
+                i
+                for i, pattern in enumerate(patterns)
+                if re.search(pattern, text, re.IGNORECASE)
+            ),
+            None,
+        )
+    return None
+
+
+def _abs_title(role, title, period):
+    if role == "statistics":
+        return (
+            title
+            == f"Labour Force, Australia, {period:%B %Y} | Australian Bureau of Statistics"
+        )
+    return (
+        title.endswith(" | Australian Bureau of Statistics")
+        and re.search(rf"\b{period:%B}\b", title)
+        and not re.search(rf"\b(?!{period.year}\b)20\d\d\b", title)
+    )
+
+
+def _abs_article(raw):
+    """Preserve a repeated line when both statistical bases print the same number."""
+    from scripts.temporal_web import Article
+
+    class OrderedArticle(Article):
+        def close_block(self):
+            previous, self.texts = self.texts, []
+            super().close_block()
+            previous.extend(self.texts)
+            self.texts = previous
+
+    parser = OrderedArticle()
+    parser.feed(raw.decode("utf-8", errors="replace"))
+    parser.close_block()
+    return parser.title, parser.texts
+
+
+def abs_release_context(archive, saved, result, question, cutoff):
+    """Extract the two short sections from the same authenticated Wayback originals."""
+    period = _abs_period(question)
+    if not period or result["request"]["max_date"] != cutoff:
+        return []
+    from hashlib import sha256
+
+    from scripts.focused_archive import anchored, check_source
+
+    from .evidence import archived_passages
+
+    extra, seen = [], set()
+    for item in result["sources"]:
+        if item["kind"] != "wayback":
+            continue
+        url = item["url"].partition("#:~:text=")[0]
+        matched = _abs_edition(url, period, cutoff)
+        if not matched or url in seen:
+            continue
+        row = check_source(item, cutoff)
+        digest = row["proof"]["original_sha256"]
+        blocks = getattr(archive, "originals", {}).get((url, digest), ())
+        if raw := saved.get(url):
+            if raw.startswith(b"%PDF") or sha256(raw).hexdigest() != digest:
+                continue
+            title, blocks = _abs_article(raw)
+            if title != row["title"]:
+                continue
+        seen.add(url)
+        if not blocks or not _abs_title(matched[0], row["title"], period):
+            continue
+        if matched[0] == "statistics":
+            parts = list(_abs_sections(blocks, period))
+        elif any(f"{period:%B %Y}" in b for b in blocks):
+            parts = [b for b in blocks if _abs_news(b, period) is not None][:5]
+        else:
+            continue
+        base = {
+            **row,
+            "url": url,
+            "proof": {k: v for k, v in row["proof"].items() if k != "passage_sha256"},
+        }
+        extra.extend(anchored(base, text) for text in parts if len(text) <= 800)
+    return archived_passages({"request": result["request"], "sources": extra}, cutoff)
+
+
+def _abs_context(candidates, question, cutoff, seen, chars):
+    """Keep both bases plus the monthly labour-force bridge, even after reranking."""
+    period = _abs_period(question)
+    if not period:
+        return
+    groups, dated = {}, set()
+    for p in candidates:
+        matched = _abs_edition(p.edition, period, cutoff)
+        if not matched or (
+            p.kind != "wayback"
+            or p.publisher != _ABS_HOST
+            or p.url.partition("#:~:text=")[0] != p.edition
+            or p.available != matched[1]
+            or not _abs_title(matched[0], p.title, period)
+        ):
+            continue
+        if f"{period:%B %Y}" in p.text:
+            dated.add(p.edition)
+        if matched[0] == "statistics":
+            if p.text.startswith(f"In seasonally adjusted terms, in {period:%B %Y}: "):
+                rank = 0
+            elif p.text.startswith(f"In trend terms, in {period:%B %Y}: "):
+                rank = 1
+            else:
+                continue
+        else:
+            role = _abs_news(p.text, period)
+            if role is None:
+                continue
+            rank = 2 + role
+        key = (rank, p.edition, p.text)
+        if key not in groups or p.url < groups[key].url:
+            groups[key] = p
+    # The earliest dated capture with a body observation wins, not the longest page.
+    used = set()
+    for (rank, _, _), p in sorted(groups.items()):
+        if rank in used or p.edition not in dated:
+            continue
+        used.add(rank)
+        if len(p.text) > chars or any(
+            old.edition == p.edition and p.text in old.text for old in seen
+        ):
+            continue
+        chars -= len(p.text)
+        yield p
+
+
 def macro_context(candidates, question, cutoff, initial, chars):
     """Select distinct clauses from verified editions for the requested series."""
     specs = {
@@ -1005,6 +1250,10 @@ def macro_context(candidates, question, cutoff, initial, chars):
         ),
     }
     seen = list(initial.values())
+    for p in _abs_context(candidates, question, cutoff, seen, min(chars, 2000)):
+        chars -= len(p.text)
+        seen.append(p)
+        yield p
     if wants_projections(question):
         for p in _projection_context(candidates, question, cutoff, seen, chars):
             chars -= len(p.text)

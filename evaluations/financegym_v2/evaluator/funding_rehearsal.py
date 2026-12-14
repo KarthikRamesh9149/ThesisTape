@@ -11,14 +11,6 @@ from .. import batch, pilot, test_spend
 from ..__main__ import offline
 
 
-class FundingAccepted(Exception):
-    """Stop at the exact point where the funded launcher would construct its provider."""
-
-
-def stop_before_provider():
-    raise FundingAccepted
-
-
 def check(questions, pool, credits, approval, settled, outstanding):
     case_cap = Decimal("0.25")
     policy = {
@@ -35,7 +27,7 @@ def check(questions, pool, credits, approval, settled, outstanding):
     with TemporaryDirectory() as temp:
         root = Path(temp) / "batch"
         try:
-            batch.funded_run(
+            decision = batch.funded_run(
                 questions,
                 "team",
                 case_cap,
@@ -43,13 +35,11 @@ def check(questions, pool, credits, approval, settled, outstanding):
                 minimum_cap,
                 credits,
                 approval,
-                stop_before_provider,
+                None,
                 root=root,
                 prior_exposure=lambda: (settled, outstanding),
                 **policy,
             )
-        except FundingAccepted:
-            accepted = True
         except ValueError as exc:
             if (
                 str(exc)
@@ -58,7 +48,7 @@ def check(questions, pool, credits, approval, settled, outstanding):
                 raise
             accepted = False
         else:
-            raise RuntimeError("Expected the launcher to stop before dispatch")
+            accepted = decision["fundable"]
         if (root / "started.json").exists():
             raise RuntimeError("Budget rehearsal attempted to start a question")
     credit_headroom = credits - outstanding - pilot.RESERVE

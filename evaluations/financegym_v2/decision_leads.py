@@ -198,3 +198,36 @@ def forecast_focus(question):
             "Rank the two paths when the evidence permits. State the material assumption and what would falsify it."
         )
     return ""
+
+
+def timing_review(question, blocks):
+    """Bring a potential non-answer to the reviewer without manufacturing a call."""
+    if not closing_decision(question):
+        return {}
+    text = " ".join(c["text"] for c in blocks.get("base_case", []))
+    if not text:
+        return {}
+    caution = re.search(
+        r"\b(?:eventual(?:ly)?|planning (?:case|assumption)|(?:remains?|is) unresolved|"
+        r"no basis to|cannot (?:rank|establish|favo[u]?r)|do(?:es)? not (?:establish|favo[u]?r)|"
+        r"if (?:all |the )?(?:conditions|approvals|reviews|votes) (?:clear|fit|arrive))\b",
+        text,
+        re.IGNORECASE,
+    )
+    rank = re.search(
+        r"\b(?:likely|unlikely|lean(?:s|ing)?|favou?r(?:s|ed)?|expect(?:s|ed)?|"
+        r"on balance|base case|probably|more probable)\b",
+        text,
+        re.IGNORECASE,
+    )
+    if rank and not caution:
+        return {}
+    return {
+        "base_case": (
+            "Check whether the report ranks meeting this deadline versus missing it. "
+            "An eventual approval or a scenario conditional on timely approval alone cannot answer that question. "
+            "Check for a dated milestone, relative importance of the remaining steps and the strongest contrary fact. "
+            "If an edge is defensible, ask for the direction explicitly. If not, require the precise missing discriminator "
+            "and testable conditional paths. Do not force certainty or invent review durations."
+        )
+    }

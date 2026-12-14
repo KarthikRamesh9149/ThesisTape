@@ -29,7 +29,7 @@ class Meter(OriginalMeter):
         super().__init__(
             directory, record, provider, continuing=continuing, pause=pause
         )
-        self._awaiting_receipts = bool(self.pending)
+        self._awaiting_receipts = continuing or bool(self.pending)
 
     def restore(self):
         # A caught verification failure must not allow a different stage to run.

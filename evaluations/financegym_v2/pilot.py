@@ -53,6 +53,7 @@ def registration():
             "development_spend.py",
             "quality_account.py",
             "table_claims.py",
+            "citation_windows.py",
             "calculations.py",
             "operand_units.py",
             "coverage.py",
