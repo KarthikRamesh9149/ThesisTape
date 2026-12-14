@@ -1,0 +1,256 @@
+{
+  "balance_unconfirmed": true,
+  "development": {
+    "adaptive": {
+      "latency_ms_n": 10,
+      "median_ms": 246007.5,
+      "n": 10,
+      "p95_ms": 344456,
+      "peak_review": "0.046",
+      "review_n": 17,
+      "reviews_above_058": 0,
+      "revised": 7,
+      "scenarios": {
+        "context": {
+          "first_refusal": null,
+          "over_individual_cap": 0,
+          "slots": 400,
+          "total_if_unbounded": "50.613424000"
+        },
+        "context_recovery_all": {
+          "first_refusal": {
+            "available": "0.2556117",
+            "protected": "52.56",
+            "required": "0.262789500",
+            "settled_prefix": "25.184388300",
+            "slot": 108
+          },
+          "over_individual_cap": 0,
+          "slots": 107,
+          "total_if_unbounded": "94.413424000"
+        },
+        "context_recovery_q4": {
+          "first_refusal": null,
+          "over_individual_cap": 0,
+          "slots": 400,
+          "total_if_unbounded": "61.563424000"
+        },
+        "long": {
+          "first_refusal": null,
+          "over_individual_cap": 0,
+          "slots": 400,
+          "total_if_unbounded": "71.397424000"
+        },
+        "recorded": {
+          "first_refusal": null,
+          "over_individual_cap": 0,
+          "slots": 400,
+          "total_if_unbounded": "42.567424000"
+        }
+      },
+      "useful": 6
+    },
+    "single": {
+      "latency_ms_n": 10,
+      "median_ms": 356026.0,
+      "n": 10,
+      "p95_ms": 522563,
+      "peak_review": "0.0531075",
+      "review_n": 19,
+      "reviews_above_058": 0,
+      "revised": 8,
+      "scenarios": {
+        "context": {
+          "first_refusal": null,
+          "over_individual_cap": 0,
+          "slots": 400,
+          "total_if_unbounded": "68.1215200"
+        },
+        "context_recovery_all": {
+          "first_refusal": {
+            "available": "0.197344",
+            "protected": "59.58",
+            "required": "0.3017800",
+            "settled_prefix": "18.2226560",
+            "slot": 69
+          },
+          "over_individual_cap": 0,
+          "slots": 68,
+          "total_if_unbounded": "107.5415200"
+        },
+        "context_recovery_q4": {
+          "first_refusal": null,
+          "over_individual_cap": 0,
+          "slots": 400,
+          "total_if_unbounded": "76.8815200"
+        },
+        "long": {
+          "first_refusal": {
+            "available": "0.32",
+            "protected": "71.82",
+            "required": "0.3367160",
+            "settled_prefix": "0",
+            "slot": 1
+          },
+          "over_individual_cap": 60,
+          "slots": 0,
+          "total_if_unbounded": "86.5615200"
+        },
+        "recorded": {
+          "first_refusal": null,
+          "over_individual_cap": 0,
+          "slots": 400,
+          "total_if_unbounded": "53.9590400"
+        }
+      },
+      "useful": 5
+    },
+    "team": {
+      "latency_ms_n": 9,
+      "median_ms": 296520,
+      "n": 10,
+      "p95_ms": 404468,
+      "peak_review": "0.0473325",
+      "review_n": 16,
+      "reviews_above_058": 0,
+      "revised": 7,
+      "scenarios": {
+        "context": {
+          "first_refusal": null,
+          "over_individual_cap": 0,
+          "slots": 400,
+          "total_if_unbounded": "60.905124000"
+        },
+        "context_recovery_all": {
+          "first_refusal": {
+            "available": "0.2335497",
+            "protected": "56.52",
+            "required": "0.27235750",
+            "settled_prefix": "21.246450300",
+            "slot": 86
+          },
+          "over_individual_cap": 0,
+          "slots": 85,
+          "total_if_unbounded": "100.325124000"
+        },
+        "context_recovery_q4": {
+          "first_refusal": null,
+          "over_individual_cap": 0,
+          "slots": 400,
+          "total_if_unbounded": "69.665124000"
+        },
+        "long": {
+          "first_refusal": {
+            "available": "0.3059829",
+            "protected": "9.18",
+            "required": "0.32",
+            "settled_prefix": "68.514017100",
+            "slot": 349
+          },
+          "over_individual_cap": 0,
+          "slots": 348,
+          "total_if_unbounded": "78.795124000"
+        },
+        "recorded": {
+          "first_refusal": null,
+          "over_individual_cap": 0,
+          "slots": 400,
+          "total_if_unbounded": "40.708285000"
+        }
+      },
+      "useful": 5
+    }
+  },
+  "method": "Historical receipts replayed cyclically with the original sequential ticket policy. No V2.1 provider measurements. Growth is additional tokens per non-planning call priced at cache-write maximum. Q4 means one extra bounded edit and review each fourth assignment. No increases to project limits.",
+  "old_team": {
+    "all": {
+      "first_refusal": {
+        "available": "0.2353262",
+        "protected": "56.34",
+        "required": "0.3008078",
+        "settled_prefix": "21.4246738",
+        "slot": 87
+      },
+      "over_individual_cap": 0,
+      "slots": 86,
+      "total_if_unbounded": "100.0189960"
+    },
+    "base": {
+      "first_refusal": null,
+      "over_individual_cap": 0,
+      "slots": 400,
+      "total_if_unbounded": "56.2189960"
+    },
+    "one_in_four": {
+      "first_refusal": null,
+      "over_individual_cap": 0,
+      "slots": 400,
+      "total_if_unbounded": "67.1689960"
+    },
+    "repair": "0.10950",
+    "sensitivity": {
+      "74": {
+        "first_refusal": {
+          "available": "0.2361509",
+          "protected": "66.78",
+          "required": "0.2595364",
+          "settled_prefix": "6.9838491",
+          "slot": 29
+        },
+        "over_individual_cap": 0,
+        "slots": 28,
+        "total_if_unbounded": "100.0189960"
+      },
+      "76": {
+        "first_refusal": {
+          "available": "0.2159431",
+          "protected": "61.56",
+          "required": "0.2612169",
+          "settled_prefix": "14.2240569",
+          "slot": 58
+        },
+        "over_individual_cap": 0,
+        "slots": 57,
+        "total_if_unbounded": "100.0189960"
+      },
+      "78": {
+        "first_refusal": {
+          "available": "0.2353262",
+          "protected": "56.34",
+          "required": "0.3008078",
+          "settled_prefix": "21.4246738",
+          "slot": 87
+        },
+        "over_individual_cap": 0,
+        "slots": 86,
+        "total_if_unbounded": "100.0189960"
+      },
+      "82": {
+        "first_refusal": {
+          "available": "0.2182709",
+          "protected": "46.08",
+          "required": "0.2427860",
+          "settled_prefix": "35.7017291",
+          "slot": 144
+        },
+        "over_individual_cap": 0,
+        "slots": 143,
+        "total_if_unbounded": "100.0189960"
+      },
+      "85": {
+        "first_refusal": {
+          "available": "0.2305772",
+          "protected": "38.34",
+          "required": "0.3008078",
+          "settled_prefix": "46.4294228",
+          "slot": 187
+        },
+        "over_individual_cap": 0,
+        "slots": 186,
+        "total_if_unbounded": "100.0189960"
+      }
+    }
+  },
+  "prior_authority": "closed",
+  "worst_unpooled": "128.00"
+}

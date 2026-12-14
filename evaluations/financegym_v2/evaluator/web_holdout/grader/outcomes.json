@@ -1,0 +1,49 @@
+{
+  "chip-tariff": {
+    "source": {
+      "id": "ustr-sep",
+      "date": "2024-09-18",
+      "available": "2024-09-18",
+      "publisher": "Office of the United States Trade Representative",
+      "title": "Notice of Modification, September 18",
+      "url": "https://www.govinfo.gov/content/pkg/FR-2024-09-18/pdf/2024-21217.pdf",
+      "sha256": "e83f46c0039b8e647eb9197b48aac363b272f36d6775940389a767d8f2841917",
+      "pages": 34,
+      "zone": "America/New_York"
+    },
+    "verdict": "retain",
+    "items": [
+      {
+        "page": 7,
+        "witness": "increase tariffs on semiconductors to 50",
+        "criterion": "Final Section 301 notice kept the 50% semiconductor duty."
+      },
+      {
+        "page": 1,
+        "witness": "January 1 of the corresponding year",
+        "criterion": "Actual effective date was 1 January 2025 for that category. Unrelated later changes to solar wafers do not alter the adjudication."
+      }
+    ]
+  },
+  "gm-ev": {
+    "source": {
+      "id": "gm-q3",
+      "date": "2024-10-01",
+      "available": "2024-10-01",
+      "publisher": "General Motors",
+      "title": "US third quarter sales presentation",
+      "url": "https://investor.gm.com/static-files/a6d35729-d93c-413f-b35a-ab05a1996041",
+      "sha256": "f80df910131773077680dda6ad734ee16e2b9021d5556311eb399d723c7df2ca",
+      "pages": 11,
+      "zone": "America/New_York"
+    },
+    "verdict": "above",
+    "items": [
+      {
+        "page": 2,
+        "witness": "32,095",
+        "criterion": "First reported Q3 US EV deliveries of 32,095 exceeded 21,930 in Q2; no numerical forecast required."
+      }
+    ]
+  }
+}

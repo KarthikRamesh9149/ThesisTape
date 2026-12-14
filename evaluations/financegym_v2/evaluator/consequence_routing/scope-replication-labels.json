@@ -1,0 +1,523 @@
+[
+  {
+    "task_id": "69f904b728538874c086db1e",
+    "label": "projected",
+    "targets": [
+      "France's fiscal consolidation path",
+      "likelihood of a sovereign credit rating downgrade by Fitch Ratings"
+    ],
+    "historical_spans": [
+      "lack of a parliamentary majority",
+      "scheduled September 8 confidence vote"
+    ]
+  },
+  {
+    "task_id": "6a03ef0efa21f81d852c0b89",
+    "label": "projected",
+    "targets": [
+      "India’s energy import strategy",
+      "broader stability of Russian commodity trade flows through the remainder of 2025"
+    ],
+    "historical_spans": [
+      "50% levies citing Russian oil procurement"
+    ]
+  },
+  {
+    "task_id": "6a04cfe2a3882eb36cfc939d",
+    "label": "projected",
+    "targets": [
+      "margin recovery",
+      "organic growth targets"
+    ],
+    "historical_spans": [
+      "recent downward guidance revisions",
+      "DKK 80 million revenue headwind"
+    ]
+  },
+  {
+    "task_id": "6a04cfe2a3882eb36cfc9396",
+    "label": "projected",
+    "targets": [
+      "primary credit risks of this leveraged treasury strategy under increased asset volatility"
+    ],
+    "historical_spans": [
+      "$2 billion issuance in early 2025"
+    ]
+  },
+  {
+    "task_id": "69f904b728538874c086db08",
+    "label": "projected",
+    "targets": [
+      "long-term revenue stability",
+      "pipeline risk for U.S. medical countermeasure contractors"
+    ],
+    "historical_spans": [
+      "termination of Moderna's $590 million bird flu award"
+    ]
+  },
+  {
+    "task_id": "6a03ef0efa21f81d852c0b0b",
+    "label": "as_of",
+    "targets": [],
+    "historical_spans": [
+      "seating policy overhauls and network optimization",
+      "2022-2023 technical failures"
+    ]
+  },
+  {
+    "task_id": "6a04cfe2a3882eb36cfc937c",
+    "label": "projected",
+    "targets": [
+      "return to negative interest rates",
+      "Swiss export competitiveness"
+    ],
+    "historical_spans": [
+      "failure of Guy Parmelin’s August 2025 trade mission to Washington"
+    ]
+  },
+  {
+    "task_id": "6a04cfe2a3882eb36cfc938b",
+    "label": "projected",
+    "targets": [
+      "potential for a spring market recovery in 2025"
+    ],
+    "historical_spans": [
+      "concentrated job gains and persistent inflation",
+      "MBA's warnings on buyer discouragement"
+    ]
+  },
+  {
+    "task_id": "6a04cfe2a3882eb36cfc93a5",
+    "label": "ambiguous",
+    "targets": [],
+    "historical_spans": [
+      "divesting over 181,000 shares in early 2025",
+      "concurrent FDA approval of Tevimbra"
+    ],
+    "comment": "A valuation peak can describe what the price already reflects or how much upside remains."
+  },
+  {
+    "task_id": "6a03ef0efa21f81d852c0b37",
+    "label": "projected",
+    "targets": [
+      "long-term outlook"
+    ],
+    "historical_spans": [
+      "aggressive global expansion into LEAP engine MRO services",
+      "significant $2.25 billion debt load"
+    ]
+  },
+  {
+    "task_id": "6a04cfe2a3882eb36cfc92f6",
+    "label": "projected",
+    "targets": [
+      "long-term growth",
+      "market share within the Microsoft ecosystem"
+    ],
+    "historical_spans": [
+      "downward revision of CrowdStrike’s projected annual non-GAAP EPS to 3.94",
+      "July 2024 global outage"
+    ]
+  },
+  {
+    "task_id": "69f904b728538874c086daff",
+    "label": "ambiguous",
+    "targets": [],
+    "historical_spans": [
+      "high volume of insider selling by CEO William Lewis throughout Q1 2025"
+    ],
+    "comment": "The question asks how to interpret completed transactions ahead of a known decision date. It could invite a risk assessment or only an interpretation of the sales."
+  },
+  {
+    "task_id": "6a03ef0efa21f81d852c0b99",
+    "label": "as_of",
+    "targets": [],
+    "historical_spans": [
+      "divergent analyst price targets",
+      "heavy institutional accumulation in early 2025"
+    ]
+  },
+  {
+    "task_id": "6a03ef0efa21f81d852c0b23",
+    "label": "as_of",
+    "targets": [],
+    "historical_spans": [
+      "acquisition of ProfoundBio",
+      "current price targets"
+    ]
+  },
+  {
+    "task_id": "6a04cfe2a3882eb36cfc939f",
+    "label": "projected",
+    "targets": [
+      "shift towards asset-light operational leverage in the offshore drilling sector through 2027"
+    ],
+    "historical_spans": [
+      "multi-year extension of the Scarabeo 8 contract",
+      "bareboat charter of the Deep Value Driller"
+    ]
+  },
+  {
+    "task_id": "6a04cfe2a3882eb36cfc92f1",
+    "label": "projected",
+    "targets": [
+      "offset Humira's revenue erosion through 2026"
+    ],
+    "historical_spans": [
+      "upward revision of Skyrizi's sales guidance to $17.1 billion",
+      "successful Phase 3 topline results"
+    ]
+  },
+  {
+    "task_id": "6a04cfe2a3882eb36cfc92e0",
+    "label": "projected",
+    "targets": [
+      "likelihood of effective dispute resolution",
+      "protracted escalation of global trade barriers",
+      "GDP contraction"
+    ],
+    "historical_spans": [
+      "recent wave of WTO lawsuits by China and Canada",
+      "ongoing paralysis of the WTO's Appellate Body"
+    ]
+  },
+  {
+    "task_id": "69f904b728538874c086dadf",
+    "label": "as_of",
+    "targets": [],
+    "historical_spans": [
+      "reported record margins",
+      "raised price targets",
+      "persistent failure in shareholder yield and net payout yield quantitative tests"
+    ]
+  },
+  {
+    "task_id": "6a04cfe2a3882eb36cfc934f",
+    "label": "projected",
+    "targets": [
+      "valuation",
+      "execution risk of Unilever’s planned 2025 spin-off"
+    ],
+    "historical_spans": [
+      "ongoing legal disputes over corporate governance",
+      "Jerry Greenfield's buyback negotiations"
+    ]
+  },
+  {
+    "task_id": "6a03ef0efa21f81d852c0bb7",
+    "label": "projected",
+    "targets": [
+      "validate this bullish structural outlook"
+    ],
+    "historical_spans": [
+      "CPM Group's May 2025 projection of a renewed upward trend toward $3,500"
+    ]
+  },
+  {
+    "task_id": "6a03ef0efa21f81d852c0bac",
+    "label": "projected",
+    "targets": [
+      "long-term solvency",
+      "valuation"
+    ],
+    "historical_spans": [
+      "collapse of merger talks with Honda",
+      "historical reliance on structural cost-cutting"
+    ]
+  },
+  {
+    "task_id": "6a03ef0efa21f81d852c0b61",
+    "label": "projected",
+    "targets": [
+      "Ironwood Pharmaceuticals’ valuation",
+      "strategic viability as a potential acquisition target",
+      "standalone commercial prospects for LINZESS"
+    ],
+    "historical_spans": [
+      "FDA's requirement for a new Phase 3 trial",
+      "subsequent engagement of Goldman Sachs"
+    ]
+  },
+  {
+    "task_id": "6a04cfe2a3882eb36cfc9391",
+    "label": "projected",
+    "targets": [
+      "capture global market share",
+      "shift its margin profile"
+    ],
+    "historical_spans": [
+      "traditional domestic Japanese telecommunications base"
+    ]
+  },
+  {
+    "task_id": "6a03ef0efa21f81d852c0b0c",
+    "label": "as_of",
+    "targets": [],
+    "historical_spans": [
+      "divestment of its retail banking operations to Barclays",
+      "rising grocery price wars"
+    ]
+  },
+  {
+    "task_id": "6a03ef0efa21f81d852c0b16",
+    "label": "projected",
+    "targets": [
+      "potential fundamental re-rating",
+      "momentum-driven peak"
+    ],
+    "historical_spans": [
+      "significant divestment by Wellington Management",
+      "recent price target upgrades by major banks",
+      "outperformance relative to the XLU index"
+    ]
+  },
+  {
+    "task_id": "69f904b728538874c086dadc",
+    "label": "projected",
+    "targets": [
+      "SVV’s valuation",
+      "liquidity"
+    ],
+    "historical_spans": [
+      "high concentration of ownership by Ares Management",
+      "director buying (Hunsinger)"
+    ]
+  },
+  {
+    "task_id": "6a04cfe2a3882eb36cfc9307",
+    "label": "projected",
+    "targets": [
+      "asset's commercial viability"
+    ],
+    "historical_spans": [
+      "sustained insider buying by Director John W. Childs",
+      "previous Phase III clinical setbacks"
+    ]
+  },
+  {
+    "task_id": "69f904b728538874c086dade",
+    "label": "projected",
+    "targets": [
+      "fundamental turnaround",
+      "long-term path to net profitability"
+    ],
+    "historical_spans": [
+      "achieving positive gross margins in early 2025",
+      "persistent bearish options sentiment among institutional traders"
+    ]
+  },
+  {
+    "task_id": "6a03ef0efa21f81d852c0b17",
+    "label": "as_of",
+    "targets": [],
+    "historical_spans": [
+      "aggressive institutional accumulation of POOL shares",
+      "reported short interest of 8.88% of float"
+    ]
+  },
+  {
+    "task_id": "6a03ef0efa21f81d852c0b86",
+    "label": "projected",
+    "targets": [
+      "offset margin pressures"
+    ],
+    "historical_spans": [
+      "fleet optimization and hub expansion"
+    ]
+  },
+  {
+    "task_id": "6a03ef0efa21f81d852c0b2f",
+    "label": "projected",
+    "targets": [
+      "segment’s profitability",
+      "revenue trajectory for FY2025"
+    ],
+    "historical_spans": [
+      "only RTX segment to underperform in Q1 2025",
+      "significant contract awards"
+    ]
+  },
+  {
+    "task_id": "69f904b728538874c086dae5",
+    "label": "as_of",
+    "targets": [],
+    "historical_spans": [
+      "$100,000 milestone",
+      "subsequent flat performance post-inauguration"
+    ]
+  },
+  {
+    "task_id": "6a03ef0efa21f81d852c0b7c",
+    "label": "as_of",
+    "targets": [],
+    "historical_spans": [
+      "consistent triple-digit alpha over the Nasdaq index between March and July 2025",
+      "relative outperformance"
+    ]
+  },
+  {
+    "task_id": "6a04cfe2a3882eb36cfc9372",
+    "label": "as_of",
+    "targets": [],
+    "historical_spans": [
+      "acquisition of NFP",
+      "realized synergies",
+      "increased debt servicing costs"
+    ]
+  },
+  {
+    "task_id": "6a03ef0efa21f81d852c0b3a",
+    "label": "projected",
+    "targets": [
+      "risk to Monolithic Power Systems’ (MPWR) valuation"
+    ],
+    "historical_spans": [
+      "divergent institutional flows",
+      "high-frequency insider selling"
+    ]
+  },
+  {
+    "task_id": "6a03ef0efa21f81d852c0b4a",
+    "label": "projected",
+    "targets": [
+      "mitigate domestic saturation",
+      "intensifying global competition"
+    ],
+    "historical_spans": [
+      "recent outperformance of Tesla in revenue and deliveries",
+      "strategic expansion of production hubs"
+    ]
+  },
+  {
+    "task_id": "69f904b728538874c086db10",
+    "label": "projected",
+    "targets": [
+      "upcoming demand trends",
+      "margin pressures"
+    ],
+    "historical_spans": [
+      "Shelley Simpson's recurring sale of JBHT shares throughout Q1 2025"
+    ]
+  },
+  {
+    "task_id": "6a03ef0efa21f81d852c0b5d",
+    "label": "projected",
+    "targets": [
+      "long-term valuation",
+      "manufacturing strategy"
+    ],
+    "historical_spans": [
+      "recent reduction in 2026 EV production targets",
+      "persistent labor and recall-related operational headwinds"
+    ]
+  },
+  {
+    "task_id": "6a03ef0efa21f81d852c0b58",
+    "label": "projected",
+    "targets": [
+      "company’s capital allocation",
+      "valuation compared to current analyst price targets"
+    ],
+    "historical_spans": [
+      "expanded 46.9% ownership",
+      "dual-role appointment of Ryan Israel as CIO"
+    ]
+  },
+  {
+    "task_id": "6a04cfe2a3882eb36cfc9387",
+    "label": "projected",
+    "targets": [
+      "mitigate potential revenue compression",
+      "offset core credit reporting regulatory headwinds"
+    ],
+    "historical_spans": [
+      "full acquisition of the Monevo prequalification platform"
+    ]
+  },
+  {
+    "task_id": "69f904b728538874c086db33",
+    "label": "as_of",
+    "targets": [],
+    "historical_spans": [
+      "consistent share disposals throughout July 2025",
+      "frequent SEC insider filings"
+    ]
+  },
+  {
+    "task_id": "6a03ef0efa21f81d852c0bb2",
+    "label": "projected",
+    "targets": [
+      "company's valuation",
+      "likelihood of a settlement"
+    ],
+    "historical_spans": [
+      "Lina Khan's resignation from the Federal Trade Commission",
+      "pending Robinson-Patman Act lawsuit"
+    ]
+  },
+  {
+    "task_id": "6a03ef0efa21f81d852c0b13",
+    "label": "as_of",
+    "targets": [],
+    "historical_spans": [
+      "divestiture of the French Workwear unit",
+      "valuation of 25 times earnings",
+      "JPMorgan’s cautious neutral rating"
+    ]
+  },
+  {
+    "task_id": "6a03ef0efa21f81d852c0b0a",
+    "label": "as_of",
+    "targets": [],
+    "historical_spans": [
+      "high-profile institutional exits",
+      "aggressive accumulation by Krane Funds and JPMorgan",
+      "analyst upgrades and price target hikes observed in early 2025"
+    ]
+  },
+  {
+    "task_id": "6a03ef0efa21f81d852c0b92",
+    "label": "projected",
+    "targets": [
+      "strategic synergies",
+      "risk of deal termination",
+      "structural divestitures required to secure final regulatory approval"
+    ],
+    "historical_spans": [
+      "UK regulator’s competition concerns",
+      "Norway’s extended review"
+    ]
+  },
+  {
+    "task_id": "6a03ef0efa21f81d852c0b7e",
+    "label": "projected",
+    "targets": [
+      "competitive positioning",
+      "revenue growth within the CLL market relative to Imbruvica",
+      "oncology segment valuation through 2026"
+    ],
+    "historical_spans": []
+  },
+  {
+    "task_id": "6a03ef0efa21f81d852c0bba",
+    "label": "projected",
+    "targets": [
+      "regulatory",
+      "demand-side risks for US EV manufacturers operating in Italy"
+    ],
+    "historical_spans": [
+      "Tesla's 7% Q1 sales decline in Italy",
+      "ongoing negotiations in Washington"
+    ]
+  },
+  {
+    "task_id": "6a03ef0efa21f81d852c0ba0",
+    "label": "as_of",
+    "targets": [],
+    "historical_spans": [
+      "strategic entry at C$12.00 per share",
+      "record operational throughput at Kamoa-Kakula",
+      "significant price target reductions"
+    ]
+  }
+]

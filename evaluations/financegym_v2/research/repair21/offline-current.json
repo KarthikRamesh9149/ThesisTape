@@ -1,0 +1,356 @@
+{
+  "decision": {
+    "confirmed_benchmark_win": false,
+    "eligible_for": "a separately funded paired pilot",
+    "quality_score": "unmeasured"
+  },
+  "disney": {
+    "kind": "hand-authored responses, real dated filing",
+    "memo": "# Investment research memo\n\nAs of 2023-11-02\n\n## Answer\n\nDisney expected an initial payment of about $8.61 billion on or before December 1, 2023, assuming the capital contributions remained unpaid. [P2, Item 8.01 Other Events.](<https://www.sec.gov/Archives/edgar/data/1744489/000174448923000206/dis-20231101.htm>)\n\nThe $27.5 billion floor applied to all of Hulu’s equity. [P2, Item 8.01 Other Events.](<https://www.sec.gov/Archives/edgar/data/1744489/000174448923000206/dis-20231101.htm>)\n\nThe final price was still unknown. An appraisal above the floor would trigger an additional payment for NBCUniversal’s share. [P1, Item 8.01 Other Events.](<https://www.sec.gov/Archives/edgar/data/1744489/000174448923000206/dis-20231101.htm>)\n\n## Outlook\n\n**Base case.** If unpaid contributions stay outstanding, the initial cash requirement should follow the filing estimate. [P2, Item 8.01 Other Events.](<https://www.sec.gov/Archives/edgar/data/1744489/000174448923000206/dis-20231101.htm>)\n\n**Mechanism.** The outstanding capital calls reduce the cash due at the first payment. [P2, Item 8.01 Other Events.](<https://www.sec.gov/Archives/edgar/data/1744489/000174448923000206/dis-20231101.htm>)\n\n**Horizon.** The appraisal can settle the price after the initial payment date. [P1, Item 8.01 Other Events.](<https://www.sec.gov/Archives/edgar/data/1744489/000174448923000206/dis-20231101.htm>)\n\n**Alternative.** A higher valuation could increase the consideration attributable to NBCUniversal’s stake. [P1, Item 8.01 Other Events.](<https://www.sec.gov/Archives/edgar/data/1744489/000174448923000206/dis-20231101.htm>)\n\n**What would change the view.** I would revise the cash estimate upward if the appraisers establish equity value above the floor. [P1, Item 8.01 Other Events.](<https://www.sec.gov/Archives/edgar/data/1744489/000174448923000206/dis-20231101.htm>)\n",
+    "memo_sha256": "700b07e97034e8892978bc2f9de01f07d63176e896db6da7c764c1c858d03acf",
+    "provider_calls": 0,
+    "stages": [
+      "orchestrator.plan",
+      "research.evidence",
+      "forecast.analyze",
+      "lead.memo",
+      "review.initial"
+    ]
+  },
+  "history": {
+    "lost_with_at_least_one_candidate_sentence": 84,
+    "questions": 400,
+    "questions_with_late_edition_in_candidate_context": 280,
+    "questions_with_late_edition_in_old_context": 280,
+    "questions_with_new_late_editions": 281,
+    "submission_sha256": "5daeb98a17509bda30fa5f394ab3fc5ed440a22ceb1a407dbe0ff70165ab1057",
+    "totals": {
+      "candidate_literal_pass": 273,
+      "context": 6299,
+      "draft_answer_lost": 104,
+      "has_answer": 294,
+      "has_outlook": 280,
+      "late_candidate": 564,
+      "late_candidate_matched_limits": 593,
+      "late_legacy": 449,
+      "late_retrieved": 614,
+      "legacy_literal_pass": 279,
+      "lost_with_evidence": 85,
+      "primary_queries": 1197,
+      "sentences_tested": 348
+    }
+  },
+  "kind": "offline evidence and workflow checks",
+  "known_cases": {
+    "Canada": {
+      "cutoff": "2025-06-17",
+      "edition_count": 9,
+      "passages": 15,
+      "question": "Given Statistics Canada's reports of a 0.2% GDP contraction in February 2025 and a subsequent 6.6% plunge in building permits, how has the outlook for Canadian domestic demand shifted? Analysis should contrast Q4 2024 growth against softening retail sales and the 7.0% May unemployment rate.",
+      "witnesses": {
+        "(-6.6%) to $11.7 billion": {
+          "first_pass": true,
+          "selected": true,
+          "v1_writer": false
+        },
+        "contracting 0.2% in February": {
+          "first_pass": true,
+          "selected": true,
+          "v1_writer": false
+        },
+        "final domestic demand": {
+          "first_pass": true,
+          "selected": true,
+          "v1_writer": false
+        },
+        "retail sales increased 0.9% in March": {
+          "first_pass": true,
+          "selected": true,
+          "v1_writer": false
+        },
+        "rose 0.1 percentage points to 7.0%": {
+          "first_pass": true,
+          "selected": true,
+          "v1_writer": false
+        }
+      }
+    },
+    "Intel": {
+      "cutoff": "2025-08-20",
+      "edition_count": 12,
+      "passages": 16,
+      "question": "How will Intel's divestiture of a 51% controlling stake in Altera to Silver Lake impact its liquidity and competitive standing against Nvidia? Specifically, does this restructuring provide sufficient capital to narrow the gap in the AI data center market?",
+      "witnesses": {
+        "$4.40 billion after adjustments": {
+          "first_pass": true,
+          "selected": true,
+          "v1_writer": false
+        },
+        "enterprise value for the Company of $8.75 billion": {
+          "first_pass": true,
+          "selected": true,
+          "v1_writer": false
+        }
+      }
+    },
+    "Teck": {
+      "cutoff": "2025-07-29",
+      "edition_count": 9,
+      "passages": 16,
+      "question": "How do Teck Resources' recent earnings beats, the $2.4 billion Highland Valley copper mine extension, and the Quebrada Blanca ramp-up reconcile with the simultaneous price target reductions by JP Morgan and RBC, and what does this suggest about the company's valuation as it transitions into a copper-focused producer?",
+      "witnesses": {
+        "210,000 to 230,000 tonnes": {
+          "first_pass": false,
+          "selected": true,
+          "v1_writer": false
+        },
+        "US$2.25 – $2.45 per pound": {
+          "first_pass": false,
+          "selected": true,
+          "v1_writer": false
+        },
+        "between $2.1 and $2.4 billion": {
+          "first_pass": true,
+          "selected": true,
+          "v1_writer": false
+        }
+      }
+    }
+  },
+  "locked_transfer": [
+    {
+      "case": "apple-fy2018-q4-iphone",
+      "criteria": 3,
+      "family": "financial-statements",
+      "full_witness_sets_retrieved": 3
+    },
+    {
+      "case": "apple-fy2019-q2-services",
+      "criteria": 3,
+      "family": "financial-statements",
+      "full_witness_sets_retrieved": 3
+    },
+    {
+      "case": "apple-fy2020-nine-month-cash",
+      "criteria": 3,
+      "family": "financial-statements",
+      "full_witness_sets_retrieved": 3
+    },
+    {
+      "case": "bea-20q2-advance",
+      "criteria": 3,
+      "family": "macro-revisions",
+      "full_witness_sets_retrieved": 3
+    },
+    {
+      "case": "bea-21q2-advance",
+      "criteria": 3,
+      "family": "macro-revisions",
+      "full_witness_sets_retrieved": 3
+    },
+    {
+      "case": "bea-22q3-advance",
+      "criteria": 3,
+      "family": "macro-revisions",
+      "full_witness_sets_retrieved": 3
+    },
+    {
+      "case": "bea-23q1-advance",
+      "criteria": 3,
+      "family": "macro-revisions",
+      "full_witness_sets_retrieved": 3
+    },
+    {
+      "case": "berkshire-2022-q3-insurance",
+      "criteria": 3,
+      "family": "financial-statements",
+      "full_witness_sets_retrieved": 3
+    },
+    {
+      "case": "boc-july-2017",
+      "criteria": 3,
+      "family": "monetary-policy",
+      "full_witness_sets_retrieved": 3
+    },
+    {
+      "case": "boc-march-2020",
+      "criteria": 3,
+      "family": "monetary-policy",
+      "full_witness_sets_retrieved": 3
+    },
+    {
+      "case": "boc-october-2018",
+      "criteria": 3,
+      "family": "monetary-policy",
+      "full_witness_sets_retrieved": 3
+    },
+    {
+      "case": "canon-fy2016-interim-outlook",
+      "criteria": 3,
+      "family": "company-guidance",
+      "full_witness_sets_retrieved": 3
+    },
+    {
+      "case": "canon-fy2017-interim-outlook",
+      "criteria": 3,
+      "family": "company-guidance",
+      "full_witness_sets_retrieved": 3
+    },
+    {
+      "case": "fomc-liftoff-2015",
+      "criteria": 3,
+      "family": "monetary-policy",
+      "full_witness_sets_retrieved": 3
+    },
+    {
+      "case": "nintendo-fy2016-guidance",
+      "criteria": 3,
+      "family": "company-guidance",
+      "full_witness_sets_retrieved": 3
+    },
+    {
+      "case": "nintendo-fy2019-guidance",
+      "criteria": 3,
+      "family": "company-guidance",
+      "full_witness_sets_retrieved": 3
+    },
+    {
+      "case": "pilot-investment-2017",
+      "criteria": 3,
+      "family": "corporate-actions",
+      "full_witness_sets_retrieved": 3
+    },
+    {
+      "case": "precision-castparts-merger-2015",
+      "criteria": 3,
+      "family": "corporate-actions",
+      "full_witness_sets_retrieved": 3
+    },
+    {
+      "case": "sainsbury-asda-final-report-2019",
+      "criteria": 3,
+      "family": "corporate-actions",
+      "full_witness_sets_retrieved": 3
+    },
+    {
+      "case": "treasury-912796lc1-2017-10-02",
+      "criteria": 3,
+      "family": "treasury-auctions",
+      "full_witness_sets_retrieved": 3
+    },
+    {
+      "case": "treasury-912796qh5-2018-05-22",
+      "criteria": 3,
+      "family": "treasury-auctions",
+      "full_witness_sets_retrieved": 3
+    },
+    {
+      "case": "treasury-912810tb4-2021-11-10",
+      "criteria": 3,
+      "family": "treasury-auctions",
+      "full_witness_sets_retrieved": 3
+    },
+    {
+      "case": "treasury-91282cah4-2020-08-27",
+      "criteria": 3,
+      "family": "treasury-auctions",
+      "full_witness_sets_retrieved": 3
+    },
+    {
+      "case": "viagogo-stubhub-final-report-2021",
+      "criteria": 3,
+      "family": "corporate-actions",
+      "full_witness_sets_retrieved": 3
+    }
+  ],
+  "model_api_calls": 0,
+  "pilot_provenance": {
+    "agent_editions": 14,
+    "cases": 4,
+    "evaluator_editions": 5,
+    "future_witnesses": 4,
+    "pre_witnesses": 12
+  },
+  "pilot_question_only_retrieval": {
+    "cases": 4,
+    "method": "question clauses and original-page search, followed by the fixed page-opening policy from the earlier regression replay",
+    "pre_witnesses": 12,
+    "selected_pre_witnesses": 12,
+    "with_fixed_page_opens": 12
+  },
+  "registration": "02b930ddfbc27c5075e3fd26ff9f1e08a807a6f0ca7bbf2e13c52a0e679cbea0",
+  "transfer": [
+    {
+      "case": "alleghany-merger-2022",
+      "criteria": 3,
+      "family": "corporate-actions",
+      "full_witness_sets_retrieved": 3
+    },
+    {
+      "case": "bea-19q1-advance",
+      "criteria": 3,
+      "family": "macro-revisions",
+      "full_witness_sets_retrieved": 3
+    },
+    {
+      "case": "bea-20q4-advance",
+      "criteria": 3,
+      "family": "macro-revisions",
+      "full_witness_sets_retrieved": 3
+    },
+    {
+      "case": "berkshire-2018-q2-earnings",
+      "criteria": 3,
+      "family": "financial-statements",
+      "full_witness_sets_retrieved": 3
+    },
+    {
+      "case": "berkshire-2020-q1-loss",
+      "criteria": 3,
+      "family": "financial-statements",
+      "full_witness_sets_retrieved": 3
+    },
+    {
+      "case": "canon-fy2022-interim-outlook",
+      "criteria": 3,
+      "family": "company-guidance",
+      "full_witness_sets_retrieved": 3
+    },
+    {
+      "case": "fomc-june-2019",
+      "criteria": 3,
+      "family": "monetary-policy",
+      "full_witness_sets_retrieved": 3
+    },
+    {
+      "case": "fomc-march-2022",
+      "criteria": 3,
+      "family": "monetary-policy",
+      "full_witness_sets_retrieved": 3
+    },
+    {
+      "case": "jd-footasylum-remittal-2021",
+      "criteria": 3,
+      "family": "corporate-actions",
+      "full_witness_sets_retrieved": 3
+    },
+    {
+      "case": "nintendo-fy2021-guidance",
+      "criteria": 3,
+      "family": "company-guidance",
+      "full_witness_sets_retrieved": 3
+    },
+    {
+      "case": "treasury-9128286b1-2019-02-06",
+      "criteria": 3,
+      "family": "treasury-auctions",
+      "full_witness_sets_retrieved": 3
+    },
+    {
+      "case": "treasury-91282cfr7-2022-10-20",
+      "criteria": 3,
+      "family": "treasury-auctions",
+      "full_witness_sets_retrieved": 3
+    }
+  ]
+}

@@ -1,0 +1,122 @@
+{
+  "assignments": [
+    {
+      "arm": "single",
+      "cap_usd": "0.55",
+      "case": "construction",
+      "cutoff": "2023-06-22",
+      "first_request_sha256": "8538d90caaf59d43e13dcb4e1f66e0e688e2ad420ce137db92147ccdcea681e4",
+      "question": "In the first US residential construction release for May 2023, how did changes in housing starts compare with permits? Separate single-family from multifamily activity and explain how financing affects the pipeline. Will the first estimate of June total starts exceed the May level printed in this release? State your reversal condition.",
+      "source_mode": "public-web"
+    },
+    {
+      "arm": "adaptive",
+      "cap_usd": "0.55",
+      "case": "construction",
+      "cutoff": "2023-06-22",
+      "first_request_sha256": "6e1b132868e9bf37cc5cabe00174375dc67e7884ded7e837d753b99782457c92",
+      "question": "In the first US residential construction release for May 2023, how did changes in housing starts compare with permits? Separate single-family from multifamily activity and explain how financing affects the pipeline. Will the first estimate of June total starts exceed the May level printed in this release? State your reversal condition.",
+      "source_mode": "public-web"
+    },
+    {
+      "arm": "adaptive",
+      "cap_usd": "0.55",
+      "case": "capacity",
+      "cutoff": "2023-07-14",
+      "first_request_sha256": "b1101b061e8297db30c08eab795c5ef141272c035452a1b7449866e9fee1694e",
+      "question": "At Delta Air Lines’ June quarter 2023 results, what explained the change in operating income? Compare passenger revenue, capacity and fuel expense on a consistent basis. If additional seats dilute pricing, who bears the risk? Will reported operating margin improve sequentially next quarter, and what would change your view?",
+      "source_mode": "public-web"
+    },
+    {
+      "arm": "single",
+      "cap_usd": "0.55",
+      "case": "capacity",
+      "cutoff": "2023-07-14",
+      "first_request_sha256": "b2c2b968861fecb3c20d1023e00e7af879bfdcbc7c710e5fec25de43c7c85128",
+      "question": "At Delta Air Lines’ June quarter 2023 results, what explained the change in operating income? Compare passenger revenue, capacity and fuel expense on a consistent basis. If additional seats dilute pricing, who bears the risk? Will reported operating margin improve sequentially next quarter, and what would change your view?",
+      "source_mode": "public-web"
+    }
+  ],
+  "comparison_cap_usd": "2.20",
+  "criteria": {
+    "capacity": [
+      "Reported profit bridge and comparison",
+      "Passenger volume versus yield",
+      "Fuel basis, cost and capacity",
+      "Pricing, fixed cost and downside exposure"
+    ],
+    "construction": [
+      "Initial seasonally adjusted annual rates",
+      "Comparable permits and starts",
+      "Unit categories and sampling uncertainty",
+      "Financing channel and lag"
+    ]
+  },
+  "exception": "Explicit owner exception for historical holds limited to these registered development assignments. Count prior comparison in shared USD 5 total. No future authority from this record. No charge is written off. Independent review needed for any validation.",
+  "extra": [
+    "Show the requested comparison, denominator and financial reconciliation.",
+    "Trace the most important consequence to a specific affected party.",
+    "Give a clear call on the requested variable against its comparator, with a decision horizon.",
+    "Anchor the causal chain in dated facts. Explain the lag and a downstream effect.",
+    "Bound the scale where supported. Otherwise explain the uncertainty and give a decision threshold.",
+    "Explain a genuinely competing path and an observable change that reverses the call."
+  ],
+  "gates": "Same original four historical criteria and three outlook criteria at 12/16 and 9/12. Separate ten-item rubric. No material error or substantive omission. Both comparison and mechanism >=3/4. Four usable reviewed releases required. Retain adaptive only with no lower average on either axis and no greater cost per useful release. No outcome lookup until grades are sealed.",
+  "head": "ecaa26f399b550a81e06321e385538e9a7c86fb4",
+  "id": "TT-DEV-20261213-02",
+  "max_exposure_usd": "149.088824500",
+  "old_held_usd": [
+    "0.008229375",
+    "0.001302125"
+  ],
+  "opening_usd": "146.888824500",
+  "operator": "aa88333996748607d265622a4af9429f26c2bcdd759341fdbb6ed7c03ca9c401",
+  "owner_exposure_ceiling": "151.360122600",
+  "owner_maximum_usd": "5.00",
+  "previous_closed": "cb91a88ec26ef194919d99827667c9426658849d93e95358c46fb71119a94ad7",
+  "previous_registration": "8ed370cca4b8dd05cc98cd38c2792c6156b187e9cc6f30f8d6657d51954d0978",
+  "prior_checks": [
+    {
+      "identity": "2685dc35b8ee659c74808218996b1ed57cd3b60eab702d490eafa81c71106f3c",
+      "initial_payload": "3d79c2ac831439dfc07c0c36c8d88707dfe3604bec82c1f2319ed7a8f7c52b4e",
+      "prior_unattempted": "1305522e20647554753ec6a4a603ff420a5227bdacdc763042d82dffdc0ee684"
+    },
+    {
+      "identity": "58d8270950eff24c52644f22fe383e5bf0d0dd57732a51172c67a3e4e2316d28",
+      "initial_payload": "61d4c4ebfc7a190bbaf21fb4bf09426dab389ec8ab814859e2118eeeb7c52be0",
+      "prior_unattempted": "134fa8ead3dd42df97c1fd868a3ef38b5391a0d2205c03ac9070bbf66d0294cc"
+    },
+    {
+      "identity": "ea0f31a5ee24f1980b3f9ad1b57ebe0d193f393437aeabf7859e3b433257a972",
+      "initial_payload": "4e1151f2991ffa5eabaeaf90375fed44a4a7c0de5aa854102d80d2fb06eb6a47",
+      "prior_unattempted": "e9fa490a15ff35757c7b08b2323bdfb8d84d2064b5ba819a89482fb6f138509d"
+    },
+    {
+      "identity": "4c7beadf681ee10b9f335949ff81456ed22347d9a57dfd5d2849bc72d2e191db",
+      "initial_payload": "f9ceff154195e9c01c6d48a30e065b283ae00a9bf9af67637a76e0e321e8eea8",
+      "prior_unattempted": "b387e7abc7f82f45d15e0d92d7ff378d566c234df9d1549e2d7da005306a2b19"
+    }
+  ],
+  "prior_development_usd": "0.5287019",
+  "proof": "8a8c412a77faa5ef22a102b3cda5c53e797ef2af47a262cc11b8764c9329b3bb",
+  "rates": {
+    "gpt-6-luna": [
+      "0.10",
+      "0.01",
+      "0.125",
+      "0.50"
+    ],
+    "gpt-6.2-sol": [
+      "2.00",
+      "0.10",
+      "2.50",
+      "10.00"
+    ]
+  },
+  "study": "Complete the remaining two Wave B pairs on the repaired build, with four equal higher ceilings so revision and review can finish. Record which calls would have exceeded the previous 32-cent ceiling. Keep 2.20 available for up to two new pairs on a separately frozen final build, only if informative. No relaunch, no official question, pilot, reserved validation, exports or Batch. Cold, separate web histories, alternate arm order. Stop for accounting, date, critical claim or failed attempt. Diagnose any missed comparison and repair general causes offline before confirmation.",
+  "targets": {
+    "capacity": "September quarter vs June reported operating income divided by reported revenue. Baseline unchanged margin, which implies no improvement.",
+    "construction": "First June total starts vs May as originally printed. Persistence predicts the sign of the original May monthly change. No revisions."
+  },
+  "workflow": "bb12a24403ff9254192abcdf5647a629e565411026e965f866a949877acef218"
+}

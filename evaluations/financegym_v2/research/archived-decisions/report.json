@@ -1,0 +1,551 @@
+{
+  "checks": {
+    "historical_registration": "02b930ddfbc27c5075e3fd26ff9f1e08a807a6f0ca7bbf2e13c52a0e679cbea0",
+    "negative_exports_rejected": [
+      "missing",
+      "duplicate",
+      "reordered",
+      "partial"
+    ],
+    "offline_sha256": "6a7c33bd4d0e37328b5eb1f78601808ca9cea9cf7b5383d1e61ba0bb4603b145",
+    "old_results_carry_over": false,
+    "provider_calls": 0,
+    "registration": "db9474ee41254d19dc582bca44ef34a2c7b52c4ae4f82467764b4ea6f91dad1b",
+    "replay_sha256": "dfdd152a53e270e979dbeededf9e80f6d236c6554a42f1cf938366fc968229b1",
+    "rows": 400,
+    "writer_handoffs": 398
+  },
+  "decision": "HOLD",
+  "independent_grade": null,
+  "release_diagnostic": {
+    "markets": {
+      "cold": {
+        "edition": "https://web.archive.org/web/20190426234946/https://www.gov.uk/government/news/cma-blocks-merger-between-sainsburys-and-asda",
+        "facts": 5,
+        "witnesses": {
+          "alternative remedy excluded": {
+            "locator": "archived paragraph 8",
+            "sha256": "55df37fa621fa455d6b19469f0b6562a4bb102ce5e9c77c952e86712d91dd117"
+          },
+          "block": {
+            "locator": "archived paragraph 3",
+            "sha256": "34be927006bbc64331fb06e5cde5dc000e38f5e9b9a9f31c9a780f97afb9894c"
+          },
+          "motorists": {
+            "locator": "archived paragraph 9",
+            "sha256": "b9b14f1d9e16fe3e2eff3420accaeb33370c9c525e226e79b3f5f91965b7222f"
+          },
+          "price counterargument": {
+            "locator": "archived paragraph 11",
+            "sha256": "8a3c0bac8738bb9198959b2e255f9724d0f7af2c0e10afa9e76c50c7c0afaad4"
+          },
+          "scope": {
+            "locator": "archived paragraph 5",
+            "sha256": "c3cbafb3a430fcce75a59be94b2fb9d7fe717d9fc703781b593af9399461a398"
+          }
+        }
+      },
+      "fixed_input": {
+        "after": {
+          "edition": "https://web.archive.org/web/20190426234946/https://www.gov.uk/government/news/cma-blocks-merger-between-sainsburys-and-asda",
+          "facts": 5,
+          "witnesses": {
+            "alternative remedy excluded": {
+              "locator": "archived paragraph 8",
+              "sha256": "55df37fa621fa455d6b19469f0b6562a4bb102ce5e9c77c952e86712d91dd117"
+            },
+            "block": {
+              "locator": "archived paragraph 3",
+              "sha256": "34be927006bbc64331fb06e5cde5dc000e38f5e9b9a9f31c9a780f97afb9894c"
+            },
+            "motorists": {
+              "locator": "archived paragraph 9",
+              "sha256": "b9b14f1d9e16fe3e2eff3420accaeb33370c9c525e226e79b3f5f91965b7222f"
+            },
+            "price counterargument": {
+              "locator": "archived paragraph 11",
+              "sha256": "8a3c0bac8738bb9198959b2e255f9724d0f7af2c0e10afa9e76c50c7c0afaad4"
+            },
+            "scope": {
+              "locator": "archived paragraph 5",
+              "sha256": "c3cbafb3a430fcce75a59be94b2fb9d7fe717d9fc703781b593af9399461a398"
+            }
+          }
+        },
+        "before": {
+          "edition": "https://web.archive.org/web/20190426234946/https://www.gov.uk/government/news/cma-blocks-merger-between-sainsburys-and-asda",
+          "facts": 3,
+          "witnesses": {
+            "alternative remedy excluded": {
+              "locator": "archived paragraph 8",
+              "sha256": "55df37fa621fa455d6b19469f0b6562a4bb102ce5e9c77c952e86712d91dd117"
+            },
+            "block": {
+              "locator": "archived paragraph 3",
+              "sha256": "34be927006bbc64331fb06e5cde5dc000e38f5e9b9a9f31c9a780f97afb9894c"
+            },
+            "motorists": null,
+            "price counterargument": null,
+            "scope": {
+              "locator": "archived paragraph 5",
+              "sha256": "c3cbafb3a430fcce75a59be94b2fb9d7fe717d9fc703781b593af9399461a398"
+            }
+          }
+        },
+        "receipt_sha256": "715a65a88b789edf4ff532b366b87bf21caec6d06ac06a00fdce9ddcc79eec8f",
+        "release_sha256": "2b2c9392aa5272003c151234e0d666e8b7c031039315b0d03ced45b3657caf00"
+      },
+      "injected_redirect": {
+        "measurement": {
+          "alternate": "https://web.archive.org/web/20190426145241/https://www.gov.uk/government/news/cma-blocks-merger-between-sainsburys-and-asda",
+          "cold_sha256": "8f6afa6bbb96777b846da9f914b9cfbc100d4aca6c3d2226d7b0cd31daab31e7",
+          "errors": {},
+          "live_archive_reads": [
+            {
+              "request": "https://web.archive.org/cdx/search/cdx?url=https%3A%2F%2Fwww.gov.uk%2Fgovernment%2Fnews%2Fcma-blocks-merger-between-sainsburys-and-asda&from=20190424&to=20190426&output=json&filter=statuscode%3A200&fl=timestamp%2Coriginal&limit=30",
+              "sha256": "43c87174926bf71b3751f8abcb459fee81e43a5156640d7ca597d00c3d7cc729"
+            },
+            {
+              "request": "https://web.archive.org/web/20190426145241id_/https://www.gov.uk/government/news/cma-blocks-merger-between-sainsburys-and-asda",
+              "sha256": "548e0b932f117ae627b862ad87fec50ab327b5bf4c382618479c80aa33ef3cb6"
+            }
+          ],
+          "simulated_unavailable": "https://web.archive.org/web/20190426234946/https://www.gov.uk/government/news/cma-blocks-merger-between-sainsburys-and-asda"
+        },
+        "writer_from_replay": {
+          "edition": "https://web.archive.org/web/20190426145241/https://www.gov.uk/government/news/cma-blocks-merger-between-sainsburys-and-asda",
+          "facts": 5,
+          "witnesses": {
+            "alternative remedy excluded": {
+              "locator": "archived paragraph 8",
+              "sha256": "55df37fa621fa455d6b19469f0b6562a4bb102ce5e9c77c952e86712d91dd117"
+            },
+            "block": {
+              "locator": "archived paragraph 3",
+              "sha256": "34be927006bbc64331fb06e5cde5dc000e38f5e9b9a9f31c9a780f97afb9894c"
+            },
+            "motorists": {
+              "locator": "archived paragraph 9",
+              "sha256": "b9b14f1d9e16fe3e2eff3420accaeb33370c9c525e226e79b3f5f91965b7222f"
+            },
+            "price counterargument": {
+              "locator": "archived paragraph 11",
+              "sha256": "8a3c0bac8738bb9198959b2e255f9724d0f7af2c0e10afa9e76c50c7c0afaad4"
+            },
+            "scope": {
+              "locator": "archived paragraph 5",
+              "sha256": "c3cbafb3a430fcce75a59be94b2fb9d7fe717d9fc703781b593af9399461a398"
+            }
+          }
+        }
+      },
+      "prior_cold": {
+        "edition": "https://web.archive.org/web/20190426234946/https://www.gov.uk/government/news/cma-blocks-merger-between-sainsburys-and-asda",
+        "facts": 3,
+        "witnesses": {
+          "alternative remedy excluded": {
+            "locator": "archived paragraph 8",
+            "sha256": "55df37fa621fa455d6b19469f0b6562a4bb102ce5e9c77c952e86712d91dd117"
+          },
+          "block": {
+            "locator": "archived paragraph 3",
+            "sha256": "34be927006bbc64331fb06e5cde5dc000e38f5e9b9a9f31c9a780f97afb9894c"
+          },
+          "motorists": null,
+          "price counterargument": null,
+          "scope": {
+            "locator": "archived paragraph 5",
+            "sha256": "c3cbafb3a430fcce75a59be94b2fb9d7fe717d9fc703781b593af9399461a398"
+          }
+        }
+      }
+    },
+    "sports": {
+      "cold": {
+        "edition": "https://web.archive.org/web/20211104232718/https://www.gov.uk/government/news/cma-requires-jd-sports-to-sell-footasylum",
+        "facts": 5,
+        "witnesses": {
+          "approval": {
+            "locator": "archived paragraph 12",
+            "sha256": "37ea96601a6fadcfef925076950fc3580d0c5341879661c12de025b5f3275dac"
+          },
+          "discounts": {
+            "locator": "archived paragraph 11",
+            "sha256": "89b0047796aec5554b47e527c4b20f092d1071cda28c6a34271c57b9bff501c1"
+          },
+          "sale": {
+            "locator": "archived paragraph 6",
+            "sha256": "745ce59fcf5fb62be797f5e0111217370a84d021de179274d75fb3c0706568f6"
+          },
+          "substitution": {
+            "locator": "archived paragraph 8",
+            "sha256": "5c682f9576348722bda3a4bd07c6b44d061a38081e0e88080d5089428e358a03"
+          },
+          "survey": {
+            "locator": "archived paragraph 9",
+            "sha256": "75f9f8c729466eff7a75209f033fca4adf9b5d39014f080f22282d57c1ce87d6"
+          }
+        }
+      },
+      "fixed_input": {
+        "after": {
+          "edition": "https://web.archive.org/web/20211104232718/https://www.gov.uk/government/news/cma-requires-jd-sports-to-sell-footasylum",
+          "facts": 5,
+          "witnesses": {
+            "approval": {
+              "locator": "archived passage",
+              "sha256": "8dbe916b3038c99c17d042b55a4e55a884bd56d3a6b01c0437519929c2caac5a"
+            },
+            "discounts": {
+              "locator": "archived paragraph 11",
+              "sha256": "89b0047796aec5554b47e527c4b20f092d1071cda28c6a34271c57b9bff501c1"
+            },
+            "sale": {
+              "locator": "archived paragraph 6",
+              "sha256": "745ce59fcf5fb62be797f5e0111217370a84d021de179274d75fb3c0706568f6"
+            },
+            "substitution": {
+              "locator": "archived paragraph 8",
+              "sha256": "5c682f9576348722bda3a4bd07c6b44d061a38081e0e88080d5089428e358a03"
+            },
+            "survey": {
+              "locator": "archived paragraph 9",
+              "sha256": "75f9f8c729466eff7a75209f033fca4adf9b5d39014f080f22282d57c1ce87d6"
+            }
+          }
+        },
+        "before": {
+          "edition": "https://web.archive.org/web/20211104232718/https://www.gov.uk/government/news/cma-requires-jd-sports-to-sell-footasylum",
+          "facts": 3,
+          "witnesses": {
+            "approval": {
+              "locator": "archived passage",
+              "sha256": "8dbe916b3038c99c17d042b55a4e55a884bd56d3a6b01c0437519929c2caac5a"
+            },
+            "discounts": {
+              "locator": "archived passage",
+              "sha256": "8dbe916b3038c99c17d042b55a4e55a884bd56d3a6b01c0437519929c2caac5a"
+            },
+            "sale": {
+              "locator": "archived paragraph 6",
+              "sha256": "745ce59fcf5fb62be797f5e0111217370a84d021de179274d75fb3c0706568f6"
+            },
+            "substitution": null,
+            "survey": null
+          }
+        },
+        "receipt_sha256": "52d527d28735110d433ec884912d3f7fc1a428a69930e0a083e3598d75e9c258",
+        "release_sha256": "15c2d9a243848ba92c5c727ef229d121c297445a37e757ac6558f7eb05706473"
+      },
+      "injected_redirect": {
+        "measurement": {
+          "alternate": "https://web.archive.org/web/20211104163121/https://www.gov.uk/government/news/cma-requires-jd-sports-to-sell-footasylum",
+          "cold_sha256": "dbe9daa75c78474a57124e224bd63b2e66cfbb794fd0e0ee6df43bf67afeb2ad",
+          "errors": {},
+          "live_archive_reads": [
+            {
+              "request": "https://web.archive.org/cdx/search/cdx?url=https%3A%2F%2Fwww.gov.uk%2Fgovernment%2Fnews%2Fcma-requires-jd-sports-to-sell-footasylum&from=20211102&to=20211105&output=json&filter=statuscode%3A200&fl=timestamp%2Coriginal&limit=30",
+              "sha256": "a2291cc0e487f30130637d05cca75a7dc33b3541580d75f5a1a1c2ec53c47b74"
+            },
+            {
+              "request": "https://web.archive.org/web/20211104163121id_/https://www.gov.uk/government/news/cma-requires-jd-sports-to-sell-footasylum",
+              "sha256": "4ea1d267cd085ac1916235f93e273455a0be987c6ba762cf9c84bb8b72d1217a"
+            }
+          ],
+          "simulated_unavailable": "https://web.archive.org/web/20211104232718/https://www.gov.uk/government/news/cma-requires-jd-sports-to-sell-footasylum"
+        },
+        "writer_from_replay": {
+          "edition": "https://web.archive.org/web/20211104163121/https://www.gov.uk/government/news/cma-requires-jd-sports-to-sell-footasylum",
+          "facts": 5,
+          "witnesses": {
+            "approval": {
+              "locator": "archived paragraph 12",
+              "sha256": "37ea96601a6fadcfef925076950fc3580d0c5341879661c12de025b5f3275dac"
+            },
+            "discounts": {
+              "locator": "archived paragraph 11",
+              "sha256": "89b0047796aec5554b47e527c4b20f092d1071cda28c6a34271c57b9bff501c1"
+            },
+            "sale": {
+              "locator": "archived paragraph 6",
+              "sha256": "745ce59fcf5fb62be797f5e0111217370a84d021de179274d75fb3c0706568f6"
+            },
+            "substitution": {
+              "locator": "archived paragraph 8",
+              "sha256": "5c682f9576348722bda3a4bd07c6b44d061a38081e0e88080d5089428e358a03"
+            },
+            "survey": {
+              "locator": "archived paragraph 9",
+              "sha256": "75f9f8c729466eff7a75209f033fca4adf9b5d39014f080f22282d57c1ce87d6"
+            }
+          }
+        }
+      },
+      "prior_cold": {
+        "edition": null,
+        "facts": 0,
+        "witnesses": {
+          "approval": null,
+          "discounts": null,
+          "sale": null,
+          "substitution": null,
+          "survey": null
+        }
+      }
+    }
+  },
+  "reliability": "One observation per previously seen question. No causal inference.",
+  "report_generation": null,
+  "strict": {
+    "fed": {
+      "before_publication": false,
+      "cutoff": "2023-03-23",
+      "documents": 6,
+      "edition_and_passages": {
+        "edition": true,
+        "full": true,
+        "terms": [
+          true,
+          true
+        ]
+      },
+      "errors": 0,
+      "generated": null,
+      "negative_date": "2023-03-21",
+      "originals": [
+        "https://www.federalreserve.gov/monetarypolicy/files/monetary20230322a1.pdf"
+      ],
+      "question": "What target range did the Federal Reserve choose at its March 2023 FOMC monetary policy meeting?",
+      "receipt_sha256": "c446deffabf08c3cd2df670b8a3b1de77614c700826f51b25c55deb235fdac5e",
+      "released": null,
+      "selected": {
+        "edition": true,
+        "full": true,
+        "terms": [
+          true,
+          true
+        ]
+      },
+      "writer": {
+        "edition": true,
+        "full": true,
+        "terms": [
+          true,
+          true
+        ]
+      }
+    },
+    "issuer": {
+      "before_publication": false,
+      "cutoff": "2024-05-06",
+      "documents": 4,
+      "edition_and_passages": {
+        "edition": true,
+        "full": true,
+        "terms": [
+          true,
+          true,
+          true,
+          true
+        ]
+      },
+      "errors": 0,
+      "generated": null,
+      "negative_date": "2024-04-29",
+      "originals": [
+        "https://s2.q4cdn.com/299287126/files/doc_financials/2024/q1/AMZN-Q1-2024-Earnings-Release.pdf",
+        "https://www.sec.gov/Archives/edgar/data/1018724/000101872424000081/amzn-20240331xex991.htm"
+      ],
+      "question": "What did Amazon.com report for first quarter 2024 earnings, net sales and AWS operating income compared with a year earlier?",
+      "receipt_sha256": "03082b707794984d50b6475fb0a306106e2ff836ef16d1a03d821f237f421aa2",
+      "released": null,
+      "selected": {
+        "edition": true,
+        "full": true,
+        "terms": [
+          true,
+          true,
+          true,
+          true
+        ]
+      },
+      "writer": {
+        "edition": true,
+        "full": true,
+        "terms": [
+          true,
+          true,
+          true,
+          true
+        ]
+      }
+    },
+    "markets": {
+      "before_publication": false,
+      "cutoff": "2019-04-26",
+      "documents": 5,
+      "edition_and_passages": {
+        "edition": false,
+        "full": false,
+        "terms": [
+          false,
+          false,
+          false
+        ]
+      },
+      "errors": 1,
+      "generated": null,
+      "negative_date": "2019-04-24",
+      "originals": [
+        "https://web.archive.org/web/20190426234946/https://www.gov.uk/government/news/cma-blocks-merger-between-sainsburys-and-asda"
+      ],
+      "question": "What did the CMA decide about Sainsbury's proposed merger with Asda and UK supermarket competition?",
+      "receipt_sha256": "8f6afa6bbb96777b846da9f914b9cfbc100d4aca6c3d2226d7b0cd31daab31e7",
+      "released": null,
+      "selected": {
+        "edition": false,
+        "full": false,
+        "terms": [
+          false,
+          false,
+          false
+        ]
+      },
+      "writer": {
+        "edition": false,
+        "full": false,
+        "terms": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    "mpc": {
+      "before_publication": false,
+      "cutoff": "2024-08-02",
+      "documents": 4,
+      "edition_and_passages": {
+        "edition": true,
+        "full": true,
+        "terms": [
+          true,
+          true,
+          true
+        ]
+      },
+      "errors": 0,
+      "generated": null,
+      "negative_date": "2024-07-31",
+      "originals": [
+        "https://www.bankofengland.co.uk/-/media/boe/files/monetary-policy-summary-and-minutes/2024/monetary-policy-summary-and-minutes-august-2024.pdf"
+      ],
+      "question": "How did the Bank of England Monetary Policy Committee vote on Bank Rate at its August 2024 meeting?",
+      "receipt_sha256": "f27b6f04d9104017808f47475f2936272bf2903925a8eb5e6ccaf56ad3748a72",
+      "released": null,
+      "selected": {
+        "edition": true,
+        "full": true,
+        "terms": [
+          true,
+          true,
+          true
+        ]
+      },
+      "writer": {
+        "edition": true,
+        "full": true,
+        "terms": [
+          true,
+          true,
+          true
+        ]
+      }
+    },
+    "prices": {
+      "before_publication": false,
+      "cutoff": "2024-06-26",
+      "documents": 2,
+      "edition_and_passages": {
+        "edition": true,
+        "full": true,
+        "terms": [
+          true,
+          true,
+          true
+        ]
+      },
+      "errors": 2,
+      "generated": null,
+      "negative_date": "2024-06-24",
+      "originals": [
+        "https://www150.statcan.gc.ca/n1/daily-quotidien/240625/dq240625a-eng.pdf"
+      ],
+      "question": "What drove headline consumer price inflation in Canada in May 2024, including gasoline?",
+      "receipt_sha256": "fd55b8a6ca1b5a0b13414943dac02510901ab2e1cd216b1bc10d1e86c072f17c",
+      "released": null,
+      "selected": {
+        "edition": true,
+        "full": true,
+        "terms": [
+          true,
+          true,
+          true
+        ]
+      },
+      "writer": {
+        "edition": true,
+        "full": true,
+        "terms": [
+          true,
+          true,
+          true
+        ]
+      }
+    },
+    "sports": {
+      "before_publication": false,
+      "cutoff": "2021-11-05",
+      "documents": 4,
+      "edition_and_passages": {
+        "edition": true,
+        "full": true,
+        "terms": [
+          true,
+          true,
+          true
+        ]
+      },
+      "errors": 2,
+      "generated": null,
+      "negative_date": "2021-11-03",
+      "originals": [
+        "https://web.archive.org/web/20210902061230/https://www.gov.uk/government/news/competition-concerns-remain-over-jd-sports-merger",
+        "https://web.archive.org/web/20211104232718/https://www.gov.uk/government/news/cma-requires-jd-sports-to-sell-footasylum",
+        "https://web.archive.org/web/20211105051207/https://assets.publishing.service.gov.uk/media/6182ac988fa8f52978e14cc8/JD_Sports_Footasylum_Summary.pdf"
+      ],
+      "question": "What did the CMA decide on remittal about competition in JD Sports and Footasylum's merger and the remedy?",
+      "receipt_sha256": "dbe9daa75c78474a57124e224bd63b2e66cfbb794fd0e0ee6df43bf67afeb2ad",
+      "released": null,
+      "selected": {
+        "edition": true,
+        "full": true,
+        "terms": [
+          true,
+          true,
+          true
+        ]
+      },
+      "writer": {
+        "edition": true,
+        "full": true,
+        "terms": [
+          true,
+          true,
+          true
+        ]
+      }
+    }
+  },
+  "strict_writer_count": 5
+}

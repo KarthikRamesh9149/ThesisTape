@@ -1,0 +1,56 @@
+{
+  "version": 1,
+  "cases": [
+    {
+      "id": "airline",
+      "family": "aviation earnings",
+      "cutoff": "2024-07-12",
+      "question": "How did Delta’s June-quarter GAAP and adjusted operating revenue and operating margin compare? What do its capacity and revenue expectations imply for September profitability? Forecast whether the September-quarter adjusted operating margin will be below, within or above the July guidance range. Explain your base case and one observable development that would change your call.",
+      "source": {
+        "id": "airline",
+        "publisher": "Delta Air Lines",
+        "title": "Delta reports June quarter 2024 financial results",
+        "date": "2024-07-11",
+        "available": "2024-07-11",
+        "url": "https://news.delta.com/sites/default/files/2024-07/delta-air-lines-announces-june-quarter-2024-results-vf_0.pdf",
+        "sha256": "c77bc6ac1bed641cdf8be8cd0b4e0b3a063fbb21d22a35c6faf8bc21f16b9225",
+        "pages": 18,
+        "zone": "America/New_York"
+      }
+    },
+    {
+      "id": "cpi",
+      "family": "US inflation",
+      "cutoff": "2024-06-13",
+      "question": "What explains the difference between May’s headline and core US CPI-U changes? Distinguish the seasonally adjusted monthly changes from the twelve-month headline inflation rate. Forecast whether the June monthly core CPI-U increase will be smaller than, equal to or larger than May’s, at the precision reported by BLS. Explain your base case and what would change it.",
+      "source": {
+        "id": "cpi",
+        "publisher": "U.S. Bureau of Labor Statistics",
+        "title": "Consumer Price Index, May 2024",
+        "date": "2024-06-12",
+        "available": "2024-06-12",
+        "url": "https://www.bls.gov/news.release/archives/cpi_06122024.pdf",
+        "sha256": "4bd5736c33ac35c45de71a3caae167ed1f6815fc332fc35021ea956373839a48",
+        "pages": 38,
+        "zone": "America/New_York"
+      }
+    },
+    {
+      "id": "retail",
+      "family": "Canadian consumer demand",
+      "cutoff": "2024-05-25",
+      "question": "How did Canada’s March current-dollar, core and volume retail sales differ? Which retail subsectors explain the picture? Use the advance indicator to forecast whether the first published April monthly change in current-dollar retail sales will be positive, flat or negative. Explain your base case and what could invalidate it.",
+      "source": {
+        "id": "retail",
+        "publisher": "Statistics Canada",
+        "title": "Retail trade, March 2024",
+        "date": "2024-05-24",
+        "available": "2024-05-24",
+        "url": "https://www150.statcan.gc.ca/n1/daily-quotidien/240524/dq240524a-eng.pdf",
+        "sha256": "f70702b2155d072ec26b909d7447a8ddc949d0e220c9b0a0a97f54ad71b19334",
+        "pages": 7,
+        "zone": "America/Toronto"
+      }
+    }
+  ]
+}

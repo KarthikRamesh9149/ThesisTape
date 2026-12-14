@@ -1,0 +1,110 @@
+{
+  "assignments": [
+    {
+      "arm": "single",
+      "cap_usd": "0.25",
+      "case": "eu-rates-2023-single",
+      "cutoff": "2023-09-15",
+      "event": "eu-rates-2023",
+      "first_request_sha256": "6da6a4138711ef2e1528ed1098b9f50eb1480cfe413c1eaef085f48ac233c779",
+      "question": "What did the ECB change at its September 2023 meeting, and how do its inflation projections and the effect of earlier tightening explain the decision? Give your base case for the deposit rate at the October meeting and a development that would change your call.",
+      "registration": "c169d448d3a07b2cb97a898123b4cc63a210f52f58091aca36fa9a0d0097edff",
+      "source_mode": "public-web"
+    },
+    {
+      "arm": "team",
+      "cap_usd": "0.25",
+      "case": "eu-rates-2023-team",
+      "cutoff": "2023-09-15",
+      "event": "eu-rates-2023",
+      "first_request_sha256": "d6da3b156feb45f943eabe0297e1a2527412cc2e72fdef665b3bafdd5d994bac",
+      "question": "What did the ECB change at its September 2023 meeting, and how do its inflation projections and the effect of earlier tightening explain the decision? Give your base case for the deposit rate at the October meeting and a development that would change your call.",
+      "registration": "c169d448d3a07b2cb97a898123b4cc63a210f52f58091aca36fa9a0d0097edff",
+      "source_mode": "public-web"
+    },
+    {
+      "arm": "team",
+      "cap_usd": "0.25",
+      "case": "aircraft-deliveries-2023-team",
+      "cutoff": "2023-10-26",
+      "event": "aircraft-deliveries-2023",
+      "first_request_sha256": "ee0724f5a931599ee5c710bbb5bf074117a55dc0eda8781b4e2cf37fef50987c",
+      "question": "After Boeing's third-quarter update, what did it expect for 737 deliveries in 2023? Explain the constraint on deliveries and distinguish its production-rate plan from its annual delivery guidance. Do you expect the final 737 delivery count to land below, within or above that guidance, and what evidence could change your view?",
+      "registration": "c169d448d3a07b2cb97a898123b4cc63a210f52f58091aca36fa9a0d0097edff",
+      "source_mode": "public-web"
+    },
+    {
+      "arm": "single",
+      "cap_usd": "0.25",
+      "case": "aircraft-deliveries-2023-single",
+      "cutoff": "2023-10-26",
+      "event": "aircraft-deliveries-2023",
+      "first_request_sha256": "4b5c5f40eab2d0e9667cbad862f93b560194f2ddfdcd84ae51b6fd187690efc0",
+      "question": "After Boeing's third-quarter update, what did it expect for 737 deliveries in 2023? Explain the constraint on deliveries and distinguish its production-rate plan from its annual delivery guidance. Do you expect the final 737 delivery count to land below, within or above that guidance, and what evidence could change your view?",
+      "registration": "c169d448d3a07b2cb97a898123b4cc63a210f52f58091aca36fa9a0d0097edff",
+      "source_mode": "public-web"
+    },
+    {
+      "arm": "single",
+      "cap_usd": "0.25",
+      "case": "oil-price-2023-single",
+      "cutoff": "2023-10-12",
+      "event": "oil-price-2023",
+      "first_request_sha256": "1dc34a5d51acea245cf4acb92e4a15cbca31a739fa6801c625f20f1f6bf45f0c",
+      "question": "In the EIA's October outlook, how did its fourth-quarter 2023 Brent price forecast compare with the third-quarter average in dollars per barrel? Explain the supply and inventory assumptions. Give your own call on whether the fourth-quarter average will be higher, lower or unchanged relative to the third quarter and what would change that call.",
+      "registration": "c169d448d3a07b2cb97a898123b4cc63a210f52f58091aca36fa9a0d0097edff",
+      "source_mode": "public-web"
+    },
+    {
+      "arm": "team",
+      "cap_usd": "0.25",
+      "case": "oil-price-2023-team",
+      "cutoff": "2023-10-12",
+      "event": "oil-price-2023",
+      "first_request_sha256": "1199d5695aa3cf4ed3c9fcfa1f9222d7ede31cb2223bfbfd07943e6f31bd4a50",
+      "question": "In the EIA's October outlook, how did its fourth-quarter 2023 Brent price forecast compare with the third-quarter average in dollars per barrel? Explain the supply and inventory assumptions. Give your own call on whether the fourth-quarter average will be higher, lower or unchanged relative to the third quarter and what would change that call.",
+      "registration": "c169d448d3a07b2cb97a898123b4cc63a210f52f58091aca36fa9a0d0097edff",
+      "source_mode": "public-web"
+    },
+    {
+      "arm": "team",
+      "cap_usd": "0.25",
+      "case": "grocery-competition-2024-team",
+      "cutoff": "2024-02-27",
+      "event": "grocery-competition-2024",
+      "first_request_sha256": "e380935b11b68adbdb72b42114e95d1efffd024f507808e7daacbe3bbc4d91ba",
+      "question": "What harm did the FTC allege for shoppers and workers in the Kroger–Albertsons deal, and why did it challenge the proposed sale of stores to C&S? Assess whether the federal court is likely to grant the FTC's preliminary injunction by the end of 2024. Distinguish what the agency alleged from what a court had decided, and explain what could change your assessment.",
+      "registration": "c169d448d3a07b2cb97a898123b4cc63a210f52f58091aca36fa9a0d0097edff",
+      "source_mode": "public-web"
+    },
+    {
+      "arm": "single",
+      "cap_usd": "0.25",
+      "case": "grocery-competition-2024-single",
+      "cutoff": "2024-02-27",
+      "event": "grocery-competition-2024",
+      "first_request_sha256": "ba236cbeb8d556de7a5990b6511d6428917055f8eaf9afa0e516fc5a07e340ce",
+      "question": "What harm did the FTC allege for shoppers and workers in the Kroger–Albertsons deal, and why did it challenge the proposed sale of stores to C&S? Assess whether the federal court is likely to grant the FTC's preliminary injunction by the end of 2024. Distinguish what the agency alleged from what a court had decided, and explain what could change your assessment.",
+      "registration": "c169d448d3a07b2cb97a898123b4cc63a210f52f58091aca36fa9a0d0097edff",
+      "source_mode": "public-web"
+    }
+  ],
+  "assignments_sha256": "68a17127ef24fc85f17f6f895e281025c7e509050109ac8dc3fb60b212dd4746",
+  "files": {
+    "outcomes.json": "27bcb8a859bd9847d6593fd5b19e824c3254b45e2b94e838dffb5d58a6fdb137",
+    "protocol.md": "de78f97d4b41f7338b2fff126a1af1b057ef7315e26189ace7ea47e9367687d8",
+    "questions.json": "103a4957e2b55eae011965b239968c5c56deaca5def5949c342db16fb03f5f66",
+    "rubric.json": "7643acf09b3afe20e8cc5473b54089f7ee4a66e650152aa07057690e754e04e0",
+    "sources.lock.json": "f4c24d37bcbebe37344f7945ffaa330f08c03207b28efc3a0d97aeeb1eb3b399"
+  },
+  "harness_sha256": {
+    "evaluations.financegym_v2.batch": "49b9bb8b77837a38010f09480c78d75a4c168e2e066e71173579cf84a486a718",
+    "evaluations.financegym_v2.evaluator.paired_web_grade": "d3e113fc21924d9b242721c2733020c5b4dcc89acfad9ad624b71d4849d1ed12",
+    "evaluations.financegym_v2.evaluator.paired_web_test": "82ae6b0e9b7ee0a3af81b48b7f1f67d42c4e9547e75f69c8760957c2ef5208d3",
+    "evaluations.financegym_v2.evaluator.transfer_grade": "c517b143579721656fdd711b8f37ab70fa3b0b396d564982bef5c476015a98f1"
+  },
+  "maximum_usd": "2.00",
+  "operator_sha256": "0bd78eb82613de394e500bdfc87162225c7a2160ec158661df726df622624ec2",
+  "registration": "c169d448d3a07b2cb97a898123b4cc63a210f52f58091aca36fa9a0d0097edff",
+  "workflow_sha256": "27426de9832de244050850b2e7c4ea35efe04572859a70badb62abb77d3b3731"
+}

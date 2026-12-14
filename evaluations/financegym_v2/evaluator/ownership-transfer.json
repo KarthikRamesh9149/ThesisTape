@@ -1,0 +1,5 @@
+[
+  {"ticker":"AMZN","company":"Amazon.com","owner":"Bezos","cutoff":"2024-02-23","start":"2024-02-01","question":"What insider transactions did Jeff Bezos report at Amazon.com in February 2024, and what did the filings establish about any trading plan?"},
+  {"ticker":"F","company":"Ford Motor","owner":"Ford","owner_terms":["William","Clay","Ford"],"cutoff":"2023-03-31","start":"2023-03-01","question":"Which insider transactions did William Clay Ford report at Ford Motor in March 2023? Distinguish awards, purchases and other dispositions if the filings support them."},
+  {"ticker":"COST","company":"Costco Wholesale","owner":"Jelinek","cutoff":"2023-10-31","start":"2023-10-01","question":"Which insider transactions did Craig Jelinek report at Costco Wholesale in October 2023? Distinguish the transaction types and his form of ownership."}
+]

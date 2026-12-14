@@ -1,0 +1,216 @@
+"""Multi-period financial calculations with source-linked operands and requested display precision."""
+
+import re
+from decimal import ROUND_HALF_UP, Decimal, localcontext
+from types import SimpleNamespace
+from typing import Literal
+
+from pydantic import Field
+
+from scripts import verified_arithmetic
+from scripts.baseline_evidence import StrictOutput
+
+from . import operand_units, publisher_search
+
+
+def cpi_repeat_scenario(question, cutoff, evidence):
+    """Test one explicit assumption using only the two published unadjusted CPI-U levels."""
+    ids = publisher_search.cpi_rollover_evidence(question, cutoff, evidence)
+    if not ids:
+        return {}
+
+    def extract(key):
+        passage = evidence[ids[key]]
+        return passage["text"] if isinstance(passage, dict) else passage.text
+
+    current, base = extract("current"), extract("comparison")
+
+    def level(text):
+        return Decimal(re.search(r"index level of (\d+\.\d{3}) ", text)[1])
+
+    def rate(text):
+        if "was unchanged" in text:
+            return Decimal(0)
+        change = re.search(
+            r"(increased|decreased|rose|fell|declined) (\d+\.\d) percent", text
+        )
+        return Decimal(change[2]) * (1 if change[1] in {"rose", "increased"} else -1)
+
+    annual, monthly = current.split("For the month,")
+    prior, change = rate(annual), rate(monthly)
+    numerator, denominator = level(current), level(base)
+    if min(numerator, denominator) <= 0 or change <= -100:
+        return {}
+    # Include both half-tick endpoints. A tie is ruled out only when even the
+    # conservative envelope stays strictly beyond the rounding boundary.
+    with localcontext() as ctx:
+        ctx.prec = 36
+        half_tick = Decimal("0.05")
+
+        def annual_rate(monthly_pct):
+            return (numerator * (100 + monthly_pct) - 100 * denominator) / denominator
+
+        implied = annual_rate(change)
+        low, high = annual_rate(change - half_tick), annual_rate(change + half_tick)
+        step = Decimal("0.1")
+        printed = implied.quantize(step, rounding=ROUND_HALF_UP)
+        outcome = (
+            "higher"
+            if low > prior + half_tick
+            else "lower"
+            if high < prior - half_tick
+            else "rounding-sensitive"
+        )
+        return {
+            "source_ids": ids,
+            "formula": "100 * (current index * (1 + scenario monthly percent / 100) / comparison index - 1)",
+            "assumption": "Hypothetical repeat of the latest published unadjusted monthly percent. This is not a forecast.",
+            "current_index": str(numerator),
+            "comparison_index": str(denominator),
+            "previous_annual_pct": str(prior),
+            "assumed_monthly_pct": str(change),
+            "illustrative_annual_pct": str(printed),
+            "annual_pct_bounds_at_half_tick": [str(low), str(high)],
+            "versus_previous_annual_over_whole_interval": outcome,
+        }
+
+
+class Mean(StrictOutput):
+    operator: Literal["mean"]
+    metric: str = Field(min_length=2, max_length=75)
+    inputs: list[str] = Field(min_length=2, max_length=8)
+
+
+class Magnitude(StrictOutput):
+    """Convert a signed cash flow or change to the explicitly requested absolute amount."""
+
+    operator: Literal["absolute"]
+    metric: str = Field(min_length=2, max_length=75)
+    unit: str = Field(min_length=1, max_length=40)
+    left: str
+    right: None
+
+
+class Plan(StrictOutput):
+    operations: list[verified_arithmetic.Calculation | Mean | Magnitude] = Field(
+        max_length=8
+    )
+
+
+INSTRUCTIONS = (
+    verified_arithmetic.INSTRUCTIONS
+    + """ For an offset question compute both changes on the same period basis in dollars, then the uncovered difference and share offset when meaningful. Prefer the original table to rounded media figures. Use the quarter columns instead of the year-to-date columns for a single quarter. For a multi-year average of a financial ratio, first
+compute each period's ratio using its own numerator and denominator. Then request mean with the distinct
+earlier C identifiers in inputs. Use the same unit for every period. The calculator counts the periods. For an explicitly requested magnitude (such as cash dividends paid from a signed cash flow), use absolute with one sourced left operand and null right; preserve the original sign otherwise."""
+)
+
+
+def evaluate(op, passages, opened, calculated, rule):
+    if not isinstance(op, Mean):
+        op = operand_units.printed_operands(op, opened)
+    if isinstance(op, Magnitude):
+        return operand_units.magnitude(op, passages, opened, calculated)
+    if not isinstance(op, Mean):
+        return operand_units.checked(op, passages, opened, calculated, rule)
+    if len(set(op.inputs)) != len(op.inputs) or any(
+        i not in calculated for i in op.inputs
+    ):
+        raise ValueError("Mean needs distinct earlier checked results")
+    inputs = [calculated[i] for i in op.inputs]
+    if len(
+        {(r["operator"], r["expression"], tuple(r["evidence_ids"])) for r in inputs}
+    ) != len(inputs):
+        raise ValueError("A repeated calculation cannot stand for another period")
+    units = {r["unit"] for r in inputs}
+    if len(units) != 1:
+        raise ValueError("Mean requires inputs in the same unit")
+    value = sum(Decimal(r["value"]) for r in inputs) / len(inputs)
+    return {
+        "operator": "mean",
+        "label": op.metric,
+        "unit": inputs[0]["unit"],
+        "inputs": op.inputs,
+        "value": format(value, "f"),
+        "expression": "(" + " + ".join(op.inputs) + f") ÷ {len(inputs)}",
+        "evidence_ids": sorted({key for r in inputs for key in r["evidence_ids"]}),
+    }
+
+
+def compile_plan(operations, passages, rule):
+    opened = {key: SimpleNamespace(text=p["text"]) for key, p in passages.items()}
+    values, errors = {}, {}
+    with localcontext() as ctx:
+        ctx.prec = 28
+        for i, op in enumerate(operations, 1):
+            key = f"C{i}"
+            metric = re.sub(
+                r"\b(?:FY\s?(?:19|20)\d{2}|[QH][1-4])\b",
+                "",
+                op.metric,
+                flags=re.IGNORECASE,
+            )
+            metric = " ".join(metric.split()).strip()
+            if (
+                not metric
+                or re.search(r"\d", metric)
+                or not re.fullmatch(r"[\w /%.$¥€£()–−-]+", metric)
+            ):
+                metric = op.operator.replace("_", " ").capitalize()
+            elif metric.endswith((" after", " in", " for", " from")):
+                metric = metric.rsplit(" ", 1)[0]
+            try:
+                values[key] = evaluate(
+                    op.model_copy(update={"metric": metric}),
+                    passages,
+                    opened,
+                    values,
+                    rule,
+                )
+            except (ValueError, ArithmeticError) as exc:
+                errors[key] = str(exc)
+    return values, errors
+
+
+def for_display(question, values):
+    places_requested = re.findall(
+        r"\bround(?:ed)?(?:\s+(?:the\s+)?(?:answer|result))?\s+to\s+(zero|one|two|three|four|[0-4])\s+decimal places?\b",
+        question,
+        re.IGNORECASE,
+    )
+    if (
+        len(places_requested) != 1
+        or len(re.findall(r"decimal places?", question, re.IGNORECASE)) != 1
+    ):
+        return values
+    places = places_requested[0].casefold()
+    n = (
+        int(places)
+        if places.isdigit()
+        else ("zero", "one", "two", "three", "four").index(places)
+    )
+    # All dependent operations retain full precision; only the prose substitutes the
+    # rounded value requested by the analyst. Preserve the original formulas for audit.
+    with localcontext() as ctx:
+        ctx.prec = 80
+        unit = Decimal(1).scaleb(-n)
+        return {
+            k: {
+                **r,
+                "value": str(
+                    Decimal(r["value"]).quantize(unit, rounding=ROUND_HALF_UP)
+                ),
+            }
+            for k, r in values.items()
+        }
+
+
+def dependencies(used, calculations):
+    needed = set(used)
+    for k, r in reversed(calculations.items()):
+        if k in needed:
+            needed.update(
+                i
+                for i in r.get("inputs", (r.get("left"), r.get("right")))
+                if i in calculations
+            )
+    return [k for k in calculations if k in needed]

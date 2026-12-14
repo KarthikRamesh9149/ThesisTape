@@ -1,0 +1,309 @@
+{
+  "cpi": {
+    "April": {
+      "cutoff": "2024-05-24",
+      "edition": "https://www150.statcan.gc.ca/n1/daily-quotidien/240521/dq240521a-eng.pdf",
+      "failure_count": 0,
+      "page_numbers": [
+        "p. 1",
+        "p. 10"
+      ],
+      "period": [
+        2024,
+        4
+      ],
+      "selected": {
+        "2.7%": true,
+        "2.9%": true,
+        "4.5": true,
+        "6.1%": true,
+        "6.4": true,
+        "Energy3": true
+      },
+      "sha256": "c154efe7778b8a07815044b364d5019915afdd7b756acb68380850975f363a17"
+    },
+    "August": {
+      "cutoff": "2024-09-23",
+      "error": "ValueError",
+      "failure_count": 1,
+      "page_numbers": [],
+      "period": null,
+      "reason": "PDF edition postdates availability",
+      "rejected_url": "https://www150.statcan.gc.ca/n1/daily-quotidien/240917/dq240917a-eng.pdf",
+      "sha256": "5ffcd839752e16974c64014210f8fd50911acfc53ea6b9a17204dae4d99ffd4d"
+    },
+    "February": {
+      "cutoff": "2024-03-26",
+      "edition": "https://www150.statcan.gc.ca/n1/daily-quotidien/240319/dq240319a-eng.pdf",
+      "failure_count": 0,
+      "page_numbers": [
+        "p. 1"
+      ],
+      "period": [
+        2024,
+        2
+      ],
+      "sha256": "b702edc964341f98f735e878be7cd0bb01aad2f32da7e8fae652f631648454c7"
+    }
+  },
+  "publication_checks": {
+    "2024-05-09": {
+      "day_before_rejected": true,
+      "passages": 15,
+      "selected": {},
+      "sha256": "925b122b1b21e9c539d7e664572d4b4e214e172b47fcf4abe8281402da96303c",
+      "url": "https://www.bankofengland.co.uk/-/media/boe/files/monetary-policy-summary-and-minutes/2024/monetary-policy-summary-and-minutes-may-2024.pdf"
+    },
+    "2024-06-07": {
+      "day_before_rejected": true,
+      "passages": 21,
+      "selected": {},
+      "sha256": "3f4df381cf550032820bccbbd98f83e4fc60a23f413e43dc0ef2061bb67cb5d0",
+      "url": "https://www.bls.gov/news.release/archives/empsit_06072024.pdf"
+    },
+    "2024-06-20": {
+      "day_before_rejected": true,
+      "passages": 16,
+      "selected": {},
+      "sha256": "040271ce0ccfa05d4d72ee1ceecb6cae114d2899f13540c3a79d23e132deda79",
+      "url": "https://www.bankofengland.co.uk/-/media/boe/files/monetary-policy-summary-and-minutes/2024/monetary-policy-summary-and-minutes-june-2024.pdf"
+    },
+    "2024-07-05": {
+      "day_before_rejected": true,
+      "passages": 21,
+      "selected": {
+        "111,000": [
+          "p. 3"
+        ],
+        "206,000": [
+          "p. 1",
+          "p. 2"
+        ],
+        "4.1 percent": [
+          "p. 1",
+          "p. 1",
+          "p. 2"
+        ]
+      },
+      "sha256": "e2794dba1ce4d3e6902be4e30d552a152c7f6c5db11398f5cd19ddece9e26eef",
+      "url": "https://www.bls.gov/news.release/archives/empsit_07052024.pdf"
+    },
+    "2024-09-19": {
+      "day_before_rejected": true,
+      "passages": 14,
+      "selected": {
+        "4.9%": [
+          "p. 9",
+          "p. 4",
+          "p. 11"
+        ],
+        "5.6%": [
+          "p. 4",
+          "p. 11",
+          "p. 9"
+        ]
+      },
+      "sha256": "2ca59332b159fd49b50549617756135ea9ff3519a45d0d90bf6959c7e1f9e8fd",
+      "url": "https://www.bankofengland.co.uk/-/media/boe/files/monetary-policy-summary-and-minutes/2024/monetary-policy-summary-and-minutes-september-2024.pdf"
+    }
+  },
+  "registry_sha256": "9686b6800610bd6b4543eddc010a08b78dba37ee2ea87d6533e5ab3091e3f186",
+  "scope": "Focused development tests with supplied issuer names and a closed cache of real documents. Checks extraction and context selection, not open discovery, forecasting or independent grades.",
+  "sec": {
+    "Amazon.com Inc": {
+      "cutoff": "2024-05-06",
+      "index_sha256": "718793cf61a484505c028d5d5fa3e0ae623a76f8e30f3b1a095fe36d00119d7b",
+      "originals": [
+        [
+          [
+            "1018724",
+            "0001018724-24-000081",
+            "8-K",
+            "2024-04-30",
+            "2024-04-30T20:10:34.000Z",
+            "amzn-20240430.htm",
+            "2.02,9.01"
+          ],
+          "942c6150de29999c4362e003d4f479358430ba2c21cf58587038224a78d2dbe5",
+          "amzn-20240331xex991.htm",
+          "5b9e6b137e4f9cbbd69fae5468904479a13cae9fbb6475826a20cd4165af3709"
+        ]
+      ],
+      "selected": {
+        "$25.0 billion": true,
+        "$5.1 billion": true,
+        "$9.4 billion": true,
+        "17%": true
+      },
+      "url": "https://www.sec.gov/Archives/edgar/data/1018724/000101872424000081/amzn-20240331xex991.htm",
+      "verified_passages": 9
+    },
+    "Apple Inc": {
+      "arithmetic": {
+        "locator": "EX-99.1 statement · 0000320193-24-000067",
+        "method": "Evaluator-prescribed calculation after selection",
+        "operations": {
+          "C1": {
+            "evidence_ids": [
+              "P1"
+            ],
+            "expression": "23,867 − 20,907",
+            "label": "services gain",
+            "left": "P1:23,867",
+            "operator": "subtract",
+            "right": "P1:20,907",
+            "unit": "million dollars",
+            "value": "2960"
+          },
+          "C2": {
+            "evidence_ids": [
+              "P1"
+            ],
+            "expression": "51,334 − 45,963",
+            "label": "phone decline",
+            "left": "P1:51,334",
+            "operator": "subtract",
+            "right": "P1:45,963",
+            "unit": "million dollars",
+            "value": "5371"
+          },
+          "C3": {
+            "evidence_ids": [
+              "P1"
+            ],
+            "expression": "C2 − C1",
+            "label": "residual loss",
+            "left": "C2",
+            "operator": "subtract",
+            "right": "C1",
+            "unit": "million dollars",
+            "value": "2411"
+          },
+          "C4": {
+            "evidence_ids": [
+              "P1"
+            ],
+            "expression": "C1 ÷ C2 × 100",
+            "label": "coverage",
+            "left": "C1",
+            "operator": "ratio_percent",
+            "right": "C2",
+            "unit": "percent",
+            "value": "55.11078011543474213368087879"
+          }
+        }
+      },
+      "cutoff": "2024-05-10",
+      "index_sha256": "303b9b9a5b32474c109f1760e5035185f7aee83f526b597d6ef276b89eed535a",
+      "originals": [
+        [
+          [
+            "320193",
+            "0000320193-24-000067",
+            "8-K",
+            "2024-05-02",
+            "2024-05-02T20:30:34.000Z",
+            "aapl-20240502.htm",
+            "2.02,9.01"
+          ],
+          "ccdfc89384197adcc50359c762bf3a0f44d6e3c1a78c7fc9f0074f2e5e21773d",
+          "a8-kex991q2202403302024.htm",
+          "a79f44c010e865195a44f755168a0b1fa48a37736c839218a5c425b4cdcf19ff"
+        ]
+      ],
+      "selected": {
+        "20,907": true,
+        "23,867": true,
+        "45,963": true,
+        "51,334": true,
+        "90,753": true,
+        "94,836": true
+      },
+      "url": "https://www.sec.gov/Archives/edgar/data/320193/000032019324000067/a8-kex991q2202403302024.htm",
+      "verified_passages": 12
+    },
+    "Capital One Financial Corporation": {
+      "cutoff": "2024-02-26",
+      "index_sha256": "d0f11a905f7a611bfc2e5aca7ece606de239f4fe26819587312479d2dfbbd393",
+      "originals": [
+        [
+          [
+            "927628",
+            "0001193125-24-039233",
+            "8-K",
+            "2024-02-20",
+            "2024-02-20T11:12:03.000Z",
+            "d772981d8k.htm",
+            "8.01,9.01"
+          ],
+          "fb6252d671b8b62c6558a634f77fc2ea7a68ff3440ba737e0f244b2f35e53124",
+          "d772981dex991.htm",
+          "d4faad10c70d013698d7b448574797ae29379f038e058a66e4a4984b4f0332b7"
+        ]
+      ],
+      "selected": {
+        "1.0192": true,
+        "expense synergies of $1.5 billion": true,
+        "late 2024 or early 2025": true,
+        "network synergies of $1.2 billion": true
+      },
+      "url": "https://www.sec.gov/Archives/edgar/data/927628/000119312524039233/d772981dex991.htm",
+      "verified_passages": 9
+    },
+    "NVIDIA": {
+      "cutoff": "2024-09-05",
+      "index_sha256": "08999b65bb2ed5f666b24f8467293648f296cd27cc75130714311d9bc30ad614",
+      "originals": [
+        [
+          [
+            "1045810",
+            "0001045810-24-000262",
+            "8-K",
+            "2024-08-28",
+            "2024-08-28T20:21:16.000Z",
+            "nvda-20240828.htm",
+            "2.02,9.01"
+          ],
+          "421121b56e0858e8ccf1d4205e285a502dc83308c2ea60e3b756c85b4ee47870",
+          "q2fy25pr.htm",
+          "81e29d360271b934cddb172792286a11108f2ce0d4438881c9c15cf6f6049f34"
+        ]
+      ],
+      "selected": {
+        "$32.5 billion": true,
+        "122%": true,
+        "154%": true
+      },
+      "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581024000262/q2fy25pr.htm",
+      "verified_passages": 9
+    },
+    "Target Corporation": {
+      "cutoff": "2024-03-13",
+      "index_sha256": "f0055fcb4d2d61f663cce6ef352bf6f59fde4c661bb133459e65d1c0109a8c59",
+      "originals": [
+        [
+          [
+            "27419",
+            "0000027419-24-000008",
+            "8-K",
+            "2024-03-05",
+            "2024-03-05T12:48:41.000Z",
+            "tgt-20240305.htm",
+            "2.02,9.01"
+          ],
+          "ba3811f89035a19bdc07030254e572642df3e5c76b741670a373f1f83d4d41f9",
+          "a2023q4ex-99.htm",
+          "f8055dd28e3f368ff5c93057942ed76f98ab5024a8175547520b8c03151acbf6"
+        ]
+      ],
+      "selected": {
+        "3 to 5 percent": true,
+        "5.8 percent": true,
+        "Average transaction amount (2.8)": true,
+        "Number of transactions (1.7)": true
+      },
+      "url": "https://www.sec.gov/Archives/edgar/data/27419/000002741924000008/a2023q4ex-99.htm",
+      "verified_passages": 11
+    }
+  }
+}

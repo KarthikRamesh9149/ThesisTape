@@ -1,0 +1,156 @@
+[
+  {
+    "id": "ca-gdp",
+    "publisher": "Statistics Canada",
+    "date": "2025-05-30",
+    "title": "Gross domestic product, income and expenditure, first quarter 2025",
+    "url": "https://www150.statcan.gc.ca/n1/daily-quotidien/250530/dq250530a-eng.pdf",
+    "sha256": "a336bc3cac7e43a892f1d337ebf4359148fb87884e36fb0b77fea82c932ca84b",
+    "pages": 14,
+    "zone": "America/Toronto",
+    "available": "2025-05-30"
+  },
+  {
+    "id": "ca-month",
+    "publisher": "Statistics Canada",
+    "date": "2025-05-30",
+    "title": "Gross domestic product by industry, March 2025",
+    "url": "https://www150.statcan.gc.ca/n1/daily-quotidien/250530/dq250530b-eng.pdf",
+    "sha256": "024e9b74a506d7fb8558c680a82d03d279b2571b0885cedf3cc6f8a175b17624",
+    "pages": 13,
+    "zone": "America/Toronto",
+    "available": "2025-05-30"
+  },
+  {
+    "id": "ca-permits",
+    "publisher": "Statistics Canada",
+    "date": "2025-06-11",
+    "title": "Building permits, April 2025",
+    "url": "https://www150.statcan.gc.ca/n1/daily-quotidien/250611/dq250611b-eng.pdf",
+    "sha256": "ee4036322ff27d9d944ca97e0fed68458c7d94aa9b484a8cad37f57287bed177",
+    "pages": 9,
+    "zone": "America/Toronto",
+    "available": "2025-06-11"
+  },
+  {
+    "id": "ca-retail",
+    "publisher": "Statistics Canada",
+    "date": "2025-05-23",
+    "title": "Retail trade, March 2025",
+    "url": "https://www150.statcan.gc.ca/n1/daily-quotidien/250523/dq250523a-eng.pdf",
+    "sha256": "d099355584131b10405383f1ef5369d3c6c3469cc7198e6f3e89656b2d630dce",
+    "pages": 7,
+    "zone": "America/Toronto",
+    "available": "2025-05-23"
+  },
+  {
+    "id": "ca-jobs",
+    "publisher": "Statistics Canada",
+    "date": "2025-06-06",
+    "title": "Labour Force Survey, May 2025",
+    "url": "https://www150.statcan.gc.ca/n1/daily-quotidien/250606/dq250606a-eng.pdf",
+    "sha256": "8d9e544adacf28e0a2abac071da94d8e632d621fb886c417d8ad6787ca113470",
+    "pages": 43,
+    "zone": "America/Toronto",
+    "available": "2025-06-10"
+  },
+  {
+    "id": "teck-q2",
+    "publisher": "Teck Resources",
+    "date": "2025-07-23",
+    "title": "Teck reports unaudited second quarter results for 2025",
+    "url": "https://www.teck.com/media/Q2-2025-Teck-Financial-Report.pdf",
+    "sha256": "df5adcc5284fa4ccae7323e795cd2b2163a1a19e841dce76449b5b4716c8c68c",
+    "pages": 78,
+    "zone": "America/Vancouver",
+    "available": "2025-07-23"
+  },
+  {
+    "id": "intel-altera",
+    "publisher": "Intel",
+    "date": "2025-04-17",
+    "title": "Intel Form 8-K reporting the Altera transaction",
+    "url": "https://www.intc.com/filings-reports/all-sec-filings/content/0000050863-25-000063/0000050863-25-000063.pdf",
+    "sha256": "d96984b4adae13342f304a3e153e7a9d702de21d4cc7ef30b708ed51ccd82ee2",
+    "pages": 8,
+    "zone": "America/New_York",
+    "available": "2025-04-17"
+  },
+  {
+    "id": "fed-20190918",
+    "publisher": "Federal Reserve",
+    "date": "2019-09-18",
+    "title": "FOMC monetary policy statement",
+    "url": "https://www.federalreserve.gov/monetarypolicy/files/monetary20190918a1.pdf",
+    "sha256": "9a9438ad8ec8bf2e6f39089fb0d7ce3b964bbaa0ca3fdd701a917175b1fc4b5c",
+    "pages": 4,
+    "zone": "America/New_York",
+    "available": "2019-09-18"
+  },
+  {
+    "id": "fed-20240731",
+    "publisher": "Federal Reserve",
+    "date": "2024-07-31",
+    "title": "FOMC monetary policy statement",
+    "url": "https://www.federalreserve.gov/monetarypolicy/files/monetary20240731a1.pdf",
+    "sha256": "dbf212778a5a566877f26c709489effab8bc8e09ad91984897e2676f20a2de06",
+    "pages": 4,
+    "zone": "America/New_York",
+    "available": "2024-07-31"
+  },
+  {
+    "id": "fed-20240918",
+    "publisher": "Federal Reserve",
+    "date": "2024-09-18",
+    "title": "FOMC monetary policy statement",
+    "url": "https://www.federalreserve.gov/monetarypolicy/files/monetary20240918a1.pdf",
+    "sha256": "415c291eb7e754b99349cd3a2b0c6561de8ef5258da9f037bbd0fc0564b22932",
+    "pages": 4,
+    "zone": "America/New_York",
+    "available": "2024-09-18"
+  },
+  {
+    "id": "berkshire-2024q2",
+    "publisher": "Berkshire Hathaway",
+    "date": "2024-08-03",
+    "title": "Second quarter earnings release",
+    "url": "https://www.berkshirehathaway.com/news/aug0324.pdf",
+    "sha256": "1aa4f06fb60468c3f1823450f27c87fded77b9ce0762f90ae2a7bc25e4bf4e24",
+    "pages": 2,
+    "zone": "America/Chicago",
+    "available": "2024-08-03"
+  },
+  {
+    "id": "bea-q3-advance",
+    "publisher": "Bureau of Economic Analysis",
+    "date": "2023-10-26",
+    "title": "Gross domestic product third quarter advance estimate",
+    "url": "https://www.bea.gov/sites/default/files/2023-10/gdp3q23_adv.pdf",
+    "sha256": "f15a27a3bd67def4bd586fd841809951e9ca6797246d3798eb026c882070c7a0",
+    "pages": 17,
+    "zone": "America/New_York",
+    "available": "2023-10-26"
+  },
+  {
+    "id": "nintendo-h1-forecast",
+    "publisher": "Nintendo",
+    "date": "2024-11-05",
+    "title": "Financial forecast modifications for the fiscal year",
+    "url": "https://www.nintendo.co.jp/ir/pdf/2024/241105_2e.pdf",
+    "sha256": "a160c231c67a461ea2204712e18712f650eea88ed513f2820872971ed10d09b6",
+    "pages": 1,
+    "zone": "Asia/Tokyo",
+    "available": "2024-11-05"
+  },
+  {
+    "id": "nintendo-h1-material",
+    "publisher": "Nintendo",
+    "date": "2024-11-05",
+    "title": "First-half financial results explanatory material",
+    "url": "https://www.nintendo.co.jp/ir/pdf/2024/241105_5e.pdf",
+    "sha256": "d051c773655e90f8553c14b33d50dd1f7b6c69490417690acbbf9e60d5218432",
+    "pages": 17,
+    "zone": "Asia/Tokyo",
+    "available": "2024-11-05"
+  }
+]

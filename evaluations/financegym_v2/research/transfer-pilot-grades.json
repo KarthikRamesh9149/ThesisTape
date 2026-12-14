@@ -1,0 +1,71 @@
+{
+  "arm_means": {
+    "single": {
+      "forward_process": 0,
+      "pre": 0,
+      "realized": 0
+    },
+    "team": {
+      "forward_process": 0,
+      "pre": 0,
+      "realized": 0
+    }
+  },
+  "assignments": [
+    {
+      "arm": "single",
+      "case": "airline",
+      "direction": "unclear",
+      "forward_process": 0,
+      "pre": 0,
+      "realized": 0
+    },
+    {
+      "arm": "team",
+      "case": "airline",
+      "direction": "unclear",
+      "forward_process": 0,
+      "pre": 0,
+      "realized": 0
+    },
+    {
+      "arm": "single",
+      "case": "cpi",
+      "direction": "unclear",
+      "forward_process": 0,
+      "pre": 0,
+      "realized": 0
+    },
+    {
+      "arm": "team",
+      "case": "cpi",
+      "direction": "unclear",
+      "forward_process": 0,
+      "pre": 0,
+      "realized": 0
+    },
+    {
+      "arm": "single",
+      "case": "retail",
+      "direction": "unclear",
+      "forward_process": 0,
+      "pre": 0,
+      "realized": 0
+    },
+    {
+      "arm": "team",
+      "case": "retail",
+      "direction": "unclear",
+      "forward_process": 0,
+      "pre": 0,
+      "realized": 0
+    }
+  ],
+  "cost_usd": "0.8698217",
+  "experiment": "Historically dated, paired original-edition report test",
+  "official_score": false,
+  "reader": "independent blinded assistant",
+  "registration": "0079df6e9e19f60fec7f209d11ff48415b192231b73c092e61f9d7cb846880cf",
+  "sealed_sha256": "b3cde1baae489f7b0599b2f1e8b6aa71b6eb336f2a0b54be64e1db4fd27bd747",
+  "workflow_commit": "478c90b"
+}

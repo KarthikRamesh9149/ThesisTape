@@ -1,0 +1,28 @@
+{
+  "current": [
+    {
+      "date": "2023-07-13",
+      "initially_available": false,
+      "now_in_packet": true,
+      "operating_income_change_millions": 972,
+      "original_sha256": "065f1abeda84e184c3c3a65b350bfcfb4d7b85723a559af7de136520555cdb42",
+      "rejected_change_or_year": 4,
+      "report_section_sha256": "1eeaa01f5116cc745930b5d8aea95bcffaaec96aa4e931524cc5c9308476f45b",
+      "task": "capacity",
+      "url": "https://www.sec.gov/Archives/edgar/data/27904/000168316823004828/delta_ex9901.htm",
+      "verified_currency_levels": 10
+    },
+    {
+      "date": "2023-06-20",
+      "initially_available": false,
+      "matched": 7,
+      "now_in_packet": true,
+      "original_sha256": "761a3581cee4d86ff09c49a0d2023bdc7a5f8050731e4a7b990d4d98dd34492e",
+      "page": 1,
+      "task": "construction",
+      "url": "https://www.census.gov/construction/nrc/pdf/newresconst_202305.pdf"
+    }
+  ],
+  "prior_day_denials": 2,
+  "scope": "Offline writer-input check. Original paid attempts and grades unchanged."
+}

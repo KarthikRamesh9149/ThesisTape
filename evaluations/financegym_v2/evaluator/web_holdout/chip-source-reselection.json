@@ -1,0 +1,94 @@
+{
+  "candidate": {
+    "evidence_passages": 26,
+    "explicit_from_25_to_50_witness": false,
+    "packet_sha256": "6451553e1ab71eeb1af93fe702df5f12de6f3ac1e4b9e4bd8576f3594d2e4ac1",
+    "witnesses": {
+      "annex_classification": {
+        "passage": "P22",
+        "quote": "semiconductor diodes, 8541.49.10 other than light-emitting 50% 2025",
+        "url": "https://www.govinfo.gov/content/pkg/FR-2024-05-28/pdf/2024-11634.pdf#page=8"
+      },
+      "applicable_calendar": {
+        "passage": "P3",
+        "quote": "increases in 2025 and 2026 be effective January 1 of the corresponding year",
+        "url": "https://www.govinfo.gov/content/pkg/FR-2024-05-28/pdf/2024-11634.pdf#page=3"
+      },
+      "classification_scope": {
+        "passage": "P3",
+        "quote": "Whether the tariff subheadings identified for each product and sector adequately cover the products and sectors included in the President’s direction to the U.S. Trade Representative.",
+        "url": "https://www.govinfo.gov/content/pkg/FR-2024-05-28/pdf/2024-11634.pdf#page=3"
+      },
+      "economic_effect": {
+        "passage": "P3",
+        "quote": "The effects of the proposed modification on the U.S. economy, including consumers.",
+        "url": "https://www.govinfo.gov/content/pkg/FR-2024-05-28/pdf/2024-11634.pdf#page=3"
+      },
+      "effectiveness": {
+        "passage": "P3",
+        "quote": "The effectiveness of the proposed modification in obtaining the elimination of, or in counteracting, China’s acts, policies, and practices related to technology transfer, intellectual property, and innovation.",
+        "url": "https://www.govinfo.gov/content/pkg/FR-2024-05-28/pdf/2024-11634.pdf#page=3"
+      },
+      "higher_rates_qualification": {
+        "passage": "P3",
+        "quote": "With respect to facemasks, medical gloves, syringes and needles, whether the tariff rates should be higher than the proposed rates.",
+        "url": "https://www.govinfo.gov/content/pkg/FR-2024-05-28/pdf/2024-11634.pdf#page=3"
+      },
+      "proposed_semiconductor_rate": {
+        "passage": "P21",
+        "quote": "Semiconductors: Increase rate to 50 percent in 2025",
+        "url": "https://www.govinfo.gov/content/pkg/FR-2024-05-20/pdf/2024-11193.pdf#page=2"
+      }
+    }
+  },
+  "case": "chip-tariff",
+  "cutoff": "2024-05-30",
+  "excluded_later_receipt": [
+    "dafed6382fe85b0f9c1c9208e14fa6806d7661b1f278f2b30e3734fafeb704be"
+  ],
+  "external_baseline_crosscheck_excluded": "https://bidenwhitehouse.archives.gov/briefing-room/statements-releases/2024/05/14/fact-sheet-president-biden-takes-action-to-protect-american-workers-and-businesses-from-chinas-unfair-trade-practices/",
+  "limits": [
+    "The candidate passages support a proposed rate, schedule and consultation topics. They do not establish that the final decision would match the proposal.",
+    "The invitation to consider a higher rate explicitly names certain medical products. Its general questions address effectiveness, economic effects and product classification.",
+    "A separate 14 May 2024 White House fact sheet explicitly identifies the prior semiconductor rate. This operator cross-check was absent from the packet. A separate generic historical archive search did not retrieve the official fact sheet.",
+    "A source-selection result does not establish that a new report would be released, correctly written or independently awarded points."
+  ],
+  "method": "Replay the two dated searches and the original planner and researcher worklists through the current selector. Open only official editions nominated by the archived leads. Stop before the forecast call. No later repair receipt, grader input, new model judgment, or external baseline source enters the packet. Original page-open IDs are replayed against the newly ranked initial packet.",
+  "model_api_calls": 0,
+  "original": {
+    "evidence_passages": 19,
+    "result_sha256": "4b5e4c554fe8d07bbcacae0d2a57ac0e51a4e64d453ba4f1dc8e5f532ac4bf5c",
+    "selected_target_government_editions": [],
+    "state": "withheld",
+    "withholding_keys": [
+      "R1",
+      "R2",
+      "R4",
+      "omitted",
+      "unsupported"
+    ]
+  },
+  "original_government_editions": {
+    "https://www.govinfo.gov/content/pkg/FR-2024-05-20/pdf/2024-11193.pdf": {
+      "archive_lead": "https://web.archive.org/web/20240525051918/https://www.federalregister.gov/documents/2024/05/20/2024-11193/actions-by-the-united-states-related-to-the-statutory-4-year-review-of-the-section-301-investigation",
+      "bytes": 218981,
+      "capture_date": "2024-05-25",
+      "document_number": "2024-11193",
+      "publication_date": "2024-05-20",
+      "sha256": "0196d1ec5d18f1207ebc224e396290fa371b5dd06ad00ac2c2fbee70b5d73ab8"
+    },
+    "https://www.govinfo.gov/content/pkg/FR-2024-05-28/pdf/2024-11634.pdf": {
+      "archive_lead": "https://web.archive.org/web/20240527212119/https://www.federalregister.gov/documents/2024/05/28/2024-11634/request-for-comments-on-proposed-modifications-and-machinery-exclusion-process-in-four-year-review",
+      "bytes": 5309972,
+      "capture_date": "2024-05-27",
+      "document_number": "2024-11634",
+      "publication_date": "2024-05-28",
+      "sha256": "df6c9bcd1919428d3cadb9ffc5c15973e091122afb24fe03f38d6312b9318dd9"
+    }
+  },
+  "question": "Under the United States’ May 2024 Section 301 proposal, how would tariffs on covered semiconductor imports from China change, when would the change take effect, and what remained open for public comment? For a US importer, forecast whether the final notice will retain the proposed semiconductor rate and start date, or change at least one. Explain the commercial mechanism and one development that would reverse your base case.",
+  "search_receipts": {
+    "6cd5d5a0688947a5b1709713b835a63b960597a58782c137b8d89019ac646b9d": "d00345acb651b465ea9cb6f7ef16d005c41ee48edfdcac263be4d989631e15d9",
+    "ada19ebb933ae58b7fa5a028b305d93b8b1d6eee7a6c92c9e928bf1de03b21b9": "98f78ca427441917a1cede32a959fbdd89f9a0bff76c4c372b405313d335446c"
+  }
+}

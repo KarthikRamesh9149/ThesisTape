@@ -1,0 +1,11 @@
+case,id,publisher,published,cutoff,source_type,passage_or_section,url
+Canada,CA1,Statistics Canada,2025-05-30,2025-06-17,statistical release chart,"Chart 1 data table, Q4 2024 and Q1 2025 rows",https://www150.statcan.gc.ca/n1/daily-quotidien/250530/cg-a001-eng.htm
+Canada,CA2,Statistics Canada,2025-05-30,2025-06-17,statistical release,Opening GDP summary and Household spending,https://www150.statcan.gc.ca/n1/daily-quotidien/250530/dq250530a-eng.htm
+Canada,CA3,Statistics Canada,2025-05-30,2025-06-17,statistical release PDF,"Page 1, monthly real GDP for March and February",https://www150.statcan.gc.ca/n1/daily-quotidien/250530/dq250530b-eng.pdf
+Canada,CA4,Statistics Canada,2025-06-11,2025-06-17,statistical release,National permits summary and residential construction intentions,https://www150.statcan.gc.ca/n1/daily-quotidien/250611/dq250611b-eng.htm
+Canada,CA5,Statistics Canada,2025-05-23,2025-06-17,statistical release,"Retail volume, March and Q1 changes",https://www150.statcan.gc.ca/n1/daily-quotidien/250523/dq250523a-eng.htm
+Canada,CA6,Statistics Canada,2025-06-06,2025-06-17,statistical release,Canada unemployment rate and monthly change,https://www150.statcan.gc.ca/n1/daily-quotidien/250606/dq250606a-eng.htm
+Teck,TE1,Zacks Equity Research via Nasdaq,2025-07-24,2025-07-29,"first-party consensus provider, syndicated article","Opening two paragraphs, Q2 surprise and previous quarter",https://www.nasdaq.com/articles/teck-resources-ltd-teck-q2-earnings-surpass-estimates
+Teck,TE2,Teck Resources,2025-07-23,2025-07-29,issuer release,"QB Ramp-Up and Value-Driven Growth, with currency convention; release date in original PDF",https://www.teck.com/news/news-releases/2025/teck-reports-unaudited-second-quarter-results-for-2025
+Teck,TE3,Investing.com,2025-07-25,2025-07-29,contemporaneous reporting of broker action,"Opening paragraphs on JPMorgan rating, target and concern about the QB timetable",https://www.investing.com/news/analyst-ratings/teck-resources-stock-rating-downgraded-by-jpmorgan-on-qb2-ramp-concerns-93CH-4152596
+Teck,TE4,"Stock Target Advisor, STA Research",2025-07-25,2025-07-29,contemporaneous reporting of broker action,"Teck Resources (TECK-B:CA) entry, RBC target reduction",https://www.stocktargetadvisor.com/blog/canadian-analyst-coverage-update-july-25th-2025/

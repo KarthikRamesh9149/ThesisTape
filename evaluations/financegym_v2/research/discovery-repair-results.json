@@ -1,0 +1,514 @@
+{
+  "checked_utc": "2026-11-24",
+  "fed_without_search_or_archive_results": {
+    "archive_publishers": [],
+    "archive_sources": 0,
+    "complete_writer_witness_pages": [
+      "https://www.federalreserve.gov/monetarypolicy/files/monetary20231101a1.pdf#page=1"
+    ],
+    "cutoff": "2023-11-08",
+    "direct_editions": 1,
+    "expected_edition_checks": [
+      {
+        "eligible_passages": 8,
+        "sha256": "7de651346f83fffe1eee3371ce217e21fee76e67c963bf06ce5090d298de80a9",
+        "url": "https://www.federalreserve.gov/monetarypolicy/files/monetary20231101a1.pdf"
+      }
+    ],
+    "expected_in_writer_context": true,
+    "expected_pdfs": [
+      "https://www.federalreserve.gov/monetarypolicy/files/monetary20231101a1.pdf"
+    ],
+    "failures": {},
+    "fetched_direct": [
+      {
+        "sha256": "7de651346f83fffe1eee3371ce217e21fee76e67c963bf06ce5090d298de80a9",
+        "url": "https://www.federalreserve.gov/monetarypolicy/files/monetary20231101a1.pdf"
+      }
+    ],
+    "found_expected_direct_pdf": true,
+    "publisher_lookups": {
+      "release_calendar": 2
+    },
+    "query": "Federal Reserve November 2023 FOMC rate decision",
+    "question": "What was the Federal Reserve's November decision on the policy rate?",
+    "required_witnesses": [
+      "maintainthetargetrange",
+      "5-1/4to5-1/2percent"
+    ]
+  },
+  "known_url_transport": [
+    {
+      "cutoff": "2025-05-23",
+      "eligible_passages": 30,
+      "matches_registered_bytes": true,
+      "publisher": "Statistics Canada",
+      "sha256": "d099355584131b10405383f1ef5369d3c6c3469cc7198e6f3e89656b2d630dce",
+      "url": "https://www150.statcan.gc.ca/n1/daily-quotidien/250523/dq250523a-eng.pdf"
+    },
+    {
+      "cutoff": "2024-09-18",
+      "eligible_passages": 9,
+      "matches_registered_bytes": true,
+      "publisher": "Federal Reserve",
+      "sha256": "415c291eb7e754b99349cd3a2b0c6561de8ef5258da9f037bbd0fc0564b22932",
+      "url": "https://www.federalreserve.gov/monetarypolicy/files/monetary20240918a1.pdf"
+    },
+    {
+      "cutoff": "2024-08-03",
+      "eligible_passages": 21,
+      "matches_registered_bytes": true,
+      "publisher": "Berkshire Hathaway",
+      "sha256": "1aa4f06fb60468c3f1823450f27c87fded77b9ce0762f90ae2a7bc25e4bf4e24",
+      "url": "https://www.berkshirehathaway.com/news/aug0324.pdf"
+    },
+    {
+      "cutoff": "2024-11-05",
+      "eligible_passages": 67,
+      "matches_registered_bytes": true,
+      "publisher": "Nintendo",
+      "sha256": "d051c773655e90f8553c14b33d50dd1f7b6c69490417690acbbf9e60d5218432",
+      "url": "https://www.nintendo.co.jp/ir/pdf/2024/241105_5e.pdf"
+    }
+  ],
+  "model_api_calls": 0,
+  "registration": "5096f94c6ef875c306ca8d0abee9e457afb703d9d6b26c6a681d03b25820a9f3",
+  "unseeded_discovery": [
+    {
+      "archive_publishers": [
+        "en.wikipedia.org",
+        "www.federalreserve.gov"
+      ],
+      "archive_sources": 9,
+      "complete_writer_witness_pages": [
+        "https://www.federalreserve.gov/monetarypolicy/files/monetary20220921a1.pdf#page=1"
+      ],
+      "cutoff": "2022-09-22",
+      "direct_editions": 1,
+      "expected_edition_checks": [
+        {
+          "eligible_passages": 9,
+          "sha256": "a5c0bafa34c4b8aff188cbebbba144be512fb975e7a6a844015acf442c02c6c9",
+          "url": "https://www.federalreserve.gov/monetarypolicy/files/monetary20220921a1.pdf"
+        }
+      ],
+      "expected_in_writer_context": true,
+      "expected_pdfs": [
+        "https://www.federalreserve.gov/monetarypolicy/files/monetary20220921a1.pdf"
+      ],
+      "failures": {},
+      "fetched_direct": [
+        {
+          "sha256": "a5c0bafa34c4b8aff188cbebbba144be512fb975e7a6a844015acf442c02c6c9",
+          "url": "https://www.federalreserve.gov/monetarypolicy/files/monetary20220921a1.pdf"
+        }
+      ],
+      "found_expected_direct_pdf": true,
+      "publisher_lookups": {
+        "public_search": 1
+      },
+      "query": "Federal Reserve September 21 2022 FOMC statement federal funds target range",
+      "question": "What was the Federal Reserve's September 2022 decision on the federal funds target range?",
+      "required_witnesses": [
+        "raisethetargetrange",
+        "3to3-1/4percent"
+      ],
+      "set": "previous_audit"
+    },
+    {
+      "archive_publishers": [
+        "en.wikipedia.org",
+        "www.imaa-institute.org"
+      ],
+      "archive_sources": 2,
+      "complete_writer_witness_pages": [
+        "https://www150.statcan.gc.ca/n1/daily-quotidien/240719/dq240719a-eng.pdf#page=1"
+      ],
+      "cutoff": "2024-07-20",
+      "direct_editions": 1,
+      "expected_edition_checks": [
+        {
+          "eligible_passages": 35,
+          "sha256": "533f8ee49ec63d60751c25c17d3e054484594e85acf0f323d118ce7c007419b0",
+          "url": "https://www150.statcan.gc.ca/n1/daily-quotidien/240719/dq240719a-eng.pdf"
+        }
+      ],
+      "expected_in_writer_context": true,
+      "expected_pdfs": [
+        "https://www150.statcan.gc.ca/n1/daily-quotidien/240719/dq240719a-eng.pdf"
+      ],
+      "failures": {
+        "capture_0": "URLError"
+      },
+      "fetched_direct": [
+        {
+          "sha256": "533f8ee49ec63d60751c25c17d3e054484594e85acf0f323d118ce7c007419b0",
+          "url": "https://www150.statcan.gc.ca/n1/daily-quotidien/240719/dq240719a-eng.pdf"
+        }
+      ],
+      "found_expected_direct_pdf": true,
+      "publisher_lookups": {
+        "public_search": 1
+      },
+      "query": "Statistics Canada retail trade May 2024 retail volumes",
+      "question": "How did Canadian retail sales volumes change in May 2024?",
+      "required_witnesses": [
+        "involumeterms,?retailsalesdecreased0\\.7%inmay"
+      ],
+      "set": "previous_audit"
+    },
+    {
+      "archive_publishers": [
+        "en.wikipedia.org",
+        "www.reuters.com"
+      ],
+      "archive_sources": 6,
+      "complete_writer_witness_pages": [
+        "https://www.berkshirehathaway.com/news/feb2424.pdf#page=1",
+        "https://www.berkshirehathaway.com/news/feb2424.pdf#page=2"
+      ],
+      "cutoff": "2024-02-25",
+      "direct_editions": 1,
+      "expected_edition_checks": [
+        {
+          "eligible_passages": 22,
+          "sha256": "263621f672a73b7e633805839a7fea5d3f7ac4d720002e8ddfc05f438e7ef97a",
+          "url": "https://www.berkshirehathaway.com/news/feb2424.pdf"
+        }
+      ],
+      "expected_in_writer_context": true,
+      "expected_pdfs": [
+        "https://www.berkshirehathaway.com/news/feb2424.pdf"
+      ],
+      "failures": {
+        "capture_0": "503",
+        "capture_1": "503",
+        "capture_2": "503",
+        "capture_3": "503"
+      },
+      "fetched_direct": [
+        {
+          "sha256": "263621f672a73b7e633805839a7fea5d3f7ac4d720002e8ddfc05f438e7ef97a",
+          "url": "https://www.berkshirehathaway.com/news/feb2424.pdf"
+        }
+      ],
+      "found_expected_direct_pdf": true,
+      "publisher_lookups": {
+        "release_calendar": 1
+      },
+      "query": "Berkshire Hathaway fourth quarter full year 2023 operating earnings release",
+      "question": "How did Berkshire Hathaway's operating earnings change in the fourth quarter and full year of 2023?",
+      "required_witnesses": [
+        "operatingearnings",
+        "8,481",
+        "37,350"
+      ],
+      "set": "previous_audit"
+    },
+    {
+      "archive_publishers": [
+        "en.wikipedia.org",
+        "gameworldobserver.com",
+        "nintendoeverything.com",
+        "www.gamesindustry.biz"
+      ],
+      "archive_sources": 9,
+      "complete_writer_witness_pages": [
+        "https://www.nintendo.co.jp/ir/pdf/2024/240206e.pdf#page=1"
+      ],
+      "cutoff": "2024-02-07",
+      "direct_editions": 1,
+      "expected_edition_checks": [
+        {
+          "eligible_passages": 43,
+          "sha256": "e8c009113c4951f9c780f1efb319798d5141b4e20be74c0b708c9c69935aba85",
+          "url": "https://www.nintendo.co.jp/ir/pdf/2024/240206_3e.pdf"
+        },
+        {
+          "eligible_passages": 34,
+          "sha256": "fc0b1c5f0a3525e2ff9dda2c6ddff624920d304aa76539efdc4d845b743f1b1a",
+          "url": "https://www.nintendo.co.jp/ir/pdf/2024/240206e.pdf"
+        }
+      ],
+      "expected_in_writer_context": true,
+      "expected_pdfs": [
+        "https://www.nintendo.co.jp/ir/pdf/2024/240206_3e.pdf",
+        "https://www.nintendo.co.jp/ir/pdf/2024/240206e.pdf"
+      ],
+      "failures": {
+        "capture_1": "503",
+        "capture_4": "503",
+        "www.nintendo.co.jp": "ValueError"
+      },
+      "fetched_direct": [
+        {
+          "sha256": "fc0b1c5f0a3525e2ff9dda2c6ddff624920d304aa76539efdc4d845b743f1b1a",
+          "url": "https://www.nintendo.co.jp/ir/pdf/2024/240206e.pdf"
+        }
+      ],
+      "found_expected_direct_pdf": true,
+      "publisher_lookups": {
+        "release_calendar": 2,
+        "release_supplement": 4
+      },
+      "query": "Nintendo nine months December 2023 financial results operating profit February 2024",
+      "question": "How did Nintendo's operating profit change over the nine months to December 2023?",
+      "required_witnesses": [
+        "operatingprofit",
+        "464(?:\\.4|,41\\d)",
+        "410(?:\\.5|,5\\d\\d)"
+      ],
+      "set": "previous_audit"
+    },
+    {
+      "archive_publishers": [
+        "en.wikipedia.org"
+      ],
+      "archive_sources": 1,
+      "complete_writer_witness_pages": [
+        "https://www.bea.gov/sites/default/files/2024-07/gdp2q24-adv.pdf#page=1"
+      ],
+      "cutoff": "2024-07-26",
+      "direct_editions": 1,
+      "expected_edition_checks": [
+        {
+          "eligible_passages": 174,
+          "sha256": "c5a6a5fefc66fba71f4f6cf8195c04f1a0ba5ffd8e6b5476da5fd180bfefb503",
+          "url": "https://www.bea.gov/sites/default/files/2024-07/gdp2q24-adv.pdf"
+        }
+      ],
+      "expected_in_writer_context": true,
+      "expected_pdfs": [
+        "https://www.bea.gov/sites/default/files/2024-07/gdp2q24-adv.pdf"
+      ],
+      "failures": {
+        "capture_0": "503",
+        "capture_2": "503",
+        "capture_3": "503",
+        "capture_4": "503"
+      },
+      "fetched_direct": [
+        {
+          "sha256": "c5a6a5fefc66fba71f4f6cf8195c04f1a0ba5ffd8e6b5476da5fd180bfefb503",
+          "url": "https://www.bea.gov/sites/default/files/2024-07/gdp2q24-adv.pdf"
+        }
+      ],
+      "found_expected_direct_pdf": true,
+      "publisher_lookups": {
+        "release_calendar": 1
+      },
+      "query": "US real GDP second quarter 2024 advance estimate consumer spending inventories",
+      "question": "According to the advance estimate, how fast did US real GDP grow in the second quarter of 2024 and what did consumer spending and inventories contribute?",
+      "required_witnesses": [
+        "annualrateof2\\.8percent",
+        "consumerspending",
+        "privateinventoryinvestment"
+      ],
+      "set": "additional_events"
+    },
+    {
+      "archive_publishers": [
+        "en.wikipedia.org",
+        "www.federalreserve.gov"
+      ],
+      "archive_sources": 5,
+      "complete_writer_witness_pages": [
+        "https://www.federalreserve.gov/monetarypolicy/files/monetary20231101a1.pdf#page=1"
+      ],
+      "cutoff": "2023-11-08",
+      "direct_editions": 1,
+      "expected_edition_checks": [
+        {
+          "eligible_passages": 8,
+          "sha256": "7de651346f83fffe1eee3371ce217e21fee76e67c963bf06ce5090d298de80a9",
+          "url": "https://www.federalreserve.gov/monetarypolicy/files/monetary20231101a1.pdf"
+        }
+      ],
+      "expected_in_writer_context": true,
+      "expected_pdfs": [
+        "https://www.federalreserve.gov/monetarypolicy/files/monetary20231101a1.pdf"
+      ],
+      "failures": {
+        "capture_0": "503",
+        "capture_3": "503",
+        "capture_4": "503"
+      },
+      "fetched_direct": [
+        {
+          "sha256": "7de651346f83fffe1eee3371ce217e21fee76e67c963bf06ce5090d298de80a9",
+          "url": "https://www.federalreserve.gov/monetarypolicy/files/monetary20231101a1.pdf"
+        }
+      ],
+      "found_expected_direct_pdf": true,
+      "publisher_lookups": {
+        "release_calendar": 2
+      },
+      "query": "Federal Reserve November 2023 FOMC rate decision",
+      "question": "What was the Federal Reserve's November decision on the policy rate?",
+      "required_witnesses": [
+        "maintainthetargetrange",
+        "5-1/4to5-1/2percent"
+      ],
+      "set": "additional_events"
+    },
+    {
+      "archive_publishers": [
+        "en.wikipedia.org",
+        "www.theglobeandmail.com"
+      ],
+      "archive_sources": 6,
+      "complete_writer_witness_pages": [
+        "https://www150.statcan.gc.ca/n1/daily-quotidien/230823/dq230823a-eng.pdf#page=1"
+      ],
+      "cutoff": "2023-08-28",
+      "direct_editions": 4,
+      "expected_edition_checks": [
+        {
+          "eligible_passages": 30,
+          "sha256": "3da855f10364d8c9c6a8a37224ffdb8c843c9d6696fa6f31e73ca79894c63b8a",
+          "url": "https://www150.statcan.gc.ca/n1/daily-quotidien/230823/dq230823a-eng.pdf"
+        }
+      ],
+      "expected_in_writer_context": true,
+      "expected_pdfs": [
+        "https://www150.statcan.gc.ca/n1/daily-quotidien/230823/dq230823a-eng.pdf"
+      ],
+      "failures": {
+        "capture_0": "503",
+        "capture_1": "503",
+        "capture_3": "503",
+        "capture_4": "503"
+      },
+      "fetched_direct": [
+        {
+          "sha256": "3da855f10364d8c9c6a8a37224ffdb8c843c9d6696fa6f31e73ca79894c63b8a",
+          "url": "https://www150.statcan.gc.ca/n1/daily-quotidien/230823/dq230823a-eng.pdf"
+        },
+        {
+          "sha256": "9e4cd91861b6745398b7c869923205ba045bf6dfbaf5c50abd9f5a7575c373ec",
+          "url": "https://www150.statcan.gc.ca/n1/daily-quotidien/230721/dq230721a-eng.pdf"
+        },
+        {
+          "sha256": "b0aede5b0824564af977a4f87f7875088e4ecdb2f5541eef7ddff329e06dcd69",
+          "url": "https://www150.statcan.gc.ca/n1/daily-quotidien/230816/dq230816a-eng.pdf"
+        },
+        {
+          "sha256": "24bd0bae14f2c45c3a0edf68f67ffaf9539a22e9f665fb9e5dd54f118188154f",
+          "url": "https://www150.statcan.gc.ca/n1/daily-quotidien/230621/dq230621a-eng.pdf"
+        }
+      ],
+      "found_expected_direct_pdf": true,
+      "publisher_lookups": {
+        "public_search": 4
+      },
+      "query": "Statistics Canada June 2023 retail trade volume June sales",
+      "question": "How did Canadian retail sales develop in June 2023?",
+      "required_witnesses": [
+        "involumeterms,?retailsalesedgeddown0\\.2%injune"
+      ],
+      "set": "additional_events"
+    },
+    {
+      "archive_publishers": [
+        "en.wikipedia.org"
+      ],
+      "archive_sources": 1,
+      "complete_writer_witness_pages": [
+        "https://www.berkshirehathaway.com/news/nov0423.pdf#page=1",
+        "https://www.berkshirehathaway.com/news/nov0423.pdf#page=2"
+      ],
+      "cutoff": "2023-11-08",
+      "direct_editions": 1,
+      "expected_edition_checks": [
+        {
+          "eligible_passages": 15,
+          "sha256": "078a837b364d9709c7accd5dc8c334682b0f7f972015853d57a178f809305e0e",
+          "url": "https://www.berkshirehathaway.com/news/nov0423.pdf"
+        }
+      ],
+      "expected_in_writer_context": true,
+      "expected_pdfs": [
+        "https://www.berkshirehathaway.com/news/nov0423.pdf"
+      ],
+      "failures": {
+        "capture_1": "503",
+        "capture_2": "503",
+        "capture_3": "503",
+        "capture_4": "503"
+      },
+      "fetched_direct": [
+        {
+          "sha256": "078a837b364d9709c7accd5dc8c334682b0f7f972015853d57a178f809305e0e",
+          "url": "https://www.berkshirehathaway.com/news/nov0423.pdf"
+        }
+      ],
+      "found_expected_direct_pdf": true,
+      "publisher_lookups": {
+        "release_calendar": 1
+      },
+      "query": "Berkshire Hathaway third quarter 2023 operating earnings insurance",
+      "question": "How did Berkshire Hathaway's third-quarter operating earnings change in 2023?",
+      "required_witnesses": [
+        "operatingearnings",
+        "10,761",
+        "7,651"
+      ],
+      "set": "additional_events"
+    },
+    {
+      "archive_publishers": [
+        "en.wikipedia.org",
+        "www.ign.com",
+        "www.marketscreener.com"
+      ],
+      "archive_sources": 9,
+      "complete_writer_witness_pages": [
+        "https://www.nintendo.co.jp/ir/pdf/2024/240507e.pdf#page=1"
+      ],
+      "cutoff": "2024-05-10",
+      "direct_editions": 1,
+      "expected_edition_checks": [
+        {
+          "eligible_passages": 66,
+          "sha256": "aa95a5f93ba605b668c3ab94edf1837d71817fb4c828993261b6ebac5482f27b",
+          "url": "https://www.nintendo.co.jp/ir/pdf/2024/240507e.pdf"
+        },
+        {
+          "eligible_passages": 64,
+          "sha256": "36059d65458490fdd784fddfd166ea3e3fbf30b946d6d710d828d74d5fc0f513",
+          "url": "https://www.nintendo.co.jp/ir/pdf/2024/240507_4e.pdf"
+        }
+      ],
+      "expected_in_writer_context": true,
+      "expected_pdfs": [
+        "https://www.nintendo.co.jp/ir/pdf/2024/240507e.pdf",
+        "https://www.nintendo.co.jp/ir/pdf/2024/240507_4e.pdf"
+      ],
+      "failures": {
+        "capture_1": "503",
+        "capture_2": "503",
+        "capture_3": "503",
+        "www.nintendo.co.jp": "ValueError"
+      },
+      "fetched_direct": [
+        {
+          "sha256": "aa95a5f93ba605b668c3ab94edf1837d71817fb4c828993261b6ebac5482f27b",
+          "url": "https://www.nintendo.co.jp/ir/pdf/2024/240507e.pdf"
+        }
+      ],
+      "found_expected_direct_pdf": true,
+      "publisher_lookups": {
+        "release_calendar": 4,
+        "release_supplement": 4
+      },
+      "query": "Nintendo fiscal year ending March 2024 operating profit results",
+      "question": "How did Nintendo's operating profit change in the fiscal year ending March 2024?",
+      "required_witnesses": [
+        "operatingprofit",
+        "528(?:\\.9|,941)",
+        "504(?:\\.3|,375)"
+      ],
+      "set": "additional_events"
+    }
+  ]
+}

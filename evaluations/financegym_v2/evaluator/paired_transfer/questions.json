@@ -1,0 +1,12 @@
+[
+  {
+    "case": "coffee-demand-2024",
+    "cutoff": "2024-05-03",
+    "question": "What drove Starbucks’ global and North American comparable store sales in fiscal Q2 2024, and what did the difference between traffic and ticket imply for the business? Forecast whether global comparable store sales growth in fiscal Q3 2024 will be negative, flat or positive. Explain one development that could reverse your call."
+  },
+  {
+    "case": "design-merger-2023",
+    "cutoff": "2023-11-30",
+    "question": "Why did the UK's Competition and Markets Authority provisionally object to Adobe's proposed acquisition of Figma? Explain the competition concerns and the remedies being considered. Forecast whether the deal will close unchanged, close with remedies or be abandoned by 30 June 2024. Give the reason for your base case and a development that would change it."
+  }
+]

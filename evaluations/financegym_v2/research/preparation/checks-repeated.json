@@ -1,0 +1,823 @@
+{
+  "scope": "Fixed inputs and original quotations only. No new author, refreshed compiler issues or semantic review. Later searches can add evidence to the arithmetic packet. Historical grades remain locked.",
+  "slots": {
+    "challenge/adaptive/devices/adaptive": {
+      "assessment": [
+        {
+          "caller_updated_after_snapshot": false,
+          "now": [
+            "R1",
+            "R3",
+            "base_case",
+            "omitted"
+          ],
+          "saved_workflow": [
+            "R1",
+            "R3",
+            "base_case",
+            "omitted"
+          ]
+        },
+        {
+          "caller_updated_after_snapshot": false,
+          "now": [
+            "R1",
+            "R4",
+            "alternative",
+            "omitted",
+            "reversal",
+            "unsupported"
+          ],
+          "saved_workflow": [
+            "R1",
+            "R4",
+            "alternative",
+            "omitted",
+            "reversal",
+            "unsupported"
+          ]
+        }
+      ],
+      "calculated_against_final_evidence": {
+        "research.arithmetic": {
+          "rejected": [],
+          "values": {}
+        },
+        "research.arithmetic_repair": {
+          "rejected": [],
+          "values": {}
+        }
+      },
+      "released_state_then": "withheld"
+    },
+    "challenge/adaptive/sterling/adaptive": {
+      "assessment": [
+        {
+          "caller_updated_after_snapshot": false,
+          "now": [],
+          "saved_workflow": []
+        }
+      ],
+      "calculated_against_final_evidence": {},
+      "released_state_then": "complete"
+    },
+    "challenge/single/devices/single": {
+      "assessment": [
+        {
+          "caller_updated_after_snapshot": false,
+          "now": [
+            "R1",
+            "R2",
+            "R4"
+          ],
+          "saved_workflow": [
+            "R1",
+            "R2",
+            "R4"
+          ]
+        },
+        {
+          "caller_updated_after_snapshot": false,
+          "now": [
+            "R1",
+            "R2"
+          ],
+          "saved_workflow": [
+            "R1",
+            "R2"
+          ]
+        }
+      ],
+      "calculated_against_final_evidence": {
+        "research.arithmetic": {
+          "rejected": [],
+          "values": {
+            "C1": [
+              "2960",
+              "million dollars"
+            ],
+            "C2": [
+              "5371",
+              "million dollars"
+            ],
+            "C3": [
+              "55.11078011543474213368087879",
+              "percent"
+            ],
+            "C4": [
+              "-2411",
+              "million dollars"
+            ],
+            "C5": [
+              "-4083",
+              "million dollars"
+            ],
+            "C6": [
+              "-1672",
+              "million dollars"
+            ],
+            "C7": [
+              "46.57807455400923385452822496",
+              "percent"
+            ],
+            "C8": [
+              "44.26167278248766291281791725",
+              "percent"
+            ]
+          }
+        },
+        "research.arithmetic_repair": {
+          "rejected": [],
+          "values": {
+            "C1": [
+              "2960",
+              "million dollars"
+            ],
+            "C2": [
+              "5371",
+              "million dollars"
+            ],
+            "C3": [
+              "55.11078011543474213368087879",
+              "percent"
+            ],
+            "C4": [
+              "-2411",
+              "million dollars"
+            ],
+            "C5": [
+              "-4083",
+              "million dollars"
+            ],
+            "C6": [
+              "-1672",
+              "million dollars"
+            ],
+            "C7": [
+              "46.57807455400923385452822496",
+              "percent"
+            ],
+            "C8": [
+              "44.26167278248766291281791725",
+              "percent"
+            ],
+            "C9": [
+              "231.6401771521570941710307710",
+              "basis points"
+            ]
+          }
+        }
+      },
+      "released_state_then": "qualified"
+    },
+    "challenge/single/employment/single": {
+      "assessment": [
+        {
+          "caller_updated_after_snapshot": false,
+          "now": [],
+          "saved_workflow": []
+        }
+      ],
+      "calculated_against_final_evidence": {},
+      "released_state_then": "complete"
+    },
+    "challenge/team/employment/team": {
+      "assessment": [
+        {
+          "caller_updated_after_snapshot": false,
+          "now": [
+            "R1",
+            "unsupported"
+          ],
+          "saved_workflow": [
+            "R1",
+            "unsupported"
+          ]
+        },
+        {
+          "caller_updated_after_snapshot": false,
+          "now": [
+            "R2",
+            "unsupported"
+          ],
+          "saved_workflow": [
+            "R2",
+            "unsupported"
+          ]
+        }
+      ],
+      "calculated_against_final_evidence": {},
+      "released_state_then": "withheld"
+    },
+    "challenge/team/sterling/team": {
+      "assessment": [
+        {
+          "caller_updated_after_snapshot": false,
+          "now": [],
+          "saved_workflow": []
+        }
+      ],
+      "calculated_against_final_evidence": {},
+      "released_state_then": "complete"
+    },
+    "discovery/adaptive/accelerators/adaptive": {
+      "assessment": [
+        {
+          "caller_updated_after_snapshot": false,
+          "now": [
+            "mechanism"
+          ],
+          "saved_workflow": [
+            "mechanism"
+          ]
+        },
+        {
+          "caller_updated_after_snapshot": false,
+          "now": [],
+          "saved_workflow": [
+            "R1",
+            "R2"
+          ]
+        }
+      ],
+      "calculated_against_final_evidence": {},
+      "released_state_then": "withheld"
+    },
+    "discovery/adaptive/banks/adaptive": {
+      "assessment": [
+        {
+          "caller_updated_after_snapshot": false,
+          "now": [],
+          "saved_workflow": []
+        }
+      ],
+      "calculated_against_final_evidence": {},
+      "released_state_then": "complete"
+    },
+    "discovery/adaptive/equipment/adaptive": {
+      "assessment": [
+        {
+          "caller_updated_after_snapshot": false,
+          "now": [
+            "R3",
+            "horizon"
+          ],
+          "saved_workflow": [
+            "R3",
+            "horizon"
+          ]
+        },
+        {
+          "caller_updated_after_snapshot": false,
+          "now": [],
+          "saved_workflow": []
+        }
+      ],
+      "calculated_against_final_evidence": {},
+      "released_state_then": "complete"
+    },
+    "discovery/single/accelerators/single": {
+      "assessment": [],
+      "calculated_against_final_evidence": {},
+      "released_state_then": "failed"
+    },
+    "discovery/single/banks/single": {
+      "assessment": [
+        {
+          "caller_updated_after_snapshot": false,
+          "now": [],
+          "saved_workflow": [
+            "R2"
+          ]
+        },
+        {
+          "caller_updated_after_snapshot": false,
+          "now": [],
+          "saved_workflow": []
+        }
+      ],
+      "calculated_against_final_evidence": {},
+      "released_state_then": "complete"
+    },
+    "discovery/single/equipment/single": {
+      "assessment": [
+        {
+          "caller_updated_after_snapshot": false,
+          "now": [],
+          "saved_workflow": []
+        }
+      ],
+      "calculated_against_final_evidence": {},
+      "released_state_then": "complete"
+    },
+    "discovery/team/accelerators/team": {
+      "assessment": [
+        {
+          "caller_updated_after_snapshot": false,
+          "now": [
+            "R1",
+            "R5",
+            "omitted"
+          ],
+          "saved_workflow": [
+            "R1",
+            "R5",
+            "omitted"
+          ]
+        },
+        {
+          "caller_updated_after_snapshot": false,
+          "now": [],
+          "saved_workflow": []
+        }
+      ],
+      "calculated_against_final_evidence": {},
+      "released_state_then": "complete"
+    },
+    "discovery/team/banks/team": {
+      "assessment": [
+        {
+          "caller_updated_after_snapshot": false,
+          "now": [],
+          "saved_workflow": [
+            "R2",
+            "R3"
+          ]
+        },
+        {
+          "caller_updated_after_snapshot": false,
+          "now": [],
+          "saved_workflow": [
+            "R2",
+            "R3"
+          ]
+        }
+      ],
+      "calculated_against_final_evidence": {},
+      "released_state_then": "withheld"
+    },
+    "discovery/team/equipment/team": {
+      "assessment": [
+        {
+          "caller_updated_after_snapshot": false,
+          "now": [
+            "horizon"
+          ],
+          "saved_workflow": [
+            "horizon"
+          ]
+        },
+        {
+          "caller_updated_after_snapshot": false,
+          "now": [],
+          "saved_workflow": []
+        }
+      ],
+      "calculated_against_final_evidence": {},
+      "released_state_then": "complete"
+    },
+    "extension/adaptive/payments/adaptive": {
+      "assessment": [
+        {
+          "caller_updated_after_snapshot": false,
+          "now": [],
+          "saved_workflow": []
+        }
+      ],
+      "calculated_against_final_evidence": {},
+      "released_state_then": "complete"
+    },
+    "extension/adaptive/prices/adaptive": {
+      "assessment": [
+        {
+          "caller_updated_after_snapshot": false,
+          "now": [
+            "R2",
+            "omitted"
+          ],
+          "saved_workflow": [
+            "R2",
+            "omitted"
+          ]
+        },
+        {
+          "caller_updated_after_snapshot": false,
+          "now": [
+            "R2"
+          ],
+          "saved_workflow": [
+            "R2",
+            "omitted"
+          ]
+        }
+      ],
+      "calculated_against_final_evidence": {},
+      "released_state_then": "withheld"
+    },
+    "extension/adaptive/retail/adaptive": {
+      "assessment": [
+        {
+          "caller_updated_after_snapshot": false,
+          "now": [
+            "R1",
+            "R2"
+          ],
+          "saved_workflow": [
+            "R1",
+            "R2"
+          ]
+        },
+        {
+          "caller_updated_after_snapshot": false,
+          "now": [
+            "R2"
+          ],
+          "saved_workflow": [
+            "R2"
+          ]
+        }
+      ],
+      "calculated_against_final_evidence": {},
+      "released_state_then": "qualified"
+    },
+    "extension/single/payments/single": {
+      "assessment": [
+        {
+          "caller_updated_after_snapshot": false,
+          "now": [
+            "R3",
+            "R5",
+            "R6",
+            "alternative",
+            "base_case",
+            "horizon",
+            "omitted",
+            "reversal",
+            "unsupported"
+          ],
+          "saved_workflow": [
+            "R3",
+            "R5",
+            "R6",
+            "alternative",
+            "base_case",
+            "horizon",
+            "omitted",
+            "reversal",
+            "unsupported"
+          ]
+        },
+        {
+          "caller_updated_after_snapshot": false,
+          "now": [],
+          "saved_workflow": []
+        }
+      ],
+      "calculated_against_final_evidence": {},
+      "released_state_then": "complete"
+    },
+    "extension/single/prices/single": {
+      "assessment": [
+        {
+          "caller_updated_after_snapshot": true,
+          "now": [
+            "R1",
+            "R2",
+            "R3",
+            "R4",
+            "R5",
+            "base_case",
+            "horizon",
+            "omitted"
+          ],
+          "saved_workflow": [
+            "R1",
+            "R2",
+            "R3",
+            "R4",
+            "R5",
+            "base_case",
+            "horizon",
+            "omitted"
+          ]
+        },
+        {
+          "caller_updated_after_snapshot": false,
+          "now": [
+            "R2",
+            "R3",
+            "R4",
+            "omitted"
+          ],
+          "saved_workflow": [
+            "R2",
+            "R3",
+            "R4",
+            "omitted"
+          ]
+        }
+      ],
+      "calculated_against_final_evidence": {},
+      "released_state_then": "withheld"
+    },
+    "extension/single/retail/single": {
+      "assessment": [
+        {
+          "caller_updated_after_snapshot": false,
+          "now": [
+            "R2",
+            "R3",
+            "R5",
+            "horizon"
+          ],
+          "saved_workflow": [
+            "R2",
+            "R3",
+            "R5",
+            "horizon"
+          ]
+        },
+        {
+          "caller_updated_after_snapshot": false,
+          "now": [
+            "R2",
+            "R3",
+            "R5",
+            "horizon",
+            "omitted"
+          ],
+          "saved_workflow": [
+            "R2",
+            "R3",
+            "R5",
+            "horizon",
+            "omitted"
+          ]
+        }
+      ],
+      "calculated_against_final_evidence": {},
+      "released_state_then": "withheld"
+    },
+    "extension/team/payments/team": {
+      "assessment": [
+        {
+          "caller_updated_after_snapshot": false,
+          "now": [
+            "R3",
+            "horizon",
+            "unsupported"
+          ],
+          "saved_workflow": [
+            "R3",
+            "horizon",
+            "unsupported"
+          ]
+        },
+        {
+          "caller_updated_after_snapshot": false,
+          "now": [
+            "R3",
+            "horizon",
+            "unsupported"
+          ],
+          "saved_workflow": [
+            "R3",
+            "horizon",
+            "unsupported"
+          ]
+        }
+      ],
+      "calculated_against_final_evidence": {},
+      "released_state_then": "withheld"
+    },
+    "extension/team/prices/team": {
+      "assessment": [
+        {
+          "caller_updated_after_snapshot": false,
+          "now": [
+            "R2",
+            "reversal"
+          ],
+          "saved_workflow": [
+            "R2",
+            "reversal"
+          ]
+        },
+        {
+          "caller_updated_after_snapshot": false,
+          "now": [
+            "R2",
+            "omitted"
+          ],
+          "saved_workflow": [
+            "R2",
+            "omitted"
+          ]
+        }
+      ],
+      "calculated_against_final_evidence": {},
+      "released_state_then": "withheld"
+    },
+    "extension/team/retail/team": {
+      "assessment": [
+        {
+          "caller_updated_after_snapshot": false,
+          "now": [
+            "R2",
+            "R3"
+          ],
+          "saved_workflow": [
+            "R2",
+            "R3"
+          ]
+        },
+        {
+          "caller_updated_after_snapshot": false,
+          "now": [
+            "R2",
+            "R3"
+          ],
+          "saved_workflow": [
+            "R2",
+            "R3"
+          ]
+        }
+      ],
+      "calculated_against_final_evidence": {},
+      "released_state_then": "qualified"
+    },
+    "recovery/adaptive/devices/adaptive": {
+      "assessment": [
+        {
+          "caller_updated_after_snapshot": false,
+          "now": [
+            "R2"
+          ],
+          "saved_workflow": [
+            "R2"
+          ]
+        },
+        {
+          "caller_updated_after_snapshot": false,
+          "now": [],
+          "saved_workflow": []
+        }
+      ],
+      "calculated_against_final_evidence": {
+        "research.arithmetic": {
+          "rejected": [],
+          "values": {
+            "C1": [
+              "2960",
+              "million dollars"
+            ],
+            "C2": [
+              "-5371",
+              "million dollars"
+            ],
+            "C3": [
+              "-5371",
+              "million dollars"
+            ],
+            "C4": [
+              "8331",
+              "million dollars"
+            ],
+            "C5": [
+              "-55.11078011543474213368087879",
+              "percent"
+            ],
+            "C6": [
+              "-4083",
+              "million dollars"
+            ],
+            "C7": [
+              "46.57807455400923385452822496",
+              "percent"
+            ],
+            "C8": [
+              "44.26167278248766291281791725",
+              "percent"
+            ]
+          }
+        }
+      },
+      "released_state_then": "complete"
+    },
+    "recovery/single/prices/single": {
+      "assessment": [
+        {
+          "caller_updated_after_snapshot": false,
+          "now": [
+            "R1",
+            "R2",
+            "R4",
+            "base_case",
+            "horizon",
+            "unsupported"
+          ],
+          "saved_workflow": [
+            "R1",
+            "R2",
+            "R4",
+            "base_case",
+            "horizon",
+            "unsupported"
+          ]
+        },
+        {
+          "caller_updated_after_snapshot": false,
+          "now": [],
+          "saved_workflow": []
+        }
+      ],
+      "calculated_against_final_evidence": {},
+      "released_state_then": "complete"
+    },
+    "recovery/team/retail/team": {
+      "assessment": [],
+      "calculated_against_final_evidence": {},
+      "released_state_then": "blocked"
+    },
+    "revision/adaptive/retail/adaptive": {
+      "assessment": [
+        {
+          "caller_updated_after_snapshot": true,
+          "now": [
+            "R1",
+            "omitted"
+          ],
+          "saved_workflow": [
+            "R1",
+            "omitted"
+          ]
+        },
+        {
+          "caller_updated_after_snapshot": false,
+          "now": [
+            "R4",
+            "unsupported"
+          ],
+          "saved_workflow": [
+            "R4",
+            "omitted",
+            "unsupported"
+          ]
+        }
+      ],
+      "calculated_against_final_evidence": {},
+      "released_state_then": "withheld"
+    },
+    "revision/single/prices/single": {
+      "assessment": [
+        {
+          "caller_updated_after_snapshot": false,
+          "now": [
+            "R2",
+            "R3",
+            "R4",
+            "horizon"
+          ],
+          "saved_workflow": [
+            "R2",
+            "R3",
+            "R4",
+            "horizon"
+          ]
+        },
+        {
+          "caller_updated_after_snapshot": false,
+          "now": [
+            "R2",
+            "R3",
+            "R4",
+            "base_case",
+            "horizon",
+            "unsupported"
+          ],
+          "saved_workflow": [
+            "R2",
+            "R3",
+            "R4",
+            "base_case",
+            "horizon",
+            "unsupported"
+          ]
+        }
+      ],
+      "calculated_against_final_evidence": {},
+      "released_state_then": "withheld"
+    },
+    "revision/team/payments/team": {
+      "assessment": [
+        {
+          "caller_updated_after_snapshot": false,
+          "now": [],
+          "saved_workflow": []
+        }
+      ],
+      "calculated_against_final_evidence": {},
+      "released_state_then": "complete"
+    }
+  }
+}

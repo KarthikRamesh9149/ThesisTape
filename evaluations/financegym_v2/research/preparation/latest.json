@@ -1,0 +1,96 @@
+{
+  "matched": 12,
+  "possible": 12,
+  "queries": [
+    {
+      "available": [
+        "2023-11-03",
+        "2024-02-02"
+      ],
+      "case": "apple",
+      "cutoff": "2024-02-05",
+      "facts": [
+        "Assets",
+        "EarningsPerShareDiluted"
+      ],
+      "original_sha256": "46851a7ad00647c0197fd75b7420cdc35668b24fa2ccedf11be26a40a517b778",
+      "pages_in_writer": 3,
+      "query": "What were Apple’s latest reported quarterly diluted earnings per share and total assets?"
+    },
+    {
+      "available": [
+        "2024-01-30",
+        "2024-04-25"
+      ],
+      "case": "microsoft",
+      "cutoff": "2024-04-29",
+      "facts": [
+        "Assets",
+        "EarningsPerShareDiluted"
+      ],
+      "original_sha256": "7870f5b194bbaa3ab383dbe516dabd032e62d28746b3548335737d84863a231d",
+      "pages_in_writer": 4,
+      "query": "What were Microsoft’s latest reported quarterly diluted earnings per share and total assets?"
+    },
+    {
+      "available": [
+        "2024-05-29",
+        "2024-08-28"
+      ],
+      "case": "nvidia",
+      "cutoff": "2024-09-05",
+      "facts": [
+        "Assets",
+        "EarningsPerShareDiluted"
+      ],
+      "original_sha256": "b5d6bf9293072a20067dbaecbd280c7f349474f19e8a28e3c550a53442f3afac",
+      "pages_in_writer": 4,
+      "query": "What were NVIDIA’s latest reported quarterly diluted earnings per share and total assets?"
+    },
+    {
+      "available": [
+        "2024-03-13",
+        "2024-06-06"
+      ],
+      "case": "costco",
+      "cutoff": "2024-06-10",
+      "facts": [
+        "Assets",
+        "EarningsPerShareDiluted"
+      ],
+      "original_sha256": "bbd339fa29d7fb6132e8ed56b4ee4697bf196142fc22ef2b0ddf99fa57636f61",
+      "pages_in_writer": 4,
+      "query": "What were Costco Wholesale’s latest reported quarterly diluted earnings per share and total assets?"
+    },
+    {
+      "available": [
+        "2024-03-15",
+        "2024-06-07"
+      ],
+      "case": "walmart",
+      "cutoff": "2024-06-10",
+      "facts": [
+        "Assets",
+        "EarningsPerShareDiluted"
+      ],
+      "original_sha256": "7de04f0373db418f62e3c24d5cb1ccb815e0a46cdca308802c48b8d5372e1120",
+      "pages_in_writer": 3,
+      "query": "What were Walmart’s latest reported quarterly diluted earnings per share and total assets?"
+    },
+    {
+      "available": [
+        "2024-05-21",
+        "2024-08-20"
+      ],
+      "case": "home-depot",
+      "cutoff": "2024-08-27",
+      "facts": [
+        "Assets",
+        "EarningsPerShareDiluted"
+      ],
+      "original_sha256": "a24250dc496f43d9b3de988a2aac4482bd6b5be44140008550e74c47b3386c8f",
+      "pages_in_writer": 4,
+      "query": "What were The Home Depot’s latest reported quarterly diluted earnings per share and total assets?"
+    }
+  ]
+}

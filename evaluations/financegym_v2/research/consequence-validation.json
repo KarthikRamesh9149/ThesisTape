@@ -1,0 +1,649 @@
+{
+  "split": "validation",
+  "mode": "original_clauses",
+  "questions": 48,
+  "counts": {
+    "original": {
+      "projected_total": 18,
+      "projected_routed": 2,
+      "targets": 27,
+      "targets_covered": 3,
+      "as_of_total": 16,
+      "as_of_routed": 0,
+      "ambiguous_total": 14,
+      "ambiguous_routed": 0
+    },
+    "candidate": {
+      "projected_total": 18,
+      "projected_routed": 16,
+      "targets": 27,
+      "targets_covered": 24,
+      "as_of_total": 16,
+      "as_of_routed": 0,
+      "ambiguous_total": 14,
+      "ambiguous_routed": 1
+    }
+  },
+  "cases": [
+    {
+      "task_id": "69f904b728538874c086db2e",
+      "label": "projected",
+      "original": {
+        "routed": false,
+        "targets_covered": []
+      },
+      "candidate": {
+        "routed": true,
+        "targets_covered": [
+          "projected 2026 profitability"
+        ]
+      }
+    },
+    {
+      "task_id": "6a04cfe2a3882eb36cfc9347",
+      "label": "as_of",
+      "original": {
+        "routed": false,
+        "targets_covered": []
+      },
+      "candidate": {
+        "routed": false,
+        "targets_covered": []
+      }
+    },
+    {
+      "task_id": "6a04cfe2a3882eb36cfc9339",
+      "label": "as_of",
+      "original": {
+        "routed": false,
+        "targets_covered": []
+      },
+      "candidate": {
+        "routed": false,
+        "targets_covered": []
+      }
+    },
+    {
+      "task_id": "6a04cfe2a3882eb36cfc9334",
+      "label": "ambiguous",
+      "original": {
+        "routed": false,
+        "targets_covered": []
+      },
+      "candidate": {
+        "routed": false,
+        "targets_covered": []
+      }
+    },
+    {
+      "task_id": "6a04cfe2a3882eb36cfc934a",
+      "label": "ambiguous",
+      "original": {
+        "routed": false,
+        "targets_covered": []
+      },
+      "candidate": {
+        "routed": false,
+        "targets_covered": []
+      }
+    },
+    {
+      "task_id": "6a04cfe2a3882eb36cfc9344",
+      "label": "projected",
+      "original": {
+        "routed": false,
+        "targets_covered": []
+      },
+      "candidate": {
+        "routed": true,
+        "targets_covered": [
+          "probability of a range break toward the bank's 142.00 target"
+        ]
+      }
+    },
+    {
+      "task_id": "6a04cfe2a3882eb36cfc932e",
+      "label": "projected",
+      "original": {
+        "routed": true,
+        "targets_covered": [
+          "strategic outlook",
+          "feasibility of a management-led buyout"
+        ]
+      },
+      "candidate": {
+        "routed": true,
+        "targets_covered": [
+          "strategic outlook",
+          "feasibility of a management-led buyout"
+        ]
+      }
+    },
+    {
+      "task_id": "6a04cfe2a3882eb36cfc92fd",
+      "label": "projected",
+      "original": {
+        "routed": false,
+        "targets_covered": []
+      },
+      "candidate": {
+        "routed": false,
+        "targets_covered": []
+      }
+    },
+    {
+      "task_id": "6a04cfe2a3882eb36cfc9303",
+      "label": "projected",
+      "original": {
+        "routed": false,
+        "targets_covered": []
+      },
+      "candidate": {
+        "routed": true,
+        "targets_covered": [
+          "ability to meet Goldman Sachs’ ¥13,600 price target",
+          "reverse recent revenue declines"
+        ]
+      }
+    },
+    {
+      "task_id": "6a03ef0efa21f81d852c0ba5",
+      "label": "as_of",
+      "original": {
+        "routed": false,
+        "targets_covered": []
+      },
+      "candidate": {
+        "routed": false,
+        "targets_covered": []
+      }
+    },
+    {
+      "task_id": "6a03ef0efa21f81d852c0b59",
+      "label": "as_of",
+      "original": {
+        "routed": false,
+        "targets_covered": []
+      },
+      "candidate": {
+        "routed": false,
+        "targets_covered": []
+      }
+    },
+    {
+      "task_id": "69f904b728538874c086dafa",
+      "label": "as_of",
+      "original": {
+        "routed": false,
+        "targets_covered": []
+      },
+      "candidate": {
+        "routed": false,
+        "targets_covered": []
+      }
+    },
+    {
+      "task_id": "6a03ef0efa21f81d852c0b68",
+      "label": "projected",
+      "original": {
+        "routed": false,
+        "targets_covered": []
+      },
+      "candidate": {
+        "routed": true,
+        "targets_covered": [
+          "secure sanctioned shipping capacity",
+          "navigate seasonal ice-lane closures"
+        ]
+      }
+    },
+    {
+      "task_id": "6a03ef0efa21f81d852c0bbd",
+      "label": "as_of",
+      "original": {
+        "routed": false,
+        "targets_covered": []
+      },
+      "candidate": {
+        "routed": false,
+        "targets_covered": []
+      }
+    },
+    {
+      "task_id": "6a04cfe2a3882eb36cfc9377",
+      "label": "as_of",
+      "original": {
+        "routed": false,
+        "targets_covered": []
+      },
+      "candidate": {
+        "routed": false,
+        "targets_covered": []
+      }
+    },
+    {
+      "task_id": "6a03ef0efa21f81d852c0b43",
+      "label": "ambiguous",
+      "original": {
+        "routed": false,
+        "targets_covered": []
+      },
+      "candidate": {
+        "routed": false,
+        "targets_covered": []
+      }
+    },
+    {
+      "task_id": "6a03ef0efa21f81d852c0b28",
+      "label": "projected",
+      "original": {
+        "routed": false,
+        "targets_covered": []
+      },
+      "candidate": {
+        "routed": true,
+        "targets_covered": [
+          "long-term margin profile"
+        ]
+      }
+    },
+    {
+      "task_id": "6a03ef0efa21f81d852c0b1b",
+      "label": "ambiguous",
+      "original": {
+        "routed": false,
+        "targets_covered": []
+      },
+      "candidate": {
+        "routed": false,
+        "targets_covered": []
+      }
+    },
+    {
+      "task_id": "6a03ef0efa21f81d852c0b5e",
+      "label": "as_of",
+      "original": {
+        "routed": false,
+        "targets_covered": []
+      },
+      "candidate": {
+        "routed": false,
+        "targets_covered": []
+      }
+    },
+    {
+      "task_id": "69f904b728538874c086db30",
+      "label": "ambiguous",
+      "original": {
+        "routed": false,
+        "targets_covered": []
+      },
+      "candidate": {
+        "routed": false,
+        "targets_covered": []
+      }
+    },
+    {
+      "task_id": "6a03ef0efa21f81d852c0baa",
+      "label": "projected",
+      "original": {
+        "routed": false,
+        "targets_covered": []
+      },
+      "candidate": {
+        "routed": true,
+        "targets_covered": [
+          "UK business investment",
+          "hiring trends"
+        ]
+      }
+    },
+    {
+      "task_id": "6a03ef0efa21f81d852c0b52",
+      "label": "as_of",
+      "original": {
+        "routed": false,
+        "targets_covered": []
+      },
+      "candidate": {
+        "routed": false,
+        "targets_covered": []
+      }
+    },
+    {
+      "task_id": "6a03ef0efa21f81d852c0bbc",
+      "label": "projected",
+      "original": {
+        "routed": false,
+        "targets_covered": []
+      },
+      "candidate": {
+        "routed": true,
+        "targets_covered": [
+          "Disney's valuation"
+        ]
+      }
+    },
+    {
+      "task_id": "6a04cfe2a3882eb36cfc934b",
+      "label": "projected",
+      "original": {
+        "routed": false,
+        "targets_covered": []
+      },
+      "candidate": {
+        "routed": true,
+        "targets_covered": [
+          "global price stability",
+          "inventory liquidation strategies for exporters"
+        ]
+      }
+    },
+    {
+      "task_id": "6a04cfe2a3882eb36cfc9368",
+      "label": "as_of",
+      "original": {
+        "routed": false,
+        "targets_covered": []
+      },
+      "candidate": {
+        "routed": false,
+        "targets_covered": []
+      }
+    },
+    {
+      "task_id": "69f904b728538874c086db2d",
+      "label": "as_of",
+      "original": {
+        "routed": false,
+        "targets_covered": []
+      },
+      "candidate": {
+        "routed": false,
+        "targets_covered": []
+      }
+    },
+    {
+      "task_id": "69f904b728538874c086dada",
+      "label": "as_of",
+      "original": {
+        "routed": false,
+        "targets_covered": []
+      },
+      "candidate": {
+        "routed": false,
+        "targets_covered": []
+      }
+    },
+    {
+      "task_id": "6a03ef0efa21f81d852c0b12",
+      "label": "projected",
+      "original": {
+        "routed": true,
+        "targets_covered": [
+          "valuation outlook"
+        ]
+      },
+      "candidate": {
+        "routed": true,
+        "targets_covered": [
+          "valuation outlook"
+        ]
+      }
+    },
+    {
+      "task_id": "6a04cfe2a3882eb36cfc9312",
+      "label": "projected",
+      "original": {
+        "routed": false,
+        "targets_covered": []
+      },
+      "candidate": {
+        "routed": true,
+        "targets_covered": []
+      }
+    },
+    {
+      "task_id": "6a04cfe2a3882eb36cfc9370",
+      "label": "ambiguous",
+      "original": {
+        "routed": false,
+        "targets_covered": []
+      },
+      "candidate": {
+        "routed": false,
+        "targets_covered": []
+      }
+    },
+    {
+      "task_id": "6a03ef0efa21f81d852c0b06",
+      "label": "ambiguous",
+      "original": {
+        "routed": false,
+        "targets_covered": []
+      },
+      "candidate": {
+        "routed": false,
+        "targets_covered": []
+      }
+    },
+    {
+      "task_id": "69f904b728538874c086daec",
+      "label": "as_of",
+      "original": {
+        "routed": false,
+        "targets_covered": []
+      },
+      "candidate": {
+        "routed": false,
+        "targets_covered": []
+      }
+    },
+    {
+      "task_id": "6a03ef0efa21f81d852c0b8b",
+      "label": "as_of",
+      "original": {
+        "routed": false,
+        "targets_covered": []
+      },
+      "candidate": {
+        "routed": false,
+        "targets_covered": []
+      }
+    },
+    {
+      "task_id": "6a04cfe2a3882eb36cfc931f",
+      "label": "ambiguous",
+      "original": {
+        "routed": false,
+        "targets_covered": []
+      },
+      "candidate": {
+        "routed": false,
+        "targets_covered": []
+      }
+    },
+    {
+      "task_id": "69f904b728538874c086db09",
+      "label": "projected",
+      "original": {
+        "routed": false,
+        "targets_covered": []
+      },
+      "candidate": {
+        "routed": true,
+        "targets_covered": [
+          "mitigate competitive risks",
+          "protect UTHR’s valuation"
+        ]
+      }
+    },
+    {
+      "task_id": "69f904b728538874c086db26",
+      "label": "projected",
+      "original": {
+        "routed": false,
+        "targets_covered": []
+      },
+      "candidate": {
+        "routed": true,
+        "targets_covered": [
+          "valuation",
+          "institutional sentiment heading into Q3 2025"
+        ]
+      }
+    },
+    {
+      "task_id": "6a03ef0efa21f81d852c0bb3",
+      "label": "projected",
+      "original": {
+        "routed": false,
+        "targets_covered": []
+      },
+      "candidate": {
+        "routed": true,
+        "targets_covered": [
+          "2025 market share",
+          "valuation"
+        ]
+      }
+    },
+    {
+      "task_id": "6a04cfe2a3882eb36cfc9341",
+      "label": "ambiguous",
+      "original": {
+        "routed": false,
+        "targets_covered": []
+      },
+      "candidate": {
+        "routed": false,
+        "targets_covered": []
+      }
+    },
+    {
+      "task_id": "6a03ef0efa21f81d852c0b3e",
+      "label": "ambiguous",
+      "original": {
+        "routed": false,
+        "targets_covered": []
+      },
+      "candidate": {
+        "routed": true,
+        "targets_covered": []
+      }
+    },
+    {
+      "task_id": "6a04cfe2a3882eb36cfc937a",
+      "label": "projected",
+      "original": {
+        "routed": false,
+        "targets_covered": []
+      },
+      "candidate": {
+        "routed": false,
+        "targets_covered": []
+      }
+    },
+    {
+      "task_id": "6a03ef0efa21f81d852c0b09",
+      "label": "projected",
+      "original": {
+        "routed": false,
+        "targets_covered": []
+      },
+      "candidate": {
+        "routed": true,
+        "targets_covered": [
+          "EUR/USD exchange rate stability",
+          "Eurozone fixed-income risk premiums"
+        ]
+      }
+    },
+    {
+      "task_id": "6a03ef0efa21f81d852c0bc6",
+      "label": "ambiguous",
+      "original": {
+        "routed": false,
+        "targets_covered": []
+      },
+      "candidate": {
+        "routed": false,
+        "targets_covered": []
+      }
+    },
+    {
+      "task_id": "6a03ef0efa21f81d852c0b53",
+      "label": "ambiguous",
+      "original": {
+        "routed": false,
+        "targets_covered": []
+      },
+      "candidate": {
+        "routed": false,
+        "targets_covered": []
+      }
+    },
+    {
+      "task_id": "69f904b728538874c086db2f",
+      "label": "ambiguous",
+      "original": {
+        "routed": false,
+        "targets_covered": []
+      },
+      "candidate": {
+        "routed": false,
+        "targets_covered": []
+      }
+    },
+    {
+      "task_id": "6a03ef0efa21f81d852c0b97",
+      "label": "projected",
+      "original": {
+        "routed": false,
+        "targets_covered": []
+      },
+      "candidate": {
+        "routed": true,
+        "targets_covered": [
+          "potential for a strategic pivot or recapitalization"
+        ]
+      }
+    },
+    {
+      "task_id": "6a03ef0efa21f81d852c0b9c",
+      "label": "ambiguous",
+      "original": {
+        "routed": false,
+        "targets_covered": []
+      },
+      "candidate": {
+        "routed": false,
+        "targets_covered": []
+      }
+    },
+    {
+      "task_id": "6a03ef0efa21f81d852c0b5b",
+      "label": "as_of",
+      "original": {
+        "routed": false,
+        "targets_covered": []
+      },
+      "candidate": {
+        "routed": false,
+        "targets_covered": []
+      }
+    },
+    {
+      "task_id": "6a04cfe2a3882eb36cfc933e",
+      "label": "as_of",
+      "original": {
+        "routed": false,
+        "targets_covered": []
+      },
+      "candidate": {
+        "routed": false,
+        "targets_covered": []
+      }
+    }
+  ]
+}

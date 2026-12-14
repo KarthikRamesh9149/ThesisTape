@@ -1,0 +1,22 @@
+[
+  {
+    "case": "eu-rates-2023",
+    "cutoff": "2023-09-15",
+    "question": "What did the ECB change at its September 2023 meeting, and how do its inflation projections and the effect of earlier tightening explain the decision? Give your base case for the deposit rate at the October meeting and a development that would change your call."
+  },
+  {
+    "case": "aircraft-deliveries-2023",
+    "cutoff": "2023-10-26",
+    "question": "After Boeing's third-quarter update, what did it expect for 737 deliveries in 2023? Explain the constraint on deliveries and distinguish its production-rate plan from its annual delivery guidance. Do you expect the final 737 delivery count to land below, within or above that guidance, and what evidence could change your view?"
+  },
+  {
+    "case": "oil-price-2023",
+    "cutoff": "2023-10-12",
+    "question": "In the EIA's October outlook, how did its fourth-quarter 2023 Brent price forecast compare with the third-quarter average in dollars per barrel? Explain the supply and inventory assumptions. Give your own call on whether the fourth-quarter average will be higher, lower or unchanged relative to the third quarter and what would change that call."
+  },
+  {
+    "case": "grocery-competition-2024",
+    "cutoff": "2024-02-27",
+    "question": "What harm did the FTC allege for shoppers and workers in the Kroger–Albertsons deal, and why did it challenge the proposed sale of stores to C&S? Assess whether the federal court is likely to grant the FTC's preliminary injunction by the end of 2024. Distinguish what the agency alleged from what a court had decided, and explain what could change your assessment."
+  }
+]

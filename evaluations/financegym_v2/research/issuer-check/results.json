@@ -1,0 +1,74 @@
+{
+  "workflow": "bb12a24403ff9254192abcdf5647a629e565411026e965f866a949877acef218",
+  "decision": "HOLD",
+  "scope": "Retrospective source and claim checks only. No new model outputs or grades.",
+  "issuer_check": {
+    "before": {
+      "intended_index": 8,
+      "intended_source": 5,
+      "issuer_reached_writer": 5,
+      "issuer_with_archive": 5,
+      "only_other_issuers": 2,
+      "target_found": 4,
+      "target_in_isolation": 4,
+      "target_with_archive": 4
+    },
+    "after": {
+      "intended_index": 13,
+      "intended_source": 9,
+      "issuer_reached_writer": 9,
+      "issuer_with_archive": 9,
+      "only_other_issuers": 0,
+      "target_found": 8,
+      "target_in_isolation": 8,
+      "target_with_archive": 8
+    },
+    "cohort": 41,
+    "registered": 19,
+    "identified": 17,
+    "public_requests": 160,
+    "cache_digest": "7f2f0a8e915a77ab7d954edcc7ff9cbbf9428b05e3bc4ee87beaf2a5dec6f636",
+    "scoring_register": "b99a5aebad66f3f4eb6671a2caaf8509c6792b7d709fff34b7e8a1104b1abeac",
+    "before_sha256": "6759e3335b5f951ab1c21507350bda004c913c0829b07c8b6f483eea0ed89a5a",
+    "after_sha256": "8e511d8f1d0415be53ce8611e0a143e426e62d9f9a434a71d0baf3e07474baf4",
+    "net_gains": [
+      72,
+      108,
+      170,
+      206
+    ],
+    "net_losses": []
+  },
+  "claim_check": {
+    "before": {
+      "originals": 15,
+      "originals_accepted": 15,
+      "alterations": 40,
+      "alterations_rejected": 0
+    },
+    "after": {
+      "originals": 15,
+      "originals_accepted": 15,
+      "conflict_direction": 13,
+      "alterations": 40,
+      "alterations_rejected": 40,
+      "conflict_basis": 11,
+      "conflict_revenue": 4,
+      "conflict_payroll": 2,
+      "conflict_margin": 2,
+      "conflict_retail": 8
+    },
+    "unchanged": {
+      "drafts": 59,
+      "claims": 662,
+      "render_sha256": "9f474e4118d06b2ede5844288cf0e9cf989c51809302dd6455f1ad38cc8b6b82"
+    }
+  },
+  "replays": [
+    "dfdd152a53e270e979dbeededf9e80f6d236c6554a42f1cf938366fc968229b1",
+    "2e24095f2772ea572bcefeb59178679772fdde56c1d756716a34828f252ac45b"
+  ],
+  "model_calls": 0,
+  "additional_api_spend_usd": 0,
+  "authorizes_spending": false
+}

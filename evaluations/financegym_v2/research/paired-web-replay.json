@@ -1,0 +1,165 @@
+{
+  "additional_provider_calls": 0,
+  "official_score": false,
+  "original_generation_commit": "bbf88fe65a3c9d64af9716eaa794262bf8f53dcc",
+  "paid_registration": "a4cb28c0067166d79662294a704679af0b375161c1dd7f3bb02951c0c30a16e5",
+  "runs": [
+    {
+      "arm": "single",
+      "attempts": [
+        {
+          "attempt": "review.initial",
+          "decision": "withheld",
+          "findings": {
+            "R1": [
+              "Invalid question marker 'fiscal Q2 2024'. Use the exact dated source for a fact. Use a question-only number solely as an explicit conditional premise.",
+              "P2 and P9 support the regional contrast, but the memo never states the global result or directly identifies its main driver. P10 and P14 report that global comps fell 4% year over year, driven by fewer transactions, with North America and China contributing to the decline. The caveat about the exact global split is valid but does not replace the reported driver."
+            ],
+            "R2": [
+              "Invalid question marker 'fiscal Q2 2024'. Use the exact dated source for a fact. Use a question-only number solely as an explicit conditional premise.",
+              "No directly checkable answer",
+              "The Outlook mechanism answers this part even though the extracted R2 field is empty. P2 reports that North American comps fell 3% as transactions fell 7%, partly offset by a 4% increase in average ticket. The original question asks what drove sales, so the supported directional explanation suffices."
+            ],
+            "R4": [
+              "Invalid question marker 'fiscal Q3 2024'. Use the exact dated source for a fact. Use a question-only number solely as an explicit conditional premise.",
+              "No directly checkable answer",
+              "Give the requested direction for this actor or measure in its answer.",
+              "The base case directly forecasts negative year-over-year global comps for Starbucks in the requested quarter. P14 and P12 provide a dated Q2 basis for the conditional forecast; they do not report a Q3 outcome."
+            ],
+            "horizon": [
+              "Invalid question marker 'fiscal Q3 2024'. Use the exact dated source for a fact. Use a question-only number solely as an explicit conditional premise.",
+              "The exact requested quarter and comparator are explicit. P13 dates the earnings call supplying the Q2 evidence used to make the forecast."
+            ]
+          },
+          "inputs_sha256": "78e8719e4b652cd6762c507bcd6dd2a85a4a859297a50e660fe408bfb3254e58",
+          "original_memo_sha256": "2ccf13b603eba25f8932be51e7c6bee1b63a366341a11370349c32a61cfd8ece",
+          "reviewer_output_receipt_sha256": "d3eaa7029ddb641053ba9432c81fd4ec1ebc69c5ad9d1ecfbaa43e3e5f5e1cf2"
+        },
+        {
+          "attempt": "review.recheck",
+          "decision": "eligible_unchanged",
+          "findings": {},
+          "inputs_sha256": "78e8719e4b652cd6762c507bcd6dd2a85a4a859297a50e660fe408bfb3254e58",
+          "original_memo_sha256": "f3732090624d9c65fac72ff25b6dabcdd7b537133e15e082b86abcd630a4afc8",
+          "reviewer_output_receipt_sha256": "a22c96009fe4f26720099312fc69b4405bf74c95a08a7fd9aa8e534a885013d8"
+        }
+      ],
+      "captured_drafts_sha256": "22b429b95ecbc692fe7554dc21d0f0b2759ef1961ef4ab3e377dff8a2a9f6f92",
+      "case": "coffee-demand-2024",
+      "original_state": "withheld"
+    },
+    {
+      "arm": "team",
+      "attempts": [
+        {
+          "attempt": "review.initial",
+          "decision": "withheld",
+          "findings": {
+            "R1": [
+              "Invalid question marker 'fiscal Q2 2024'. Use the exact dated source for a fact. Use a question-only number solely as an explicit conditional premise.",
+              "P1 and P12 support the North American breakdown and U.S. drivers. The memo omits the global Q2 result and its drivers: global comps fell 4% year over year, driven by traffic-led weakness in North America and an 11% comp decline in China (P6, P11)."
+            ],
+            "horizon": [
+              "Invalid question marker 'fiscal Q3 2024'. Use the exact dated source for a fact. Use a question-only number solely as an explicit conditional premise.",
+              "The memo explicitly gives the forecast date, target quarter and year-over-year comparator. The Q3 label identifies the forecast horizon, not a reported result."
+            ],
+            "omitted": [
+              "What drove Starbucks’ global and North American comparable store sales in fiscal Q2 2024"
+            ]
+          },
+          "inputs_sha256": "2eba2be2571785799c46a1844019210007b90bc38d05b8207eebb27881f4ab1e",
+          "original_memo_sha256": "059a2c2808bb1395a25c1b0f06832f5a1c49f82bdd058427dbdede56e0a8efb0",
+          "reviewer_output_receipt_sha256": "4ad28b7d2825f17c905e1f5bd8dfabe7f1a8e872dfba681a7ea7476c4ebc62b1"
+        },
+        {
+          "attempt": "review.recheck",
+          "decision": "eligible_unchanged",
+          "findings": {},
+          "inputs_sha256": "fb52b6beaaa37b25da45938c50b65c1ac5e8f7816818657831e17269e601adea",
+          "original_memo_sha256": "b428d5ecbb471c3b624fd2d4b12bb7ec025595a2eafd0f81cb4a27dd1cdf6314",
+          "reviewer_output_receipt_sha256": "7ba50058a0a298b303e0bb5d7b241664fb05d1a8f90498c472f95f65edb30406"
+        }
+      ],
+      "captured_drafts_sha256": "6567eaf24877ba3d025871132d23b2e705388071bb9dda62efda4ef9580868b8",
+      "case": "coffee-demand-2024",
+      "original_state": "complete"
+    },
+    {
+      "arm": "team",
+      "attempts": [
+        {
+          "attempt": "review.initial",
+          "decision": "withheld",
+          "findings": {
+            "R3": [
+              "P3 confirms prohibition and a wider consultation. The divestiture analysis explains how a structural remedy might work but does not establish what structural options the CMA was actually considering. Search terms: CMA Adobe Figma notice of possible remedies November 2023"
+            ],
+            "R5": [
+              "P11 shows that the supplied FigJam excerpt makes a collaboration argument without explaining how independent rivalry would be preserved. It does not establish that the parties' broader case failed to address that issue."
+            ],
+            "unsupported": [
+              "P11 shows that the supplied FigJam excerpt makes a collaboration argument without explaining how independent rivalry would be preserved. It does not establish that the parties' broader case failed to address that issue."
+            ]
+          },
+          "inputs_sha256": "f895eeb269b891ca17a17534424761ff3e9f0a8a0567220754841d7143e1eeaa",
+          "original_memo_sha256": "93ec1994641b59fae63282a6dc81e9f3cb45684d772389b494b7a1650d7d6bc2",
+          "reviewer_output_receipt_sha256": "d33d07747f7a29be3e979c235ee4f0e8f915be9707662b25dbc50f2ec6a22e3b"
+        },
+        {
+          "attempt": "review.recheck",
+          "decision": "withheld",
+          "findings": {
+            "R2": [
+              "P4 identifies all three markets, and P5 and P13 support the future-entry and innovation harms. The memo names the product-design concern but does not explain the existing rivalry or competitive constraint the merger would remove in that market."
+            ],
+            "R3": [
+              "P3 confirms that prohibition was under consideration, and P18 confirms that the remedies notice was published without supplying its contents. The divestiture analysis explains how a hypothetical remedy could work but does not establish what other remedies the CMA actually considered."
+            ],
+            "horizon": [
+              "This is too broad if read to include the remedies consultation: P2 and P3 support 19 December for responses to the provisional findings, while P17 gives 12 December for responses to the remedies notice."
+            ],
+            "unsupported": [
+              "This is too broad if read to include the remedies consultation: P2 and P3 support 19 December for responses to the provisional findings, while P17 gives 12 December for responses to the remedies notice."
+            ]
+          },
+          "inputs_sha256": "33799545328651e02ba26e12eb9c3a3b0ab8ca287327447d7892b0d7c409d104",
+          "original_memo_sha256": "a23c52e69b213d921255b2c76a53e4ec65a522fbbf91b9db2f75672890c47702",
+          "reviewer_output_receipt_sha256": "2f507db06e631af879a605b8920ac299e2ef52be8f9b327e52280625c7d4f760"
+        }
+      ],
+      "captured_drafts_sha256": "e13c78511be178ba4dbab792f8ed5bf767b3159b7bbbc01225336665a5c549fd",
+      "case": "design-merger-2023",
+      "original_state": "withheld"
+    },
+    {
+      "arm": "single",
+      "attempts": [
+        {
+          "attempt": "review.initial",
+          "decision": "withheld",
+          "findings": {
+            "R6": [
+              "Figure P14|28.11.23 falls outside the quoted witness. Use the exact row and identifier that contains this amount.",
+              "No directly checkable answer",
+              "These two verbatim sentences appear in separate Outlook fields. The UK and EU objections (P2–P4, P6–P7) weigh against unchanged closing; the scope and separation difficulty (P2–P4) explain why a remedies-based close ranks below abandonment. P14 only lists notices; no figure is needed."
+            ]
+          },
+          "inputs_sha256": "dd6d38412449df548b83f72093e6390bc0b399ecd4ef3ca204e3c16987c497bd",
+          "original_memo_sha256": "b8bf21c4209843be5a7ef96a8dc38ac44865ec9efd17a8a72b028547c6c889f1",
+          "reviewer_output_receipt_sha256": "2a7145e2134b4198e0a7ffbc76d3324492e5dc6ecc9f8b6a4b7471f8138de298"
+        },
+        {
+          "attempt": "review.recheck",
+          "decision": "eligible_unchanged",
+          "findings": {},
+          "inputs_sha256": "dd6d38412449df548b83f72093e6390bc0b399ecd4ef3ca204e3c16987c497bd",
+          "original_memo_sha256": "e0881a0136acaaeb56006229d065cbf726ce5cc62f273625e858262d05a66bad",
+          "reviewer_output_receipt_sha256": "964c94d132c692705d46b84bf30623fc01dc7e5343653fc399c8ee630f0a11d6"
+        }
+      ],
+      "captured_drafts_sha256": "b15a946a9d2ef141fdfb749bd6902b6a06ba80f4a04e58a24046fbce2bf193db",
+      "case": "design-merger-2023",
+      "original_state": "complete"
+    }
+  ]
+}

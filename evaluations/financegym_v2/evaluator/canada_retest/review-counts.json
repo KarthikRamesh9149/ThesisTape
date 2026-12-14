@@ -1,0 +1,10 @@
+{
+  "before": {
+    "request_sha256": "f8193fac63eae9a97d5bb057ce79f2473fa70e0e4d7100f45f7c2683da14c059",
+    "input_tokens": 10611
+  },
+  "after": {
+    "request_sha256": "a0bda45cd8ccab22124f25749e84fd825e496ce7747ebd5805202b15fca355eb",
+    "input_tokens": 8821
+  }
+}

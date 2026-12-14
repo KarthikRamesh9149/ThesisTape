@@ -1,0 +1,294 @@
+"""Reconcile the development-only authority. This module cannot start a run."""
+
+from decimal import Decimal as D
+
+from scripts.run_checkpoint import receipt_path
+
+from . import fresh_spend, screen_spend
+from .evidence import digest
+from .quality_account import pinned, require
+
+NAME = "TT-ASTRA-20261214-83"
+AUTHORITY = "06823a4d5b832a2e94fea4dda87d8c6ebb57779662cc5839e6e9e7f2e12d21bb"
+CLOSED = (
+    "068bf605e61151e1df165fd56b0bc45aa5b69f51100e56687ee822c92927999e",
+    "090304a37aa6ca3d67887989f019738fb2a7c22565de9626bf2615ef18501617",
+    "7842237fbb6f3faaed6595781e5d8d93c663bf4ac15538b4dafe8ec31c967984",
+    "12abea22d350645a3d52f3aa252fbe139f558d04cbec14350ef72f6418dffe9e",
+    "2561e130dca20a756737667650f36328e7f1f5e95ee59119f36f69fad5d9b6fd",
+    "8e80db11733bbdb3520666ffd851553bb3c0c3582aedca81869a0a62b0540a70",
+    "356f91f314a8d21cdfd22a321fc178ad17cde7b96eb3ab60f882cd9f069d546d",
+    "703dcc3a06c428ae419edb73e41a8cbcbe75845ee389c9ace916726c7ee0ac51",
+    "da788690197d5870518bc7a1706502b1d9ef33a4290df5494e16b9cc724cf34d",
+    "d76c8e6f1c9d06c01cac20f316ba46c43f43fa63af7f63105f2aae5bd5e60960",
+)
+OPENING = D("167.5722916")
+LIMIT = D(83)
+CAPS = {"v1": D(".30"), "adaptive": D(".85")}
+INTERRUPTED = "e4347e1863e44e6680d10fa41b3e47958474faee81c7005b727874cc73e82d03"
+FAILED = fresh_spend.FailedDispatch(
+    "32c0980cf6ecfb838ae1b3ec1f96e88905af3dbf600cdbe4ed59ab97f3c4e12d",
+    "payments",
+    "bcce4fe828b4d29f2373d7861092599e8d00373dd3fc5f1533c3ccdf82a58ac9",
+    "36ace05f9ce4bbb4bcc6bdb64c85de66ac7fb5183a73ad6719f176b2edf8df8a",
+    "lead.memo",
+    D("0.0584775"),
+)
+
+
+def _continuation(folder, close, work, n):
+    if "continuation" not in close:
+        require(
+            n not in (1, 4) and not close.get("previous_stop"),
+            "Missing development continuation",
+        )
+        return
+    saved = pinned(folder / "resumption.json", close["continuation"])
+    before = pinned(work / f"interrupted-{n:02d}.json", close["previous_stop"])
+    require(
+        saved["old"] == close["previous_stop"]
+        and saved["reg"] == before["registration"] == close["registration"]
+        and before["pending"]
+        and not before["closed"]
+        and not close.get("stop")
+        and all(close["rows"][k] == v for k, v in before["rows"].items()),
+        "Unverified restart",
+    )
+    if n == 4:
+        require(
+            close["previous_stop"] == INTERRUPTED
+            and saved["previous"].keys() == set(before["pending"])
+            and D(saved["retained"]) == FAILED.maximum
+            and before["stop"] == "CaseError"
+            and close["registration"] == FAILED.registration,
+            "Unrecognised interrupted comparison",
+        )
+    for label, original in saved["previous"].items():
+        calls = close["rows"][label]["attempts"]["primary"]["calls"]
+        keep = original["preserve"]
+        require(
+            {c["stage"]: c["receipt"] for c in calls[: len(keep)]} == keep
+            and sum((D(c["cost"]) for c in calls[: len(keep)]), D(0))
+            == D(original["cost"]),
+            "Changed pre-interruption charge",
+        )
+
+
+def _audit(folder, close, plan, seen):
+    expected = set()
+    totals = D(0)
+    for ticket in plan["tickets"]:
+        key = ticket["case"]
+        arm = ticket["arm"]
+        row = close["rows"][key]
+        cap = CAPS[arm]
+        require(
+            D(ticket["cap_usd"]) == cap
+            and set(row["attempts"]) in ({"primary"}, {"primary", "recovery"})
+            and ("recovery" not in row["attempts"] or arm == "adaptive"),
+            "Changed case attempts or cap",
+        )
+        bill = D(0)
+        affected = close["registration"] == FAILED.registration and key == FAILED.case
+        if affected:
+            require(
+                arm == "adaptive"
+                and set(row["attempts"]) == {"primary"}
+                and row["state"] == "interrupted"
+                and not row["release"]
+                and D(row["cost"]) + FAILED.maximum <= D(row["peak"]),
+                "Invalid service failure disposition",
+            )
+        for tag in ("primary", "recovery"):
+            if tag not in row["attempts"]:
+                continue
+            loc = folder / key / key
+            area = (loc / "recovery" if tag == "recovery" else loc) / arm
+            record = row["attempts"][tag]
+            expected.add(area / "run.json")
+            if affected:
+                expected.add(
+                    area / f"provider-request-{digest(FAILED.stage.encode())}.json"
+                )
+            for charge in record["calls"]:
+                stage = charge["stage"]
+                expected.add(receipt_path(area, stage))
+                expected.add(area / f"provider-request-{digest(stage.encode())}.json")
+            bill += fresh_spend._meter(
+                area,
+                record,
+                ticket,
+                close["registration"],
+                seen,
+                cap - bill,
+                upgraded=True,
+                incident=FAILED if affected else None,
+            )
+        require(
+            bill == D(row["cost"]) <= D(row["peak"]) <= cap, "Incorrect comparison cost"
+        )
+        totals += bill
+    found = {
+        p
+        for glob in ("run.json", "receipts/*.json", "provider-request-*.json")
+        for p in folder.rglob(glob)
+    }
+    require(
+        found == expected
+        and not any(p.is_symlink() for p in folder.rglob("*"))
+        and totals == D(close["settled"]),
+        "Extra or missing requests, receipts or cost",
+    )
+    return totals
+
+
+VALIDATION = "d0910f21dd3343b790db03bda4863f1fabd3d0577edf33334bd8963e0625fddf"
+FOLLOW_UP = "869ec8e2054024c73369781362dcca1c09e6bd902404acc8ef7f8b32a7a42d13"
+DELIVERY = "1db15770f1156982db02927a59ad97f5ff61e39168534e0c3566337cfdd82fa2"
+TRANSFER = "75e6c3ecb938ce0bceda4f24af6024a19a06d8a1c86bfd70a7120d42dfc55f25"
+REGRESSION = "b7ea3fa49384e6fd7123cd3e4c0e32a142e33e0c52fe9d4a9dde0a4b8e9675da"
+ROUNDING = "943619740e796ca9ec8bf3807f48d24defee9f11db08fd9228d3748227c464ae"
+
+
+def _validation_funding(work, registration, plan, prior, held, allocation):
+    """Check each validation panel against the shared ceiling and its protocol."""
+    arms = set(CAPS)
+    if registration == VALIDATION:
+        filename, expected, tickets_per_arm, limit = "protocol.md", 5, 16, D("18.40")
+    elif registration == FOLLOW_UP:
+        filename, expected, tickets_per_arm, limit = "followup.md", 6, 12, D("13.80")
+    elif registration == DELIVERY:
+        filename, expected, tickets_per_arm, limit = "delivery.md", 7, 12, D("13.80")
+    elif registration == TRANSFER:
+        filename, expected, tickets_per_arm, limit = "transfer.md", 8, 12, D("13.80")
+    elif registration == REGRESSION:
+        # Replay only previously undelivered questions. No additional V1 calls.
+        filename, expected, tickets_per_arm, limit = (
+            "repair-regression.md",
+            9,
+            3,
+            D("2.55"),
+        )
+        arms = {"adaptive"}
+    elif registration == ROUNDING:
+        filename, expected, tickets_per_arm, limit = (
+            "rounding-regression.md",
+            10,
+            1,
+            D("0.85"),
+        )
+        arms = {"adaptive"}
+    else:
+        raise ValueError("Unregistered validation panel")
+    protocol = work.parent / "dec14-validation" / filename
+    require(
+        plan["n"] == expected
+        and protocol.is_file()
+        and not protocol.parent.is_symlink()
+        and not protocol.is_symlink()
+        and digest(protocol.read_bytes()) == plan["protocol"],
+        "Unverified development protocol",
+    )
+    tickets = plan["tickets"]
+    paired = {(t["question"], t["cutoff"], t["arm"]) for t in tickets}
+    ceiling = min(
+        OPENING + LIMIT - held,
+        screen_spend.PROJECT_LIMIT - screen_spend.CONTINGENCY - held,
+        prior + D(plan["credit_floor"]) - screen_spend.CONTINGENCY - held,
+        prior + limit,
+    )
+    require(
+        D(plan["protected"]) == held == fresh_spend.RETAINED + FAILED.maximum
+        and len(tickets) == len(paired) == len(arms) * tickets_per_arm
+        and len({(q, d) for q, d, _ in paired}) == tickets_per_arm
+        and {arm for _, _, arm in paired} == arms
+        and prior + allocation == D(plan["ceiling_including_new_spend"]) == ceiling
+        and allocation == limit,
+        "Unfunded or unpaired validation",
+    )
+
+
+def reconcile(prior, root, seen):
+    """Reprice every call and reject previously observed IDs, orphan files and changed closes."""
+    path = root / NAME
+    work = root.parent / "dec14-astra"
+    require(
+        prior == OPENING
+        and seen
+        and path.is_dir()
+        and not path.is_symlink()
+        and not work.is_symlink(),
+        "Missing development history",
+    )
+    authority = pinned(work / "authority.json", AUTHORITY)
+    require(
+        D(authority["cap"]) == LIMIT
+        and D(authority["settled_opening"]) == prior
+        and authority["id"] == NAME
+        and D(authority["retained_prior"]) == fresh_spend.RETAINED
+        and D(authority["observed_credits"]) >= LIMIT,
+        "Changed funding terms",
+    )
+    require(
+        CLOSED
+        and {f"wave-{n:02d}" for n in range(1, len(CLOSED) + 1)}
+        == {d.name for d in path.iterdir()},
+        "Missing or additional Astra development batch",
+    )
+    previous = AUTHORITY
+    retained = D(0)
+    for n, seal in enumerate(CLOSED, 1):
+        folder = path / f"wave-{n:02d}"
+        require(folder.is_dir() and not folder.is_symlink(), "Invalid panel folder")
+        close = pinned(folder / "close.json", seal)
+        pinned(folder / "journal.json", seal)
+        plan = pinned(folder / "registration.json", close["registration"])
+        pinned(work / f"freeze-{n:02d}.json", close["registration"])
+        pinned(work / f"cases-{n:02d}.json", plan["cases"])
+        pinned(work / f"directions-{n:02d}.json", plan["criteria_seal"])
+        tickets = plan["tickets"]
+        protected = fresh_spend.RETAINED + retained
+        assigned = sum(D(t["cap_usd"]) for t in tickets)
+        if n >= 5:
+            _validation_funding(
+                work, close["registration"], plan, prior, protected, assigned
+            )
+        require(
+            close["closed"]
+            and not close["pending"]
+            and not close.get("stop")
+            and not close.get("unattempted")
+            and not D(close["reserved"])
+            and plan["previous"] == previous
+            and plan["pool"] == AUTHORITY
+            and plan["n"] == n
+            and D(plan["opening"]) == prior
+            and len(tickets) == len(close["rows"])
+            and {t["case"] for t in tickets} == close["rows"].keys()
+            and D(plan["prior_upper_bound"]) == protected
+            and prior + protected + assigned <= OPENING + LIMIT,
+            "Incomplete, unfunded or overlapping development panel",
+        )
+        _continuation(folder, close, work, n)
+        if n == 4:
+            require(
+                close.get("retained_ticket") == FAILED.case
+                and D(close["retained_usd"]) == FAILED.maximum
+                and FAILED.case in close["rows"],
+                "Missing service reservation",
+            )
+            retained += FAILED.maximum
+        else:
+            require(
+                not close.get("retained_usd") and not close.get("retained_ticket"),
+                "Unexpected service reservation",
+            )
+        prior += _audit(folder, close, plan, seen)
+        require(
+            D(close["lifetime"]) == prior
+            and prior + retained + fresh_spend.RETAINED <= OPENING + LIMIT,
+            "Invalid lifetime exposure",
+        )
+        previous = seal
+    require(retained == FAILED.maximum, "Missing development hold")
+    return prior, retained

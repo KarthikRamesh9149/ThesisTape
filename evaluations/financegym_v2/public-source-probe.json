@@ -1,0 +1,28 @@
+{
+  "checked_on": "2026-11-24",
+  "cutoff": "2025-04-18",
+  "model_api_calls": 0,
+  "probe": {
+    "health": [
+      {
+        "query": "Intel Altera Silver Lake April 2025 acquisition enterprise value net cash proceeds",
+        "archive_sources": 4,
+        "direct_editions": 0,
+        "failures": {
+          "sec_index": "403"
+        }
+      }
+    ],
+    "issuer_witness": true,
+    "source_editions": 11
+  },
+  "issuer_accession": "0000050863-25-000063",
+  "issuer_url": "https://www.intc.com/filings-reports/all-sec-filings/content/0000050863-25-000063/0000050863-25-000063.pdf",
+  "sec_file_index_http_status": 403,
+  "sec_submissions_http_status": 403,
+  "archive_lookups_for_teck_news": {
+    "Zacks_via_Nasdaq": "no capture returned",
+    "Investing.com_JPMorgan": "no capture returned",
+    "Stock_Target_Advisor_RBC": "nearest returned capture 2025-08-03 was outside 2025-07-29 cutoff"
+  }
+}

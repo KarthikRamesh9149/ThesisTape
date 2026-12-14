@@ -1,0 +1,922 @@
+{
+  "method": "Cold public search, then offline selection and delivery to the real writer boundary with empty planner follow-ups. No generated text. Earlier cutoff checks reselect from the same pool. public2 is the earlier cold pool. public3 and public4 are intermediate investigations. public5 is the final cold pool. controlled reuses recorded regulator pages. All pools use current selection. These are not paired live reports.",
+  "suites": {
+    "controlled": {
+      "markets": {
+        "before_publication": false,
+        "cutoff": "2019-04-26",
+        "documents": 5,
+        "edition_and_passages": {
+          "edition": false,
+          "full": false,
+          "terms": [
+            false,
+            false,
+            false
+          ]
+        },
+        "errors": 1,
+        "generated": null,
+        "negative_date": "2019-04-24",
+        "originals": [
+          "https://web.archive.org/web/20190426234946/https://www.gov.uk/government/news/cma-blocks-merger-between-sainsburys-and-asda"
+        ],
+        "question": "What did the CMA decide about Sainsbury's proposed merger with Asda and UK supermarket competition?",
+        "receipt_sha256": "715a65a88b789edf4ff532b366b87bf21caec6d06ac06a00fdce9ddcc79eec8f",
+        "released": null,
+        "selected": {
+          "edition": false,
+          "full": false,
+          "terms": [
+            false,
+            false,
+            false
+          ]
+        },
+        "writer": {
+          "edition": false,
+          "full": false,
+          "terms": [
+            false,
+            false,
+            false
+          ]
+        }
+      },
+      "sports": {
+        "before_publication": false,
+        "cutoff": "2021-11-05",
+        "documents": 5,
+        "edition_and_passages": {
+          "edition": true,
+          "full": true,
+          "terms": [
+            true,
+            true,
+            true
+          ]
+        },
+        "errors": 0,
+        "generated": null,
+        "negative_date": "2021-11-03",
+        "originals": [
+          "https://web.archive.org/web/20211104232718/https://www.gov.uk/government/news/cma-requires-jd-sports-to-sell-footasylum",
+          "https://web.archive.org/web/20211105025800/https://assets.publishing.service.gov.uk/media/5eb185f0d3bf7f6534faf114/Summary_of_final_report.pdf",
+          "https://web.archive.org/web/20211105051207/https://assets.publishing.service.gov.uk/media/6182ac988fa8f52978e14cc8/JD_Sports_Footasylum_Summary.pdf"
+        ],
+        "question": "What did the CMA decide on remittal about competition in JD Sports and Footasylum's merger and the remedy?",
+        "receipt_sha256": "52d527d28735110d433ec884912d3f7fc1a428a69930e0a083e3598d75e9c258",
+        "released": null,
+        "selected": {
+          "edition": true,
+          "full": true,
+          "terms": [
+            true,
+            true,
+            true
+          ]
+        },
+        "writer": {
+          "edition": true,
+          "full": true,
+          "terms": [
+            true,
+            true,
+            true
+          ]
+        }
+      }
+    },
+    "public2": {
+      "fed": {
+        "before_publication": false,
+        "cutoff": "2023-03-23",
+        "documents": 6,
+        "edition_and_passages": {
+          "edition": true,
+          "full": true,
+          "terms": [
+            true,
+            true
+          ]
+        },
+        "errors": 0,
+        "generated": null,
+        "negative_date": "2023-03-21",
+        "originals": [
+          "https://www.federalreserve.gov/monetarypolicy/files/monetary20230322a1.pdf"
+        ],
+        "question": "What target range did the Federal Reserve choose at its March 2023 FOMC monetary policy meeting?",
+        "receipt_sha256": "118b057154f4d3b050865070c1d9f5054350c540a0a3a9f6eeeeeb3ef6221223",
+        "released": null,
+        "selected": {
+          "edition": true,
+          "full": true,
+          "terms": [
+            true,
+            true
+          ]
+        },
+        "writer": {
+          "edition": true,
+          "full": true,
+          "terms": [
+            true,
+            true
+          ]
+        }
+      },
+      "issuer": {
+        "before_publication": false,
+        "cutoff": "2024-05-06",
+        "documents": 4,
+        "edition_and_passages": {
+          "edition": true,
+          "full": true,
+          "terms": [
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        "errors": 0,
+        "generated": null,
+        "negative_date": "2024-04-29",
+        "originals": [
+          "https://s2.q4cdn.com/299287126/files/doc_financials/2024/q1/AMZN-Q1-2024-Earnings-Release.pdf",
+          "https://www.sec.gov/Archives/edgar/data/1018724/000101872424000081/amzn-20240331xex991.htm"
+        ],
+        "question": "What did Amazon.com report for first quarter 2024 earnings, net sales and AWS operating income compared with a year earlier?",
+        "receipt_sha256": "62e7a6fd9bc53e633242de7b7a334d0edb0f2228b11c0e866acfafec207b1f85",
+        "released": null,
+        "selected": {
+          "edition": true,
+          "full": true,
+          "terms": [
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        "writer": {
+          "edition": true,
+          "full": true,
+          "terms": [
+            true,
+            true,
+            true,
+            true
+          ]
+        }
+      },
+      "markets": {
+        "before_publication": false,
+        "cutoff": "2019-04-26",
+        "documents": 5,
+        "edition_and_passages": {
+          "edition": false,
+          "full": false,
+          "terms": [
+            false,
+            false,
+            false
+          ]
+        },
+        "errors": 0,
+        "generated": null,
+        "negative_date": "2019-04-24",
+        "originals": [
+          "https://web.archive.org/web/20190426234946/https://www.gov.uk/government/news/cma-blocks-merger-between-sainsburys-and-asda"
+        ],
+        "question": "What did the CMA decide about Sainsbury's proposed merger with Asda and UK supermarket competition?",
+        "receipt_sha256": "8a79ce8f36b91809c768d5754014f37189583c826b64e1327d9c50e36f72fa37",
+        "released": null,
+        "selected": {
+          "edition": false,
+          "full": false,
+          "terms": [
+            false,
+            false,
+            false
+          ]
+        },
+        "writer": {
+          "edition": false,
+          "full": false,
+          "terms": [
+            false,
+            false,
+            false
+          ]
+        }
+      },
+      "mpc": {
+        "before_publication": false,
+        "cutoff": "2024-08-02",
+        "documents": 4,
+        "edition_and_passages": {
+          "edition": true,
+          "full": true,
+          "terms": [
+            true,
+            true,
+            true
+          ]
+        },
+        "errors": 0,
+        "generated": null,
+        "negative_date": "2024-07-31",
+        "originals": [
+          "https://www.bankofengland.co.uk/-/media/boe/files/monetary-policy-summary-and-minutes/2024/monetary-policy-summary-and-minutes-august-2024.pdf"
+        ],
+        "question": "How did the Bank of England Monetary Policy Committee vote on Bank Rate at its August 2024 meeting?",
+        "receipt_sha256": "4009e7ca4b60fa25efbfece3a8e79edf7df8e75bbd6b741b76f7394f483b6e6f",
+        "released": null,
+        "selected": {
+          "edition": true,
+          "full": true,
+          "terms": [
+            true,
+            true,
+            true
+          ]
+        },
+        "writer": {
+          "edition": true,
+          "full": true,
+          "terms": [
+            true,
+            true,
+            true
+          ]
+        }
+      },
+      "prices": {
+        "before_publication": false,
+        "cutoff": "2024-06-26",
+        "documents": 2,
+        "edition_and_passages": {
+          "edition": true,
+          "full": true,
+          "terms": [
+            true,
+            true,
+            true
+          ]
+        },
+        "errors": 2,
+        "generated": null,
+        "negative_date": "2024-06-24",
+        "originals": [
+          "https://www150.statcan.gc.ca/n1/daily-quotidien/240625/dq240625a-eng.pdf"
+        ],
+        "question": "What drove headline consumer price inflation in Canada in May 2024, including gasoline?",
+        "receipt_sha256": "6e9252bcc0a95378f0fc321687636a58ad8e5bafecadfb2ca1ffbb8cb8844404",
+        "released": null,
+        "selected": {
+          "edition": true,
+          "full": true,
+          "terms": [
+            true,
+            true,
+            true
+          ]
+        },
+        "writer": {
+          "edition": true,
+          "full": true,
+          "terms": [
+            true,
+            true,
+            true
+          ]
+        }
+      },
+      "sports": {
+        "before_publication": false,
+        "cutoff": "2021-11-05",
+        "documents": 3,
+        "edition_and_passages": {
+          "edition": false,
+          "full": false,
+          "terms": [
+            false,
+            false,
+            false
+          ]
+        },
+        "errors": 0,
+        "generated": null,
+        "negative_date": "2021-11-03",
+        "originals": [
+          "https://web.archive.org/web/20211104232718/https://www.gov.uk/government/news/cma-requires-jd-sports-to-sell-footasylum"
+        ],
+        "question": "What did the CMA decide on remittal about competition in JD Sports and Footasylum's merger and the remedy?",
+        "receipt_sha256": "00d55ced8983891631fbd287ebfe8cf0004293fd0245877857964ad3cbc6ed9a",
+        "released": null,
+        "selected": {
+          "edition": false,
+          "full": false,
+          "terms": [
+            false,
+            false,
+            false
+          ]
+        },
+        "writer": {
+          "edition": false,
+          "full": false,
+          "terms": [
+            false,
+            false,
+            false
+          ]
+        }
+      }
+    },
+    "public3": {
+      "fed": {
+        "before_publication": false,
+        "cutoff": "2023-03-23",
+        "documents": 6,
+        "edition_and_passages": {
+          "edition": true,
+          "full": true,
+          "terms": [
+            true,
+            true
+          ]
+        },
+        "errors": 0,
+        "generated": null,
+        "negative_date": "2023-03-21",
+        "originals": [
+          "https://www.federalreserve.gov/monetarypolicy/files/monetary20230322a1.pdf"
+        ],
+        "question": "What target range did the Federal Reserve choose at its March 2023 FOMC monetary policy meeting?",
+        "receipt_sha256": "de8227ee9aa7e0fbe51bc8e30a31ebcf0a26397324a8b015d12011c481a532a7",
+        "released": null,
+        "selected": {
+          "edition": true,
+          "full": true,
+          "terms": [
+            true,
+            true
+          ]
+        },
+        "writer": {
+          "edition": true,
+          "full": true,
+          "terms": [
+            true,
+            true
+          ]
+        }
+      },
+      "issuer": {
+        "before_publication": false,
+        "cutoff": "2024-05-06",
+        "documents": 4,
+        "edition_and_passages": {
+          "edition": true,
+          "full": true,
+          "terms": [
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        "errors": 0,
+        "generated": null,
+        "negative_date": "2024-04-29",
+        "originals": [
+          "https://s2.q4cdn.com/299287126/files/doc_financials/2024/q1/AMZN-Q1-2024-Earnings-Release.pdf",
+          "https://www.sec.gov/Archives/edgar/data/1018724/000101872424000081/amzn-20240331xex991.htm"
+        ],
+        "question": "What did Amazon.com report for first quarter 2024 earnings, net sales and AWS operating income compared with a year earlier?",
+        "receipt_sha256": "62e7a6fd9bc53e633242de7b7a334d0edb0f2228b11c0e866acfafec207b1f85",
+        "released": null,
+        "selected": {
+          "edition": true,
+          "full": true,
+          "terms": [
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        "writer": {
+          "edition": true,
+          "full": true,
+          "terms": [
+            true,
+            true,
+            true,
+            true
+          ]
+        }
+      },
+      "markets": {
+        "before_publication": false,
+        "cutoff": "2019-04-26",
+        "documents": 5,
+        "edition_and_passages": {
+          "edition": false,
+          "full": false,
+          "terms": [
+            false,
+            false,
+            false
+          ]
+        },
+        "errors": 2,
+        "generated": null,
+        "negative_date": "2019-04-24",
+        "originals": [
+          "https://web.archive.org/web/20190425115629/https://www.gov.uk/government/news/cma-blocks-merger-between-sainsburys-and-asda"
+        ],
+        "question": "What did the CMA decide about Sainsbury's proposed merger with Asda and UK supermarket competition?",
+        "receipt_sha256": "a3a4056d06d6362defaed4b686622966407480405625cf4e503192d73e69dc85",
+        "released": null,
+        "selected": {
+          "edition": false,
+          "full": false,
+          "terms": [
+            false,
+            false,
+            false
+          ]
+        },
+        "writer": {
+          "edition": false,
+          "full": false,
+          "terms": [
+            false,
+            false,
+            false
+          ]
+        }
+      },
+      "mpc": {
+        "before_publication": false,
+        "cutoff": "2024-08-02",
+        "documents": 4,
+        "edition_and_passages": {
+          "edition": true,
+          "full": true,
+          "terms": [
+            true,
+            true,
+            true
+          ]
+        },
+        "errors": 0,
+        "generated": null,
+        "negative_date": "2024-07-31",
+        "originals": [
+          "https://www.bankofengland.co.uk/-/media/boe/files/monetary-policy-summary-and-minutes/2024/monetary-policy-summary-and-minutes-august-2024.pdf"
+        ],
+        "question": "How did the Bank of England Monetary Policy Committee vote on Bank Rate at its August 2024 meeting?",
+        "receipt_sha256": "603fdfc6e27a6296fbf2b38b5d5735d11ca5cfc103860400ea7e76117ac036ae",
+        "released": null,
+        "selected": {
+          "edition": true,
+          "full": true,
+          "terms": [
+            true,
+            true,
+            true
+          ]
+        },
+        "writer": {
+          "edition": true,
+          "full": true,
+          "terms": [
+            true,
+            true,
+            true
+          ]
+        }
+      },
+      "prices": {
+        "before_publication": false,
+        "cutoff": "2024-06-26",
+        "documents": 3,
+        "edition_and_passages": {
+          "edition": true,
+          "full": true,
+          "terms": [
+            true,
+            true,
+            true
+          ]
+        },
+        "errors": 1,
+        "generated": null,
+        "negative_date": "2024-06-24",
+        "originals": [
+          "https://www150.statcan.gc.ca/n1/daily-quotidien/240625/dq240625a-eng.pdf"
+        ],
+        "question": "What drove headline consumer price inflation in Canada in May 2024, including gasoline?",
+        "receipt_sha256": "8d5d14a322178fc8a3843c337bd8143d4e00bfff977bc881d5b20e5a466224e7",
+        "released": null,
+        "selected": {
+          "edition": true,
+          "full": true,
+          "terms": [
+            true,
+            true,
+            true
+          ]
+        },
+        "writer": {
+          "edition": true,
+          "full": true,
+          "terms": [
+            true,
+            true,
+            true
+          ]
+        }
+      },
+      "sports": {
+        "before_publication": false,
+        "cutoff": "2021-11-05",
+        "documents": 4,
+        "edition_and_passages": {
+          "edition": false,
+          "full": false,
+          "terms": [
+            false,
+            false,
+            false
+          ]
+        },
+        "errors": 0,
+        "generated": null,
+        "negative_date": "2021-11-03",
+        "originals": [
+          "https://web.archive.org/web/20211104232718/https://www.gov.uk/government/news/cma-requires-jd-sports-to-sell-footasylum",
+          "https://web.archive.org/web/20211105030041/https://assets.publishing.service.gov.uk/media/5e41c4d4e5274a08ebc07cda/Summary_of_PFs_1.pdf",
+          "https://web.archive.org/web/20211105030052/https://assets.publishing.service.gov.uk/media/5e4185a9e5274a08e6186412/Notice_of_possible_remedies.pdf"
+        ],
+        "question": "What did the CMA decide on remittal about competition in JD Sports and Footasylum's merger and the remedy?",
+        "receipt_sha256": "da0ab48c61602a482b55c0df72f3454213d390ba2455791d61d2b81044d51e0c",
+        "released": null,
+        "selected": {
+          "edition": false,
+          "full": false,
+          "terms": [
+            false,
+            false,
+            false
+          ]
+        },
+        "writer": {
+          "edition": false,
+          "full": false,
+          "terms": [
+            false,
+            false,
+            false
+          ]
+        }
+      }
+    },
+    "public4": {
+      "markets": {
+        "before_publication": false,
+        "cutoff": "2019-04-26",
+        "documents": 3,
+        "edition_and_passages": {
+          "edition": false,
+          "full": false,
+          "terms": [
+            false,
+            false,
+            false
+          ]
+        },
+        "errors": 1,
+        "generated": null,
+        "negative_date": "2019-04-24",
+        "originals": [
+          "https://web.archive.org/web/20190426234946/https://www.gov.uk/government/news/cma-blocks-merger-between-sainsburys-and-asda"
+        ],
+        "question": "What did the CMA decide about Sainsbury's proposed merger with Asda and UK supermarket competition?",
+        "receipt_sha256": "6540ce5d4489457e6360d51f5fc323e46ba9d05edf1fb2f44abbc048429882ca",
+        "released": null,
+        "selected": {
+          "edition": false,
+          "full": false,
+          "terms": [
+            false,
+            false,
+            false
+          ]
+        },
+        "writer": {
+          "edition": false,
+          "full": false,
+          "terms": [
+            false,
+            false,
+            false
+          ]
+        }
+      },
+      "sports": {
+        "before_publication": false,
+        "cutoff": "2021-11-05",
+        "documents": 3,
+        "edition_and_passages": {
+          "edition": false,
+          "full": false,
+          "terms": [
+            false,
+            false,
+            false
+          ]
+        },
+        "errors": 2,
+        "generated": null,
+        "negative_date": "2021-11-03",
+        "originals": [
+          "https://web.archive.org/web/20211104232718/https://www.gov.uk/government/news/cma-requires-jd-sports-to-sell-footasylum"
+        ],
+        "question": "What did the CMA decide on remittal about competition in JD Sports and Footasylum's merger and the remedy?",
+        "receipt_sha256": "b017d14306cf545bfeccfe848342e6787ee5cacb0d66911f2c32f16a36f51289",
+        "released": null,
+        "selected": {
+          "edition": false,
+          "full": false,
+          "terms": [
+            false,
+            false,
+            false
+          ]
+        },
+        "writer": {
+          "edition": false,
+          "full": false,
+          "terms": [
+            false,
+            false,
+            false
+          ]
+        }
+      }
+    },
+    "public5": {
+      "fed": {
+        "before_publication": false,
+        "cutoff": "2023-03-23",
+        "documents": 6,
+        "edition_and_passages": {
+          "edition": true,
+          "full": true,
+          "terms": [
+            true,
+            true
+          ]
+        },
+        "errors": 0,
+        "generated": null,
+        "negative_date": "2023-03-21",
+        "originals": [
+          "https://www.federalreserve.gov/monetarypolicy/files/monetary20230322a1.pdf"
+        ],
+        "question": "What target range did the Federal Reserve choose at its March 2023 FOMC monetary policy meeting?",
+        "receipt_sha256": "de8227ee9aa7e0fbe51bc8e30a31ebcf0a26397324a8b015d12011c481a532a7",
+        "released": null,
+        "selected": {
+          "edition": true,
+          "full": true,
+          "terms": [
+            true,
+            true
+          ]
+        },
+        "writer": {
+          "edition": true,
+          "full": true,
+          "terms": [
+            true,
+            true
+          ]
+        }
+      },
+      "issuer": {
+        "before_publication": false,
+        "cutoff": "2024-05-06",
+        "documents": 4,
+        "edition_and_passages": {
+          "edition": true,
+          "full": true,
+          "terms": [
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        "errors": 0,
+        "generated": null,
+        "negative_date": "2024-04-29",
+        "originals": [
+          "https://s2.q4cdn.com/299287126/files/doc_financials/2024/q1/AMZN-Q1-2024-Earnings-Release.pdf",
+          "https://www.sec.gov/Archives/edgar/data/1018724/000101872424000081/amzn-20240331xex991.htm"
+        ],
+        "question": "What did Amazon.com report for first quarter 2024 earnings, net sales and AWS operating income compared with a year earlier?",
+        "receipt_sha256": "62e7a6fd9bc53e633242de7b7a334d0edb0f2228b11c0e866acfafec207b1f85",
+        "released": null,
+        "selected": {
+          "edition": true,
+          "full": true,
+          "terms": [
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        "writer": {
+          "edition": true,
+          "full": true,
+          "terms": [
+            true,
+            true,
+            true,
+            true
+          ]
+        }
+      },
+      "markets": {
+        "before_publication": false,
+        "cutoff": "2019-04-26",
+        "documents": 5,
+        "edition_and_passages": {
+          "edition": false,
+          "full": false,
+          "terms": [
+            false,
+            false,
+            false
+          ]
+        },
+        "errors": 1,
+        "generated": null,
+        "negative_date": "2019-04-24",
+        "originals": [
+          "https://web.archive.org/web/20190426234946/https://www.gov.uk/government/news/cma-blocks-merger-between-sainsburys-and-asda"
+        ],
+        "question": "What did the CMA decide about Sainsbury's proposed merger with Asda and UK supermarket competition?",
+        "receipt_sha256": "4af13972e2bda5b12334c563b81db38bcdf8c8c784e184a2f28c5bcbdcce1594",
+        "released": null,
+        "selected": {
+          "edition": false,
+          "full": false,
+          "terms": [
+            false,
+            false,
+            false
+          ]
+        },
+        "writer": {
+          "edition": false,
+          "full": false,
+          "terms": [
+            false,
+            false,
+            false
+          ]
+        }
+      },
+      "mpc": {
+        "before_publication": false,
+        "cutoff": "2024-08-02",
+        "documents": 5,
+        "edition_and_passages": {
+          "edition": true,
+          "full": true,
+          "terms": [
+            true,
+            true,
+            true
+          ]
+        },
+        "errors": 0,
+        "generated": null,
+        "negative_date": "2024-07-31",
+        "originals": [
+          "https://www.bankofengland.co.uk/-/media/boe/files/monetary-policy-summary-and-minutes/2024/monetary-policy-summary-and-minutes-august-2024.pdf"
+        ],
+        "question": "How did the Bank of England Monetary Policy Committee vote on Bank Rate at its August 2024 meeting?",
+        "receipt_sha256": "257582940eebab20788c851c51ca9fb13d756fd2c08b5f4b614c4a2a662e4b7c",
+        "released": null,
+        "selected": {
+          "edition": true,
+          "full": true,
+          "terms": [
+            true,
+            true,
+            true
+          ]
+        },
+        "writer": {
+          "edition": true,
+          "full": true,
+          "terms": [
+            true,
+            true,
+            true
+          ]
+        }
+      },
+      "prices": {
+        "before_publication": false,
+        "cutoff": "2024-06-26",
+        "documents": 2,
+        "edition_and_passages": {
+          "edition": true,
+          "full": true,
+          "terms": [
+            true,
+            true,
+            true
+          ]
+        },
+        "errors": 2,
+        "generated": null,
+        "negative_date": "2024-06-24",
+        "originals": [
+          "https://www150.statcan.gc.ca/n1/daily-quotidien/240625/dq240625a-eng.pdf"
+        ],
+        "question": "What drove headline consumer price inflation in Canada in May 2024, including gasoline?",
+        "receipt_sha256": "6e9252bcc0a95378f0fc321687636a58ad8e5bafecadfb2ca1ffbb8cb8844404",
+        "released": null,
+        "selected": {
+          "edition": true,
+          "full": true,
+          "terms": [
+            true,
+            true,
+            true
+          ]
+        },
+        "writer": {
+          "edition": true,
+          "full": true,
+          "terms": [
+            true,
+            true,
+            true
+          ]
+        }
+      },
+      "sports": {
+        "before_publication": false,
+        "cutoff": "2021-11-05",
+        "documents": 2,
+        "edition_and_passages": {
+          "edition": false,
+          "full": false,
+          "terms": [
+            false,
+            false,
+            false
+          ]
+        },
+        "errors": 1,
+        "generated": null,
+        "negative_date": "2021-11-03",
+        "originals": [],
+        "question": "What did the CMA decide on remittal about competition in JD Sports and Footasylum's merger and the remedy?",
+        "receipt_sha256": "8031d01133aa246cda4400bcfc893ebafc6325328ac57f8bf2f7c02b0914b7e7",
+        "released": null,
+        "selected": {
+          "edition": false,
+          "full": false,
+          "terms": [
+            false,
+            false,
+            false
+          ]
+        },
+        "writer": {
+          "edition": false,
+          "full": false,
+          "terms": [
+            false,
+            false,
+            false
+          ]
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,100 @@
+{
+  "block": "Reconcile the open preparation dispatch before any new funded work",
+  "ceiling": "151.360122600",
+  "charges": [],
+  "checkout_sha256": "e933215ad18c9ec577f0f8a948abdc992af8cc1dd5b74a210b6fa9079565125a",
+  "closing": "146.360122600",
+  "engine": "4b35a4a00026e1cd5d40e03a326f9a7462bdbc42",
+  "generation_count": 0,
+  "id": "TT-21-20261212",
+  "manifest_sha256": "2a0920140012e6df0e9b2ff4568d6ca7a1b2d0a2958ac2067b64f8250566c2aa",
+  "open_commitments": "0",
+  "opening": "146.360122600",
+  "registration": "02b930ddfbc27c5075e3fd26ff9f1e08a807a6f0ca7bbf2e13c52a0e679cbea0",
+  "remaining_authority": "0",
+  "reserved_prior": [
+    "0.008229375",
+    "0.001302125"
+  ],
+  "results": {
+    "A/accelerators/adaptive": {
+      "identity": "0b811349b31c87079fa1fca1421b5001b52c7d0de6bdabf308495283e6c936e5",
+      "pair_result": null,
+      "status": "unattempted"
+    },
+    "A/devices/adaptive": {
+      "identity": "17507ed8129541c2e6ce7f3ca32c9f7339924cfebe15ae14b646bafb7e83e29a",
+      "pair_result": null,
+      "status": "unattempted"
+    },
+    "A/prices/adaptive": {
+      "identity": "37ed40f3b652b34d064b73f4b1424939c6a8de6ccea2d6ab7eef79a754bb54f1",
+      "pair_result": null,
+      "status": "unattempted"
+    },
+    "B/capacity/adaptive": {
+      "identity": "e9fa490a15ff35757c7b08b2323bdfb8d84d2064b5ba819a89482fb6f138509d",
+      "pair_result": null,
+      "status": "unattempted"
+    },
+    "B/capacity/single": {
+      "identity": "b387e7abc7f82f45d15e0d92d7ff378d566c234df9d1549e2d7da005306a2b19",
+      "pair_result": null,
+      "status": "unattempted"
+    },
+    "B/cloud/adaptive": {
+      "identity": "29df48c5f2f6429b00de92492918c985a13b9d72da226a2bc68dd56a12bb6c3e",
+      "pair_result": null,
+      "status": "unattempted"
+    },
+    "B/cloud/single": {
+      "identity": "88c4961e49fc753805c36c802d432713c996c1da1852bf1095336a92dc8868ef",
+      "pair_result": null,
+      "status": "unattempted"
+    },
+    "B/construction/adaptive": {
+      "identity": "134fa8ead3dd42df97c1fd868a3ef38b5391a0d2205c03ac9070bbf66d0294cc",
+      "pair_result": null,
+      "status": "unattempted"
+    },
+    "B/construction/single": {
+      "identity": "1305522e20647554753ec6a4a603ff420a5227bdacdc763042d82dffdc0ee684",
+      "pair_result": null,
+      "status": "unattempted"
+    },
+    "B/monetary/adaptive": {
+      "identity": "6b6a180d229e54c339d5cf1fb63764b242a2e4186e23da7cd78daa1d8e84b1b9",
+      "pair_result": null,
+      "status": "unattempted"
+    },
+    "B/monetary/single": {
+      "identity": "353b5adaf4b629c17b17ab9479f5bed8bed769ec178b4537b58fa95899430c23",
+      "pair_result": null,
+      "status": "unattempted"
+    },
+    "C/marketplace/adaptive": {
+      "identity": "297bb6087b2395450a050468505915b6861e038176d362de433d0b5a22c8e8f6",
+      "pair_result": null,
+      "status": "unattempted"
+    },
+    "C/marketplace/single": {
+      "identity": "2260dd82a51aaf28d99d27bfe0962cc8f3a040fe461bb4958b8a1069ef2dd05e",
+      "pair_result": null,
+      "status": "unattempted"
+    },
+    "C/staples/adaptive": {
+      "identity": "b470ea73641b949681ac3a8e92c9598338e06529c959571109bbe2f41e774724",
+      "pair_result": null,
+      "status": "unattempted"
+    },
+    "C/staples/single": {
+      "identity": "4c6293b9b3a4f2493add30eef79142509ccac6f12e5671d50e8f10717a6f2715",
+      "pair_result": null,
+      "status": "unattempted"
+    }
+  },
+  "settled": "0",
+  "settled_prior": "146.3505911",
+  "state": "closed",
+  "unused_retired": "5.00"
+}

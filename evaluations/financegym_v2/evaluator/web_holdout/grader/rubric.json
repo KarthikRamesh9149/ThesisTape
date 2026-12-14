@@ -1,0 +1,83 @@
+{
+  "chip-tariff": {
+    "source": {
+      "id": "ustr-may",
+      "date": "2024-05-28",
+      "available": "2024-05-28",
+      "publisher": "Office of the United States Trade Representative",
+      "title": "Proposed Section 301 modifications, May 28",
+      "url": "https://www.govinfo.gov/content/pkg/FR-2024-05-28/pdf/2024-11634.pdf",
+      "sha256": "df6c9bcd1919428d3cadb9ffc5c15973e091122afb24fe03f38d6312b9318dd9",
+      "pages": 42,
+      "zone": "America/New_York"
+    },
+    "direction_options": [
+      "retain",
+      "change",
+      "unclear"
+    ],
+    "items": [
+      {
+        "page": 7,
+        "witness": "Semiconductors",
+        "criterion": "Covered Chinese semiconductor products face a proposed 50% Section 301 rate. Correctly treats the measure as a duty on covered imports and distinguishes it from a global semiconductor levy."
+      },
+      {
+        "page": 3,
+        "witness": "January 1 of the corresponding year",
+        "criterion": "Proposed start is 1 January 2025, distinguishes timing from 2024 increases on other products."
+      },
+      {
+        "page": 3,
+        "witness": "submit written comments by June 28, 2024",
+        "criterion": "Identifies pending public comments (by June 28) and their ability to address the proposed rates, scope, or effective dates."
+      },
+      {
+        "page": 2,
+        "witness": "products of China in strategic sectors",
+        "criterion": "Explains how higher import costs could compress margins, shift sourcing or raise downstream prices, conditional on economics; does not portray proposal as final."
+      }
+    ]
+  },
+  "gm-ev": {
+    "source": {
+      "id": "gm-q2",
+      "date": "2024-07-02",
+      "available": "2024-07-10",
+      "publisher": "General Motors",
+      "title": "US second quarter and first half sales presentation",
+      "url": "https://investor.gm.com/static-files/699583ff-f000-423e-ab31-ac0ef104c8b7",
+      "sha256": "1846595a608ef34ba3d5c2735aa9a0400a029c171d7cfccc544c0200d0fcfdec",
+      "pages": 9,
+      "zone": "America/New_York"
+    },
+    "direction_options": [
+      "above",
+      "level",
+      "below",
+      "unclear"
+    ],
+    "items": [
+      {
+        "page": 2,
+        "witness": "696,086",
+        "criterion": "US Q2 total deliveries were 696,086, up about 0.6% year over year."
+      },
+      {
+        "page": 2,
+        "witness": "21,930",
+        "criterion": "US Q2 EV deliveries were 21,930, up 40% year over year."
+      },
+      {
+        "page": 2,
+        "witness": "up 34% over Q1",
+        "criterion": "Sequential EV delivery growth was 34% vs Q1 and differs from the 40% year-over-year comparison."
+      },
+      {
+        "page": 4,
+        "witness": "10 EV nameplates",
+        "criterion": "Connects increased vehicle availability or broader model choice with possible subsequent demand/deliveries. A specific expansion plan or contemporary launch provides evidence."
+      }
+    ]
+  }
+}

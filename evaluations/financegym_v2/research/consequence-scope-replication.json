@@ -1,0 +1,856 @@
+{
+  "after": {
+    "ambiguous_questions": 2,
+    "ambiguous_routed": 0,
+    "as_of_questions": 13,
+    "as_of_routed": 0,
+    "fully_covered_projected": 24,
+    "historical_spans": 90,
+    "historical_spans_forwarded": 7,
+    "projected_questions": 33,
+    "targets": 61,
+    "targets_covered": 48
+  },
+  "before": {
+    "ambiguous_questions": 2,
+    "ambiguous_routed": 0,
+    "as_of_questions": 13,
+    "as_of_routed": 1,
+    "fully_covered_projected": 23,
+    "historical_spans": 90,
+    "historical_spans_forwarded": 12,
+    "projected_questions": 33,
+    "targets": 61,
+    "targets_covered": 47
+  },
+  "candidate_routes_sha256": "872132b76b07c2c74a77e2f87ae3935a88bcbe2e9daea3091d2349da0bd5f7f5",
+  "cases": {
+    "69f904b728538874c086dadc": {
+      "after": {
+        "label": "projected",
+        "missed": [
+          "SVV’s valuation",
+          "liquidity"
+        ],
+        "past_in_forecast": [],
+        "routed": false
+      },
+      "before": {
+        "label": "projected",
+        "missed": [
+          "SVV’s valuation",
+          "liquidity"
+        ],
+        "past_in_forecast": [],
+        "routed": false
+      }
+    },
+    "69f904b728538874c086dade": {
+      "after": {
+        "label": "projected",
+        "missed": [],
+        "past_in_forecast": [
+          "persistent bearish options sentiment among institutional traders"
+        ],
+        "routed": true
+      },
+      "before": {
+        "label": "projected",
+        "missed": [],
+        "past_in_forecast": [
+          "persistent bearish options sentiment among institutional traders"
+        ],
+        "routed": true
+      }
+    },
+    "69f904b728538874c086dadf": {
+      "after": {
+        "label": "as_of",
+        "missed": [],
+        "past_in_forecast": [],
+        "routed": false
+      },
+      "before": {
+        "label": "as_of",
+        "missed": [],
+        "past_in_forecast": [],
+        "routed": false
+      }
+    },
+    "69f904b728538874c086dae5": {
+      "after": {
+        "label": "as_of",
+        "missed": [],
+        "past_in_forecast": [],
+        "routed": false
+      },
+      "before": {
+        "label": "as_of",
+        "missed": [],
+        "past_in_forecast": [],
+        "routed": false
+      }
+    },
+    "69f904b728538874c086daff": {
+      "after": {
+        "label": "ambiguous",
+        "missed": [],
+        "past_in_forecast": [],
+        "routed": false
+      },
+      "before": {
+        "label": "ambiguous",
+        "missed": [],
+        "past_in_forecast": [],
+        "routed": false
+      }
+    },
+    "69f904b728538874c086db08": {
+      "after": {
+        "label": "projected",
+        "missed": [],
+        "past_in_forecast": [],
+        "routed": true
+      },
+      "before": {
+        "label": "projected",
+        "missed": [],
+        "past_in_forecast": [],
+        "routed": true
+      }
+    },
+    "69f904b728538874c086db10": {
+      "after": {
+        "label": "projected",
+        "missed": [],
+        "past_in_forecast": [],
+        "routed": true
+      },
+      "before": {
+        "label": "projected",
+        "missed": [],
+        "past_in_forecast": [],
+        "routed": true
+      }
+    },
+    "69f904b728538874c086db1e": {
+      "after": {
+        "label": "projected",
+        "missed": [],
+        "past_in_forecast": [],
+        "routed": true
+      },
+      "before": {
+        "label": "projected",
+        "missed": [],
+        "past_in_forecast": [],
+        "routed": true
+      }
+    },
+    "69f904b728538874c086db33": {
+      "after": {
+        "label": "as_of",
+        "missed": [],
+        "past_in_forecast": [],
+        "routed": false
+      },
+      "before": {
+        "label": "as_of",
+        "missed": [],
+        "past_in_forecast": [],
+        "routed": false
+      }
+    },
+    "6a03ef0efa21f81d852c0b0a": {
+      "after": {
+        "label": "as_of",
+        "missed": [],
+        "past_in_forecast": [],
+        "routed": false
+      },
+      "before": {
+        "label": "as_of",
+        "missed": [],
+        "past_in_forecast": [],
+        "routed": false
+      }
+    },
+    "6a03ef0efa21f81d852c0b0b": {
+      "after": {
+        "label": "as_of",
+        "missed": [],
+        "past_in_forecast": [],
+        "routed": false
+      },
+      "before": {
+        "label": "as_of",
+        "missed": [],
+        "past_in_forecast": [],
+        "routed": false
+      }
+    },
+    "6a03ef0efa21f81d852c0b0c": {
+      "after": {
+        "label": "as_of",
+        "missed": [],
+        "past_in_forecast": [],
+        "routed": false
+      },
+      "before": {
+        "label": "as_of",
+        "missed": [],
+        "past_in_forecast": [],
+        "routed": false
+      }
+    },
+    "6a03ef0efa21f81d852c0b13": {
+      "after": {
+        "label": "as_of",
+        "missed": [],
+        "past_in_forecast": [],
+        "routed": false
+      },
+      "before": {
+        "label": "as_of",
+        "missed": [],
+        "past_in_forecast": [],
+        "routed": false
+      }
+    },
+    "6a03ef0efa21f81d852c0b16": {
+      "after": {
+        "label": "projected",
+        "missed": [
+          "potential fundamental re-rating",
+          "momentum-driven peak"
+        ],
+        "past_in_forecast": [],
+        "routed": false
+      },
+      "before": {
+        "label": "projected",
+        "missed": [
+          "potential fundamental re-rating",
+          "momentum-driven peak"
+        ],
+        "past_in_forecast": [],
+        "routed": false
+      }
+    },
+    "6a03ef0efa21f81d852c0b17": {
+      "after": {
+        "label": "as_of",
+        "missed": [],
+        "past_in_forecast": [],
+        "routed": false
+      },
+      "before": {
+        "label": "as_of",
+        "missed": [],
+        "past_in_forecast": [],
+        "routed": false
+      }
+    },
+    "6a03ef0efa21f81d852c0b23": {
+      "after": {
+        "label": "as_of",
+        "missed": [],
+        "past_in_forecast": [],
+        "routed": false
+      },
+      "before": {
+        "label": "as_of",
+        "missed": [],
+        "past_in_forecast": [],
+        "routed": false
+      }
+    },
+    "6a03ef0efa21f81d852c0b2f": {
+      "after": {
+        "label": "projected",
+        "missed": [],
+        "past_in_forecast": [],
+        "routed": true
+      },
+      "before": {
+        "label": "projected",
+        "missed": [
+          "segment’s profitability",
+          "revenue trajectory for FY2025"
+        ],
+        "past_in_forecast": [],
+        "routed": false
+      }
+    },
+    "6a03ef0efa21f81d852c0b37": {
+      "after": {
+        "label": "projected",
+        "missed": [],
+        "past_in_forecast": [
+          "significant $2.25 billion debt load"
+        ],
+        "routed": true
+      },
+      "before": {
+        "label": "projected",
+        "missed": [],
+        "past_in_forecast": [
+          "significant $2.25 billion debt load"
+        ],
+        "routed": true
+      }
+    },
+    "6a03ef0efa21f81d852c0b3a": {
+      "after": {
+        "label": "projected",
+        "missed": [
+          "risk to Monolithic Power Systems’ (MPWR) valuation"
+        ],
+        "past_in_forecast": [],
+        "routed": false
+      },
+      "before": {
+        "label": "projected",
+        "missed": [
+          "risk to Monolithic Power Systems’ (MPWR) valuation"
+        ],
+        "past_in_forecast": [],
+        "routed": false
+      }
+    },
+    "6a03ef0efa21f81d852c0b4a": {
+      "after": {
+        "label": "projected",
+        "missed": [
+          "mitigate domestic saturation",
+          "intensifying global competition"
+        ],
+        "past_in_forecast": [],
+        "routed": false
+      },
+      "before": {
+        "label": "projected",
+        "missed": [],
+        "past_in_forecast": [
+          "recent outperformance of Tesla in revenue and deliveries",
+          "strategic expansion of production hubs"
+        ],
+        "routed": true
+      }
+    },
+    "6a03ef0efa21f81d852c0b58": {
+      "after": {
+        "label": "projected",
+        "missed": [],
+        "past_in_forecast": [],
+        "routed": true
+      },
+      "before": {
+        "label": "projected",
+        "missed": [],
+        "past_in_forecast": [],
+        "routed": true
+      }
+    },
+    "6a03ef0efa21f81d852c0b5d": {
+      "after": {
+        "label": "projected",
+        "missed": [],
+        "past_in_forecast": [],
+        "routed": true
+      },
+      "before": {
+        "label": "projected",
+        "missed": [],
+        "past_in_forecast": [],
+        "routed": true
+      }
+    },
+    "6a03ef0efa21f81d852c0b61": {
+      "after": {
+        "label": "projected",
+        "missed": [],
+        "past_in_forecast": [],
+        "routed": true
+      },
+      "before": {
+        "label": "projected",
+        "missed": [],
+        "past_in_forecast": [],
+        "routed": true
+      }
+    },
+    "6a03ef0efa21f81d852c0b7c": {
+      "after": {
+        "label": "as_of",
+        "missed": [],
+        "past_in_forecast": [],
+        "routed": false
+      },
+      "before": {
+        "label": "as_of",
+        "missed": [],
+        "past_in_forecast": [],
+        "routed": false
+      }
+    },
+    "6a03ef0efa21f81d852c0b7e": {
+      "after": {
+        "label": "projected",
+        "missed": [],
+        "past_in_forecast": [],
+        "routed": true
+      },
+      "before": {
+        "label": "projected",
+        "missed": [
+          "revenue growth within the CLL market relative to Imbruvica"
+        ],
+        "past_in_forecast": [],
+        "routed": true
+      }
+    },
+    "6a03ef0efa21f81d852c0b86": {
+      "after": {
+        "label": "projected",
+        "missed": [
+          "offset margin pressures"
+        ],
+        "past_in_forecast": [],
+        "routed": false
+      },
+      "before": {
+        "label": "projected",
+        "missed": [
+          "offset margin pressures"
+        ],
+        "past_in_forecast": [],
+        "routed": false
+      }
+    },
+    "6a03ef0efa21f81d852c0b89": {
+      "after": {
+        "label": "projected",
+        "missed": [],
+        "past_in_forecast": [],
+        "routed": true
+      },
+      "before": {
+        "label": "projected",
+        "missed": [],
+        "past_in_forecast": [],
+        "routed": true
+      }
+    },
+    "6a03ef0efa21f81d852c0b92": {
+      "after": {
+        "label": "projected",
+        "missed": [],
+        "past_in_forecast": [],
+        "routed": true
+      },
+      "before": {
+        "label": "projected",
+        "missed": [],
+        "past_in_forecast": [],
+        "routed": true
+      }
+    },
+    "6a03ef0efa21f81d852c0b99": {
+      "after": {
+        "label": "as_of",
+        "missed": [],
+        "past_in_forecast": [],
+        "routed": false
+      },
+      "before": {
+        "label": "as_of",
+        "missed": [],
+        "past_in_forecast": [
+          "divergent analyst price targets",
+          "heavy institutional accumulation in early 2025"
+        ],
+        "routed": true
+      }
+    },
+    "6a03ef0efa21f81d852c0ba0": {
+      "after": {
+        "label": "as_of",
+        "missed": [],
+        "past_in_forecast": [],
+        "routed": false
+      },
+      "before": {
+        "label": "as_of",
+        "missed": [],
+        "past_in_forecast": [],
+        "routed": false
+      }
+    },
+    "6a03ef0efa21f81d852c0bac": {
+      "after": {
+        "label": "projected",
+        "missed": [],
+        "past_in_forecast": [],
+        "routed": true
+      },
+      "before": {
+        "label": "projected",
+        "missed": [],
+        "past_in_forecast": [],
+        "routed": true
+      }
+    },
+    "6a03ef0efa21f81d852c0bb2": {
+      "after": {
+        "label": "projected",
+        "missed": [],
+        "past_in_forecast": [],
+        "routed": true
+      },
+      "before": {
+        "label": "projected",
+        "missed": [],
+        "past_in_forecast": [],
+        "routed": true
+      }
+    },
+    "6a03ef0efa21f81d852c0bb7": {
+      "after": {
+        "label": "projected",
+        "missed": [],
+        "past_in_forecast": [],
+        "routed": true
+      },
+      "before": {
+        "label": "projected",
+        "missed": [],
+        "past_in_forecast": [],
+        "routed": true
+      }
+    },
+    "6a03ef0efa21f81d852c0bba": {
+      "after": {
+        "label": "projected",
+        "missed": [
+          "regulatory",
+          "demand-side risks for US EV manufacturers operating in Italy"
+        ],
+        "past_in_forecast": [],
+        "routed": false
+      },
+      "before": {
+        "label": "projected",
+        "missed": [
+          "regulatory",
+          "demand-side risks for US EV manufacturers operating in Italy"
+        ],
+        "past_in_forecast": [],
+        "routed": false
+      }
+    },
+    "6a04cfe2a3882eb36cfc92e0": {
+      "after": {
+        "label": "projected",
+        "missed": [],
+        "past_in_forecast": [],
+        "routed": true
+      },
+      "before": {
+        "label": "projected",
+        "missed": [],
+        "past_in_forecast": [],
+        "routed": true
+      }
+    },
+    "6a04cfe2a3882eb36cfc92f1": {
+      "after": {
+        "label": "projected",
+        "missed": [],
+        "past_in_forecast": [],
+        "routed": true
+      },
+      "before": {
+        "label": "projected",
+        "missed": [],
+        "past_in_forecast": [],
+        "routed": true
+      }
+    },
+    "6a04cfe2a3882eb36cfc92f6": {
+      "after": {
+        "label": "projected",
+        "missed": [],
+        "past_in_forecast": [
+          "July 2024 global outage"
+        ],
+        "routed": true
+      },
+      "before": {
+        "label": "projected",
+        "missed": [],
+        "past_in_forecast": [
+          "July 2024 global outage"
+        ],
+        "routed": true
+      }
+    },
+    "6a04cfe2a3882eb36cfc9307": {
+      "after": {
+        "label": "projected",
+        "missed": [],
+        "past_in_forecast": [],
+        "routed": true
+      },
+      "before": {
+        "label": "projected",
+        "missed": [],
+        "past_in_forecast": [],
+        "routed": true
+      }
+    },
+    "6a04cfe2a3882eb36cfc934f": {
+      "after": {
+        "label": "projected",
+        "missed": [],
+        "past_in_forecast": [],
+        "routed": true
+      },
+      "before": {
+        "label": "projected",
+        "missed": [],
+        "past_in_forecast": [],
+        "routed": true
+      }
+    },
+    "6a04cfe2a3882eb36cfc9372": {
+      "after": {
+        "label": "as_of",
+        "missed": [],
+        "past_in_forecast": [],
+        "routed": false
+      },
+      "before": {
+        "label": "as_of",
+        "missed": [],
+        "past_in_forecast": [],
+        "routed": false
+      }
+    },
+    "6a04cfe2a3882eb36cfc937c": {
+      "after": {
+        "label": "projected",
+        "missed": [
+          "return to negative interest rates"
+        ],
+        "past_in_forecast": [],
+        "routed": true
+      },
+      "before": {
+        "label": "projected",
+        "missed": [
+          "return to negative interest rates"
+        ],
+        "past_in_forecast": [],
+        "routed": true
+      }
+    },
+    "6a04cfe2a3882eb36cfc9387": {
+      "after": {
+        "label": "projected",
+        "missed": [
+          "offset core credit reporting regulatory headwinds"
+        ],
+        "past_in_forecast": [],
+        "routed": true
+      },
+      "before": {
+        "label": "projected",
+        "missed": [
+          "offset core credit reporting regulatory headwinds"
+        ],
+        "past_in_forecast": [
+          "full acquisition of the Monevo prequalification platform"
+        ],
+        "routed": true
+      }
+    },
+    "6a04cfe2a3882eb36cfc938b": {
+      "after": {
+        "label": "projected",
+        "missed": [],
+        "past_in_forecast": [
+          "MBA's warnings on buyer discouragement"
+        ],
+        "routed": true
+      },
+      "before": {
+        "label": "projected",
+        "missed": [],
+        "past_in_forecast": [
+          "MBA's warnings on buyer discouragement"
+        ],
+        "routed": true
+      }
+    },
+    "6a04cfe2a3882eb36cfc9391": {
+      "after": {
+        "label": "projected",
+        "missed": [],
+        "past_in_forecast": [
+          "traditional domestic Japanese telecommunications base"
+        ],
+        "routed": true
+      },
+      "before": {
+        "label": "projected",
+        "missed": [],
+        "past_in_forecast": [
+          "traditional domestic Japanese telecommunications base"
+        ],
+        "routed": true
+      }
+    },
+    "6a04cfe2a3882eb36cfc9396": {
+      "after": {
+        "label": "projected",
+        "missed": [
+          "primary credit risks of this leveraged treasury strategy under increased asset volatility"
+        ],
+        "past_in_forecast": [],
+        "routed": false
+      },
+      "before": {
+        "label": "projected",
+        "missed": [
+          "primary credit risks of this leveraged treasury strategy under increased asset volatility"
+        ],
+        "past_in_forecast": [],
+        "routed": false
+      }
+    },
+    "6a04cfe2a3882eb36cfc939d": {
+      "after": {
+        "label": "projected",
+        "missed": [],
+        "past_in_forecast": [],
+        "routed": true
+      },
+      "before": {
+        "label": "projected",
+        "missed": [],
+        "past_in_forecast": [],
+        "routed": true
+      }
+    },
+    "6a04cfe2a3882eb36cfc939f": {
+      "after": {
+        "label": "projected",
+        "missed": [],
+        "past_in_forecast": [
+          "multi-year extension of the Scarabeo 8 contract",
+          "bareboat charter of the Deep Value Driller"
+        ],
+        "routed": true
+      },
+      "before": {
+        "label": "projected",
+        "missed": [],
+        "past_in_forecast": [
+          "multi-year extension of the Scarabeo 8 contract",
+          "bareboat charter of the Deep Value Driller"
+        ],
+        "routed": true
+      }
+    },
+    "6a04cfe2a3882eb36cfc93a5": {
+      "after": {
+        "label": "ambiguous",
+        "missed": [],
+        "past_in_forecast": [],
+        "routed": false
+      },
+      "before": {
+        "label": "ambiguous",
+        "missed": [],
+        "past_in_forecast": [],
+        "routed": false
+      }
+    }
+  },
+  "changed": [
+    "6a03ef0efa21f81d852c0b99",
+    "6a03ef0efa21f81d852c0b2f",
+    "6a03ef0efa21f81d852c0b4a",
+    "6a04cfe2a3882eb36cfc9387",
+    "6a03ef0efa21f81d852c0b7e"
+  ],
+  "comparator_sha256": "78fc456d75f029876fb7735f9125fa0efeafd0f6e4ecf5e65562c57ab9942b8b",
+  "development": {
+    "previous_48": {
+      "ambiguous_questions": 8,
+      "ambiguous_routed": 1,
+      "as_of_questions": 13,
+      "as_of_routed": 0,
+      "fully_covered_projected": 27,
+      "historical_spans": 73,
+      "historical_spans_forwarded": 1,
+      "projected_questions": 27,
+      "targets": 50,
+      "targets_covered": 50
+    },
+    "previous_64": {
+      "after": {
+        "ambiguous_questions": 5,
+        "ambiguous_routed": 0,
+        "as_of_questions": 16,
+        "as_of_routed": 0,
+        "fully_covered_projected": 43,
+        "historical_phrases": 64,
+        "historical_phrases_forwarded": 0,
+        "projected_questions": 43,
+        "targets": 65,
+        "targets_covered": 65
+      },
+      "before": {
+        "ambiguous_questions": 5,
+        "ambiguous_routed": 0,
+        "as_of_questions": 16,
+        "as_of_routed": 1,
+        "fully_covered_projected": 28,
+        "historical_phrases": 64,
+        "historical_phrases_forwarded": 3,
+        "projected_questions": 43,
+        "targets": 65,
+        "targets_covered": 43
+      }
+    },
+    "sealed_24_plans": {
+      "after": {
+        "ambiguous_routed": 0,
+        "ambiguous_total": 5,
+        "as_of_routed": 0,
+        "as_of_total": 9,
+        "projected_routed": 10,
+        "projected_total": 10,
+        "targets": 15,
+        "targets_covered": 15
+      },
+      "before": {
+        "ambiguous_routed": 0,
+        "ambiguous_total": 5,
+        "as_of_routed": 0,
+        "as_of_total": 9,
+        "projected_routed": 10,
+        "projected_total": 10,
+        "targets": 15,
+        "targets_covered": 15
+      }
+    }
+  },
+  "labels_sha256": "e84ef19d86b38bd42530f0e9530285aac6a8d372a66793909759d1ffe6aa44da",
+  "new_provider_calls": 0,
+  "passes_scope_check": true,
+  "router_sha256": "c01355aa609a05f9e0f27de8fcc4738559a52b7de8907439259c39f1181978db",
+  "scope": "Question-only confirmation on 48 separately reserved public prompts. The developer labeled the prompts before opening either set of routes. The first 48 and earlier studies are development data. No report was generated or graded."
+}

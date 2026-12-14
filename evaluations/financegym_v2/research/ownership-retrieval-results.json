@@ -1,0 +1,465 @@
+{
+  "baseline": "6595b8c",
+  "candidate": "b318e237ae0cbbcb650806ce28b11d70ecfa1162",
+  "first_transfer_grading": {
+    "correction": "Original and bulk security labels contained repeated whitespace in Amazon filings. Regraded identical receipt hashes after normalizing label whitespace. Numeric and transaction identity checks unchanged.",
+    "eligible_categories": 7,
+    "matched_categories": 6,
+    "unmatched_rows": 9
+  },
+  "frozen_original_filings": 71,
+  "model_calls": 0,
+  "official_quarter_exports": {
+    "2023q1": "0b476188f52a0862e71886eb31a81f6345fc6616403b52188484aef0438cfcfb",
+    "2023q3": "26947559fbd710ca4fb007e2ff0481b13ebc3ca47153e77a9b0bc84db250a48e",
+    "2023q4": "be19822ad9116ea6c1a55303b1f2e23864f21101e42d2da0455a6ff2b33e1a9e",
+    "2024q1": "8e9bb34335416829a88e4ca7d09bb8aaceca689da9718fef22c298d6f18c9b04"
+  },
+  "official_question_screen": {
+    "baseline_mentions_link_to_sec_archive": 10,
+    "current_registry_match_without_search_titles": 31,
+    "official_questions": 400,
+    "topic_questions": 52
+  },
+  "packet_sha256": "e54747d837c25ee8fc59f47301b812475d6784e5278d70f067a56d37d538825d",
+  "registrations": {
+    "four_event_assignments_and_reference_files_unchanged": true,
+    "four_event_pilot": "28e0523bf28265d3677014b7b07bd11c95fc2c2fa0aa4e317e5d84cad5236006",
+    "prior_four_event_pilot": "33a733c36c012faeab7b5fad31bb227ee4d1d9e7d439de36c911b9647798947e",
+    "questions_in_original_order": 400,
+    "shared_75_batch": "d1c967a1144637bd5d64ecefab65426bf9bdb2df09ea5950262b13199e959884"
+  },
+  "six": {
+    "cases": {
+      "AAPL": {
+        "after": {
+          "categories_missing": [],
+          "checked_named_owner_rows": 5,
+          "checked_rows": 12,
+          "eligible_owner_categories": [
+            "I/F",
+            "I/M",
+            "I/S",
+            "II/A",
+            "II/M"
+          ],
+          "reporting_names_on_target_filings": [
+            "cook timothy d"
+          ],
+          "supported_owner_categories": {
+            "I/F": {
+              "available": "2023-10-04",
+              "locator": "Table I, non-derivative transaction 2",
+              "url": "https://www.sec.gov/Archives/edgar/data/320193/000032019323000089/xslF345X05/wk-form4_1696381457.xml"
+            },
+            "I/M": {
+              "available": "2023-10-04",
+              "locator": "Table I, non-derivative transaction 1",
+              "url": "https://www.sec.gov/Archives/edgar/data/320193/000032019323000089/xslF345X05/wk-form4_1696381457.xml"
+            },
+            "I/S": {
+              "available": "2023-10-04",
+              "locator": "Table I, non-derivative transaction 3",
+              "url": "https://www.sec.gov/Archives/edgar/data/320193/000032019323000089/xslF345X05/wk-form4_1696381457.xml"
+            },
+            "II/A": {
+              "available": "2023-10-04",
+              "locator": "Table II, derivative transaction 2",
+              "url": "https://www.sec.gov/Archives/edgar/data/320193/000032019323000089/xslF345X05/wk-form4_1696381457.xml"
+            },
+            "II/M": {
+              "available": "2023-10-04",
+              "locator": "Table II, derivative transaction 1",
+              "url": "https://www.sec.gov/Archives/edgar/data/320193/000032019323000089/xslF345X05/wk-form4_1696381457.xml"
+            }
+          },
+          "unmatched_rows": []
+        },
+        "before": {
+          "eligible_filing_links": [],
+          "passages": 16,
+          "receipt_sha256": "6195479756708b250aad3f6634214ad70186e704770ab69dae2e7bb4f80435ad"
+        },
+        "bulk_sha256": "be19822ad9116ea6c1a55303b1f2e23864f21101e42d2da0455a6ff2b33e1a9e",
+        "quarter": "2023q4",
+        "receipt_sha256": "ba4d00d4cdb4ea9465d991d17da5b2561a64d2f6ff56e7ac3e701fb2229e8e5e",
+        "repeat_live": {
+          "checked_named_owner_rows": 5,
+          "checked_rows": 11,
+          "receipt_sha256": "d84281513afe39cefbf263550fe4a37e04999f0e26d9196c4430b90c80c0596e",
+          "supported_categories": [
+            "I/F",
+            "I/M",
+            "I/S",
+            "II/A",
+            "II/M"
+          ],
+          "unmatched_rows": 0
+        }
+      },
+      "JPM": {
+        "after": {
+          "categories_missing": [],
+          "checked_named_owner_rows": 1,
+          "checked_rows": 12,
+          "eligible_owner_categories": [
+            "I/S"
+          ],
+          "reporting_names_on_target_filings": [
+            "dimon james"
+          ],
+          "supported_owner_categories": {
+            "I/S": {
+              "available": "2024-02-22",
+              "locator": "Table I, non-derivative transaction 1",
+              "url": "https://www.sec.gov/Archives/edgar/data/19617/000122520824002742/xslF345X05/doc4.xml"
+            }
+          },
+          "unmatched_rows": []
+        },
+        "before": {
+          "eligible_filing_links": [],
+          "passages": 16,
+          "receipt_sha256": "38e42228d238b0b7ea51bcaa4097ead5a416ae62ef29fdc0c9d46b525e7b5815"
+        },
+        "bulk_sha256": "8e9bb34335416829a88e4ca7d09bb8aaceca689da9718fef22c298d6f18c9b04",
+        "quarter": "2024q1",
+        "receipt_sha256": "dcd93b82b48f3027fb8b7d389ca57c9e94aa9f39609459ed80d3161f59304c64",
+        "repeat_live": {
+          "checked_named_owner_rows": 5,
+          "checked_rows": 16,
+          "receipt_sha256": "8585f10013bf2f52980bc2ab5e5825d4f83e376dde6038467941b5553b0e58e3",
+          "supported_categories": [
+            "I/S"
+          ],
+          "unmatched_rows": 0
+        }
+      },
+      "MSFT": {
+        "after": {
+          "categories_missing": [],
+          "checked_named_owner_rows": 1,
+          "checked_rows": 3,
+          "eligible_owner_categories": [
+            "I/G"
+          ],
+          "reporting_names_on_target_filings": [
+            "nadella satya"
+          ],
+          "supported_owner_categories": {
+            "I/G": {
+              "available": "2023-11-02",
+              "locator": "Table I, non-derivative transaction 1",
+              "url": "https://www.sec.gov/Archives/edgar/data/789019/000106299323020063/xslF345X05/form4.xml"
+            }
+          },
+          "unmatched_rows": []
+        },
+        "before": {
+          "eligible_filing_links": [],
+          "passages": 14,
+          "receipt_sha256": "7e7f47d2c37fce95ac449b5dd005fc10b05e5ef718dca2e0227999ca8239506c"
+        },
+        "bulk_sha256": "be19822ad9116ea6c1a55303b1f2e23864f21101e42d2da0455a6ff2b33e1a9e",
+        "quarter": "2023q4",
+        "receipt_sha256": "d8dd1b23d25e4d5e682ef8a5c469f8f2f60aaecc7b13897036857ff0ddb78853",
+        "repeat_live": {
+          "checked_named_owner_rows": 1,
+          "checked_rows": 3,
+          "receipt_sha256": "ccf3d2d2fc3904998ba62175442f7d0fd64282892525597d6a64b80b44b28af1",
+          "supported_categories": [
+            "I/G"
+          ],
+          "unmatched_rows": 0
+        }
+      },
+      "NVDA": {
+        "after": {
+          "categories_missing": [],
+          "checked_named_owner_rows": 9,
+          "checked_rows": 10,
+          "eligible_owner_categories": [
+            "I/M",
+            "I/S",
+            "II/M"
+          ],
+          "reporting_names_on_target_filings": [
+            "huang jen hsun"
+          ],
+          "supported_owner_categories": {
+            "I/M": {
+              "available": "2023-09-14",
+              "locator": "Table I, non-derivative transaction 1",
+              "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581023000195/xslF345X05/wk-form4_1694652942.xml"
+            },
+            "I/S": {
+              "available": "2023-09-14",
+              "locator": "Table I, non-derivative transaction 2",
+              "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581023000195/xslF345X05/wk-form4_1694652942.xml"
+            },
+            "II/M": {
+              "available": "2023-09-14",
+              "locator": "Table II, derivative transaction 1",
+              "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581023000196/xslF345X05/wk-form4_1694653063.xml"
+            }
+          },
+          "unmatched_rows": []
+        },
+        "before": {
+          "eligible_filing_links": [],
+          "passages": 16,
+          "receipt_sha256": "74623fe7c2fa69bacf50767e2085585f278808a3a16850f3b57ed2a5bfc562f7"
+        },
+        "bulk_sha256": "26947559fbd710ca4fb007e2ff0481b13ebc3ca47153e77a9b0bc84db250a48e",
+        "quarter": "2023q3",
+        "receipt_sha256": "0b15f46a929868513fae019bf6f3491fe840d94c34508e91deaf1b53eafd78c3",
+        "repeat_live": {
+          "checked_named_owner_rows": 9,
+          "checked_rows": 10,
+          "receipt_sha256": "3d4cdf126de13c3fed2ee814fe48838d4c593a07b17feb32b526c1f4ab04d98e",
+          "supported_categories": [
+            "I/M",
+            "I/S",
+            "II/M"
+          ],
+          "unmatched_rows": 0
+        }
+      },
+      "SOFI": {
+        "after": {
+          "categories_missing": [],
+          "checked_named_owner_rows": 4,
+          "checked_rows": 14,
+          "eligible_owner_categories": [
+            "I/F",
+            "I/M",
+            "I/P",
+            "II/M"
+          ],
+          "reporting_names_on_target_filings": [
+            "noto anthony"
+          ],
+          "supported_owner_categories": {
+            "I/F": {
+              "available": "2023-03-16",
+              "locator": "Table I, non-derivative transaction 2",
+              "url": "https://www.sec.gov/Archives/edgar/data/1818874/000181887423000039/xslF345X03/wf-form4_167900888111333.xml"
+            },
+            "I/M": {
+              "available": "2023-03-16",
+              "locator": "Table I, non-derivative transaction 1",
+              "url": "https://www.sec.gov/Archives/edgar/data/1818874/000181887423000039/xslF345X03/wf-form4_167900888111333.xml"
+            },
+            "I/P": {
+              "available": "2023-03-16",
+              "locator": "Table I, non-derivative transaction 1",
+              "url": "https://www.sec.gov/Archives/edgar/data/1818874/000181887423000027/xslF345X03/wf-form4_167899836416983.xml"
+            },
+            "II/M": {
+              "available": "2023-03-16",
+              "locator": "Table II, derivative transaction 1",
+              "url": "https://www.sec.gov/Archives/edgar/data/1818874/000181887423000039/xslF345X03/wf-form4_167900888111333.xml"
+            }
+          },
+          "unmatched_rows": []
+        },
+        "before": {
+          "eligible_filing_links": [],
+          "passages": 0,
+          "receipt_sha256": "47d63a5f9e35b9d84c104541ab38213dabba84f2a6d5ba2c132eeaa9c0487e3f"
+        },
+        "bulk_sha256": "0b476188f52a0862e71886eb31a81f6345fc6616403b52188484aef0438cfcfb",
+        "quarter": "2023q1",
+        "receipt_sha256": "d5dc1a34562a6801f8a4573a8e1addd3faae1f30d50cf2691b63835569fd91f7",
+        "repeat_live": {
+          "checked_named_owner_rows": 4,
+          "checked_rows": 11,
+          "receipt_sha256": "d538cd04e25daa628abcb53b4be0e8be8d87219cf39fb27d3a45c791b278bfa9",
+          "supported_categories": [
+            "I/F",
+            "I/M",
+            "I/P",
+            "II/M"
+          ],
+          "unmatched_rows": 0
+        }
+      },
+      "WMT": {
+        "after": {
+          "categories_missing": [],
+          "checked_named_owner_rows": 11,
+          "checked_rows": 16,
+          "eligible_owner_categories": [
+            "I/S"
+          ],
+          "reporting_names_on_target_filings": [
+            "walton alice l",
+            "walton jim c",
+            "walton s robson"
+          ],
+          "supported_owner_categories": {
+            "I/S": {
+              "available": "2024-02-24",
+              "locator": "Table I, non-derivative transaction 1",
+              "url": "https://www.sec.gov/Archives/edgar/data/104169/000112760224006762/xslF345X05/form4.xml"
+            }
+          },
+          "unmatched_rows": []
+        },
+        "before": {
+          "eligible_filing_links": [],
+          "passages": 16,
+          "receipt_sha256": "3555e7b040b7eb7cb15d64aab54a153e848f40d9aa30397c23363d4705e54f4d"
+        },
+        "bulk_sha256": "8e9bb34335416829a88e4ca7d09bb8aaceca689da9718fef22c298d6f18c9b04",
+        "quarter": "2024q1",
+        "receipt_sha256": "09e2baa7b89ce42de3a6101439b231f9408c73c6a43d1f5a81602ea6c9069a11",
+        "repeat_live": {
+          "checked_named_owner_rows": 11,
+          "checked_rows": 16,
+          "receipt_sha256": "aec79bfe659de102c3e800f12ba27a885c9789e610c3a1dd5452a3b2fa45c986",
+          "supported_categories": [
+            "I/S"
+          ],
+          "unmatched_rows": 0
+        }
+      }
+    },
+    "cases_sha256": "217cf122ff57658cf641662e018b5c1ca5d5bdae74fedf35721da7fe56261163",
+    "issuer_title_supplied": true
+  },
+  "study": "Direct SEC Form 4 evidence visible to the writer on nine questions with cutoffs before the official benchmark window. No model-generated reports or FinanceGym scores.",
+  "transfer": {
+    "cases": {
+      "AMZN": {
+        "after": {
+          "categories_missing": [],
+          "checked_named_owner_rows": 1,
+          "checked_rows": 12,
+          "eligible_owner_categories": [
+            "I/S"
+          ],
+          "reporting_names_on_target_filings": [
+            "bezos jeffrey p"
+          ],
+          "supported_owner_categories": {
+            "I/S": {
+              "available": "2024-02-21",
+              "locator": "Table I, non-derivative transaction 9",
+              "url": "https://www.sec.gov/Archives/edgar/data/1018724/000101872424000024/xslF345X05/wk-form4_1708475025.xml"
+            }
+          },
+          "unmatched_rows": []
+        },
+        "bulk_sha256": "8e9bb34335416829a88e4ca7d09bb8aaceca689da9718fef22c298d6f18c9b04",
+        "quarter": "2024q1",
+        "receipt_sha256": "2516368409dbbebd84d6f54ee75f972d7a6182d4f666459f0d8930d454ef5cc2",
+        "repeat_live": {
+          "checked_named_owner_rows": 1,
+          "checked_rows": 14,
+          "receipt_sha256": "db4e14243a74e813718c6530dda26ed5331b03ee5f447c5276d5a1ed42b83a16",
+          "supported_categories": [
+            "I/S"
+          ],
+          "unmatched_rows": 0
+        }
+      },
+      "COST": {
+        "after": {
+          "categories_missing": [],
+          "checked_named_owner_rows": 4,
+          "checked_rows": 19,
+          "eligible_owner_categories": [
+            "I/A",
+            "I/F"
+          ],
+          "reporting_names_on_target_filings": [
+            "jelinek w craig"
+          ],
+          "supported_owner_categories": {
+            "I/A": {
+              "available": "2023-10-25",
+              "locator": "Table I, non-derivative transaction 1",
+              "url": "https://www.sec.gov/Archives/edgar/data/909832/000120919123053517/xslF345X05/doc4.xml"
+            },
+            "I/F": {
+              "available": "2023-10-25",
+              "locator": "Table I, non-derivative transaction 3",
+              "url": "https://www.sec.gov/Archives/edgar/data/909832/000120919123053517/xslF345X05/doc4.xml"
+            }
+          },
+          "unmatched_rows": []
+        },
+        "bulk_sha256": "be19822ad9116ea6c1a55303b1f2e23864f21101e42d2da0455a6ff2b33e1a9e",
+        "quarter": "2023q4",
+        "receipt_sha256": "dde2a334da04bc2e30e499adea61f0b6f79f1bf3ae7cb56db269a3633ed540df",
+        "repeat_live": {
+          "checked_named_owner_rows": 4,
+          "checked_rows": 17,
+          "receipt_sha256": "865a8d61e93fb1cc4f3f574c975a76919b54998bf9bb2891c40f744ef29048fb",
+          "supported_categories": [
+            "I/A",
+            "I/F"
+          ],
+          "unmatched_rows": 0
+        }
+      },
+      "F": {
+        "after": {
+          "categories_missing": [],
+          "checked_named_owner_rows": 4,
+          "checked_rows": 14,
+          "eligible_owner_categories": [
+            "I/F",
+            "I/M",
+            "II/A",
+            "II/M"
+          ],
+          "reporting_names_on_target_filings": [
+            "ford william clay jr"
+          ],
+          "supported_owner_categories": {
+            "I/F": {
+              "available": "2023-03-21",
+              "locator": "Table I, non-derivative transaction 2",
+              "url": "https://www.sec.gov/Archives/edgar/data/37996/000120919123020232/xslF345X04/doc4.xml"
+            },
+            "I/M": {
+              "available": "2023-03-21",
+              "locator": "Table I, non-derivative transaction 1",
+              "url": "https://www.sec.gov/Archives/edgar/data/37996/000120919123020232/xslF345X04/doc4.xml"
+            },
+            "II/A": {
+              "available": "2023-03-08",
+              "locator": "Table II, derivative transaction 3",
+              "url": "https://www.sec.gov/Archives/edgar/data/37996/000120919123016992/xslF345X03/doc4.xml"
+            },
+            "II/M": {
+              "available": "2023-03-08",
+              "locator": "Table II, derivative transaction 1",
+              "url": "https://www.sec.gov/Archives/edgar/data/37996/000120919123016992/xslF345X03/doc4.xml"
+            }
+          },
+          "unmatched_rows": []
+        },
+        "bulk_sha256": "0b476188f52a0862e71886eb31a81f6345fc6616403b52188484aef0438cfcfb",
+        "quarter": "2023q1",
+        "receipt_sha256": "3811cd8864234d3ba6af035eb5fa16181f6763837bd8d967cb2a3e3790c10faf",
+        "repeat_live": {
+          "checked_named_owner_rows": 4,
+          "checked_rows": 14,
+          "receipt_sha256": "982d7603fba1f06758ea0ce206c13fcfd4f62d72b3b453b98d300516025b5d5f",
+          "supported_categories": [
+            "I/F",
+            "I/M",
+            "II/A",
+            "II/M"
+          ],
+          "unmatched_rows": 0
+        }
+      }
+    },
+    "cases_sha256": "1fbfbc87907fe778be56202cd959261d70141dfa53243b4f28f04938cff83161",
+    "issuer_title_supplied": false
+  }
+}

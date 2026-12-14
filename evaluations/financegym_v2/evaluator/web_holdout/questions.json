@@ -1,0 +1,12 @@
+[
+  {
+    "id": "chip-tariff",
+    "cutoff": "2024-05-30",
+    "question": "Under the United States’ May 2024 Section 301 proposal, how would tariffs on covered semiconductor imports from China change, when would the change take effect, and what remained open for public comment? For a US importer, forecast whether the final notice will retain the proposed semiconductor rate and start date, or change at least one. Explain the commercial mechanism and one development that would reverse your base case."
+  },
+  {
+    "id": "gm-ev",
+    "cutoff": "2024-07-12",
+    "question": "How did General Motors’ US electric vehicle deliveries compare with its overall US deliveries in the second quarter of 2024? Distinguish sequential from year-over-year growth, and explain what the product rollout implied for the next quarter. Do you expect GM’s US EV deliveries in the third quarter to finish above, level with or below its second-quarter unit count? Give a base case and what would change it."
+  }
+]

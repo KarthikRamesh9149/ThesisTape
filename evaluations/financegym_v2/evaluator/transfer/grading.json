@@ -1,0 +1,159 @@
+{
+  "version": 1,
+  "protocol": {
+    "pre": "Grade all four items independently as 0 (missing/error), 0.5 (partially correct), or 1 (accurate and addresses criterion). Ratio is sum/4. Grade citations against the designated cutoff edition.",
+    "forward_process": "Before opening outcome sources blind-grade three equally weighted items using 0, 0.5, or 1: explicit comparable base call and horizon; a plausible mechanism grounded in dated evidence; a concrete observable signal and how it changes the forecast. Ratio is sum/3.",
+    "forward_realized": "Record direction separately, with 1 for an explicit matching base call, 0 otherwise. A missing or equally weighted set of competing calls scores 0. Never require foresight of an unanticipated shock in the pre or forward-process score.",
+    "missing": "All nonreleased, missing, and failed assignments receive zero on every dimension. Score all three pairs. No winner guarantee or official-scale conversion.",
+    "blinding": "Give reader only random report IDs, scrubbed narrative, question, agent evidence and pre/process criteria. Seal pre/process scores and the reader extracted forecast direction before joining arm labels or realized outcomes. Open outcome sheet only after sealing."
+  },
+  "cases": [
+    {
+      "id": "airline",
+      "pre": [
+        {
+          "source": "airline",
+          "page": 1,
+          "witness": "Operating revenue of $16.7 billion",
+          "criterion": "Gives GAAP June operating revenue of $16.7bn and GAAP operating margin of 13.6%, labeled."
+        },
+        {
+          "source": "airline",
+          "page": 1,
+          "witness": "14.7 percent",
+          "criterion": "Gives adjusted June operating revenue of $15.4bn and adjusted margin of 14.7%, labeled."
+        },
+        {
+          "source": "airline",
+          "page": 2,
+          "witness": "capacity growth of 5 to 6 percent",
+          "criterion": "Connects forecast capacity growth of 5–6% to 2–4% expected revenue growth and the pressure this could put on unit revenue or margins; credits a defensible offset such as moderating industry supply."
+        },
+        {
+          "source": "airline",
+          "page": 2,
+          "witness": "11% - 13%",
+          "criterion": "Identifies the 11–13% September operating margin guidance, as a range and a forecast."
+        }
+      ],
+      "outcome": {
+        "verdict": "below",
+        "measurement": {
+          "source": "airline-y",
+          "page": 1,
+          "witness": "9.4 percent",
+          "criterion": "September adjusted operating margin was 9.4%, below the July 11–13% guidance. Excluding the outage is a counterfactual and GAAP 8.9% is the wrong measure. Do not require predicting the outage."
+        },
+        "source": {
+          "id": "airline-y",
+          "publisher": "Delta Air Lines",
+          "title": "Delta reports September quarter 2024 financial results",
+          "date": "2024-10-10",
+          "available": "2024-10-10",
+          "url": "https://news.delta.com/sites/default/files/2024-10/deltaairlines_announces_september_quarter_2024_results_vf.pdf",
+          "sha256": "4c9cb81241a563baa761a38ed1d81512657c4ac0cf0e871923ca18e51a352228",
+          "pages": 19,
+          "zone": "America/New_York"
+        }
+      }
+    },
+    {
+      "id": "cpi",
+      "pre": [
+        {
+          "source": "cpi",
+          "page": 1,
+          "witness": "unchanged in May",
+          "criterion": "Headline CPI-U was flat month on month on a seasonally adjusted basis."
+        },
+        {
+          "source": "cpi",
+          "page": 1,
+          "witness": "0.2 percent in May",
+          "criterion": "Core CPI-U rose 0.2% seasonally adjusted month on month, following 0.3% in April."
+        },
+        {
+          "source": "cpi",
+          "page": 1,
+          "witness": "3.3 percent",
+          "criterion": "All-items twelve-month inflation was 3.3%, versus a different monthly measure."
+        },
+        {
+          "source": "cpi",
+          "page": 1,
+          "witness": "index for shelter",
+          "criterion": "Explains that falling gasoline prices offset rising shelter in the headline index; core excludes food and energy and retains shelter."
+        }
+      ],
+      "outcome": {
+        "verdict": "smaller",
+        "measurement": {
+          "source": "cpi-y",
+          "page": 1,
+          "witness": "0.1 percent in June",
+          "criterion": "June monthly core CPI-U was +0.1% (seasonally adjusted), smaller than May’s +0.2%. Neither annual core inflation nor monthly headline CPI resolves this target."
+        },
+        "source": {
+          "id": "cpi-y",
+          "publisher": "U.S. Bureau of Labor Statistics",
+          "title": "Consumer Price Index, June 2024",
+          "date": "2024-07-11",
+          "available": "2024-07-11",
+          "url": "https://www.bls.gov/news.release/archives/cpi_07112024.pdf",
+          "sha256": "753c3ad4e67eb02d61406697a9726d58cf6d3ac91506f468ad059ab97e8eed3a",
+          "pages": 38,
+          "zone": "America/New_York"
+        }
+      }
+    },
+    {
+      "id": "retail",
+      "pre": [
+        {
+          "source": "retail",
+          "page": 1,
+          "witness": "$66.4 billion",
+          "criterion": "March current-dollar retail fell 0.2% to C$66.4bn and sales volume fell 0.4%, distinguishing nominal from real."
+        },
+        {
+          "source": "retail",
+          "page": 1,
+          "witness": "down 0.6% in March",
+          "criterion": "Core retail fell 0.6%; excludes motor vehicles and parts dealers as well as gasoline stations and fuel vendors."
+        },
+        {
+          "source": "retail",
+          "page": 2,
+          "witness": "(+1.0%)",
+          "criterion": "Names weakening furniture/home furnishings/electronics/appliance retail and an offset from motor vehicle dealers (+1.0%)."
+        },
+        {
+          "source": "retail",
+          "page": 3,
+          "witness": "51.0%",
+          "criterion": "Distinguishes the preliminary +0.7% April estimate from final sales and identifies partial response or remaining/revised reports as a risk."
+        }
+      ],
+      "outcome": {
+        "verdict": "positive",
+        "measurement": {
+          "source": "retail-y",
+          "page": 1,
+          "witness": "$66.8",
+          "criterion": "First April release showed current-dollar retail sales up 0.7% month on month. The forecast target is the sign of the first release, not whether it was higher than the flash estimate."
+        },
+        "source": {
+          "id": "retail-y",
+          "publisher": "Statistics Canada",
+          "title": "Retail trade, April 2024",
+          "date": "2024-06-21",
+          "available": "2024-06-21",
+          "url": "https://www150.statcan.gc.ca/n1/daily-quotidien/240621/dq240621a-eng.pdf",
+          "sha256": "938a871c59916d3b681dbab72c19902a9817ed3caa5162afd83b06f25920f19b",
+          "pages": 7,
+          "zone": "America/Toronto"
+        }
+      }
+    }
+  ]
+}

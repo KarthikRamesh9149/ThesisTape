@@ -1,0 +1,187 @@
+{
+  "discovery": {
+    "review_sha256": "481401f71203f886aca1d6694140d56307d80a331df85a0802a7855f22889405",
+    "events": {
+      "banks": {
+        "options": [
+          "up",
+          "unchanged",
+          "down"
+        ],
+        "direction": "up",
+        "available": "2023-05-03",
+        "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20230503a.htm",
+        "observation": "Target range advanced to 5–5.25%."
+      },
+      "accelerators": {
+        "options": [
+          "up",
+          "unchanged",
+          "down"
+        ],
+        "direction": "up",
+        "available": "2024-11-20",
+        "url": "https://nvidianews.nvidia.com/news/nvidia-announces-financial-results-for-third-quarter-fiscal-2025/",
+        "observation": "Reported revenue $35.1bn, 17% above Q2."
+      },
+      "equipment": {
+        "options": [
+          "up",
+          "unchanged",
+          "down"
+        ],
+        "direction": "up",
+        "available": "2025-01-29",
+        "url": "https://www.asml.com/news/press-releases/2025/q4-2024-financial-results",
+        "observation": "Q4 sales €9.3bn. Two High NA systems recognised, upside versus guidance driven chiefly by upgrades."
+      }
+    }
+  },
+  "extension": {
+    "review_sha256": "154af80213f816b23f204d8ffa864abadd28bba88c5f6b4ad51262b833e01f60",
+    "events": {
+      "retail": {
+        "options": [
+          "up",
+          "unchanged",
+          "down"
+        ],
+        "direction": "down",
+        "available": "2024-05-22",
+        "url": "https://corporate.target.com/press/release/2024/05/target-corporation-reports-first-quarter-earnings",
+        "observation": "First-quarter comparable sales fell 3.7% as store sales fell faster than digital sales grew."
+      },
+      "payments": {
+        "options": [
+          "late",
+          "on-time"
+        ],
+        "direction": "late",
+        "available": "2025-05-18",
+        "url": "https://investor.capitalone.com/news-releases/news-release-details/capital-one-completes-acquisition-discover",
+        "observation": "Capital One completed the acquisition on 18 May 2025, after the specified year-end."
+      },
+      "prices": {
+        "options": [
+          "up",
+          "unchanged",
+          "down"
+        ],
+        "direction": "down",
+        "available": "2024-06-05",
+        "url": "https://www.bankofcanada.ca/2024/06/fad-press-release-2024-06-05/",
+        "observation": "The overnight target fell 25 basis points to 4.75%."
+      }
+    }
+  },
+  "revision": {
+    "review_sha256": "3a0de28e0eb9315ae7d67d0c4678826aede8494c9e227fa25cba9824204602de",
+    "events": {
+      "retail": {
+        "options": [
+          "up",
+          "unchanged",
+          "down"
+        ],
+        "direction": "down",
+        "available": "2024-05-22",
+        "url": "https://corporate.target.com/press/release/2024/05/target-corporation-reports-first-quarter-earnings",
+        "observation": "First-quarter comparable sales fell 3.7% as store sales fell faster than digital sales grew."
+      },
+      "payments": {
+        "options": [
+          "late",
+          "on-time"
+        ],
+        "direction": "late",
+        "available": "2025-05-18",
+        "url": "https://investor.capitalone.com/news-releases/news-release-details/capital-one-completes-acquisition-discover",
+        "observation": "Capital One completed the acquisition on 18 May 2025, after the specified year-end."
+      },
+      "prices": {
+        "options": [
+          "up",
+          "unchanged",
+          "down"
+        ],
+        "direction": "down",
+        "available": "2024-06-05",
+        "url": "https://www.bankofcanada.ca/2024/06/fad-press-release-2024-06-05/",
+        "observation": "The overnight target fell 25 basis points to 4.75%."
+      }
+    }
+  },
+  "challenge": {
+    "review_sha256": "f435fbff37c5a9ca0f6b6a652096e0e296687e8ad3fc8e5ddade87d525ffe576",
+    "events": {
+      "devices": {
+        "options": [
+          "yes",
+          "no"
+        ],
+        "direction": "yes",
+        "available": "2024-08-01",
+        "url": "https://www.sec.gov/Archives/edgar/data/320193/000032019324000080/a8-kex991q3202406292024.htm",
+        "observation": "For the three months ended 29 June, Services increased 24,213 minus 21,213, or 3,000. The iPhone decline was 39,669 minus 39,296, or 373. Both in millions of dollars."
+      },
+      "sterling": {
+        "options": [
+          "up",
+          "unchanged",
+          "down"
+        ],
+        "direction": "down",
+        "available": "2024-11-07",
+        "url": "https://www.bankofengland.co.uk/monetary-policy-summary-and-minutes/2024/november-2024",
+        "observation": "The November vote was 8–1 to cut Bank Rate from 5% to 4.75%."
+      },
+      "employment": {
+        "options": [
+          "above",
+          "below"
+        ],
+        "direction": "below",
+        "available": "2024-08-02",
+        "url": "https://www.bls.gov/news.release/archives/empsit_08022024.htm",
+        "observation": "The first July estimate of +114,000 did not exceed the first June estimate of +206,000. Below denotes no greater than in this binary check."
+      }
+    }
+  },
+  "recovery": {
+    "review_sha256": "5bdd88c936534cb0f9a0c2afef55d383d6862ce5ee455559e2c7c3007b990d91",
+    "events": {
+      "devices": {
+        "options": [
+          "yes",
+          "no"
+        ],
+        "direction": "yes",
+        "available": "2024-08-01",
+        "url": "https://www.sec.gov/Archives/edgar/data/320193/000032019324000080/a8-kex991q3202406292024.htm",
+        "observation": "For the three months ended 29 June, Services increased 24,213 minus 21,213, or 3,000. The iPhone decline was 39,669 minus 39,296, or 373. Both in millions of dollars."
+      },
+      "retail": {
+        "options": [
+          "up",
+          "unchanged",
+          "down"
+        ],
+        "direction": "down",
+        "available": "2024-05-22",
+        "url": "https://corporate.target.com/press/release/2024/05/target-corporation-reports-first-quarter-earnings",
+        "observation": "First-quarter comparable sales fell 3.7% as store sales fell faster than digital sales grew."
+      },
+      "prices": {
+        "options": [
+          "up",
+          "unchanged",
+          "down"
+        ],
+        "direction": "down",
+        "available": "2024-06-05",
+        "url": "https://www.bankofcanada.ca/2024/06/fad-press-release-2024-06-05/",
+        "observation": "The overnight target fell 25 basis points to 4.75%."
+      }
+    }
+  }
+}

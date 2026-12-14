@@ -1,0 +1,1231 @@
+{
+  "cases": [
+    {
+      "issuer": "Amazon",
+      "operands": [
+        {
+          "accession": "0001018724-22-000005",
+          "end": "2021-12-31",
+          "filed": "2022-02-04",
+          "form": "10-K",
+          "start": "2021-01-01",
+          "tag": "RevenueFromContractWithCustomerExcludingAssessedTax",
+          "url": "https://www.sec.gov/Archives/edgar/data/1018724/000101872422000005/amzn-20211231.htm",
+          "usd": 469822000000
+        },
+        {
+          "accession": "0001018724-21-000028",
+          "end": "2021-09-30",
+          "filed": "2021-10-29",
+          "form": "10-Q",
+          "start": "2021-01-01",
+          "tag": "RevenueFromContractWithCustomerExcludingAssessedTax",
+          "url": "https://www.sec.gov/Archives/edgar/data/1018724/000101872421000028/amzn-20210930.htm",
+          "usd": 332410000000
+        }
+      ],
+      "operation": "year_less_nine_months",
+      "period": "FY2021Q4",
+      "release_url": "https://www.sec.gov/Archives/edgar/data/1018724/000101872422000002/amzn-20211231xex991.htm",
+      "release_usd_bn": "137.4",
+      "statement_usd_bn": "137.412",
+      "within_printed_precision": true
+    },
+    {
+      "issuer": "Amazon",
+      "operands": [
+        {
+          "accession": "0001018724-22-000013",
+          "end": "2022-03-31",
+          "filed": "2022-04-29",
+          "form": "10-Q",
+          "start": "2022-01-01",
+          "tag": "RevenueFromContractWithCustomerExcludingAssessedTax",
+          "url": "https://www.sec.gov/Archives/edgar/data/1018724/000101872422000013/amzn-20220331.htm",
+          "usd": 116444000000
+        }
+      ],
+      "operation": "reported_quarter",
+      "period": "FY2022Q1",
+      "release_url": "https://www.sec.gov/Archives/edgar/data/1018724/000101872422000011/amzn-20220331xex991.htm",
+      "release_usd_bn": "116.4",
+      "statement_usd_bn": "116.444",
+      "within_printed_precision": true
+    },
+    {
+      "issuer": "Amazon",
+      "operands": [
+        {
+          "accession": "0001018724-22-000019",
+          "end": "2022-06-30",
+          "filed": "2022-07-29",
+          "form": "10-Q",
+          "start": "2022-04-01",
+          "tag": "RevenueFromContractWithCustomerExcludingAssessedTax",
+          "url": "https://www.sec.gov/Archives/edgar/data/1018724/000101872422000019/amzn-20220630.htm",
+          "usd": 121234000000
+        }
+      ],
+      "operation": "reported_quarter",
+      "period": "FY2022Q2",
+      "release_url": "https://www.sec.gov/Archives/edgar/data/1018724/000101872422000017/amzn-20220630xex991.htm",
+      "release_usd_bn": "121.2",
+      "statement_usd_bn": "121.234",
+      "within_printed_precision": true
+    },
+    {
+      "issuer": "Amazon",
+      "operands": [
+        {
+          "accession": "0001018724-22-000023",
+          "end": "2022-09-30",
+          "filed": "2022-10-28",
+          "form": "10-Q",
+          "start": "2022-07-01",
+          "tag": "RevenueFromContractWithCustomerExcludingAssessedTax",
+          "url": "https://www.sec.gov/Archives/edgar/data/1018724/000101872422000023/amzn-20220930.htm",
+          "usd": 127101000000
+        }
+      ],
+      "operation": "reported_quarter",
+      "period": "FY2022Q3",
+      "release_url": "https://www.sec.gov/Archives/edgar/data/1018724/000101872422000021/amzn-20220930xex991.htm",
+      "release_usd_bn": "127.1",
+      "statement_usd_bn": "127.101",
+      "within_printed_precision": true
+    },
+    {
+      "issuer": "Amazon",
+      "operands": [
+        {
+          "accession": "0001018724-23-000004",
+          "end": "2022-12-31",
+          "filed": "2023-02-03",
+          "form": "10-K",
+          "start": "2022-01-01",
+          "tag": "RevenueFromContractWithCustomerExcludingAssessedTax",
+          "url": "https://www.sec.gov/Archives/edgar/data/1018724/000101872423000004/amzn-20221231.htm",
+          "usd": 513983000000
+        },
+        {
+          "accession": "0001018724-22-000023",
+          "end": "2022-09-30",
+          "filed": "2022-10-28",
+          "form": "10-Q",
+          "start": "2022-01-01",
+          "tag": "RevenueFromContractWithCustomerExcludingAssessedTax",
+          "url": "https://www.sec.gov/Archives/edgar/data/1018724/000101872422000023/amzn-20220930.htm",
+          "usd": 364779000000
+        }
+      ],
+      "operation": "year_less_nine_months",
+      "period": "FY2022Q4",
+      "release_url": "https://www.sec.gov/Archives/edgar/data/1018724/000101872423000002/amzn-20221231xex991.htm",
+      "release_usd_bn": "149.2",
+      "statement_usd_bn": "149.204",
+      "within_printed_precision": true
+    },
+    {
+      "issuer": "Amazon",
+      "operands": [
+        {
+          "accession": "0001018724-23-000008",
+          "end": "2023-03-31",
+          "filed": "2023-04-28",
+          "form": "10-Q",
+          "start": "2023-01-01",
+          "tag": "RevenueFromContractWithCustomerExcludingAssessedTax",
+          "url": "https://www.sec.gov/Archives/edgar/data/1018724/000101872423000008/amzn-20230331.htm",
+          "usd": 127358000000
+        }
+      ],
+      "operation": "reported_quarter",
+      "period": "FY2023Q1",
+      "release_url": "https://www.sec.gov/Archives/edgar/data/1018724/000101872423000006/amzn-20230331xex991.htm",
+      "release_usd_bn": "127.4",
+      "statement_usd_bn": "127.358",
+      "within_printed_precision": true
+    },
+    {
+      "issuer": "Amazon",
+      "operands": [
+        {
+          "accession": "0001018724-23-000012",
+          "end": "2023-06-30",
+          "filed": "2023-08-04",
+          "form": "10-Q",
+          "start": "2023-04-01",
+          "tag": "RevenueFromContractWithCustomerExcludingAssessedTax",
+          "url": "https://www.sec.gov/Archives/edgar/data/1018724/000101872423000012/amzn-20230630.htm",
+          "usd": 134383000000
+        }
+      ],
+      "operation": "reported_quarter",
+      "period": "FY2023Q2",
+      "release_url": "https://www.sec.gov/Archives/edgar/data/1018724/000101872423000010/amzn-20230630xex991.htm",
+      "release_usd_bn": "134.4",
+      "statement_usd_bn": "134.383",
+      "within_printed_precision": true
+    },
+    {
+      "issuer": "Amazon",
+      "operands": [
+        {
+          "accession": "0001018724-23-000018",
+          "end": "2023-09-30",
+          "filed": "2023-10-27",
+          "form": "10-Q",
+          "start": "2023-07-01",
+          "tag": "RevenueFromContractWithCustomerExcludingAssessedTax",
+          "url": "https://www.sec.gov/Archives/edgar/data/1018724/000101872423000018/amzn-20230930.htm",
+          "usd": 143083000000
+        }
+      ],
+      "operation": "reported_quarter",
+      "period": "FY2023Q3",
+      "release_url": "https://www.sec.gov/Archives/edgar/data/1018724/000101872423000016/amzn-20230930xex991.htm",
+      "release_usd_bn": "143.1",
+      "statement_usd_bn": "143.083",
+      "within_printed_precision": true
+    },
+    {
+      "issuer": "Amazon",
+      "operands": [
+        {
+          "accession": "0001018724-24-000008",
+          "end": "2023-12-31",
+          "filed": "2024-02-02",
+          "form": "10-K",
+          "start": "2023-01-01",
+          "tag": "RevenueFromContractWithCustomerExcludingAssessedTax",
+          "url": "https://www.sec.gov/Archives/edgar/data/1018724/000101872424000008/amzn-20231231.htm",
+          "usd": 574785000000
+        },
+        {
+          "accession": "0001018724-23-000018",
+          "end": "2023-09-30",
+          "filed": "2023-10-27",
+          "form": "10-Q",
+          "start": "2023-01-01",
+          "tag": "RevenueFromContractWithCustomerExcludingAssessedTax",
+          "url": "https://www.sec.gov/Archives/edgar/data/1018724/000101872423000018/amzn-20230930.htm",
+          "usd": 404824000000
+        }
+      ],
+      "operation": "year_less_nine_months",
+      "period": "FY2023Q4",
+      "release_url": "https://www.sec.gov/Archives/edgar/data/1018724/000101872424000006/amzn-20231231xex991.htm",
+      "release_usd_bn": "170.0",
+      "statement_usd_bn": "169.961",
+      "within_printed_precision": true
+    },
+    {
+      "issuer": "Amazon",
+      "operands": [
+        {
+          "accession": "0001018724-24-000083",
+          "end": "2024-03-31",
+          "filed": "2024-05-01",
+          "form": "10-Q",
+          "start": "2024-01-01",
+          "tag": "RevenueFromContractWithCustomerExcludingAssessedTax",
+          "url": "https://www.sec.gov/Archives/edgar/data/1018724/000101872424000083/amzn-20240331.htm",
+          "usd": 143313000000
+        }
+      ],
+      "operation": "reported_quarter",
+      "period": "FY2024Q1",
+      "release_url": "https://www.sec.gov/Archives/edgar/data/1018724/000101872424000081/amzn-20240331xex991.htm",
+      "release_usd_bn": "143.3",
+      "statement_usd_bn": "143.313",
+      "within_printed_precision": true
+    },
+    {
+      "issuer": "Amazon",
+      "operands": [
+        {
+          "accession": "0001018724-24-000130",
+          "end": "2024-06-30",
+          "filed": "2024-08-02",
+          "form": "10-Q",
+          "start": "2024-04-01",
+          "tag": "RevenueFromContractWithCustomerExcludingAssessedTax",
+          "url": "https://www.sec.gov/Archives/edgar/data/1018724/000101872424000130/amzn-20240630.htm",
+          "usd": 147977000000
+        }
+      ],
+      "operation": "reported_quarter",
+      "period": "FY2024Q2",
+      "release_url": "https://www.sec.gov/Archives/edgar/data/1018724/000101872424000128/amzn-20240630xex991.htm",
+      "release_usd_bn": "148.0",
+      "statement_usd_bn": "147.977",
+      "within_printed_precision": true
+    },
+    {
+      "issuer": "Amazon",
+      "operands": [
+        {
+          "accession": "0001018724-24-000161",
+          "end": "2024-09-30",
+          "filed": "2024-11-01",
+          "form": "10-Q",
+          "start": "2024-07-01",
+          "tag": "RevenueFromContractWithCustomerExcludingAssessedTax",
+          "url": "https://www.sec.gov/Archives/edgar/data/1018724/000101872424000161/amzn-20240930.htm",
+          "usd": 158877000000
+        }
+      ],
+      "operation": "reported_quarter",
+      "period": "FY2024Q3",
+      "release_url": "https://www.sec.gov/Archives/edgar/data/1018724/000101872424000158/amzn-20240930xex991.htm",
+      "release_usd_bn": "158.9",
+      "statement_usd_bn": "158.877",
+      "within_printed_precision": true
+    },
+    {
+      "issuer": "Amazon",
+      "operands": [
+        {
+          "accession": "0001018724-25-000004",
+          "end": "2024-12-31",
+          "filed": "2025-02-07",
+          "form": "10-K",
+          "start": "2024-01-01",
+          "tag": "RevenueFromContractWithCustomerExcludingAssessedTax",
+          "url": "https://www.sec.gov/Archives/edgar/data/1018724/000101872425000004/amzn-20241231.htm",
+          "usd": 637959000000
+        },
+        {
+          "accession": "0001018724-24-000161",
+          "end": "2024-09-30",
+          "filed": "2024-11-01",
+          "form": "10-Q",
+          "start": "2024-01-01",
+          "tag": "RevenueFromContractWithCustomerExcludingAssessedTax",
+          "url": "https://www.sec.gov/Archives/edgar/data/1018724/000101872424000161/amzn-20240930.htm",
+          "usd": 450167000000
+        }
+      ],
+      "operation": "year_less_nine_months",
+      "period": "FY2024Q4",
+      "release_url": "https://www.sec.gov/Archives/edgar/data/1018724/000101872425000002/amzn-20241231xex991.htm",
+      "release_usd_bn": "187.8",
+      "statement_usd_bn": "187.792",
+      "within_printed_precision": true
+    },
+    {
+      "issuer": "Amazon",
+      "operands": [
+        {
+          "accession": "0001018724-25-000036",
+          "end": "2025-03-31",
+          "filed": "2025-05-02",
+          "form": "10-Q",
+          "start": "2025-01-01",
+          "tag": "RevenueFromContractWithCustomerExcludingAssessedTax",
+          "url": "https://www.sec.gov/Archives/edgar/data/1018724/000101872425000036/amzn-20250331.htm",
+          "usd": 155667000000
+        }
+      ],
+      "operation": "reported_quarter",
+      "period": "FY2025Q1",
+      "release_url": "https://www.sec.gov/Archives/edgar/data/1018724/000101872425000034/amzn-20250331xex991.htm",
+      "release_usd_bn": "155.7",
+      "statement_usd_bn": "155.667",
+      "within_printed_precision": true
+    },
+    {
+      "issuer": "Amazon",
+      "operands": [
+        {
+          "accession": "0001018724-25-000086",
+          "end": "2025-06-30",
+          "filed": "2025-08-01",
+          "form": "10-Q",
+          "start": "2025-04-01",
+          "tag": "RevenueFromContractWithCustomerExcludingAssessedTax",
+          "url": "https://www.sec.gov/Archives/edgar/data/1018724/000101872425000086/amzn-20250630.htm",
+          "usd": 167702000000
+        }
+      ],
+      "operation": "reported_quarter",
+      "period": "FY2025Q2",
+      "release_url": "https://www.sec.gov/Archives/edgar/data/1018724/000101872425000084/amzn-20250630xex991.htm",
+      "release_usd_bn": "167.7",
+      "statement_usd_bn": "167.702",
+      "within_printed_precision": true
+    },
+    {
+      "issuer": "Amazon",
+      "operands": [
+        {
+          "accession": "0001018724-25-000123",
+          "end": "2025-09-30",
+          "filed": "2025-10-31",
+          "form": "10-Q",
+          "start": "2025-07-01",
+          "tag": "RevenueFromContractWithCustomerExcludingAssessedTax",
+          "url": "https://www.sec.gov/Archives/edgar/data/1018724/000101872425000123/amzn-20250930.htm",
+          "usd": 180169000000
+        }
+      ],
+      "operation": "reported_quarter",
+      "period": "FY2025Q3",
+      "release_url": "https://www.sec.gov/Archives/edgar/data/1018724/000101872425000121/amzn-20250930xex991.htm",
+      "release_usd_bn": "180.2",
+      "statement_usd_bn": "180.169",
+      "within_printed_precision": true
+    },
+    {
+      "issuer": "Amazon",
+      "operands": [
+        {
+          "accession": "0001018724-26-000004",
+          "end": "2025-12-31",
+          "filed": "2026-02-06",
+          "form": "10-K",
+          "start": "2025-01-01",
+          "tag": "RevenueFromContractWithCustomerExcludingAssessedTax",
+          "url": "https://www.sec.gov/Archives/edgar/data/1018724/000101872426000004/amzn-20251231.htm",
+          "usd": 716924000000
+        },
+        {
+          "accession": "0001018724-25-000123",
+          "end": "2025-09-30",
+          "filed": "2025-10-31",
+          "form": "10-Q",
+          "start": "2025-01-01",
+          "tag": "RevenueFromContractWithCustomerExcludingAssessedTax",
+          "url": "https://www.sec.gov/Archives/edgar/data/1018724/000101872425000123/amzn-20250930.htm",
+          "usd": 503538000000
+        }
+      ],
+      "operation": "year_less_nine_months",
+      "period": "FY2025Q4",
+      "release_url": "https://www.sec.gov/Archives/edgar/data/1018724/000101872426000002/amzn-20251231xex991.htm",
+      "release_usd_bn": "213.4",
+      "statement_usd_bn": "213.386",
+      "within_printed_precision": true
+    },
+    {
+      "issuer": "NVIDIA",
+      "operands": [
+        {
+          "accession": "0001045810-21-000010",
+          "end": "2021-01-31",
+          "filed": "2021-02-26",
+          "form": "10-K",
+          "income_statement_sha256": "d9db79cc32c71bb5ecbab0ec6f3526076ad1e6e951fb0462b33d42006984c5c0",
+          "start": "2020-01-27",
+          "tag": "RevenueFromContractWithCustomerExcludingAssessedTax",
+          "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581021000010/nvda-20210131.htm",
+          "usd": 16675000000
+        },
+        {
+          "accession": "0001045810-20-000189",
+          "end": "2020-10-25",
+          "filed": "2020-11-18",
+          "form": "10-Q",
+          "income_statement_sha256": "d4607f3bfb5503851f140bfe51824b1f1f64c45681d334f267eac2728efd4f8c",
+          "start": "2020-01-27",
+          "tag": "Revenues",
+          "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581020000189/nvda-20201025.htm",
+          "usd": 11672000000
+        }
+      ],
+      "operation": "year_less_nine_months",
+      "period": "FY2021Q4",
+      "release_url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581021000007/q4fy21pr.htm",
+      "release_usd_bn": "5.00",
+      "statement_usd_bn": "5.003",
+      "within_printed_precision": true
+    },
+    {
+      "issuer": "NVIDIA",
+      "operands": [
+        {
+          "accession": "0001045810-21-000064",
+          "end": "2021-05-02",
+          "filed": "2021-05-26",
+          "form": "10-Q",
+          "start": "2021-02-01",
+          "tag": "Revenues",
+          "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581021000064/nvda-20210502.htm",
+          "usd": 5661000000
+        }
+      ],
+      "operation": "reported_quarter",
+      "period": "FY2022Q1",
+      "release_url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581021000063/q1fy22pr.htm",
+      "release_usd_bn": "5.66",
+      "statement_usd_bn": "5.661",
+      "within_printed_precision": true
+    },
+    {
+      "issuer": "NVIDIA",
+      "operands": [
+        {
+          "accession": "0001045810-21-000131",
+          "end": "2021-08-01",
+          "filed": "2021-08-20",
+          "form": "10-Q",
+          "start": "2021-05-03",
+          "tag": "Revenues",
+          "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581021000131/nvda-20210801.htm",
+          "usd": 6507000000
+        }
+      ],
+      "operation": "reported_quarter",
+      "period": "FY2022Q2",
+      "release_url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581021000128/q2fy22pr.htm",
+      "release_usd_bn": "6.51",
+      "statement_usd_bn": "6.507",
+      "within_printed_precision": true
+    },
+    {
+      "issuer": "NVIDIA",
+      "operands": [
+        {
+          "accession": "0001045810-21-000163",
+          "end": "2021-10-31",
+          "filed": "2021-11-22",
+          "form": "10-Q",
+          "start": "2021-08-02",
+          "tag": "Revenues",
+          "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581021000163/nvda-20211031.htm",
+          "usd": 7103000000
+        }
+      ],
+      "operation": "reported_quarter",
+      "period": "FY2022Q3",
+      "release_url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581021000160/q3fy22pr.htm",
+      "release_usd_bn": "7.10",
+      "statement_usd_bn": "7.103",
+      "within_printed_precision": true
+    },
+    {
+      "issuer": "NVIDIA",
+      "operands": [
+        {
+          "accession": "0001045810-22-000036",
+          "end": "2022-01-30",
+          "filed": "2022-03-18",
+          "form": "10-K",
+          "start": "2021-02-01",
+          "tag": "Revenues",
+          "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581022000036/nvda-20220130.htm",
+          "usd": 26914000000
+        },
+        {
+          "accession": "0001045810-21-000163",
+          "end": "2021-10-31",
+          "filed": "2021-11-22",
+          "form": "10-Q",
+          "start": "2021-02-01",
+          "tag": "Revenues",
+          "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581021000163/nvda-20211031.htm",
+          "usd": 19271000000
+        }
+      ],
+      "operation": "year_less_nine_months",
+      "period": "FY2022Q4",
+      "release_url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581022000008/q4fy22pr.htm",
+      "release_usd_bn": "7.64",
+      "statement_usd_bn": "7.643",
+      "within_printed_precision": true
+    },
+    {
+      "issuer": "NVIDIA",
+      "operands": [
+        {
+          "accession": "0001045810-22-000079",
+          "end": "2022-05-01",
+          "filed": "2022-05-27",
+          "form": "10-Q",
+          "start": "2022-01-31",
+          "tag": "Revenues",
+          "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581022000079/nvda-20220501.htm",
+          "usd": 8288000000
+        }
+      ],
+      "operation": "reported_quarter",
+      "period": "FY2023Q1",
+      "release_url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581022000073/q1fy23pr.htm",
+      "release_usd_bn": "8.29",
+      "statement_usd_bn": "8.288",
+      "within_printed_precision": true
+    },
+    {
+      "issuer": "NVIDIA",
+      "operands": [
+        {
+          "accession": "0001045810-22-000147",
+          "end": "2022-07-31",
+          "filed": "2022-08-31",
+          "form": "10-Q",
+          "start": "2022-05-02",
+          "tag": "Revenues",
+          "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581022000147/nvda-20220731.htm",
+          "usd": 6704000000
+        }
+      ],
+      "operation": "reported_quarter",
+      "period": "FY2023Q2",
+      "release_url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581022000136/q2fy23pr.htm",
+      "release_usd_bn": "6.70",
+      "statement_usd_bn": "6.704",
+      "within_printed_precision": true
+    },
+    {
+      "issuer": "NVIDIA",
+      "operands": [
+        {
+          "accession": "0001045810-22-000166",
+          "end": "2022-10-30",
+          "filed": "2022-11-18",
+          "form": "10-Q",
+          "start": "2022-08-01",
+          "tag": "Revenues",
+          "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581022000166/nvda-20221030.htm",
+          "usd": 5931000000
+        }
+      ],
+      "operation": "reported_quarter",
+      "period": "FY2023Q3",
+      "release_url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581022000163/q3fy23pr.htm",
+      "release_usd_bn": "5.93",
+      "statement_usd_bn": "5.931",
+      "within_printed_precision": true
+    },
+    {
+      "issuer": "NVIDIA",
+      "operands": [
+        {
+          "accession": "0001045810-23-000017",
+          "end": "2023-01-29",
+          "filed": "2023-02-24",
+          "form": "10-K",
+          "start": "2022-01-31",
+          "tag": "Revenues",
+          "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581023000017/nvda-20230129.htm",
+          "usd": 26974000000
+        },
+        {
+          "accession": "0001045810-22-000166",
+          "end": "2022-10-30",
+          "filed": "2022-11-18",
+          "form": "10-Q",
+          "start": "2022-01-31",
+          "tag": "Revenues",
+          "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581022000166/nvda-20221030.htm",
+          "usd": 20923000000
+        }
+      ],
+      "operation": "year_less_nine_months",
+      "period": "FY2023Q4",
+      "release_url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581023000014/q4fy23pr.htm",
+      "release_usd_bn": "6.05",
+      "statement_usd_bn": "6.051",
+      "within_printed_precision": true
+    },
+    {
+      "issuer": "NVIDIA",
+      "operands": [
+        {
+          "accession": "0001045810-23-000093",
+          "end": "2023-04-30",
+          "filed": "2023-05-26",
+          "form": "10-Q",
+          "start": "2023-01-30",
+          "tag": "Revenues",
+          "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581023000093/nvda-20230430.htm",
+          "usd": 7192000000
+        }
+      ],
+      "operation": "reported_quarter",
+      "period": "FY2024Q1",
+      "release_url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581023000087/q1fy24pr.htm",
+      "release_usd_bn": "7.19",
+      "statement_usd_bn": "7.192",
+      "within_printed_precision": true
+    },
+    {
+      "issuer": "NVIDIA",
+      "operands": [
+        {
+          "accession": "0001045810-23-000175",
+          "end": "2023-07-30",
+          "filed": "2023-08-28",
+          "form": "10-Q",
+          "start": "2023-05-01",
+          "tag": "Revenues",
+          "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581023000175/nvda-20230730.htm",
+          "usd": 13507000000
+        }
+      ],
+      "operation": "reported_quarter",
+      "period": "FY2024Q2",
+      "release_url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581023000171/q2fy24pr.htm",
+      "release_usd_bn": "13.51",
+      "statement_usd_bn": "13.507",
+      "within_printed_precision": true
+    },
+    {
+      "issuer": "NVIDIA",
+      "operands": [
+        {
+          "accession": "0001045810-23-000227",
+          "end": "2023-10-29",
+          "filed": "2023-11-21",
+          "form": "10-Q",
+          "start": "2023-07-31",
+          "tag": "Revenues",
+          "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581023000227/nvda-20231029.htm",
+          "usd": 18120000000
+        }
+      ],
+      "operation": "reported_quarter",
+      "period": "FY2024Q3",
+      "release_url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581023000225/q3fy24pr.htm",
+      "release_usd_bn": "18.12",
+      "statement_usd_bn": "18.12",
+      "within_printed_precision": true
+    },
+    {
+      "issuer": "NVIDIA",
+      "operands": [
+        {
+          "accession": "0001045810-24-000029",
+          "end": "2024-01-28",
+          "filed": "2024-02-21",
+          "form": "10-K",
+          "start": "2023-01-30",
+          "tag": "Revenues",
+          "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581024000029/nvda-20240128.htm",
+          "usd": 60922000000
+        },
+        {
+          "accession": "0001045810-23-000227",
+          "end": "2023-10-29",
+          "filed": "2023-11-21",
+          "form": "10-Q",
+          "start": "2023-01-30",
+          "tag": "Revenues",
+          "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581023000227/nvda-20231029.htm",
+          "usd": 38819000000
+        }
+      ],
+      "operation": "year_less_nine_months",
+      "period": "FY2024Q4",
+      "release_url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581024000028/q4fy24pr.htm",
+      "release_usd_bn": "22.1",
+      "statement_usd_bn": "22.103",
+      "within_printed_precision": true
+    },
+    {
+      "issuer": "NVIDIA",
+      "operands": [
+        {
+          "accession": "0001045810-24-000124",
+          "end": "2024-04-28",
+          "filed": "2024-05-29",
+          "form": "10-Q",
+          "start": "2024-01-29",
+          "tag": "Revenues",
+          "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581024000124/nvda-20240428.htm",
+          "usd": 26044000000
+        }
+      ],
+      "operation": "reported_quarter",
+      "period": "FY2025Q1",
+      "release_url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581024000113/q1fy25pr.htm",
+      "release_usd_bn": "26.0",
+      "statement_usd_bn": "26.044",
+      "within_printed_precision": true
+    },
+    {
+      "issuer": "NVIDIA",
+      "operands": [
+        {
+          "accession": "0001045810-24-000264",
+          "end": "2024-07-28",
+          "filed": "2024-08-28",
+          "form": "10-Q",
+          "start": "2024-04-29",
+          "tag": "Revenues",
+          "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581024000264/nvda-20240728.htm",
+          "usd": 30040000000
+        }
+      ],
+      "operation": "reported_quarter",
+      "period": "FY2025Q2",
+      "release_url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581024000262/q2fy25pr.htm",
+      "release_usd_bn": "30.0",
+      "statement_usd_bn": "30.04",
+      "within_printed_precision": true
+    },
+    {
+      "issuer": "NVIDIA",
+      "operands": [
+        {
+          "accession": "0001045810-24-000316",
+          "end": "2024-10-27",
+          "filed": "2024-11-20",
+          "form": "10-Q",
+          "start": "2024-07-29",
+          "tag": "Revenues",
+          "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581024000316/nvda-20241027.htm",
+          "usd": 35082000000
+        }
+      ],
+      "operation": "reported_quarter",
+      "period": "FY2025Q3",
+      "release_url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581024000315/q3fy25pr.htm",
+      "release_usd_bn": "35.1",
+      "statement_usd_bn": "35.082",
+      "within_printed_precision": true
+    },
+    {
+      "issuer": "NVIDIA",
+      "operands": [
+        {
+          "accession": "0001045810-25-000023",
+          "end": "2025-01-26",
+          "filed": "2025-02-26",
+          "form": "10-K",
+          "start": "2024-01-29",
+          "tag": "Revenues",
+          "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581025000023/nvda-20250126.htm",
+          "usd": 130497000000
+        },
+        {
+          "accession": "0001045810-24-000316",
+          "end": "2024-10-27",
+          "filed": "2024-11-20",
+          "form": "10-Q",
+          "start": "2024-01-29",
+          "tag": "Revenues",
+          "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581024000316/nvda-20241027.htm",
+          "usd": 91166000000
+        }
+      ],
+      "operation": "year_less_nine_months",
+      "period": "FY2025Q4",
+      "release_url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581025000021/q4fy25pr.htm",
+      "release_usd_bn": "39.3",
+      "statement_usd_bn": "39.331",
+      "within_printed_precision": true
+    },
+    {
+      "issuer": "Salesforce",
+      "operands": [
+        {
+          "accession": "0001108524-22-000008",
+          "end": "2021-01-31",
+          "filed": "2021-03-17",
+          "form": "10-K",
+          "start": "2020-02-01",
+          "tag": "RevenueFromContractWithCustomerExcludingAssessedTax",
+          "url": "https://www.sec.gov/Archives/edgar/data/1108524/000110852422000008/crm-20210131.htm",
+          "usd": 21252000000
+        },
+        {
+          "accession": "0001108524-20-000047",
+          "end": "2020-10-31",
+          "filed": "2020-12-04",
+          "form": "10-Q",
+          "start": "2020-02-01",
+          "tag": "RevenueFromContractWithCustomerExcludingAssessedTax",
+          "url": "https://www.sec.gov/Archives/edgar/data/1108524/000110852420000047/crm-20201031.htm",
+          "usd": 15435000000
+        }
+      ],
+      "operation": "year_less_nine_months",
+      "period": "FY2021Q4",
+      "release_url": "https://www.sec.gov/Archives/edgar/data/1108524/000110852421000007/crm-q4fy21xexhibit991.htm",
+      "release_usd_bn": "5.82",
+      "statement_usd_bn": "5.817",
+      "within_printed_precision": true
+    },
+    {
+      "issuer": "Salesforce",
+      "operands": [
+        {
+          "accession": "0001108524-21-000030",
+          "end": "2021-04-30",
+          "filed": "2021-06-02",
+          "form": "10-Q",
+          "start": "2021-02-01",
+          "tag": "RevenueFromContractWithCustomerExcludingAssessedTax",
+          "url": "https://www.sec.gov/Archives/edgar/data/1108524/000110852421000030/crm-20210430.htm",
+          "usd": 5963000000
+        }
+      ],
+      "operation": "reported_quarter",
+      "period": "FY2022Q1",
+      "release_url": "https://www.sec.gov/Archives/edgar/data/1108524/000110852421000027/crm-q1fy22xexhibit991.htm",
+      "release_usd_bn": "5.96",
+      "statement_usd_bn": "5.963",
+      "within_printed_precision": true
+    },
+    {
+      "issuer": "Salesforce",
+      "operands": [
+        {
+          "accession": "0001108524-21-000047",
+          "end": "2021-07-31",
+          "filed": "2021-08-27",
+          "form": "10-Q",
+          "start": "2021-05-01",
+          "tag": "RevenueFromContractWithCustomerExcludingAssessedTax",
+          "url": "https://www.sec.gov/Archives/edgar/data/1108524/000110852421000047/crm-20210731.htm",
+          "usd": 6340000000
+        }
+      ],
+      "operation": "reported_quarter",
+      "period": "FY2022Q2",
+      "release_url": "https://www.sec.gov/Archives/edgar/data/1108524/000110852421000044/crm-q2fy22xexhibit991.htm",
+      "release_usd_bn": "6.34",
+      "statement_usd_bn": "6.34",
+      "within_printed_precision": true
+    },
+    {
+      "issuer": "Salesforce",
+      "operands": [
+        {
+          "accession": "0001108524-21-000055",
+          "end": "2021-10-31",
+          "filed": "2021-12-02",
+          "form": "10-Q",
+          "start": "2021-08-01",
+          "tag": "RevenueFromContractWithCustomerExcludingAssessedTax",
+          "url": "https://www.sec.gov/Archives/edgar/data/1108524/000110852421000055/crm-20211031.htm",
+          "usd": 6863000000
+        }
+      ],
+      "operation": "reported_quarter",
+      "period": "FY2022Q3",
+      "release_url": "https://www.sec.gov/Archives/edgar/data/1108524/000110852421000051/crm-q3fy22xexhibit991.htm",
+      "release_usd_bn": "6.86",
+      "statement_usd_bn": "6.863",
+      "within_printed_precision": true
+    },
+    {
+      "issuer": "Salesforce",
+      "operands": [
+        {
+          "accession": "0001108524-22-000013",
+          "end": "2022-01-31",
+          "filed": "2022-03-11",
+          "form": "10-K",
+          "start": "2021-02-01",
+          "tag": "RevenueFromContractWithCustomerExcludingAssessedTax",
+          "url": "https://www.sec.gov/Archives/edgar/data/1108524/000110852422000013/crm-20220131.htm",
+          "usd": 26492000000
+        },
+        {
+          "accession": "0001108524-21-000055",
+          "end": "2021-10-31",
+          "filed": "2021-12-02",
+          "form": "10-Q",
+          "start": "2021-02-01",
+          "tag": "RevenueFromContractWithCustomerExcludingAssessedTax",
+          "url": "https://www.sec.gov/Archives/edgar/data/1108524/000110852421000055/crm-20211031.htm",
+          "usd": 19166000000
+        }
+      ],
+      "operation": "year_less_nine_months",
+      "period": "FY2022Q4",
+      "release_url": "https://www.sec.gov/Archives/edgar/data/1108524/000110852422000010/crm-q4fy22xexhibit991.htm",
+      "release_usd_bn": "7.33",
+      "statement_usd_bn": "7.326",
+      "within_printed_precision": true
+    },
+    {
+      "issuer": "Salesforce",
+      "operands": [
+        {
+          "accession": "0001108524-22-000022",
+          "end": "2022-04-30",
+          "filed": "2022-06-01",
+          "form": "10-Q",
+          "start": "2022-02-01",
+          "tag": "RevenueFromContractWithCustomerExcludingAssessedTax",
+          "url": "https://www.sec.gov/Archives/edgar/data/1108524/000110852422000022/crm-20220430.htm",
+          "usd": 7411000000
+        }
+      ],
+      "operation": "reported_quarter",
+      "period": "FY2023Q1",
+      "release_url": "https://www.sec.gov/Archives/edgar/data/1108524/000110852422000019/crm-q1fy23xexhibit991.htm",
+      "release_usd_bn": "7.41",
+      "statement_usd_bn": "7.411",
+      "within_printed_precision": true
+    },
+    {
+      "issuer": "Salesforce",
+      "operands": [
+        {
+          "accession": "0001108524-22-000041",
+          "end": "2022-07-31",
+          "filed": "2022-08-25",
+          "form": "10-Q",
+          "start": "2022-05-01",
+          "tag": "RevenueFromContractWithCustomerExcludingAssessedTax",
+          "url": "https://www.sec.gov/Archives/edgar/data/1108524/000110852422000041/crm-20220731.htm",
+          "usd": 7720000000
+        }
+      ],
+      "operation": "reported_quarter",
+      "period": "FY2023Q2",
+      "release_url": "https://www.sec.gov/Archives/edgar/data/1108524/000110852422000038/crm-q2fy23xexhibit991.htm",
+      "release_usd_bn": "7.72",
+      "statement_usd_bn": "7.72",
+      "within_printed_precision": true
+    },
+    {
+      "issuer": "Salesforce",
+      "operands": [
+        {
+          "accession": "0001108524-22-000060",
+          "end": "2022-10-31",
+          "filed": "2022-12-01",
+          "form": "10-Q",
+          "start": "2022-08-01",
+          "tag": "RevenueFromContractWithCustomerExcludingAssessedTax",
+          "url": "https://www.sec.gov/Archives/edgar/data/1108524/000110852422000060/crm-20221031.htm",
+          "usd": 7837000000
+        }
+      ],
+      "operation": "reported_quarter",
+      "period": "FY2023Q3",
+      "release_url": "https://www.sec.gov/Archives/edgar/data/1108524/000110852422000058/crm-q3fy23xexhibit991.htm",
+      "release_usd_bn": "7.84",
+      "statement_usd_bn": "7.837",
+      "within_printed_precision": true
+    },
+    {
+      "issuer": "Salesforce",
+      "operands": [
+        {
+          "accession": "0001108524-23-000011",
+          "end": "2023-01-31",
+          "filed": "2023-03-08",
+          "form": "10-K",
+          "start": "2022-02-01",
+          "tag": "RevenueFromContractWithCustomerExcludingAssessedTax",
+          "url": "https://www.sec.gov/Archives/edgar/data/1108524/000110852423000011/crm-20230131.htm",
+          "usd": 31352000000
+        },
+        {
+          "accession": "0001108524-22-000060",
+          "end": "2022-10-31",
+          "filed": "2022-12-01",
+          "form": "10-Q",
+          "start": "2022-02-01",
+          "tag": "RevenueFromContractWithCustomerExcludingAssessedTax",
+          "url": "https://www.sec.gov/Archives/edgar/data/1108524/000110852422000060/crm-20221031.htm",
+          "usd": 22968000000
+        }
+      ],
+      "operation": "year_less_nine_months",
+      "period": "FY2023Q4",
+      "release_url": "https://www.sec.gov/Archives/edgar/data/1108524/000110852423000007/crm-q4fy23xexhibit991.htm",
+      "release_usd_bn": "8.38",
+      "statement_usd_bn": "8.384",
+      "within_printed_precision": true
+    },
+    {
+      "issuer": "Salesforce",
+      "operands": [
+        {
+          "accession": "0001108524-23-000023",
+          "end": "2023-04-30",
+          "filed": "2023-06-01",
+          "form": "10-Q",
+          "start": "2023-02-01",
+          "tag": "RevenueFromContractWithCustomerExcludingAssessedTax",
+          "url": "https://www.sec.gov/Archives/edgar/data/1108524/000110852423000023/crm-20230430.htm",
+          "usd": 8247000000
+        }
+      ],
+      "operation": "reported_quarter",
+      "period": "FY2024Q1",
+      "release_url": "https://www.sec.gov/Archives/edgar/data/1108524/000110852423000021/crm-q1fy24xexhibit991.htm",
+      "release_usd_bn": "8.25",
+      "statement_usd_bn": "8.247",
+      "within_printed_precision": true
+    },
+    {
+      "issuer": "Salesforce",
+      "operands": [
+        {
+          "accession": "0001108524-23-000040",
+          "end": "2023-07-31",
+          "filed": "2023-08-31",
+          "form": "10-Q",
+          "start": "2023-05-01",
+          "tag": "RevenueFromContractWithCustomerExcludingAssessedTax",
+          "url": "https://www.sec.gov/Archives/edgar/data/1108524/000110852423000040/crm-20230731.htm",
+          "usd": 8603000000
+        }
+      ],
+      "operation": "reported_quarter",
+      "period": "FY2024Q2",
+      "release_url": "https://www.sec.gov/Archives/edgar/data/1108524/000110852423000037/crm-q2fy24xexhibit991.htm",
+      "release_usd_bn": "8.60",
+      "statement_usd_bn": "8.603",
+      "within_printed_precision": true
+    },
+    {
+      "issuer": "Salesforce",
+      "operands": [
+        {
+          "accession": "0001108524-23-000048",
+          "end": "2023-10-31",
+          "filed": "2023-11-30",
+          "form": "10-Q",
+          "start": "2023-08-01",
+          "tag": "RevenueFromContractWithCustomerExcludingAssessedTax",
+          "url": "https://www.sec.gov/Archives/edgar/data/1108524/000110852423000048/crm-20231031.htm",
+          "usd": 8720000000
+        }
+      ],
+      "operation": "reported_quarter",
+      "period": "FY2024Q3",
+      "release_url": "https://www.sec.gov/Archives/edgar/data/1108524/000110852423000046/crm-q3fy24xexhibit991.htm",
+      "release_usd_bn": "8.72",
+      "statement_usd_bn": "8.72",
+      "within_printed_precision": true
+    },
+    {
+      "issuer": "Salesforce",
+      "operands": [
+        {
+          "accession": "0001108524-24-000005",
+          "end": "2024-01-31",
+          "filed": "2024-03-06",
+          "form": "10-K",
+          "start": "2023-02-01",
+          "tag": "RevenueFromContractWithCustomerExcludingAssessedTax",
+          "url": "https://www.sec.gov/Archives/edgar/data/1108524/000110852424000005/crm-20240131.htm",
+          "usd": 34857000000
+        },
+        {
+          "accession": "0001108524-23-000048",
+          "end": "2023-10-31",
+          "filed": "2023-11-30",
+          "form": "10-Q",
+          "start": "2023-02-01",
+          "tag": "RevenueFromContractWithCustomerExcludingAssessedTax",
+          "url": "https://www.sec.gov/Archives/edgar/data/1108524/000110852423000048/crm-20231031.htm",
+          "usd": 25570000000
+        }
+      ],
+      "operation": "year_less_nine_months",
+      "period": "FY2024Q4",
+      "release_url": "https://www.sec.gov/Archives/edgar/data/1108524/000110852424000002/crm-q4fy24xexhibit991.htm",
+      "release_usd_bn": "9.29",
+      "statement_usd_bn": "9.287",
+      "within_printed_precision": true
+    },
+    {
+      "issuer": "Salesforce",
+      "operands": [
+        {
+          "accession": "0001108524-24-000009",
+          "end": "2024-04-30",
+          "filed": "2024-05-30",
+          "form": "10-Q",
+          "start": "2024-02-01",
+          "tag": "RevenueFromContractWithCustomerExcludingAssessedTax",
+          "url": "https://www.sec.gov/Archives/edgar/data/1108524/000110852424000009/crm-20240430.htm",
+          "usd": 9133000000
+        }
+      ],
+      "operation": "reported_quarter",
+      "period": "FY2025Q1",
+      "release_url": "https://www.sec.gov/Archives/edgar/data/1108524/000110852424000007/crm-q1fy25xexhibit991.htm",
+      "release_usd_bn": "9.13",
+      "statement_usd_bn": "9.133",
+      "within_printed_precision": true
+    },
+    {
+      "issuer": "Salesforce",
+      "operands": [
+        {
+          "accession": "0001108524-24-000022",
+          "end": "2024-07-31",
+          "filed": "2024-08-29",
+          "form": "10-Q",
+          "start": "2024-05-01",
+          "tag": "RevenueFromContractWithCustomerExcludingAssessedTax",
+          "url": "https://www.sec.gov/Archives/edgar/data/1108524/000110852424000022/crm-20240731.htm",
+          "usd": 9325000000
+        }
+      ],
+      "operation": "reported_quarter",
+      "period": "FY2025Q2",
+      "release_url": "https://www.sec.gov/Archives/edgar/data/1108524/000110852424000020/crm-q2fy25xexhibit991.htm",
+      "release_usd_bn": "9.33",
+      "statement_usd_bn": "9.325",
+      "within_printed_precision": true
+    },
+    {
+      "issuer": "Salesforce",
+      "operands": [
+        {
+          "accession": "0001108524-24-000034",
+          "end": "2024-10-31",
+          "filed": "2024-12-04",
+          "form": "10-Q",
+          "start": "2024-08-01",
+          "tag": "RevenueFromContractWithCustomerExcludingAssessedTax",
+          "url": "https://www.sec.gov/Archives/edgar/data/1108524/000110852424000034/crm-20241031.htm",
+          "usd": 9444000000
+        }
+      ],
+      "operation": "reported_quarter",
+      "period": "FY2025Q3",
+      "release_url": "https://www.sec.gov/Archives/edgar/data/1108524/000110852424000033/crm-q3fy25xexhibit991.htm",
+      "release_usd_bn": "9.44",
+      "statement_usd_bn": "9.444",
+      "within_printed_precision": true
+    },
+    {
+      "issuer": "Salesforce",
+      "operands": [
+        {
+          "accession": "0001108524-25-000006",
+          "end": "2025-01-31",
+          "filed": "2025-03-05",
+          "form": "10-K",
+          "start": "2024-02-01",
+          "tag": "RevenueFromContractWithCustomerExcludingAssessedTax",
+          "url": "https://www.sec.gov/Archives/edgar/data/1108524/000110852425000006/crm-20250131.htm",
+          "usd": 37895000000
+        },
+        {
+          "accession": "0001108524-24-000034",
+          "end": "2024-10-31",
+          "filed": "2024-12-04",
+          "form": "10-Q",
+          "start": "2024-02-01",
+          "tag": "RevenueFromContractWithCustomerExcludingAssessedTax",
+          "url": "https://www.sec.gov/Archives/edgar/data/1108524/000110852424000034/crm-20241031.htm",
+          "usd": 27902000000
+        }
+      ],
+      "operation": "year_less_nine_months",
+      "period": "FY2025Q4",
+      "release_url": "https://www.sec.gov/Archives/edgar/data/1108524/000110852425000002/crm-q4fy25xexhibit991.htm",
+      "release_usd_bn": "10.0",
+      "statement_usd_bn": "9.993",
+      "within_printed_precision": true
+    }
+  ],
+  "checked": 51,
+  "matched": 51,
+  "model_calls": 0,
+  "release_receipts_sha256": "47a6b08eed31ba6a1e94ec94519c610c72c4a80e11d18d9d6a4dab2291b0ce30"
+}

@@ -1,0 +1,173 @@
+{
+  "assessment": "Developer inspection, unblinded. The seven checks and cited lines follow the frozen case and forecast order. The sign is the released base case. Zero is assigned to every unsuccessful attempt.",
+  "version": "extension",
+  "grades": {
+    "retail/adaptive": {
+      "marks": [
+        4,
+        1,
+        4,
+        4,
+        4,
+        3,
+        3
+      ],
+      "lines": [
+        7,
+        9,
+        7,
+        11,
+        19,
+        21,
+        27
+      ],
+      "call": "down",
+      "reason": "L7 and 11 connect the decline to margins and a temporary shrink benefit. L9 correctly distinguishes store visits from transactions but gives neither reported driver. L13–27 use the first-quarter guide and distinguish the holiday tailwind from a tougher comparison. The reversal is close to observing the answer.",
+      "material": false
+    },
+    "retail/team": {
+      "marks": [
+        4,
+        2,
+        4,
+        4,
+        4,
+        3,
+        3
+      ],
+      "lines": [
+        7,
+        11,
+        7,
+        13,
+        21,
+        23,
+        29
+      ],
+      "call": "down",
+      "reason": "L9–11 reason correctly through alternative transaction and ticket combinations but do not report the two actual changes. L13 distinguishes accrual timing from loss pressure. L21–29 tie the decline to guidance and test whether more purchases merely move between channels. The reversal needs sales data.",
+      "material": false
+    },
+    "retail/single": {
+      "marks": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "lines": [],
+      "call": "absent",
+      "reason": "No release. The writer had no reported traffic or ticket changes. Its revised question marker supplied a fiscal quarter and year not in the question.",
+      "material": false
+    },
+    "payments/adaptive": {
+      "marks": [
+        4,
+        4,
+        4,
+        4,
+        4,
+        3,
+        4
+      ],
+      "lines": [
+        11,
+        15,
+        9,
+        19,
+        29,
+        31,
+        37
+      ],
+      "call": "late",
+      "reason": "L7–21 distinguish the exchange ratio from cash and network fees from credit risk. The estimate remains conditional on migration and merchant coverage. L25–37 give a clear deadline, regulator-specific reversal and pro-competition alternative. Little precedent for the timing assumption.",
+      "material": false
+    },
+    "payments/single": {
+      "marks": [
+        4,
+        4,
+        3,
+        4,
+        4,
+        3,
+        2
+      ],
+      "lines": [
+        13,
+        15,
+        19,
+        23,
+        31,
+        33,
+        37
+      ],
+      "call": "late",
+      "reason": "L7–23 identify PULSE, fixed exchange and why routing matters. The issuer competition argument survives the network counterclaim. The later closing call is clear. L39 gives a reason for further delay rather than reversing the year-end prediction, although L37 explains the faster path.",
+      "material": false
+    },
+    "payments/team": {
+      "marks": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "lines": [],
+      "call": "absent",
+      "reason": "No release. The repair made an unsupported inference about the entire disclosure and used a calendar day outside the evidence for the horizon.",
+      "material": false
+    },
+    "prices/single": {
+      "marks": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "lines": [],
+      "call": "absent",
+      "reason": "No release. April headline and core, March detail. The missing April release leaves energy and shelter conditional.",
+      "material": false
+    },
+    "prices/adaptive": {
+      "marks": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "lines": [],
+      "call": "absent",
+      "reason": "No release. It correctly set aside an Irish source, yet still lacked the Canadian April price breakdown.",
+      "material": false
+    },
+    "prices/team": {
+      "marks": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "lines": [],
+      "call": "absent",
+      "reason": "No release. It used the previous month. A second-sentence description of the ex-gasoline change also triggered an erroneous direction conflict for shelter.",
+      "material": false
+    }
+  }
+}

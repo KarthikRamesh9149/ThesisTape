@@ -85,6 +85,8 @@ Press Ctrl+C once to pause the CLI. It finishes saving any provider responses al
 
 Keep the entire operator run directory when moving unfinished work. It contains the private receipts used to reconcile a generation that returned just before a crash. A completed run can reproduce its memo offline from the portable `run.json`. If a dispatched request has no recoverable receipt, the CLI records `needs_reconciliation`, displays the amount still reserved and stops before sending another generation.
 
+For a new metered OpenAI generation through the V2 pilot or batch CLI, the operator can look in `provider-request-*.json` inside the assignment directory. Match the checkpoint, stage and request hash against the pending call in `run.json`. The client saves a random ID before sending the request and supplies it in the [OpenAI request header](https://developers.openai.com/api/reference/overview/#debugging-requests). A rejection can also leave a server request ID and HTTP status. If the response never arrived, the client ID can help support locate the attempt. A local ID alone cannot establish that the provider received or billed a request. Keep these files private and leave the reservation in place until the provider confirms the outcome. Earlier calls cannot acquire IDs retrospectively.
+
 The Twitter price case survived both Ctrl+C and a hard process kill. The HTTP trace recorded one author generation and one reviewer generation. Offline recovery exported the cited memo, and repeating resume left the files byte-identical. [Live interruption proof and offline check](../evaluations/cli_resume/evaluation.md)
 
 ### Run independent citation review

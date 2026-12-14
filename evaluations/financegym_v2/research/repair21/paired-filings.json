@@ -1,0 +1,1454 @@
+{
+  "after": {
+    "all": 150,
+    "all_text_witnesses": 141,
+    "any": 150,
+    "chars": 3251155,
+    "full_page_text_ceiling": 141,
+    "initial_pages": 147,
+    "pages": 187
+  },
+  "before": {
+    "all": 126,
+    "all_text_witnesses": 101,
+    "any": 131,
+    "chars": 2722902,
+    "full_page_text_ceiling": 117,
+    "initial_pages": 147,
+    "pages": 157
+  },
+  "by_excerpt": [
+    {
+      "all_numbers": 119,
+      "excerpts": 189,
+      "matched": 127,
+      "numbers": 7131,
+      "numbers_present": 6004,
+      "numeric_excerpts": 173
+    },
+    {
+      "all_numbers": 163,
+      "excerpts": 189,
+      "matched": 178,
+      "numbers": 7131,
+      "numbers_present": 7023,
+      "numeric_excerpts": 173
+    }
+  ],
+  "candidate": "02b930ddfbc27c5075e3fd26ff9f1e08a807a6f0ca7bbf2e13c52a0e679cbea0",
+  "incomplete_at_entry_or_exit": {
+    "financebench_id_00206": {
+      "diagnosis": "Industry and firm overview needed to establish metric applicability",
+      "earliest": "page selection",
+      "question": "Are JPM's gross margins historically consistent (not fluctuating more than roughly 2% each year)? If gross margins are not a relevant metric for a company like this, then please state that and explain why.",
+      "references": [
+        {
+          "after": {
+            "matched": true,
+            "numeric_hits": 2,
+            "page_read": true
+          },
+          "before": {
+            "matched": false,
+            "numeric_hits": 0,
+            "page_read": false
+          },
+          "both_renderings_match": true,
+          "numeric_count": 2,
+          "page": 3
+        }
+      ],
+      "remaining": "none"
+    },
+    "financebench_id_00215": {
+      "diagnosis": "Capital intensity needs the asset base and operating revenue discussion",
+      "earliest": "page selection",
+      "question": "Is Verizon a capital intensive business based on FY 2022 data?",
+      "references": [
+        {
+          "after": {
+            "matched": true,
+            "numeric_hits": 34,
+            "page_read": true
+          },
+          "before": {
+            "matched": false,
+            "numeric_hits": 0,
+            "page_read": false
+          },
+          "both_renderings_match": true,
+          "numeric_count": 34,
+          "page": 56
+        },
+        {
+          "after": {
+            "matched": true,
+            "numeric_hits": 19,
+            "page_read": true
+          },
+          "before": {
+            "matched": false,
+            "numeric_hits": 4,
+            "page_read": true
+          },
+          "both_renderings_match": true,
+          "numeric_count": 19,
+          "page": 23
+        }
+      ],
+      "remaining": "none"
+    },
+    "financebench_id_00288": {
+      "diagnosis": "Quarterly change table was fragmented",
+      "earliest": "excerpt truncation",
+      "question": "Was there any drop in Cash & Cash equivalents between FY 2023 and Q2 of FY2024?",
+      "references": [
+        {
+          "after": {
+            "matched": true,
+            "numeric_hits": 48,
+            "page_read": true
+          },
+          "before": {
+            "matched": false,
+            "numeric_hits": 3,
+            "page_read": true
+          },
+          "both_renderings_match": true,
+          "numeric_count": 48,
+          "page": 20
+        }
+      ],
+      "remaining": "none"
+    },
+    "financebench_id_00299": {
+      "diagnosis": "Managed segment net revenue table was incomplete",
+      "earliest": "excerpt truncation",
+      "question": "Which of JPM's business segments had the lowest net revenue in 2021 Q1?",
+      "references": [
+        {
+          "after": {
+            "matched": true,
+            "numeric_hits": 61,
+            "page_read": true
+          },
+          "before": {
+            "matched": false,
+            "numeric_hits": 30,
+            "page_read": true
+          },
+          "both_renderings_match": true,
+          "numeric_count": 61,
+          "page": 19
+        }
+      ],
+      "remaining": "none"
+    },
+    "financebench_id_00394": {
+      "diagnosis": "Segment table lost to consolidated earnings",
+      "earliest": "page selection",
+      "question": "In 2022 Q2, which of JPM's business segments had the highest net income?",
+      "references": [
+        {
+          "after": {
+            "matched": true,
+            "numeric_hits": 52,
+            "page_read": true
+          },
+          "before": {
+            "matched": false,
+            "numeric_hits": 0,
+            "page_read": false
+          },
+          "both_renderings_match": true,
+          "numeric_count": 52,
+          "page": 21
+        }
+      ],
+      "remaining": "none"
+    },
+    "financebench_id_00464": {
+      "diagnosis": "Cyclical industry risk outside selected text",
+      "earliest": "excerpt truncation",
+      "question": "Is Boeing's business subject to cyclicality?",
+      "references": [
+        {
+          "after": {
+            "matched": true,
+            "numeric_hits": 0,
+            "page_read": true
+          },
+          "before": {
+            "matched": false,
+            "numeric_hits": 0,
+            "page_read": true
+          },
+          "both_renderings_match": true,
+          "numeric_count": 0,
+          "page": 8
+        }
+      ],
+      "remaining": "none"
+    },
+    "financebench_id_00499": {
+      "diagnosis": "Capital intensity crosses three statements",
+      "earliest": "page selection",
+      "question": "Is 3M a capital-intensive business based on FY2022 data?",
+      "references": [
+        {
+          "after": {
+            "matched": true,
+            "numeric_hits": 3,
+            "page_read": true
+          },
+          "before": {
+            "matched": false,
+            "numeric_hits": 0,
+            "page_read": false
+          },
+          "both_renderings_match": true,
+          "numeric_count": 3,
+          "page": 48
+        },
+        {
+          "after": {
+            "matched": true,
+            "numeric_hits": 38,
+            "page_read": true
+          },
+          "before": {
+            "matched": false,
+            "numeric_hits": 0,
+            "page_read": false
+          },
+          "both_renderings_match": true,
+          "numeric_count": 38,
+          "page": 50
+        },
+        {
+          "after": {
+            "matched": true,
+            "numeric_hits": 40,
+            "page_read": true
+          },
+          "before": {
+            "matched": false,
+            "numeric_hits": 0,
+            "page_read": false
+          },
+          "both_renderings_match": true,
+          "numeric_count": 40,
+          "page": 52
+        }
+      ],
+      "remaining": "none"
+    },
+    "financebench_id_00517": {
+      "diagnosis": "Revenue mix in a segment note",
+      "earliest": "page selection",
+      "question": "Are there any product categories / service categories that represent more than 20% of Boeing's revenue for FY2022?",
+      "references": [
+        {
+          "after": {
+            "matched": true,
+            "numeric_hits": 17,
+            "page_read": true
+          },
+          "before": {
+            "matched": false,
+            "numeric_hits": 0,
+            "page_read": false
+          },
+          "both_renderings_match": true,
+          "numeric_count": 17,
+          "page": 62
+        }
+      ],
+      "remaining": "none"
+    },
+    "financebench_id_00521": {
+      "diagnosis": "Acquisitions need an investing cash flow cross-check",
+      "earliest": "page selection",
+      "question": "What are major acquisitions that Ulta Beauty has done in FY2023 and FY2022?",
+      "references": [
+        {
+          "after": {
+            "matched": true,
+            "numeric_hits": 54,
+            "page_read": true
+          },
+          "before": {
+            "matched": false,
+            "numeric_hits": 0,
+            "page_read": false
+          },
+          "both_renderings_match": true,
+          "numeric_count": 54,
+          "page": 57
+        }
+      ],
+      "remaining": "none"
+    },
+    "financebench_id_00540": {
+      "diagnosis": "Turnover needs cost of sales as well as inventory",
+      "earliest": "page selection",
+      "question": "Roughly how many times has AES Corporation sold its inventory in FY2022? Calculate inventory turnover ratio for the FY2022; if conventional inventory management is not meaningful for the company then state that and explain why.",
+      "references": [
+        {
+          "after": {
+            "matched": true,
+            "numeric_hits": 10,
+            "page_read": true
+          },
+          "before": {
+            "matched": true,
+            "numeric_hits": 10,
+            "page_read": true
+          },
+          "both_renderings_match": true,
+          "numeric_count": 10,
+          "page": 130
+        },
+        {
+          "after": {
+            "matched": true,
+            "numeric_hits": 18,
+            "page_read": true
+          },
+          "before": {
+            "matched": false,
+            "numeric_hits": 0,
+            "page_read": false
+          },
+          "both_renderings_match": true,
+          "numeric_count": 18,
+          "page": 132
+        }
+      ],
+      "remaining": "none"
+    },
+    "financebench_id_00566": {
+      "diagnosis": "Maturities and borrowing schedule outside the balance sheet",
+      "earliest": "page selection",
+      "question": "Has Verizon increased its debt on balance sheet between 2022 and the 2021 fiscal period?",
+      "references": [
+        {
+          "after": {
+            "matched": true,
+            "numeric_hits": 49,
+            "page_read": true
+          },
+          "before": {
+            "matched": false,
+            "numeric_hits": 0,
+            "page_read": false
+          },
+          "both_renderings_match": true,
+          "numeric_count": 49,
+          "page": 77
+        }
+      ],
+      "remaining": "none"
+    },
+    "financebench_id_00669": {
+      "diagnosis": "Cost and pretax earnings explanation outside the margin excerpt",
+      "earliest": "page selection",
+      "question": "What drove gross margin change as of FY2022 for JnJ? If gross margin is not a useful metric for a company like this, then please state that and explain why.",
+      "references": [
+        {
+          "after": {
+            "matched": true,
+            "numeric_hits": 6,
+            "page_read": true
+          },
+          "before": {
+            "matched": false,
+            "numeric_hits": 0,
+            "page_read": false
+          },
+          "both_renderings_match": true,
+          "numeric_count": 6,
+          "page": 34
+        }
+      ],
+      "remaining": "none"
+    },
+    "financebench_id_00702": {
+      "diagnosis": "Exceptional income needs the full comparison periods",
+      "earliest": "excerpt truncation",
+      "question": "Were there any potential events that are not in Pfizer's standard business operations that substantially increased net income in 2019?",
+      "references": [
+        {
+          "after": {
+            "matched": true,
+            "numeric_hits": 40,
+            "page_read": true
+          },
+          "before": {
+            "matched": false,
+            "numeric_hits": 17,
+            "page_read": true
+          },
+          "both_renderings_match": true,
+          "numeric_count": 40,
+          "page": 57
+        }
+      ],
+      "remaining": "none"
+    },
+    "financebench_id_00735": {
+      "diagnosis": "Statutory legal proceedings section displaced",
+      "earliest": "page selection",
+      "question": "Has Pepsico reported any materially important ongoing legal battles from FY2022 and FY2021?",
+      "references": [
+        {
+          "after": {
+            "matched": true,
+            "numeric_hits": 2,
+            "page_read": true
+          },
+          "before": {
+            "matched": false,
+            "numeric_hits": 0,
+            "page_read": false
+          },
+          "both_renderings_match": true,
+          "numeric_count": 2,
+          "page": 26
+        }
+      ],
+      "remaining": "none"
+    },
+    "financebench_id_00757": {
+      "diagnosis": "Customer concentration in narrative disclosure",
+      "earliest": "page selection",
+      "question": "Did AMD report customer concentration in FY22?",
+      "references": [
+        {
+          "after": {
+            "matched": true,
+            "numeric_hits": 0,
+            "page_read": true
+          },
+          "before": {
+            "matched": false,
+            "numeric_hits": 0,
+            "page_read": false
+          },
+          "both_renderings_match": true,
+          "numeric_count": 0,
+          "page": 12
+        }
+      ],
+      "remaining": "none"
+    },
+    "financebench_id_00790": {
+      "diagnosis": "Fixed investment spans multiple statements",
+      "earliest": "page selection",
+      "question": "Is CVS Health a capital-intensive business based on FY2022 data?",
+      "references": [
+        {
+          "after": {
+            "matched": true,
+            "numeric_hits": 52,
+            "page_read": true
+          },
+          "before": {
+            "matched": false,
+            "numeric_hits": 0,
+            "page_read": false
+          },
+          "both_renderings_match": true,
+          "numeric_count": 52,
+          "page": 108
+        },
+        {
+          "after": {
+            "matched": true,
+            "numeric_hits": 29,
+            "page_read": true
+          },
+          "before": {
+            "matched": false,
+            "numeric_hits": 0,
+            "page_read": false
+          },
+          "both_renderings_match": true,
+          "numeric_count": 29,
+          "page": 110
+        }
+      ],
+      "remaining": "none"
+    },
+    "financebench_id_00839": {
+      "diagnosis": "Executive background in an adjacent release paragraph",
+      "earliest": "excerpt truncation",
+      "question": "Does Foot Locker's new CEO have previous CEO experience in a similar company to Footlocker?",
+      "references": [
+        {
+          "after": {
+            "matched": true,
+            "numeric_hits": 1,
+            "page_read": true
+          },
+          "before": {
+            "matched": false,
+            "numeric_hits": 0,
+            "page_read": true
+          },
+          "both_renderings_match": true,
+          "numeric_count": 1,
+          "page": 2
+        }
+      ],
+      "remaining": "none"
+    },
+    "financebench_id_01009": {
+      "diagnosis": "Operating regions continue onto the next page",
+      "earliest": "page selection",
+      "question": "What are the geographies that Pepsico primarily operates in as of FY2022?",
+      "references": [
+        {
+          "after": {
+            "matched": true,
+            "numeric_hits": 3,
+            "page_read": true
+          },
+          "before": {
+            "matched": false,
+            "numeric_hits": 0,
+            "page_read": false
+          },
+          "both_renderings_match": true,
+          "numeric_count": 3,
+          "page": 4
+        },
+        {
+          "after": {
+            "matched": true,
+            "numeric_hits": 0,
+            "page_read": true
+          },
+          "before": {
+            "matched": false,
+            "numeric_hits": 0,
+            "page_read": true
+          },
+          "both_renderings_match": true,
+          "numeric_count": 0,
+          "page": 5
+        }
+      ],
+      "remaining": "none"
+    },
+    "financebench_id_01028": {
+      "diagnosis": "Geographic totals separated from their heading",
+      "earliest": "excerpt truncation",
+      "question": "What are the geographies that American Express primarily operates in as of 2022?",
+      "references": [
+        {
+          "after": {
+            "matched": true,
+            "numeric_hits": 35,
+            "page_read": true
+          },
+          "before": {
+            "matched": false,
+            "numeric_hits": 9,
+            "page_read": true
+          },
+          "both_renderings_match": true,
+          "numeric_count": 35,
+          "page": 155
+        }
+      ],
+      "remaining": "none"
+    },
+    "financebench_id_01079": {
+      "diagnosis": "Acquisition terms in notes",
+      "earliest": "page selection",
+      "question": "What are major acquisitions that AMCOR has done in FY2023, FY2022 and FY2021?",
+      "references": [
+        {
+          "after": {
+            "matched": true,
+            "numeric_hits": 1,
+            "page_read": true
+          },
+          "before": {
+            "matched": false,
+            "numeric_hits": 0,
+            "page_read": false
+          },
+          "both_renderings_match": true,
+          "numeric_count": 1,
+          "page": 64
+        }
+      ],
+      "remaining": "none"
+    },
+    "financebench_id_01091": {
+      "diagnosis": "Individual actions in litigation footnote",
+      "earliest": "page selection",
+      "question": "Has Boeing reported any materially important ongoing legal battles from FY2022?",
+      "references": [
+        {
+          "after": {
+            "matched": true,
+            "numeric_hits": 2,
+            "page_read": true
+          },
+          "before": {
+            "matched": false,
+            "numeric_hits": 0,
+            "page_read": false
+          },
+          "both_renderings_match": true,
+          "numeric_count": 2,
+          "page": 113
+        }
+      ],
+      "remaining": "none"
+    },
+    "financebench_id_01107": {
+      "diagnosis": "Litigation settlement continues across consecutive pages",
+      "earliest": "page selection",
+      "question": "Has CVS Health reported any materially important ongoing legal battles from 2022, 2021 and 2020?",
+      "references": [
+        {
+          "after": {
+            "matched": true,
+            "numeric_hits": 0,
+            "page_read": true
+          },
+          "before": {
+            "matched": false,
+            "numeric_hits": 0,
+            "page_read": false
+          },
+          "both_renderings_match": true,
+          "numeric_count": 0,
+          "page": 173
+        },
+        {
+          "after": {
+            "matched": true,
+            "numeric_hits": 0,
+            "page_read": true
+          },
+          "before": {
+            "matched": false,
+            "numeric_hits": 0,
+            "page_read": false
+          },
+          "both_renderings_match": true,
+          "numeric_count": 0,
+          "page": 173
+        },
+        {
+          "after": {
+            "matched": true,
+            "numeric_hits": 2,
+            "page_read": true
+          },
+          "before": {
+            "matched": false,
+            "numeric_hits": 0,
+            "page_read": false
+          },
+          "both_renderings_match": true,
+          "numeric_count": 2,
+          "page": 174
+        }
+      ],
+      "remaining": "none"
+    },
+    "financebench_id_01148": {
+      "diagnosis": "Industry overview cut short",
+      "earliest": "excerpt truncation",
+      "question": "What industry does AMCOR primarily operate in?",
+      "references": [
+        {
+          "after": {
+            "matched": true,
+            "numeric_hits": 0,
+            "page_read": true
+          },
+          "before": {
+            "matched": false,
+            "numeric_hits": 0,
+            "page_read": true
+          },
+          "both_renderings_match": true,
+          "numeric_count": 0,
+          "page": 5
+        }
+      ],
+      "remaining": "none"
+    },
+    "financebench_id_01198": {
+      "diagnosis": "Revenue bridge commentary beyond selected rows",
+      "earliest": "excerpt truncation",
+      "question": "What drove revenue change as of the FY22 for AMD?",
+      "references": [
+        {
+          "after": {
+            "matched": true,
+            "numeric_hits": 2,
+            "page_read": true
+          },
+          "before": {
+            "matched": false,
+            "numeric_hits": 0,
+            "page_read": true
+          },
+          "both_renderings_match": true,
+          "numeric_count": 2,
+          "page": 43
+        }
+      ],
+      "remaining": "none"
+    },
+    "financebench_id_01290": {
+      "diagnosis": "Revenue dependence spread across multiple risk factors",
+      "earliest": "page selection",
+      "question": "Who are the primary customers of Boeing as of FY2022?",
+      "references": [
+        {
+          "after": {
+            "matched": true,
+            "numeric_hits": 0,
+            "page_read": true
+          },
+          "before": {
+            "matched": false,
+            "numeric_hits": 0,
+            "page_read": false
+          },
+          "both_renderings_match": true,
+          "numeric_count": 0,
+          "page": 8
+        },
+        {
+          "after": {
+            "matched": true,
+            "numeric_hits": 0,
+            "page_read": true
+          },
+          "before": {
+            "matched": false,
+            "numeric_hits": 0,
+            "page_read": true
+          },
+          "both_renderings_match": true,
+          "numeric_count": 0,
+          "page": 10
+        },
+        {
+          "after": {
+            "matched": true,
+            "numeric_hits": 0,
+            "page_read": true
+          },
+          "before": {
+            "matched": false,
+            "numeric_hits": 0,
+            "page_read": false
+          },
+          "both_renderings_match": true,
+          "numeric_count": 0,
+          "page": 14
+        }
+      ],
+      "remaining": "none"
+    },
+    "financebench_id_01328": {
+      "diagnosis": "Restructuring schedule separated from income statement",
+      "earliest": "excerpt truncation",
+      "question": "What is the quantity of restructuring costs directly outlined in Pepsico's income statements for FY2022? If restructuring costs are not explicitly outlined then state 0.",
+      "references": [
+        {
+          "after": {
+            "matched": true,
+            "numeric_hits": 8,
+            "page_read": true
+          },
+          "before": {
+            "matched": false,
+            "numeric_hits": 6,
+            "page_read": true
+          },
+          "both_renderings_match": true,
+          "numeric_count": 8,
+          "page": 78
+        }
+      ],
+      "remaining": "none"
+    },
+    "financebench_id_01484": {
+      "diagnosis": "Regional growth table outside consolidated results",
+      "earliest": "page selection",
+      "question": "How did JnJ's US sales growth compare to international sales growth in FY2022?",
+      "references": [
+        {
+          "after": {
+            "matched": true,
+            "numeric_hits": 31,
+            "page_read": true
+          },
+          "before": {
+            "matched": false,
+            "numeric_hits": 0,
+            "page_read": false
+          },
+          "both_renderings_match": true,
+          "numeric_count": 31,
+          "page": 2
+        }
+      ],
+      "remaining": "none"
+    },
+    "financebench_id_01858": {
+      "diagnosis": "Dividend history in commentary",
+      "earliest": "page selection",
+      "question": "Does 3M maintain a stable trend of dividend distribution?",
+      "references": [
+        {
+          "after": {
+            "matched": true,
+            "numeric_hits": 0,
+            "page_read": true
+          },
+          "before": {
+            "matched": false,
+            "numeric_hits": 0,
+            "page_read": false
+          },
+          "both_renderings_match": true,
+          "numeric_count": 0,
+          "page": 62
+        }
+      ],
+      "remaining": "none"
+    },
+    "financebench_id_01865": {
+      "diagnosis": "Organic and acquired changes split across a segment bridge",
+      "earliest": "excerpt truncation",
+      "question": "If we exclude the impact of M&A, which segment has dragged down 3M's overall growth in 2022?",
+      "references": [
+        {
+          "after": {
+            "matched": true,
+            "numeric_hits": 13,
+            "page_read": true
+          },
+          "before": {
+            "matched": false,
+            "numeric_hits": 2,
+            "page_read": true
+          },
+          "both_renderings_match": true,
+          "numeric_count": 13,
+          "page": 25
+        }
+      ],
+      "remaining": "none"
+    },
+    "financebench_id_01902": {
+      "diagnosis": "Category commentary omitted by headline sales ranking",
+      "earliest": "page selection",
+      "question": "Which Best Buy product category performed the best (by top line) in the domestic (USA) Market during Q2 of FY2024?",
+      "references": [
+        {
+          "after": {
+            "matched": true,
+            "numeric_hits": 5,
+            "page_read": true
+          },
+          "before": {
+            "matched": false,
+            "numeric_hits": 0,
+            "page_read": false
+          },
+          "both_renderings_match": true,
+          "numeric_count": 5,
+          "page": 18
+        }
+      ],
+      "remaining": "none"
+    },
+    "financebench_id_01911": {
+      "diagnosis": "Reconciliation versus interest table",
+      "earliest": "excerpt truncation",
+      "question": "What was MGM's interest coverage ratio using FY2022 Adjusted EBIT as the numerator and annual Interest Expense as the denominator?",
+      "references": [
+        {
+          "after": {
+            "matched": true,
+            "numeric_hits": 61,
+            "page_read": true
+          },
+          "before": {
+            "matched": false,
+            "numeric_hits": 32,
+            "page_read": true
+          },
+          "both_renderings_match": true,
+          "numeric_count": 61,
+          "page": 14
+        }
+      ],
+      "remaining": "none"
+    },
+    "financebench_id_01930": {
+      "diagnosis": "Reported versus underlying sales bridge",
+      "earliest": "page selection",
+      "question": "How much was the Real change in Sales for AMCOR in FY 2023 vs FY 2022, if we exclude the impact of FX movement, passthrough costs and one-off items?",
+      "references": [
+        {
+          "after": {
+            "matched": true,
+            "numeric_hits": 12,
+            "page_read": true
+          },
+          "before": {
+            "matched": false,
+            "numeric_hits": 0,
+            "page_read": false
+          },
+          "both_renderings_match": true,
+          "numeric_count": 12,
+          "page": 10
+        }
+      ],
+      "remaining": "none"
+    },
+    "financebench_id_01981": {
+      "diagnosis": "Retention discussion outside selected span",
+      "earliest": "excerpt truncation",
+      "question": "Was American Express able to retain card members during 2022?",
+      "references": [
+        {
+          "after": {
+            "matched": true,
+            "numeric_hits": 0,
+            "page_read": true
+          },
+          "before": {
+            "matched": false,
+            "numeric_hits": 0,
+            "page_read": true
+          },
+          "both_renderings_match": true,
+          "numeric_count": 0,
+          "page": 45
+        }
+      ],
+      "remaining": "none"
+    },
+    "financebench_id_02024": {
+      "diagnosis": "Benefit accrual context distinct from payment schedule",
+      "earliest": "excerpt truncation",
+      "question": "As of FY 2021, how much did Verizon expect to pay for its retirees in 2024?",
+      "references": [
+        {
+          "after": {
+            "matched": true,
+            "numeric_hits": 0,
+            "page_read": true
+          },
+          "before": {
+            "matched": false,
+            "numeric_hits": 0,
+            "page_read": true
+          },
+          "both_renderings_match": true,
+          "numeric_count": 0,
+          "page": 63
+        },
+        {
+          "after": {
+            "matched": true,
+            "numeric_hits": 12,
+            "page_read": true
+          },
+          "before": {
+            "matched": true,
+            "numeric_hits": 12,
+            "page_read": true
+          },
+          "both_renderings_match": true,
+          "numeric_count": 12,
+          "page": 94
+        }
+      ],
+      "remaining": "none"
+    },
+    "financebench_id_02416": {
+      "diagnosis": "Acquisitions footnote crosses a page boundary",
+      "earliest": "page selection",
+      "question": "What are three main companies acquired by Pfizer mentioned in this 10K report?",
+      "references": [
+        {
+          "after": {
+            "matched": true,
+            "numeric_hits": 9,
+            "page_read": true
+          },
+          "before": {
+            "matched": false,
+            "numeric_hits": 0,
+            "page_read": false
+          },
+          "both_renderings_match": true,
+          "numeric_count": 9,
+          "page": 70
+        },
+        {
+          "after": {
+            "matched": true,
+            "numeric_hits": 5,
+            "page_read": true
+          },
+          "before": {
+            "matched": false,
+            "numeric_hits": 0,
+            "page_read": false
+          },
+          "both_renderings_match": true,
+          "numeric_count": 5,
+          "page": 71
+        }
+      ],
+      "remaining": "none"
+    },
+    "financebench_id_02419": {
+      "diagnosis": "Separation costs in management discussion",
+      "earliest": "page selection",
+      "question": "As of Q2'2023, is Pfizer spinning off any large business segments?",
+      "references": [
+        {
+          "after": {
+            "matched": true,
+            "numeric_hits": 1,
+            "page_read": true
+          },
+          "before": {
+            "matched": false,
+            "numeric_hits": 0,
+            "page_read": false
+          },
+          "both_renderings_match": true,
+          "numeric_count": 1,
+          "page": 41
+        }
+      ],
+      "remaining": "none"
+    },
+    "financebench_id_02608": {
+      "diagnosis": "Margin operands available despite formatting mismatch",
+      "earliest": "extraction mismatch",
+      "question": "In agreement with the information outlined in the income statement, what is the FY2015 - FY2017 3 year average net profit margin (as a %) for Best Buy? Answer in units of percents and round to one decimal place.",
+      "references": [
+        {
+          "after": {
+            "matched": false,
+            "numeric_hits": 49,
+            "page_read": true
+          },
+          "before": {
+            "matched": false,
+            "numeric_hits": 49,
+            "page_read": true
+          },
+          "both_renderings_match": false,
+          "numeric_count": 49,
+          "page": 56
+        }
+      ],
+      "remaining": "text extraction or reference disagreement"
+    },
+    "financebench_id_02981": {
+      "diagnosis": "Income statement layout and token order",
+      "earliest": "extraction mismatch",
+      "question": "Taking into account the information outlined in the income statement, what is the FY2019 - FY2021 3 year average unadjusted operating income % margin for Corning? Answer in units of percents and round to one decimal place.",
+      "references": [
+        {
+          "after": {
+            "matched": false,
+            "numeric_hits": 47,
+            "page_read": true
+          },
+          "before": {
+            "matched": false,
+            "numeric_hits": 47,
+            "page_read": true
+          },
+          "both_renderings_match": false,
+          "numeric_count": 47,
+          "page": 65
+        }
+      ],
+      "remaining": "text extraction or reference disagreement"
+    },
+    "financebench_id_03069": {
+      "diagnosis": "Expense ratio needs both income and cash-flow statements",
+      "earliest": "page selection",
+      "question": "Answer the following question as if you are an equity research analyst and have lost internet connection so you do not have access to financial metric providers. According to the details clearly outlined within the P&L statement and the statement of cash flows, what is the FY2015 depreciation and amortization (D&A from cash flow statement) % margin for AMD?",
+      "references": [
+        {
+          "after": {
+            "matched": true,
+            "numeric_hits": 33,
+            "page_read": true
+          },
+          "before": {
+            "matched": false,
+            "numeric_hits": 0,
+            "page_read": false
+          },
+          "both_renderings_match": true,
+          "numeric_count": 33,
+          "page": 56
+        },
+        {
+          "after": {
+            "matched": true,
+            "numeric_hits": 39,
+            "page_read": true
+          },
+          "before": {
+            "matched": true,
+            "numeric_hits": 39,
+            "page_read": true
+          },
+          "both_renderings_match": true,
+          "numeric_count": 39,
+          "page": 60
+        }
+      ],
+      "remaining": "none"
+    },
+    "financebench_id_03838": {
+      "diagnosis": "Revenue table layout and token order",
+      "earliest": "extraction mismatch",
+      "question": "What is the FY2019 - FY2020 total revenue growth rate for Block (formerly known as Square)? Answer in units of percents and round to one decimal place. Approach the question asked by assuming the standpoint of an investment banking analyst who only has access to the statement of income.",
+      "references": [
+        {
+          "after": {
+            "matched": false,
+            "numeric_hits": 83,
+            "page_read": true
+          },
+          "before": {
+            "matched": false,
+            "numeric_hits": 83,
+            "page_read": true
+          },
+          "both_renderings_match": false,
+          "numeric_count": 83,
+          "page": 86
+        }
+      ],
+      "remaining": "text extraction or reference disagreement"
+    },
+    "financebench_id_03849": {
+      "diagnosis": "Capital investment table layout and token order",
+      "earliest": "extraction mismatch",
+      "question": "What is the FY2018 - FY2020 3 year average of capex as a % of revenue for MGM Resorts? Answer in units of percents and round to one decimal place. Please utilize information provided primarily within the statement of cash flows and the statement of income.",
+      "references": [
+        {
+          "after": {
+            "matched": true,
+            "numeric_hits": 76,
+            "page_read": true
+          },
+          "before": {
+            "matched": true,
+            "numeric_hits": 76,
+            "page_read": true
+          },
+          "both_renderings_match": true,
+          "numeric_count": 92,
+          "page": 65
+        },
+        {
+          "after": {
+            "matched": false,
+            "numeric_hits": 127,
+            "page_read": true
+          },
+          "before": {
+            "matched": false,
+            "numeric_hits": 56,
+            "page_read": true
+          },
+          "both_renderings_match": false,
+          "numeric_count": 127,
+          "page": 67
+        }
+      ],
+      "remaining": "text extraction or reference disagreement"
+    },
+    "financebench_id_04417": {
+      "diagnosis": "Inventory balance table layout and token order",
+      "earliest": "extraction mismatch",
+      "question": "What is the year end FY2019 total amount of inventories for Best Buy? Answer in USD millions. Base your judgments on the information provided primarily in the balance sheet.",
+      "references": [
+        {
+          "after": {
+            "matched": false,
+            "numeric_hits": 60,
+            "page_read": true
+          },
+          "before": {
+            "matched": false,
+            "numeric_hits": 60,
+            "page_read": true
+          },
+          "both_renderings_match": false,
+          "numeric_count": 60,
+          "page": 52
+        }
+      ],
+      "remaining": "text extraction or reference disagreement"
+    },
+    "financebench_id_04481": {
+      "diagnosis": "EBITDA needs a cash-flow add-back",
+      "earliest": "excerpt truncation",
+      "question": "What is the FY2022 unadjusted EBITDA % margin for PepsiCo? Calculate unadjusted EBITDA using unadjusted operating income and D&A (from cash flow statement). Give a response to the question by relying on the details shown in the statement of cash flows and the P&L statement.",
+      "references": [
+        {
+          "after": {
+            "matched": true,
+            "numeric_hits": 47,
+            "page_read": true
+          },
+          "before": {
+            "matched": true,
+            "numeric_hits": 47,
+            "page_read": true
+          },
+          "both_renderings_match": true,
+          "numeric_count": 47,
+          "page": 62
+        },
+        {
+          "after": {
+            "matched": true,
+            "numeric_hits": 64,
+            "page_read": true
+          },
+          "before": {
+            "matched": false,
+            "numeric_hits": 34,
+            "page_read": true
+          },
+          "both_renderings_match": true,
+          "numeric_count": 64,
+          "page": 64
+        }
+      ],
+      "remaining": "none"
+    },
+    "financebench_id_04660": {
+      "diagnosis": "Working capital table layout and token order",
+      "earliest": "extraction mismatch",
+      "question": "Considering the data in the balance sheet, what is Block's (formerly known as Square) FY2016 working capital ratio? Define working capital ratio as total current assets divided by total current liabilities. Round your answer to two decimal places.",
+      "references": [
+        {
+          "after": {
+            "matched": false,
+            "numeric_hits": 62,
+            "page_read": true
+          },
+          "before": {
+            "matched": false,
+            "numeric_hits": 62,
+            "page_read": true
+          },
+          "both_renderings_match": false,
+          "numeric_count": 65,
+          "page": 68
+        }
+      ],
+      "remaining": "text extraction or reference disagreement"
+    },
+    "financebench_id_04735": {
+      "diagnosis": "Operating cash flow and liabilities excerpts incomplete",
+      "earliest": "excerpt truncation",
+      "question": "You are an investment banker and your only resource(s) to answer the following question is (are): the statement of financial position and the cash flow statement. Here's the question: what is the FY2015 operating cash flow ratio for Adobe? Operating cash flow ratio is defined as: cash from operations / total current liabilities. Round your answer to two decimal places.",
+      "references": [
+        {
+          "after": {
+            "matched": true,
+            "numeric_hits": 65,
+            "page_read": true
+          },
+          "before": {
+            "matched": false,
+            "numeric_hits": 32,
+            "page_read": true
+          },
+          "both_renderings_match": true,
+          "numeric_count": 69,
+          "page": 59
+        },
+        {
+          "after": {
+            "matched": true,
+            "numeric_hits": 80,
+            "page_read": true
+          },
+          "before": {
+            "matched": false,
+            "numeric_hits": 29,
+            "page_read": true
+          },
+          "both_renderings_match": true,
+          "numeric_count": 113,
+          "page": 63
+        }
+      ],
+      "remaining": "none"
+    },
+    "financebench_id_05915": {
+      "diagnosis": "Asset turnover table layout and token order",
+      "earliest": "extraction mismatch",
+      "question": "What is the FY2018 fixed asset turnover ratio for CVS Health? Fixed asset turnover ratio is defined as: FY2018 revenue / (average PP&E between FY2017 and FY2018). Round your answer to two decimal places. Calculate what was asked by utilizing the line items clearly shown in the P&L statement and the balance sheet.",
+      "references": [
+        {
+          "after": {
+            "matched": false,
+            "numeric_hits": 65,
+            "page_read": true
+          },
+          "before": {
+            "matched": false,
+            "numeric_hits": 55,
+            "page_read": true
+          },
+          "both_renderings_match": false,
+          "numeric_count": 65,
+          "page": 302
+        },
+        {
+          "after": {
+            "matched": false,
+            "numeric_hits": 72,
+            "page_read": true
+          },
+          "before": {
+            "matched": false,
+            "numeric_hits": 38,
+            "page_read": true
+          },
+          "both_renderings_match": false,
+          "numeric_count": 74,
+          "page": 304
+        }
+      ],
+      "remaining": "text extraction or reference disagreement"
+    },
+    "financebench_id_07661": {
+      "diagnosis": "Cash-flow layout and token order",
+      "earliest": "extraction mismatch",
+      "question": "Using the cash flow statement, answer the following question to the best of your abilities: how much did Block (formerly known as Square) generate in cash flow from operating activities in FY2020? Answer in USD millions.",
+      "references": [
+        {
+          "after": {
+            "matched": false,
+            "numeric_hits": 115,
+            "page_read": true
+          },
+          "before": {
+            "matched": false,
+            "numeric_hits": 115,
+            "page_read": true
+          },
+          "both_renderings_match": false,
+          "numeric_count": 115,
+          "page": 90
+        }
+      ],
+      "remaining": "text extraction or reference disagreement"
+    },
+    "financebench_id_10130": {
+      "diagnosis": "Turnover inputs span two differently extracted tables",
+      "earliest": "extraction mismatch",
+      "question": "Based on the information provided primarily in the balance sheet and the statement of income, what is FY2020 days payable outstanding (DPO) for Corning? DPO is defined as: 365 * (average accounts payable between FY2019 and FY2020) / (FY2020 COGS + change in inventory between FY2019 and FY2020). Round your answer to two decimal places.",
+      "references": [
+        {
+          "after": {
+            "matched": false,
+            "numeric_hits": 42,
+            "page_read": true
+          },
+          "before": {
+            "matched": false,
+            "numeric_hits": 42,
+            "page_read": true
+          },
+          "both_renderings_match": false,
+          "numeric_count": 42,
+          "page": 70
+        },
+        {
+          "after": {
+            "matched": false,
+            "numeric_hits": 63,
+            "page_read": true
+          },
+          "before": {
+            "matched": false,
+            "numeric_hits": 63,
+            "page_read": true
+          },
+          "both_renderings_match": false,
+          "numeric_count": 63,
+          "page": 72
+        }
+      ],
+      "remaining": "text extraction or reference disagreement"
+    },
+    "financebench_id_10420": {
+      "diagnosis": "Statement of operations comparison truncated",
+      "earliest": "excerpt truncation",
+      "question": "Based on the information provided primarily in the statement of financial position and the statement of income, what is AES's FY2022 return on assets (ROA)? ROA is defined as: FY2022 net income / (average total assets between FY2021 and FY2022). Round your answer to two decimal places.",
+      "references": [
+        {
+          "after": {
+            "matched": true,
+            "numeric_hits": 103,
+            "page_read": true
+          },
+          "before": {
+            "matched": true,
+            "numeric_hits": 103,
+            "page_read": true
+          },
+          "both_renderings_match": true,
+          "numeric_count": 103,
+          "page": 130
+        },
+        {
+          "after": {
+            "matched": true,
+            "numeric_hits": 64,
+            "page_read": true
+          },
+          "before": {
+            "matched": false,
+            "numeric_hits": 22,
+            "page_read": true
+          },
+          "both_renderings_match": true,
+          "numeric_count": 64,
+          "page": 132
+        }
+      ],
+      "remaining": "none"
+    }
+  },
+  "scope": "Repeated public development cases with supplied filings. Absolute number coverage is a proxy only. No model calculation or grading."
+}

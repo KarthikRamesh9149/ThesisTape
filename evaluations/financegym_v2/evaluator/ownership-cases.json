@@ -1,0 +1,8 @@
+[
+  {"ticker":"AAPL","company":"Apple","owner":"Cook","cutoff":"2023-10-06","start":"2023-10-01","question":"Which insider transactions did Tim Cook report at Apple in October 2023, and how do the reported sales differ from compensation-related activity?"},
+  {"ticker":"NVDA","company":"NVIDIA","owner":"Huang","cutoff":"2023-09-15","start":"2023-09-01","question":"What insider sales and option exercises did Jensen Huang disclose at NVIDIA in September 2023? What does the filing say about a trading plan?"},
+  {"ticker":"JPM","company":"JPMorgan Chase","owner":"Dimon","cutoff":"2024-02-26","start":"2024-02-01","question":"What did Jamie Dimon's insider filings at JPMorgan Chase show in February 2024? Distinguish the type of transaction and form of ownership."},
+  {"ticker":"WMT","company":"Walmart","owner":"Walton","cutoff":"2024-02-26","start":"2024-02-01","question":"Which types of insider transactions did members of the Walton family report at Walmart in February 2024? Give examples and distinguish direct from indirect ownership."},
+  {"ticker":"SOFI","company":"SoFi Technologies","owner":"Noto","cutoff":"2023-03-20","start":"2023-03-01","question":"Which insider transactions did Anthony Noto disclose at SoFi Technologies in March 2023? Distinguish any purchases from compensation transactions."},
+  {"ticker":"MSFT","company":"Microsoft","owner":"Nadella","cutoff":"2023-11-30","start":"2023-11-01","question":"Which types of insider transactions did Satya Nadella report at Microsoft in November 2023? What prices, if any, appear in the filings?"}
+]

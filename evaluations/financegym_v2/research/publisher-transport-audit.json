@@ -1,0 +1,159 @@
+{
+  "checked_utc": "2026-11-24",
+  "known_url_transport": [
+    {
+      "cutoff": "2025-05-23",
+      "eligible_passages": 30,
+      "matches_registered_bytes": true,
+      "publisher": "Statistics Canada",
+      "sha256": "d099355584131b10405383f1ef5369d3c6c3469cc7198e6f3e89656b2d630dce",
+      "url": "https://www150.statcan.gc.ca/n1/daily-quotidien/250523/dq250523a-eng.pdf"
+    },
+    {
+      "cutoff": "2024-09-18",
+      "eligible_passages": 9,
+      "matches_registered_bytes": true,
+      "publisher": "Federal Reserve",
+      "sha256": "415c291eb7e754b99349cd3a2b0c6561de8ef5258da9f037bbd0fc0564b22932",
+      "url": "https://www.federalreserve.gov/monetarypolicy/files/monetary20240918a1.pdf"
+    },
+    {
+      "cutoff": "2024-08-03",
+      "eligible_passages": 21,
+      "matches_registered_bytes": true,
+      "publisher": "Berkshire Hathaway",
+      "sha256": "1aa4f06fb60468c3f1823450f27c87fded77b9ce0762f90ae2a7bc25e4bf4e24",
+      "url": "https://www.berkshirehathaway.com/news/aug0324.pdf"
+    },
+    {
+      "cutoff": "2024-11-05",
+      "eligible_passages": 67,
+      "matches_registered_bytes": true,
+      "publisher": "Nintendo",
+      "sha256": "d051c773655e90f8553c14b33d50dd1f7b6c69490417690acbbf9e60d5218432",
+      "url": "https://www.nintendo.co.jp/ir/pdf/2024/241105_5e.pdf"
+    }
+  ],
+  "model_api_calls": 0,
+  "unseeded_discovery": [
+    {
+      "archive_publishers": [
+        "en.wikipedia.org",
+        "www.federalreserve.gov",
+        "www.investopedia.com"
+      ],
+      "archive_sources": 9,
+      "cutoff": "2022-09-22",
+      "direct_editions": 1,
+      "expected_edition_checks": [
+        {
+          "eligible_passages": 9,
+          "sha256": "a5c0bafa34c4b8aff188cbebbba144be512fb975e7a6a844015acf442c02c6c9",
+          "url": "https://www.federalreserve.gov/monetarypolicy/files/monetary20220921a1.pdf"
+        }
+      ],
+      "expected_pdfs": [
+        "https://www.federalreserve.gov/monetarypolicy/files/monetary20220921a1.pdf"
+      ],
+      "failures": {},
+      "fetched_direct": [
+        {
+          "sha256": "a5c0bafa34c4b8aff188cbebbba144be512fb975e7a6a844015acf442c02c6c9",
+          "url": "https://www.federalreserve.gov/monetarypolicy/files/monetary20220921a1.pdf"
+        }
+      ],
+      "found_expected_direct_pdf": true,
+      "query": "Federal Reserve September 21 2022 FOMC statement federal funds target range",
+      "question": "What was the Federal Reserve's September 2022 decision on the federal funds target range?"
+    },
+    {
+      "archive_publishers": [
+        "en.wikipedia.org",
+        "www.imaa-institute.org",
+        "www150.statcan.gc.ca"
+      ],
+      "archive_sources": 8,
+      "cutoff": "2024-07-20",
+      "direct_editions": 1,
+      "expected_edition_checks": [
+        {
+          "eligible_passages": 35,
+          "sha256": "533f8ee49ec63d60751c25c17d3e054484594e85acf0f323d118ce7c007419b0",
+          "url": "https://www150.statcan.gc.ca/n1/daily-quotidien/240719/dq240719a-eng.pdf"
+        }
+      ],
+      "expected_pdfs": [
+        "https://www150.statcan.gc.ca/n1/daily-quotidien/240719/dq240719a-eng.pdf"
+      ],
+      "failures": {},
+      "fetched_direct": [
+        {
+          "sha256": "533f8ee49ec63d60751c25c17d3e054484594e85acf0f323d118ce7c007419b0",
+          "url": "https://www150.statcan.gc.ca/n1/daily-quotidien/240719/dq240719a-eng.pdf"
+        }
+      ],
+      "found_expected_direct_pdf": true,
+      "query": "Statistics Canada retail trade May 2024 retail volumes",
+      "question": "How did Canadian retail sales volumes change in May 2024?"
+    },
+    {
+      "archive_publishers": [
+        "en.wikipedia.org",
+        "www.cnbc.com",
+        "www.reuters.com",
+        "www.tmcnet.com"
+      ],
+      "archive_sources": 9,
+      "cutoff": "2024-02-25",
+      "direct_editions": 0,
+      "expected_edition_checks": [
+        {
+          "eligible_passages": 22,
+          "sha256": "263621f672a73b7e633805839a7fea5d3f7ac4d720002e8ddfc05f438e7ef97a",
+          "url": "https://www.berkshirehathaway.com/news/feb2424.pdf"
+        }
+      ],
+      "expected_pdfs": [
+        "https://www.berkshirehathaway.com/news/feb2424.pdf"
+      ],
+      "failures": {},
+      "fetched_direct": [],
+      "found_expected_direct_pdf": false,
+      "query": "Berkshire Hathaway fourth quarter full year 2023 operating earnings release",
+      "question": "How did Berkshire Hathaway's operating earnings change in the fourth quarter and full year of 2023?"
+    },
+    {
+      "archive_publishers": [
+        "en.wikipedia.org",
+        "gameworldobserver.com",
+        "nintendoeverything.com",
+        "www.gamesindustry.biz",
+        "www.nintendo.co.jp"
+      ],
+      "archive_sources": 9,
+      "cutoff": "2024-02-07",
+      "direct_editions": 0,
+      "expected_edition_checks": [
+        {
+          "eligible_passages": 43,
+          "sha256": "e8c009113c4951f9c780f1efb319798d5141b4e20be74c0b708c9c69935aba85",
+          "url": "https://www.nintendo.co.jp/ir/pdf/2024/240206_3e.pdf"
+        },
+        {
+          "eligible_passages": 34,
+          "sha256": "fc0b1c5f0a3525e2ff9dda2c6ddff624920d304aa76539efdc4d845b743f1b1a",
+          "url": "https://www.nintendo.co.jp/ir/pdf/2024/240206e.pdf"
+        }
+      ],
+      "expected_pdfs": [
+        "https://www.nintendo.co.jp/ir/pdf/2024/240206_3e.pdf",
+        "https://www.nintendo.co.jp/ir/pdf/2024/240206e.pdf"
+      ],
+      "failures": {},
+      "fetched_direct": [],
+      "found_expected_direct_pdf": false,
+      "query": "Nintendo nine months December 2023 financial results operating profit February 2024",
+      "question": "How did Nintendo's operating profit change over the nine months to December 2023?"
+    }
+  ]
+}

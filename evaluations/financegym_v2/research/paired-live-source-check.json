@@ -1,0 +1,78 @@
+{
+  "additional_model_calls": 0,
+  "cases": {
+    "coffee-demand-2024": {
+      "candidates": 221,
+      "cutoff": "2024-05-03",
+      "matches": {
+        "North America traffic and ticket": "https://www.sec.gov/Archives/edgar/data/829224/000082922424000024/sbux-20240331.htm#:~:text=North%20America%20total%20net%20revenues%20for%20the%20second%20quarter,to%2C%20and%20royalty%20revenues%20from%2C%20our%20licensees%20%28%2414%20million%29.",
+        "global traffic and ticket": "https://www.sec.gov/Archives/edgar/data/829224/000082922424000024/sbux-20240331.htm#:~:text=Total%20net%20revenues%20for%20the%20second%20quarter%20of%20fiscal,8%25%20increase%2C%20over%20the%20past%2012%20months%20%28%24255%20million%29."
+      },
+      "queries": [
+        "Starbucks April 30 2024 fiscal Q2 results global comparable store sales transactions average ticket",
+        "Starbucks April 30 2024 fiscal Q2 North America comparable sales transactions average ticket pricing"
+      ],
+      "selected": 21,
+      "source_health": [
+        {
+          "archive_sources": 0,
+          "direct_editions": 0,
+          "failures": {
+            "sec_index": "403"
+          },
+          "publisher_lookups": {},
+          "query": "Starbucks April 30 2024 fiscal Q2 results global comparable store sales transactions average ticket"
+        },
+        {
+          "archive_sources": 6,
+          "direct_editions": 0,
+          "failures": {
+            "sec_index": "403"
+          },
+          "publisher_lookups": {},
+          "query": "Starbucks April 30 2024 fiscal Q2 North America comparable sales transactions average ticket pricing"
+        }
+      ]
+    },
+    "design-merger-2023": {
+      "candidates": 254,
+      "cutoff": "2023-11-30",
+      "matches": {
+        "existing product-design rivalry": "https://web.archive.org/web/20231128225449/https://assets.publishing.service.gov.uk/media/6565c0e362180b0012ce82c8/Notice_of_Possible_Remedies_pdfa.pdf#page=2",
+        "remedies consultation date": "https://web.archive.org/web/20231128225449/https://assets.publishing.service.gov.uk/media/6565c0e362180b0012ce82c8/Notice_of_Possible_Remedies_pdfa.pdf#page=2",
+        "two structural remedies actually under consideration": "https://web.archive.org/web/20231128225449/https://assets.publishing.service.gov.uk/media/6565c0e362180b0012ce82c8/Notice_of_Possible_Remedies_pdfa.pdf#page=4"
+      },
+      "queries": [
+        "CMA Adobe Figma provisional findings competition concerns digital design tools product design software vector editing illustration November 2023",
+        "CMA Adobe Figma remedies being considered divestiture structural behavioural remedies November 2023 provisional findings"
+      ],
+      "selected": 23,
+      "source_health": [
+        {
+          "archive_sources": 9,
+          "direct_editions": 0,
+          "failures": {
+            "sec_index": "403"
+          },
+          "publisher_lookups": {},
+          "query": "CMA Adobe Figma provisional findings competition concerns digital design tools product design software vector editing illustration November 2023"
+        },
+        {
+          "archive_sources": 9,
+          "direct_editions": 0,
+          "failures": {
+            "sec_index": "403"
+          },
+          "publisher_lookups": {},
+          "query": "CMA Adobe Figma remedies being considered divestiture structural behavioural remedies November 2023 provisional findings"
+        },
+        {
+          "direct_editions": 1,
+          "failures": {},
+          "source": "UK CMA archived decisions"
+        }
+      ]
+    }
+  },
+  "method": "Fresh public gateway search from the original paid planner requests for the two withheld reports. No initial case URL, saved search results or evaluator witnesses supplied to the gateway. Witnesses checked after source selection."
+}

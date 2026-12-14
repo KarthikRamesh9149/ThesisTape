@@ -1,0 +1,307 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; connect-src 'none'">
+<title>Financial analysis review</title>
+<style>
+*{box-sizing:border-box} [hidden]{display:none!important}
+body{margin:0;color:#173142;background:white;font:16px/1.58 system-ui,sans-serif}
+main{max-width:1230px;margin:auto;padding:24px clamp(16px,3vw,44px) 64px}
+header,.line{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+header{justify-content:space-between;padding-bottom:18px;border-bottom:2px solid #173142}
+h1,h2,h3,p{margin:0 0 12px}
+h1{font-size:clamp(23px,3vw,32px);letter-spacing:-.03em;margin:0}
+h2{font-size:clamp(19px,2vw,23px);line-height:1.4;margin-top:10px;max-width:980px}
+h3{font-size:18px;margin-top:18px}
+small,.meta,output{font-size:14px;color:#405c6b} .meta{margin:12px 0}
+output{display:block;margin:10px 0 0}
+button,select,textarea{font:inherit;color:inherit;background:white;border:1px solid #89a3b1;border-radius:5px;padding:8px;min-width:0;max-width:100%}
+select,textarea{display:block;width:100%}
+textarea{min-height:90px;resize:vertical;font-size:15px;padding:9px;line-height:1.45}
+button{font-size:14px;font-weight:600;padding:8px 13px;cursor:pointer}
+button:hover:enabled{background:#edf5f8} button:disabled{opacity:.55;cursor:default}
+.primary{background:#125e54;color:#fff;border-color:#125e54}.primary:hover:enabled{background:#154a44}
+:focus-visible{outline:3px solid #087cad;outline-offset:3px}
+label,.label{font-size:14px;font-weight:600;display:block;margin:13px 0 4px}
+.line>label{flex:1 1 106px}.line select{font-weight:400;margin-top:4px}
+details{padding:10px 14px;background:#f1f6f8;margin:10px 0}
+summary{cursor:pointer;font-size:15px;font-weight:600}
+pre,.passage{font:inherit;white-space:pre-wrap;overflow-wrap:anywhere;margin:10px 0}
+pre{font-size:15px} small,article,aside{min-width:0;overflow-wrap:anywhere}
+.layout{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(340px,1fr);gap:36px;margin-top:20px;align-items:start}
+article{font-size:17px}.passage{margin-bottom:19px}
+aside{background:#f1f6f8;padding:18px clamp(15px,2vw,24px);border-top:2px solid #173142;position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto}
+aside h3{margin:10px 0 0} aside details{padding:0}
+.cite{font-size:13px;border:1px solid #bad8d2;background:#ecf8f5;color:#125e54;padding:3px 7px;margin:0 3px;text-align:left}
+details .cite{font-size:14px;padding:7px 10px;margin:3px 0}
+.nav{margin-top:14px;justify-content:space-between} .progress{font-variant-numeric:tabular-nums}
+#status{color:#90430d} #status:empty{display:none}
+#rule{font-size:14px;line-height:1.5;margin:8px 0}
+#jump{display:none} #missing{padding:16px 0;border-top:1px solid #cfdee4}
+@media(max-width:850px){
+ .layout{display:flex;flex-direction:column;gap:16px}
+ article,aside{position:static;width:100%;max-height:none;overflow:visible}
+ #jump{display:inline-block} main{padding-top:16px}.actions{gap:6px}button{padding:8px 10px}
+ .passage{font-size:16px}.cite{min-height:34px}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div><h1>Financial analysis review</h1><div id="progress" class="progress"></div></div>
+  <div class="line actions">
+    <button id="save">Save draft</button>
+    <button id="load">Resume draft</button>
+    <input type="file" id="file" accept=".json" hidden>
+    <button id="export" class="primary" disabled>Export scores.csv</button>
+  </div>
+</header>
+<noscript>Use the separate reading book and blank scores.csv if JavaScript is disabled.</noscript>
+<p class="meta">Work offline and use only the dated evidence here. Save a draft before closing. Return only the completed scores.csv to the coordinator.</p>
+<details><summary>Instructions and scoring guide</summary><pre id="rules"></pre></details>
+<output role="alert" id="status"></output>
+<label for="report">Report</label>
+<select id="report"></select>
+<div class="line nav">
+  <small id="date"></small>
+  <button id="jump">Go to scoring</button>
+</div>
+<h2 id="question" tabindex="-1"></h2>
+<p id="missing" hidden>Unavailable. This assignment receives zero on every item. There is nothing to grade here.</p>
+<div class="layout" id="workspace">
+  <article id="reading" aria-label="Report and evidence"></article>
+  <aside id="panel" aria-label="Scoring">
+    <label for="item" style="margin-top:0">Review item</label>
+    <select id="item"></select>
+    <h3 id="criterion"></h3>
+    <div class="line">
+      <label>Grade<select id="grade"><option value="">Choose</option><option>0</option><option>1</option><option>2</option><option>3</option><option>4</option></select></label>
+      <label>Material error<select id="error"><option value="">Choose</option><option value="no">No</option><option value="yes">Yes</option></select></label>
+    </div>
+    <p id="rule"></p>
+    <div id="quotes" hidden>
+      <label for="claim">Report quote</label>
+      <textarea id="claim" rows="3" placeholder="Choose a citation under the relevant paragraph."></textarea>
+      <label for="excerpt" id="source">Source quote</label>
+      <textarea id="excerpt" rows="3" placeholder="Use a continuous passage from the cited evidence."></textarea>
+      <small>Shorten either quote if helpful. Keep at least eight exact characters in each.</small>
+    </div>
+    <label for="reason">Reason for your grade</label>
+    <textarea id="reason" rows="3" placeholder="Explain the reasoning, omissions and any other sources or calculations."></textarea>
+    <output id="feedback" aria-live="polite"></output>
+    <div class="line nav">
+      <button id="back">Previous</button><button id="next">Next item</button>
+      <button id="openItem" class="primary">Next incomplete</button>
+    </div>
+    <button id="top" style="margin-top:10px">Back to question</button>
+  </aside>
+</div>
+</main>
+<script type="application/json" id="book">{{BOOK}}</script>
+<script id="responseLogic">
+"use strict";
+function responseLogic(book) {
+  const empty = () => book.items.map(() => ["", "", "", "", "", ""]);
+  const len = s => Array.from(s.trim()).length;
+  function problem(i, row) {
+    const [grade, claim, pid, excerpt, reason, error] = row;
+    if (!["0","1","2","3","4"].includes(grade)) return "Choose a grade.";
+    if (!["yes","no"].includes(error)) return "Record whether a material error affected the conclusion.";
+    if (error === "yes" && grade !== "0") return "A material error requires a zero.";
+    if (grade !== "0") {
+      const report = book.reports[book.items[i][0]];
+      if (!Object.hasOwn(report.sources, pid)) return "Choose a citation from the relevant paragraph.";
+      if (len(claim) < 8 || !report.content.some(([s,ids]) => ids.includes(pid) && s.includes(claim)))
+        return "Check the report quote against the paragraph citing " + pid + ".";
+      if (len(excerpt) < 8 || !report.sources[pid].parts.some(s => s.includes(excerpt)))
+        return "Check the source quote against " + pid + ".";
+    }
+    return len(reason) < 12 ? "Give a specific reason of at least 12 characters." : "";
+  }
+  function parse(raw) {
+    const saved = JSON.parse(raw);
+    if (!saved || saved.book !== book.book || !Number.isInteger(saved.index) ||
+        !book.items[saved.index] || !Array.isArray(saved.rows) || saved.rows.length !== book.items.length ||
+        !saved.rows.every(r => Array.isArray(r) && r.length === 6 && r.every(x => typeof x === "string")
+          && ["","0","1","2","3","4"].includes(r[0]) && ["","yes","no"].includes(r[5])))
+      throw Error("Choose an unmodified draft from this review.");
+    return saved;
+  }
+  function csv(rows) {
+    if (rows.length !== book.items.length || rows.some((r,i) => problem(i,r)))
+      throw Error("Complete all required items first.");
+    const values = rows.map((r, i) => [...book.items[i], ...(r[0] === "0" ? ["0","","","",r[4],r[5]] : r)]);
+    return [book.fields, ...values].map(line =>
+      line.map(s => '"' + s.replaceAll('"','""') + '"').join(",")).join("\r\n") + "\r\n";
+  }
+  return {empty, problem, parse, csv};
+}
+</script>
+<script id="readingInterface">
+"use strict";
+const el = name => document.getElementById(name);
+const book = JSON.parse(el("book").textContent);
+const logic = responseLogic(book);
+const reports = Object.keys(book.reports);
+let scores = logic.empty(), index = 0, dirty = false;
+const rules = book.rules.split("\n").filter(s => /^[0-4] = /.test(s));
+const fields = ["grade","claim",null,"excerpt","reason","error"];
+el("rules").textContent = book.rules;
+
+function node(parent, tag, value, className) {
+  const n = document.createElement(tag);
+  n.textContent = value;
+  if (className) n.className = className;
+  parent.append(n);
+  return n;
+}
+function option(select, text, value) {
+  node(select, "option", text).value = value;
+}
+function position(key) {
+  return book.items.map(([id],i) => id === key ? i : -1).filter(i => i >= 0);
+}
+function incomplete(i) { return Boolean(logic.problem(i, scores[i])); }
+function update() {
+  const pending = scores.filter((_,i) => incomplete(i)).length;
+  el("progress").textContent = (scores.length - pending) + " of " + scores.length + " items complete";
+  el("export").disabled = pending > 0;
+  el("openItem").disabled = pending === 0;
+  for (const [n,key] of reports.entries()) {
+    const report = book.reports[key], indexes = position(key);
+    const count = indexes.filter(i => !incomplete(i)).length;
+    const status = indexes.length ? count + "/" + indexes.length : "Unavailable";
+    el("report").options[n].textContent = (n+1) + " · " + status + " · " + report.question;
+  }
+  if (index < 0) return;
+  for (const item of el("item").options) {
+    const i = Number(item.value), code = book.items[i][1];
+    item.textContent = code + (code[0] === "H" ? " · Historical" : " · Forecast") + (incomplete(i) ? "" : " · Complete");
+  }
+  const [grade,,pid] = scores[index];
+  el("rule").textContent = rules[grade] || "Choose 0 for a material error. For positive marks, select a cited passage in the report.";
+  el("source").textContent = "Source quote" + (pid ? " · " + pid : "");
+  el("quotes").hidden = !grade || grade === "0";
+  el("feedback").textContent = logic.problem(index, scores[index]) || (pending ? "Item complete." : "All items complete. Export scores.csv above.");
+  el("back").disabled = index === 0;
+  el("next").disabled = index === scores.length - 1;
+}
+function panel() {
+  el("item").value = index;
+  el("criterion").textContent = book.items[index][2];
+  fields.forEach((name,j) => { if (name) el(name).value = scores[index][j]; });
+  el("panel").scrollTop = 0;
+  update();
+}
+function useSource(text, pid, source) {
+  const row = scores[index];
+  if (row[2] && !confirm("Replace this item’s current quotes?")) return;
+  row[1] = text;
+  row[2] = pid;
+  row[3] = source.parts.reduce((a,b) => a.trim().length > b.trim().length ? a : b).trim();
+  dirty = true;
+  panel();
+  el(row[0] && row[0] !== "0" ? "claim" : "grade").focus();
+  if (!row[0] || row[0] === "0") el("feedback").textContent = "Citation selected. Quotes apply to positive marks only.";
+}
+function read(key, chosen) {
+  const report = book.reports[key], indexes = position(key);
+  el("report").value = key;
+  el("question").textContent = report.question;
+  el("date").textContent = "Evidence cutoff " + report.cutoff + " · " + key.slice(0,8);
+  index = chosen ?? indexes.find(incomplete) ?? indexes[0] ?? -1;
+  el("workspace").hidden = el("jump").hidden = index < 0;
+  el("missing").hidden = index >= 0;
+  const container = el("reading");
+  container.replaceChildren();
+  el("item").replaceChildren();
+  if (index < 0) return update();
+  for (const i of indexes) option(el("item"), "", i);
+  const raw = node(container, "details", "");
+  node(raw, "summary", "Original report with citation links as text");
+  node(raw, "pre", report.original);
+  for (const [text, ids] of report.content) {
+    if (!ids.length) { node(container,"h3",text); continue; }
+    const p = node(container,"div",text,"passage");
+    for (const pid of ids) {
+      const s = report.sources[pid];
+      const evidence = node(p, "details", "");
+      node(evidence, "summary", pid + " · " + s.locator + " · " + s.available);
+      node(evidence, "small", s.url);
+      node(evidence, "pre", s.text);
+      const b = node(evidence, "button", "Use paragraph and " + pid + " for selected item", "cite");
+      b.onclick = () => useSource(text, pid, s);
+    }
+  }
+  panel();
+}
+function go(i) {
+  if (!book.items[i]) return;
+  if (book.items[i][0] !== el("report").value) {
+    read(book.items[i][0],i);
+    el("question").focus();
+  } else {
+    index = i;
+    panel();
+    el("item").focus();
+  }
+}
+for (const key of reports) option(el("report"), "", key);
+el("report").onchange = () => read(el("report").value);
+el("item").onchange = () => go(Number(el("item").value));
+el("back").onclick = () => go(index - 1);
+el("next").onclick = () => go(index + 1);
+el("top").onclick = () => el("question").focus();
+el("jump").onclick = () => el("item").focus();
+el("openItem").onclick = () => {
+  for (let n = 1; n <= scores.length; n++) {
+    const i = (index+n) % scores.length;
+    if (incomplete(i)) return go(i);
+  }
+};
+fields.forEach((name,j) => {
+  if (name) el(name).oninput = () => {
+    scores[index][j] = el(name).value;
+    dirty = true;
+    el("status").textContent = "";
+    update();
+  };
+});
+function download(name, data, type) {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([data], {type}));
+  a.download = name;
+  document.body.append(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href),60000);
+  el("status").textContent = "Check that " + name + " is in your downloads before closing.";
+}
+el("save").onclick = () => download("review-draft.json", JSON.stringify({book:book.book, index:Math.max(0,index), rows:scores}), "application/json");
+el("export").onclick = () => download("scores.csv",logic.csv(scores),"text/csv;charset=utf-8");
+el("load").onclick = () => el("file").click();
+el("file").onchange = async () => {
+  const file = el("file").files[0];
+  el("file").value = "";
+  if (!file) return;
+  try {
+    const saved = logic.parse(await file.text());
+    if (dirty && !confirm("Replace your current entries with this draft?")) return;
+    scores = saved.rows;
+    read(book.items[saved.index][0],saved.index);
+    dirty = false;
+    el("status").textContent = "Draft restored. Check your entries before exporting.";
+  } catch {
+    el("status").textContent = "This draft could not be read. Choose a saved JSON draft from this review.";
+  }
+};
+window.addEventListener("beforeunload", event => {
+  if (dirty) { event.preventDefault(); event.returnValue = ""; }
+});
+read(book.items[0][0]);
+</script>
+</body>
+</html>

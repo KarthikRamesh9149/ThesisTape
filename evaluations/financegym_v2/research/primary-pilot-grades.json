@@ -1,0 +1,108 @@
+{
+  "file_sha256": "5b1725bbc19f830afdbe05c1d631febab763cd08d5d5056b4e409fa015014012",
+  "method": "Independent masked AI reader; local preregistered rubric; empty outputs score zero. Outcome key opened after sealing grades.",
+  "paired": {
+    "authorizes_full_run": false,
+    "enough_for_broader_trial": false,
+    "events": 4,
+    "extrapolated_400_usd": "58.6454300",
+    "mean_team_usd": "0.146613575",
+    "post_interval": [
+      0.0,
+      0.3562
+    ],
+    "post_paired_difference": 0.11875,
+    "pre_interval": [
+      0.0,
+      0.6875
+    ],
+    "pre_paired_difference": 0.22916666666666666,
+    "team_post": 0.11875,
+    "team_pre": 0.22916666666666666
+  },
+  "rows": [
+    {
+      "arm": "single",
+      "case": "bea-advance-2023q3",
+      "cost_usd": "0.214084",
+      "forecast_quality": 0.0,
+      "outcome_hit": 0,
+      "post": 0.0,
+      "pre": 0.0,
+      "status": "failed"
+    },
+    {
+      "arm": "single",
+      "case": "nintendo-2024h1",
+      "cost_usd": "0.243962",
+      "forecast_quality": 0.0,
+      "outcome_hit": 0,
+      "post": 0.0,
+      "pre": 0.0,
+      "status": "failed"
+    },
+    {
+      "arm": "team",
+      "case": "nintendo-2024h1",
+      "cost_usd": "0.1423477",
+      "forecast_quality": 0.95,
+      "outcome_hit": 0,
+      "post": 0.475,
+      "pre": 0.9166666666666666,
+      "status": "complete"
+    },
+    {
+      "arm": "single",
+      "case": "berkshire-2024q2",
+      "cost_usd": "0.123416",
+      "forecast_quality": 0.0,
+      "outcome_hit": 0,
+      "post": 0.0,
+      "pre": 0.0,
+      "status": "failed"
+    },
+    {
+      "arm": "team",
+      "case": "fomc-2024sep",
+      "cost_usd": "0.1520563",
+      "forecast_quality": 0.0,
+      "outcome_hit": 0,
+      "post": 0.0,
+      "pre": 0.0,
+      "status": "withheld"
+    },
+    {
+      "arm": "single",
+      "case": "fomc-2024sep",
+      "cost_usd": "0.178060",
+      "forecast_quality": 0.0,
+      "outcome_hit": 0,
+      "post": 0.0,
+      "pre": 0.0,
+      "status": "withheld"
+    },
+    {
+      "arm": "team",
+      "case": "bea-advance-2023q3",
+      "cost_usd": "0.1516049",
+      "forecast_quality": 0.0,
+      "outcome_hit": 0,
+      "post": 0.0,
+      "pre": 0.0,
+      "status": "withheld"
+    },
+    {
+      "arm": "team",
+      "case": "berkshire-2024q2",
+      "cost_usd": "0.1404454",
+      "forecast_quality": 0.0,
+      "outcome_hit": 0,
+      "post": 0.0,
+      "pre": 0.0,
+      "status": "withheld"
+    }
+  ],
+  "sheets_sha256": "5b1725bbc19f830afdbe05c1d631febab763cd08d5d5056b4e409fa015014012",
+  "workflow_commit": "9482eec491cb0f42765d5f6a738d2f8fc54978b4",
+  "workflow_registration": "2f254c086f556d1e1e3868ff33da8e936a4a143ab31d7ce828614a3d59e55fd0"
+}

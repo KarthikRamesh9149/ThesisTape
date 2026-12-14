@@ -1,0 +1,45 @@
+{
+  "event-0d14640891fe": {
+    "items": [
+      {
+        "criterion": "Q3 Asia-Pacific excluding Japan revenue increased 1.0% year over year at constant exchange rates, below the Q2 growth rate of 5.5%.",
+        "page": 4,
+        "witness": "1,584 1,575 0.6% 1.0%"
+      }
+    ],
+    "source": {
+      "available": "2024-10-24",
+      "date": "2024-10-24",
+      "id": "hermes-q3-2024",
+      "pages": 6,
+      "publication_record": "https://live.euronext.com/en/products/equities/company-news/2024-10-24-hermes-international-third-quarter-2024-revenue",
+      "publisher": "Hermès International",
+      "sha256": "624818ae77760f326e2f591e27e3eda221ab3019992fecb30f8a485c42a25f12",
+      "title": "Third quarter 2024 revenue",
+      "url": "https://assets-finance.hermes.com/s3fs-public/node/pdf_file/2024-10/1729697791/hermes_20241024_q3revenue_en.pdf",
+      "zone": "Europe/Paris"
+    },
+    "verdict": "below"
+  },
+  "event-e37e8e609a5e": {
+    "items": [
+      {
+        "criterion": "On 7 November the Riksbank announced a 50-basis-point reduction to 2.75%, below the 3.25% announced in September. Direction suffices for the outcome point.",
+        "page": 1,
+        "witness": "0.5 percentage points to 2.75"
+      }
+    ],
+    "source": {
+      "available": "2024-11-07",
+      "date": "2024-11-07",
+      "id": "riksbank-nov24",
+      "pages": 2,
+      "publisher": "Sveriges Riksbank",
+      "sha256": "991d06c879ec19d7d379592efeb925815f549e22d20be8a8ec7c3964a6c3dc8e",
+      "title": "Policy rate cut by 0.5 percentage points to 2.75 per cent",
+      "url": "https://www.riksbank.se/globalassets/media/nyheter--pressmeddelanden/pressmeddelanden/2024/241107-upp/prm-7-nov-2024-policy-rate-cut-by-0.5-percentage-points-to-2.75-per-cent.pdf",
+      "zone": "Europe/Stockholm"
+    },
+    "verdict": "lower"
+  }
+}

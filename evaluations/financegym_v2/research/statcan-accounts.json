@@ -1,0 +1,213 @@
+{
+  "canada": {
+    "cutoff": "2025-06-17",
+    "new_model_calls": 0,
+    "original_writer": {
+      "building_permits": true,
+      "domestic_demand_sentence": false,
+      "editions": 13,
+      "february_monthly_gdp": true,
+      "march_retail_volume": true,
+      "may_unemployment": true,
+      "passages": 27,
+      "q4_and_q1_demand_values": false,
+      "quarterly_source_pages": [],
+      "quarterly_table": false
+    },
+    "public_case": "6a03ef0efa21f81d852c0b27",
+    "queries": [
+      "Statistics Canada February 2025 real GDP 0.2% decline building permits 6.6% decline domestic demand outlook release",
+      "Statistics Canada Q4 2024 GDP growth retail sales softening 2025 monthly retail trade release",
+      "Statistics Canada May 2025 unemployment rate 7.0% Labour Force Survey consumer demand",
+      "site:statcan.gc.ca/n1/daily-quotidien building permits April 2025 6.6% decline May 2025 Statistics Canada",
+      "site:statcan.gc.ca/n1/daily-quotidien real GDP income expenditure fourth quarter 2024 household final consumption domestic demand Statistics Canada",
+      "Statistics Canada retail trade March 2025 April 2025 advance estimate May 2025 unemployment rate Bank of Canada outlook Canadian domestic demand analyst forecast"
+    ],
+    "released_coverage_on_paid_case": "0/6",
+    "replayed_writer": {
+      "building_permits": true,
+      "domestic_demand_sentence": true,
+      "editions": 14,
+      "february_monthly_gdp": true,
+      "march_retail_volume": true,
+      "may_unemployment": true,
+      "passages": 27,
+      "q4_and_q1_demand_values": true,
+      "quarterly_source_pages": [
+        "p. 1",
+        "p. 11"
+      ],
+      "quarterly_table": true
+    },
+    "source": {
+      "available": "2025-05-30",
+      "date": "2025-05-30",
+      "id": "250530",
+      "publisher": "Statistics Canada",
+      "sha256": "a336bc3cac7e43a892f1d337ebf4359148fb87884e36fb0b77fea82c932ca84b",
+      "title": "Statistics Canada release of 2025-05-30",
+      "url": "https://www150.statcan.gc.ca/n1/daily-quotidien/250530/dq250530a-eng.pdf",
+      "zone": "America/Toronto"
+    }
+  },
+  "vintages": [
+    {
+      "admitted": [],
+      "cutoff": "2023-05-31",
+      "first_candidate": "https://www150.statcan.gc.ca/n1/daily-quotidien/230531/dq230531a-eng.pdf",
+      "first_candidate_rejection": "PDF edition postdates availability",
+      "first_candidate_sha256": "182481974eca1f2178bd5c0a2ef7104f0d54bb3bbe7cdc5737837a8420874c3a",
+      "quarter": [
+        2023,
+        1
+      ],
+      "quarterly_demand_row_with_headers": false,
+      "selected_pages": []
+    },
+    {
+      "admitted": [
+        "https://www150.statcan.gc.ca/n1/daily-quotidien/231130/dq231130a-eng.pdf"
+      ],
+      "cutoff": "2023-11-30",
+      "first_candidate": "https://www150.statcan.gc.ca/n1/daily-quotidien/231130/dq231130a-eng.pdf",
+      "first_candidate_sha256": "53d0e38c0516dae344a03c8aa28de07e97a411dc2f5f720a48468ef65902e88a",
+      "quarter": [
+        2023,
+        3
+      ],
+      "quarterly_demand_row_with_headers": true,
+      "selected_pages": [
+        "p. 1",
+        "p. 9"
+      ]
+    },
+    {
+      "admitted": [
+        "https://www150.statcan.gc.ca/n1/daily-quotidien/240229/dq240229a-eng.pdf"
+      ],
+      "cutoff": "2024-02-29",
+      "first_candidate": "https://www150.statcan.gc.ca/n1/daily-quotidien/240229/dq240229a-eng.pdf",
+      "first_candidate_sha256": "0b94e81568a483c2dff77d5404f7479ea78095dd5cf71b2d74a4e95daaa9c537",
+      "quarter": [
+        2023,
+        4
+      ],
+      "quarterly_demand_row_with_headers": true,
+      "selected_pages": [
+        "p. 1",
+        "p. 10"
+      ]
+    },
+    {
+      "admitted": [
+        "https://www150.statcan.gc.ca/n1/daily-quotidien/240531/dq240531a-eng.pdf"
+      ],
+      "cutoff": "2024-05-31",
+      "first_candidate": "https://www150.statcan.gc.ca/n1/daily-quotidien/240531/dq240531a-eng.pdf",
+      "first_candidate_sha256": "d126d84f465ca3a5f6bc1cd136e800c648c6a494012fb6b175c3f1b2bb1a3f4c",
+      "quarter": [
+        2024,
+        1
+      ],
+      "quarterly_demand_row_with_headers": true,
+      "selected_pages": [
+        "p. 10"
+      ]
+    },
+    {
+      "admitted": [
+        "https://www150.statcan.gc.ca/n1/daily-quotidien/240830/dq240830a-eng.pdf"
+      ],
+      "cutoff": "2024-08-30",
+      "first_candidate": "https://www150.statcan.gc.ca/n1/daily-quotidien/240830/dq240830a-eng.pdf",
+      "first_candidate_sha256": "de6647265e96ac26fd13bae209cacea915306ba9a51d5fd9fc995aedbd5683ed",
+      "quarter": [
+        2024,
+        2
+      ],
+      "quarterly_demand_row_with_headers": true,
+      "selected_pages": [
+        "p. 10"
+      ]
+    },
+    {
+      "admitted": [
+        "https://www150.statcan.gc.ca/n1/daily-quotidien/241129/dq241129a-eng.pdf"
+      ],
+      "cutoff": "2024-11-29",
+      "first_candidate": "https://www150.statcan.gc.ca/n1/daily-quotidien/241129/dq241129a-eng.pdf",
+      "first_candidate_sha256": "0c43fd8341b6402e8ae127b50eaa9a96123850aabe7c91903e1c59563414ad1f",
+      "quarter": [
+        2024,
+        3
+      ],
+      "quarterly_demand_row_with_headers": true,
+      "selected_pages": [
+        "p. 10"
+      ]
+    },
+    {
+      "admitted": [],
+      "cutoff": "2025-02-28",
+      "first_candidate": "https://www150.statcan.gc.ca/n1/daily-quotidien/250228/dq250228a-eng.pdf",
+      "first_candidate_rejection": "PDF edition postdates availability",
+      "first_candidate_sha256": "c17d3e8d116ef0938e026f2432e54bbc3a4e933211f421058185c8d47e4cfa3e",
+      "quarter": [
+        2024,
+        4
+      ],
+      "quarterly_demand_row_with_headers": false,
+      "selected_pages": []
+    },
+    {
+      "admitted": [
+        "https://www150.statcan.gc.ca/n1/daily-quotidien/250530/dq250530a-eng.pdf"
+      ],
+      "cutoff": "2025-05-30",
+      "first_candidate": "https://www150.statcan.gc.ca/n1/daily-quotidien/250530/dq250530a-eng.pdf",
+      "first_candidate_sha256": "a336bc3cac7e43a892f1d337ebf4359148fb87884e36fb0b77fea82c932ca84b",
+      "quarter": [
+        2025,
+        1
+      ],
+      "quarterly_demand_row_with_headers": true,
+      "selected_pages": [
+        "p. 1",
+        "p. 11"
+      ]
+    },
+    {
+      "admitted": [
+        "https://www150.statcan.gc.ca/n1/daily-quotidien/250829/dq250829a-eng.pdf"
+      ],
+      "cutoff": "2025-08-29",
+      "first_candidate": "https://www150.statcan.gc.ca/n1/daily-quotidien/250829/dq250829a-eng.pdf",
+      "first_candidate_sha256": "5cfd3046df2c1e32d576d5bd9b1ff2c16939f5ee41deefecc34dcf97cd5990cd",
+      "quarter": [
+        2025,
+        2
+      ],
+      "quarterly_demand_row_with_headers": true,
+      "selected_pages": [
+        "p. 1",
+        "p. 11"
+      ]
+    },
+    {
+      "admitted": [
+        "https://www150.statcan.gc.ca/n1/daily-quotidien/251128/dq251128a-eng.pdf"
+      ],
+      "cutoff": "2025-11-28",
+      "first_candidate": "https://www150.statcan.gc.ca/n1/daily-quotidien/251128/dq251128a-eng.pdf",
+      "first_candidate_sha256": "d64042e2d958321b574912fcfe2193eb70819cd536144c6147ec94cf47557725",
+      "quarter": [
+        2025,
+        3
+      ],
+      "quarterly_demand_row_with_headers": true,
+      "selected_pages": [
+        "p. 10"
+      ]
+    }
+  ]
+}

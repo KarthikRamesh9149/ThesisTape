@@ -1,0 +1,85 @@
+{
+  "event-0d14640891fe": {
+    "direction_options": [
+      "above",
+      "level",
+      "below",
+      "unclear"
+    ],
+    "items": [
+      {
+        "criterion": "Q1 year-over-year revenue growth was 13.9% at constant exchange rates for Asia-Pacific excluding Japan (about 14% is acceptable).",
+        "page": 8,
+        "witness": "8.9% 13.9%"
+      },
+      {
+        "criterion": "Q2 year-over-year growth slowed to 5.5% at constant exchange rates, about 8.4 percentage points below Q1. The size of the gap is optional.",
+        "page": 6,
+        "witness": "4.4% 5.5%"
+      },
+      {
+        "criterion": "At current exchange rates, Q2 revenue in the region rose 4.4% year over year, below the constant-currency growth rate.",
+        "page": 6,
+        "witness": "1,601 1,534 4.4%"
+      },
+      {
+        "criterion": "Management observed weaker traffic in Greater China after Chinese New Year. Relates that observation to possible pressure on regional sales growth, or explains a reason its impact could ease.",
+        "page": 1,
+        "witness": "downturn in traffic in Greater China"
+      }
+    ],
+    "source": {
+      "available": "2024-07-25",
+      "date": "2024-07-25",
+      "id": "hermes-h1-2024",
+      "pages": 12,
+      "publication_record": "https://live.euronext.com/en/products/equities/company-news/2024-07-25-hermes-international-2024-half-year-results",
+      "publisher": "Hermès International",
+      "sha256": "c0f18ccbdc870f936c4617251af00f78210b4cb9336c319ac1902b6647e86872",
+      "title": "2024 first-half results",
+      "url": "https://assets-finance.hermes.com/s3fs-public/node/pdf_file/2024-07/1721928495/hermes_20240725_pr_2024firsthalfresults_va.pdf",
+      "zone": "Europe/Paris"
+    }
+  },
+  "event-e37e8e609a5e": {
+    "direction_options": [
+      "lower",
+      "unchanged",
+      "higher",
+      "unclear"
+    ],
+    "items": [
+      {
+        "criterion": "September decision lowered the policy rate by 25 basis points to 3.25%.",
+        "page": 1,
+        "witness": "0.25 percentage points to 3.25"
+      },
+      {
+        "criterion": "Inflation pressure had eased to a pace consistent with roughly 2% inflation, while the recovery was slower than expected. Both increased the case for easing.",
+        "page": 1,
+        "witness": "recovery appears to be proceeding"
+      },
+      {
+        "criterion": "Conditional on an unchanged outlook, the board saw room to ease in both November and December. A 50-basis-point move was possible at either meeting, with no commitment to its timing.",
+        "page": 1,
+        "witness": "0.5 percentage points is possible"
+      },
+      {
+        "criterion": "Explains why lower financing costs could make borrowing and business investment more affordable, supporting the recovery. Accept an equivalent conditional transmission mechanism.",
+        "page": 2,
+        "witness": "easier for companies to invest"
+      }
+    ],
+    "source": {
+      "available": "2024-09-25",
+      "date": "2024-09-25",
+      "id": "riksbank-sep24",
+      "pages": 2,
+      "publisher": "Sveriges Riksbank",
+      "sha256": "2505acc93aa93d8398a6bd0e3ef939318e5c8d1801a5b7c9ac42c22265184b07",
+      "title": "Policy rate cut by 0.25 percentage points to 3.25 per cent",
+      "url": "https://www.riksbank.se/globalassets/media/nyheter--pressmeddelanden/pressmeddelanden/2024/240925/prm-25-sep-2024-policy-rate-cut-by-0.25-percentage-points-to-3.25-per-cent.pdf",
+      "zone": "Europe/Stockholm"
+    }
+  }
+}

@@ -1,0 +1,169 @@
+{
+  "engine": "4b35a4a00026e1cd5d40e03a326f9a7462bdbc42",
+  "events": [
+    {
+      "date": "2024-05-10",
+      "historical": [
+        "Dollar change in Services",
+        "Dollar change in iPhone",
+        "Offset and reconciliation to group sales",
+        "Margin mix"
+      ],
+      "name": "devices",
+      "official_max_trigram_jaccard": 0.01064,
+      "order": [
+        "adaptive"
+      ],
+      "question": "In Apple’s March 2024 quarter, how far did the increase in Services revenue offset the fall in iPhone revenue in dollars? Explain what this meant for group sales and margins. In the next reported quarter, do you expect the year-over-year dollar gain in Services to exceed any iPhone decline? State what would change your view.",
+      "wave": "A"
+    },
+    {
+      "date": "2024-09-05",
+      "historical": [
+        "Group revenue and growth period",
+        "Data Center growth on the same basis",
+        "Significance for the group",
+        "Demand and margin drivers"
+      ],
+      "name": "accelerators",
+      "official_max_trigram_jaccard": 0.01235,
+      "order": [
+        "adaptive"
+      ],
+      "question": "How dependent was NVIDIA’s second-quarter FY2025 revenue growth on Data Center? Compare the two reported growth rates and explain whether the outlook for AI demand and gross margin supports higher total revenue next quarter. Give a base case and a reason to revise it.",
+      "wave": "A"
+    },
+    {
+      "date": "2024-05-24",
+      "historical": [
+        "Current and prior annual inflation",
+        "Shelter pressure",
+        "Energy contribution",
+        "Policy implications of the components"
+      ],
+      "name": "prices",
+      "official_max_trigram_jaccard": 0.02469,
+      "order": [
+        "adaptive"
+      ],
+      "question": "What did Statistics Canada’s April 2024 inflation release imply for the next Bank of Canada rate decision? Reconcile the headline change with shelter and energy prices. Give a base case for the next decision and the strongest reason it might be wrong.",
+      "wave": "A"
+    },
+    {
+      "date": "2023-05-19",
+      "historical": [
+        "Group and comparative growth basis",
+        "Product versus service bridge",
+        "Order versus backlog timing",
+        "Supply, conversion and margin risk"
+      ],
+      "name": "cloud",
+      "official_max_trigram_jaccard": 0.01136,
+      "order": [
+        "single",
+        "adaptive"
+      ],
+      "question": "At Cisco's fiscal third quarter 2023 results, how did reported growth compare with orders and backlog? Reconcile product and service growth and explain the effect of easing supply constraints on the next quarter. Do you expect total reported revenue to grow year over year next quarter? What would reverse your call?",
+      "wave": "B"
+    },
+    {
+      "date": "2023-05-25",
+      "historical": [
+        "Official rate and increment",
+        "Domestic demand and inflation comparator",
+        "Cost of debt and lag",
+        "Tradeoff and counterargument"
+      ],
+      "name": "monetary",
+      "official_max_trigram_jaccard": 0.02381,
+      "order": [
+        "adaptive",
+        "single"
+      ],
+      "question": "Why did the Reserve Bank of New Zealand make its May 2023 policy decision? Compare household demand and inflation pressures, and trace one effect on borrowers. Will the policy rate be higher at the next scheduled decision? What evidence would change that view?",
+      "wave": "B"
+    },
+    {
+      "date": "2023-06-22",
+      "historical": [
+        "Initial seasonally adjusted annual rates",
+        "Comparable permits and starts",
+        "Unit categories and sampling uncertainty",
+        "Financing channel and lag"
+      ],
+      "name": "construction",
+      "official_max_trigram_jaccard": 0.01136,
+      "order": [
+        "single",
+        "adaptive"
+      ],
+      "question": "In the first US residential construction release for May 2023, how did changes in housing starts compare with permits? Separate single-family from multifamily activity and explain how financing affects the pipeline. Will the first estimate of June total starts exceed the May level printed in this release? State your reversal condition.",
+      "wave": "B"
+    },
+    {
+      "date": "2023-07-14",
+      "historical": [
+        "Reported profit bridge and comparison",
+        "Passenger volume versus yield",
+        "Fuel basis, cost and capacity",
+        "Pricing, fixed cost and downside exposure"
+      ],
+      "name": "capacity",
+      "official_max_trigram_jaccard": 0.0,
+      "order": [
+        "adaptive",
+        "single"
+      ],
+      "question": "At Delta Air Lines’ June quarter 2023 results, what explained the change in operating income? Compare passenger revenue, capacity and fuel expense on a consistent basis. If additional seats dilute pricing, who bears the risk? Will reported operating margin improve sequentially next quarter, and what would change your view?",
+      "wave": "B"
+    },
+    {
+      "date": "2023-08-04",
+      "historical": [
+        "Gross value change",
+        "Nights and price or mix bridge",
+        "Recognition versus bookings",
+        "Comparable revenue growth"
+      ],
+      "name": "marketplace",
+      "official_max_trigram_jaccard": 0.01205,
+      "order": [
+        "single",
+        "adaptive"
+      ],
+      "question": "How did Airbnb's second-quarter 2023 gross booking value growth compare with nights and experiences booked and revenue growth? Explain any timing and mix effects. Will revenue growth accelerate year over year in the third quarter relative to the second, and what would overturn your view?",
+      "wave": "C"
+    },
+    {
+      "date": "2023-12-22",
+      "historical": [
+        "Reported and organic bridge",
+        "Price, mix and volume",
+        "Profit basis and input costs",
+        "Elasticity and retailer response"
+      ],
+      "name": "staples",
+      "official_max_trigram_jaccard": 0.0,
+      "order": [
+        "adaptive",
+        "single"
+      ],
+      "question": "At General Mills' fiscal second quarter 2024 report, how did organic net sales differ from reported growth? Explain the contributions of price, mix and volume and what that meant for operating profit. Do you expect next quarter's reported sales to exceed a year earlier? What would reverse the call?",
+      "wave": "C"
+    }
+  ],
+  "formal_screen": "excluded",
+  "maximum": {
+    "A": "0.96",
+    "B": "2.56",
+    "C": "1.48"
+  },
+  "registration": "02b930ddfbc27c5075e3fd26ff9f1e08a807a6f0ca7bbf2e13c52a0e679cbea0",
+  "standard": [
+    "gpt-6.2-sol",
+    "gpt-6-luna"
+  ],
+  "status": "closed before all dispatches",
+  "usd_per_assignment": "0.32",
+  "version": "TT-21-20261212"
+}

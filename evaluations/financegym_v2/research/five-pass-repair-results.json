@@ -1,0 +1,526 @@
+{
+  "additional_publisher_probes": {
+    "complete_unseeded_writer_checks": 9,
+    "fed_calendar_fallback": true,
+    "full_receipt_sha256": "1539a608aca247452b20b5791edb2394ae5f71570a5a299cf90ca4cd7c9c3d2f",
+    "known_url_matches": 4
+  },
+  "calculations": {
+    "best_buy": {
+      "annual_margins_percent": [
+        "3.116513971017435220668477020",
+        "2.269277474195506982392228294",
+        "3.056595354371699843823595032"
+      ],
+      "checked_sentence": "The average net profit margin was 2.8%.",
+      "fiscal_years": [
+        2017,
+        2016,
+        2015
+      ],
+      "original_rows": [
+        "Net earnings attributable to Best Buy Co., Inc. shareholders $ 1,228 $ 897 $ 1,233",
+        "Revenue $ 39,403 $ 39,528 $ 40,339"
+      ],
+      "page": 56,
+      "rounded_percent": "2.8"
+    },
+    "coca_cola": {
+      "cash_row": "Dividends (7,616) (7,252) (7,047)",
+      "earnings_row": "Net Income Attributable to Shareowners of The Coca-Cola Company $ 9,542",
+      "locators": [
+        "p. 66",
+        "p. 63"
+      ],
+      "rounded_ratio": "0.80"
+    },
+    "nintendo": {
+      "billions_over_millions": {
+        "evidence_ids": [
+          "P1",
+          "P2"
+        ],
+        "expression": "(360.0 × 1,000) ÷ 1,280,000 × 100",
+        "label": "Operating profit margin",
+        "left": "P2:360.0",
+        "operator": "ratio_percent",
+        "right": "P1:1,280,000",
+        "unit": "percent",
+        "value": "28.12500"
+      },
+      "both_billions": {
+        "evidence_ids": [
+          "P2"
+        ],
+        "expression": "360.0 ÷ 1,280.0 × 100",
+        "label": "Operating profit margin",
+        "left": "P2:360.0",
+        "operator": "ratio_percent",
+        "right": "P2:1,280.0",
+        "unit": "percent",
+        "value": "28.12500"
+      },
+      "both_millions": {
+        "evidence_ids": [
+          "P1"
+        ],
+        "expression": "360,000 ÷ 1,280,000 × 100",
+        "label": "Operating profit margin",
+        "left": "P1:360,000",
+        "operator": "ratio_percent",
+        "right": "P1:1,280,000",
+        "unit": "percent",
+        "value": "28.12500"
+      },
+      "millions_over_billions": {
+        "evidence_ids": [
+          "P1",
+          "P2"
+        ],
+        "expression": "(360,000 ÷ 1,000) ÷ 1,280.0 × 100",
+        "label": "Operating profit margin",
+        "left": "P1:360,000",
+        "operator": "ratio_percent",
+        "right": "P2:1,280.0",
+        "unit": "percent",
+        "value": "28.12500"
+      }
+    },
+    "nintendo_originals": {
+      "P1": {
+        "available": "2024-11-05",
+        "sha256": "a160c231c67a461ea2204712e18712f650eea88ed513f2820872971ed10d09b6",
+        "source": "https://www.nintendo.co.jp/ir/pdf/2024/241105_2e.pdf#page=1"
+      },
+      "P2": {
+        "available": "2024-11-05",
+        "sha256": "d051c773655e90f8553c14b33d50dd1f7b6c69490417690acbbf9e60d5218432",
+        "source": "https://www.nintendo.co.jp/ir/pdf/2024/241105_5e.pdf#page=8"
+      }
+    }
+  },
+  "coverage": {
+    "negative_decisions": {
+      "omission_shared_by_planner_and_reviewer": "withheld",
+      "planner_includes_stake_writer_omits_it": "withheld"
+    },
+    "targeted_repair": {
+      "memo_sha256": "1ff07ebd304cfe1e73dca184b171576b196a8db22fc93d7f6061e50f4c82ce5c",
+      "method": "scripted model responses and original dated SEC filing",
+      "model_api_calls": 0,
+      "stages": [
+        "orchestrator.plan",
+        "research.evidence",
+        "forecast.analyze",
+        "lead.memo",
+        "review.initial",
+        "lead.revise",
+        "review.recheck"
+      ],
+      "state": "complete"
+    }
+  },
+  "date": "2026-11-24",
+  "fed_originals_replay": {
+    "changed_bytes_error": "Edition bytes have changed",
+    "history_index_sha256": "720ed73fd39bcc8aea5e81832e282d1deca76e6eaf022d0c12727f9e2c1f8dff",
+    "reopened_without_network": 7
+  },
+  "financebench": {
+    "against_previous_audit": {
+      "all": {
+        "after": 125,
+        "before": 122,
+        "gained": [
+          "financebench_id_00711",
+          "financebench_id_01028",
+          "financebench_id_10499"
+        ],
+        "lost": []
+      },
+      "all_text_witnesses": {
+        "after": 93,
+        "before": 88,
+        "gained": [
+          "financebench_id_00711",
+          "financebench_id_03029",
+          "financebench_id_06272",
+          "financebench_id_10136",
+          "financebench_id_10285"
+        ],
+        "lost": []
+      }
+    },
+    "by_group": {
+      "new_companies": {
+        "n": 22,
+        "pages": 22,
+        "passages": 18
+      },
+      "other_questions_same_companies": {
+        "n": 104,
+        "pages": 80,
+        "passages": 58
+      },
+      "prior_24": {
+        "n": 24,
+        "pages": 23,
+        "passages": 17
+      }
+    },
+    "companies": 32,
+    "grade_sha256": "893b03e402ddf86473c8299754af22650cacc079d9008a8878ad88e4a651da57",
+    "n": 150,
+    "selection_sha256": "2435dfba419c6e1167d8780b76a249593dae1e943f6d3ed9e8564f3c19a0e929"
+  },
+  "forecasts": {
+    "2017-19": {
+      "actionable": 16,
+      "by_outcome": {
+        "higher": {
+          "n": 7,
+          "no_change": 0,
+          "previous_action": 0,
+          "reference": 3
+        },
+        "lower": {
+          "n": 3,
+          "no_change": 0,
+          "previous_action": 2,
+          "reference": 2
+        },
+        "within": {
+          "n": 13,
+          "no_change": 13,
+          "previous_action": 5,
+          "reference": 10
+        }
+      },
+      "outcomes_sha256": "dadde6b833642accc4edd72c7bc958ec4875077553319c6acdd1a07241ded17a",
+      "predictions_sha256": "9a4a9871c06e493d41d6bce20baf3e55883044494e12d403a7ceab04579a04e0",
+      "scores": {
+        "n": 23,
+        "no_change": 13,
+        "previous_action": 7,
+        "reference": 15
+      },
+      "transitions": {
+        "n": 16,
+        "no_change": 8,
+        "previous_action": 0,
+        "reference": 10
+      }
+    },
+    "2020": {
+      "actionable": 2,
+      "by_outcome": {
+        "higher": {
+          "n": 0,
+          "no_change": 0,
+          "previous_action": 0,
+          "reference": 0
+        },
+        "lower": {
+          "n": 1,
+          "no_change": 0,
+          "previous_action": 0,
+          "reference": 0
+        },
+        "within": {
+          "n": 5,
+          "no_change": 5,
+          "previous_action": 5,
+          "reference": 5
+        }
+      },
+      "outcomes_sha256": "dadde6b833642accc4edd72c7bc958ec4875077553319c6acdd1a07241ded17a",
+      "predictions_sha256": "5273c42b9dbf2e4ca18f85b1b5437ba9ac1e42fc886fbdc5f37470879e5c232a",
+      "scores": {
+        "n": 6,
+        "no_change": 5,
+        "previous_action": 5,
+        "reference": 5
+      },
+      "transitions": {
+        "n": 1,
+        "no_change": 0,
+        "previous_action": 0,
+        "reference": 0
+      }
+    },
+    "2021-25": {
+      "changes_of_direction": {
+        "n": 7,
+        "no_change": 3,
+        "previous_action": 0,
+        "reference": 3
+      },
+      "n": 39,
+      "outcomes_sha256": "d7fc25489dbdc21c72d1461be083071f7b315f24af6ce19b7e9ba768a0c10043",
+      "predictions_sha256": "434bc52214a8906f1d3fca08d48a04958616806fa3580d29f2f2d5f597239360",
+      "scores": {
+        "no_change": {
+          "by_actual": {
+            "higher": 0,
+            "lower": 0,
+            "within": 22
+          },
+          "correct": 22
+        },
+        "previous_action": {
+          "by_actual": {
+            "higher": 9,
+            "lower": 4,
+            "within": 19
+          },
+          "correct": 32
+        },
+        "reference": {
+          "by_actual": {
+            "higher": 10,
+            "lower": 4,
+            "within": 21
+          },
+          "correct": 35
+        }
+      }
+    },
+    "rule_sha256": "da9cd7def7d0db05a9920e935f6011ee936f48b7e2cc59054a051e264663ff35"
+  },
+  "funding": {
+    "first_pilot_maximum": "2.00",
+    "headroom_after_launch_reserve": "0.061635725",
+    "headroom_including_unsettled": "1.061635725",
+    "launch_response": "Remaining registered assignments exceed confirmed funding",
+    "outstanding_usd": "0.008229375",
+    "project_cap": "140",
+    "provider_factory_calls": 0,
+    "settled_estimate_usd": "138.9301349"
+  },
+  "official_v2_score": null,
+  "primary_source_retrieval": {
+    "cases": {
+      "amazon-audit": {
+        "facts": {
+          "net sales": {
+            "evidence": [
+              {
+                "available": "2024-04-30",
+                "locator": "p. 1",
+                "quote": "Net sales increased 13% to $143.3 billion",
+                "url": "https://s2.q4cdn.com/299287126/files/doc_financials/2024/q1/AMZN-Q1-2024-Earnings-Release.pdf#page=1"
+              }
+            ],
+            "supported": true
+          },
+          "operating income": {
+            "evidence": [
+              {
+                "available": "2024-04-30",
+                "locator": "p. 1",
+                "quote": "Operating income increased to $15.3 billion",
+                "url": "https://s2.q4cdn.com/299287126/files/doc_financials/2024/q1/AMZN-Q1-2024-Earnings-Release.pdf#page=1"
+              }
+            ],
+            "supported": true
+          }
+        },
+        "receipt_sha256": "f62bd6ddb42ecef9901f4bbf18738bb7831a2d680ba0f1cf90e5a1b0afbbea50"
+      },
+      "amazon-transfer": {
+        "facts": {
+          "net sales": {
+            "evidence": [
+              {
+                "available": "2023-10-26",
+                "locator": "p. 1",
+                "quote": "Net sales increased 13% to $143.1 billion",
+                "url": "https://s2.q4cdn.com/299287126/files/doc_financials/2023/q3/AMZN-Q3-2023-Earnings-Release.pdf#page=1"
+              }
+            ],
+            "supported": true
+          },
+          "operating income": {
+            "evidence": [
+              {
+                "available": "2023-10-26",
+                "locator": "p. 1",
+                "quote": "Operating income increased to $11.2 billion",
+                "url": "https://s2.q4cdn.com/299287126/files/doc_financials/2023/q3/AMZN-Q3-2023-Earnings-Release.pdf#page=1"
+              }
+            ],
+            "supported": true
+          }
+        },
+        "receipt_sha256": "3bb7ebb729a9b2b346f6eeb90d1b238d2d7aedef9cecdf16a31ab8aa172deb30"
+      },
+      "asml-audit": {
+        "facts": {
+          "net bookings": {
+            "evidence": [
+              {
+                "available": "2024-10-15",
+                "locator": "p. 1",
+                "quote": "net bookings in Q3 of €2.6 billion",
+                "url": "https://live.euronext.com/sites/default/files/company_press_releases/attachments/2024/10/15/cpr01_hugin_2024_10_15%20Press%20Release%20ASML%20Quarterly%20Results%20Q3%202024.pdf#page=1"
+              }
+            ],
+            "supported": true
+          },
+          "net sales": {
+            "evidence": [
+              {
+                "available": "2024-10-15",
+                "locator": "p. 1",
+                "quote": "€7.5 billion total net sales",
+                "url": "https://live.euronext.com/sites/default/files/company_press_releases/attachments/2024/10/15/cpr01_hugin_2024_10_15%20Press%20Release%20ASML%20Quarterly%20Results%20Q3%202024.pdf#page=1"
+              }
+            ],
+            "supported": true
+          }
+        },
+        "receipt_sha256": "097c5ebb2c96aa5a6d89eac8e28a57b65f5958e58e1bffa5984433c1282b9981"
+      },
+      "asml-transfer": {
+        "facts": {
+          "net bookings": {
+            "evidence": [
+              {
+                "available": "2025-04-16",
+                "locator": "p. 1",
+                "quote": "net bookings in Q1 of €3.9 billion",
+                "url": "https://live.euronext.com/sites/default/files/company_press_releases/attachments/2025/04/16/cpr01_hugin_Press%20Release%20Quarterly%20Results%20Q1%202025.pdf#page=1"
+              }
+            ],
+            "supported": true
+          },
+          "net sales": {
+            "evidence": [
+              {
+                "available": "2025-04-16",
+                "locator": "p. 1",
+                "quote": "€7.7 billion total net sales",
+                "url": "https://live.euronext.com/sites/default/files/company_press_releases/attachments/2025/04/16/cpr01_hugin_Press%20Release%20Quarterly%20Results%20Q1%202025.pdf#page=1"
+              }
+            ],
+            "supported": true
+          }
+        },
+        "receipt_sha256": "378aa621e523c30105d9314089bb13efa2d9066f21a84fea3df0fdfa132e1a49"
+      },
+      "ecb-control": {
+        "facts": {
+          "deposit facility": {
+            "evidence": [
+              {
+                "available": "2024-06-07",
+                "locator": "archived passage",
+                "quote": "deposit facility will be decreased to 4.25%, 4.50% and 3.75% respectively",
+                "url": "https://web.archive.org/web/20240607165426/https://www.ecb.europa.eu/press/pr/date/2024/html/ecb.mp240606%7E2148ecdb3c.en.html#:~:text=The%20Governing%20Council%20today%20also%20confirmed%20that%20it%20will,purchase%20programme%20%28APP%29%20and%20pandemic%20emergency%20purchase%20programme%20%28PEPP%29"
+              }
+            ],
+            "supported": true
+          },
+          "rate reduction": {
+            "evidence": [
+              {
+                "available": "2024-06-07",
+                "locator": "archived passage",
+                "quote": "lower the three key ECB interest rates by 25 basis points",
+                "url": "https://web.archive.org/web/20240607165426/https://www.ecb.europa.eu/press/pr/date/2024/html/ecb.mp240606%7E2148ecdb3c.en.html#:~:text=The%20Governing%20Council%20today%20also%20confirmed%20that%20it%20will,purchase%20programme%20%28APP%29%20and%20pandemic%20emergency%20purchase%20programme%20%28PEPP%29"
+              }
+            ],
+            "supported": true
+          }
+        },
+        "receipt_sha256": "c0c9b890d61d12dd652587293353339d9d156d766035df268a6bdada59d6bd3c"
+      },
+      "fed-audit": {
+        "facts": {
+          "new target range": {
+            "evidence": [
+              {
+                "available": "2023-07-26",
+                "locator": "p. 1",
+                "quote": "target range for the federal funds rate to 5-1/4 to 5-1/2 percent",
+                "url": "https://www.federalreserve.gov/monetarypolicy/files/monetary20230726a1.pdf#page=1"
+              }
+            ],
+            "supported": true
+          },
+          "quarter-point increase": {
+            "evidence": [
+              {
+                "available": "2023-06-14",
+                "locator": "p. 1",
+                "quote": "target range for the federal funds rate at 5 to 5-1/4 percent",
+                "url": "https://www.federalreserve.gov/monetarypolicy/files/monetary20230614a1.pdf#page=1"
+              },
+              {
+                "available": "2023-07-26",
+                "locator": "p. 1",
+                "quote": "target range for the federal funds rate to 5-1/4 to 5-1/2 percent",
+                "url": "https://www.federalreserve.gov/monetarypolicy/files/monetary20230726a1.pdf#page=1"
+              }
+            ],
+            "supported": true
+          }
+        },
+        "receipt_sha256": "879123d881a987b09efef66674f6081a49f469de7a118b58ccdd270fb3bec2ef"
+      },
+      "msft-transfer": {
+        "facts": {
+          "quarterly operating income": {
+            "evidence": [
+              {
+                "available": "2024-04-25",
+                "locator": "archived passage",
+                "quote": "OperatingIncomeLoss = 27581000000 USD; period 2024-01-01 to 2024-03-31",
+                "url": "https://www.sec.gov/Archives/edgar/data/789019/000095017024048288/0000950170-24-048288-index.htm"
+              }
+            ],
+            "supported": true
+          },
+          "quarterly revenue": {
+            "evidence": [
+              {
+                "available": "2024-04-25",
+                "locator": "archived passage",
+                "quote": "RevenueFromContractWithCustomerExcludingAssessedTax = 61858000000 USD; period 2024-01-01 to 2024-03-31",
+                "url": "https://www.sec.gov/Archives/edgar/data/789019/000095017024048288/0000950170-24-048288-index.htm"
+              }
+            ],
+            "supported": true
+          }
+        },
+        "receipt_sha256": "fc4095c17d80a208b3af8923db60ddfdb9fb9e495e96de3e242711e01acdde97"
+      }
+    },
+    "facts_supported": 14,
+    "facts_tested": 14,
+    "questions_sha256": "0728f053611dbfe8a46be68455f8be88c2804ea771599c8f3f184c4388f5df41"
+  },
+  "prior_candidate": "73fca0bfeebde4c25091578fad5cfaa2a0238443",
+  "project_model_api_calls": 0,
+  "registration": "2f254c086f556d1e1e3868ff33da8e936a4a143ab31d7ce828614a3d59e55fd0",
+  "verification": {
+    "agent_editions_checked": 14,
+    "archived_submission": {
+      "confirmed_provider_generations": 1729,
+      "replayed_published_reports": 400,
+      "retained_attempts": 471
+    },
+    "complete_test_counts_by_hash_seed": {
+      "19": 313,
+      "29": 313,
+      "47": 313,
+      "73": 313,
+      "83": 313
+    },
+    "cutoff_cases": 400,
+    "dated_source_entries": 7335,
+    "excluded_evaluator_editions": 5,
+    "identical_export_sha256": "3fcae757baa484d92419b69e513b4705f73307ca9d3d429aa4321b781fc15822",
+    "search_receipts": 1430
+  }
+}

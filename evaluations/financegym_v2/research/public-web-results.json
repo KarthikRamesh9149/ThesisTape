@@ -1,0 +1,543 @@
+{
+  "gm_independent_confirmation": {
+    "blind_grades": {
+      "cases": {
+        "gm-ev": {
+          "direction": "unclear",
+          "forward_process": 0,
+          "pre": 0,
+          "realized": 0
+        }
+      },
+      "mean": {
+        "forward_process": 0,
+        "pre": 0,
+        "realized": 0
+      },
+      "official_score": false,
+      "sealed_sha256": "49c107c0f0d7a8e296a123e0cd3a0303b84b90864fe0c353810cba3e6fea409c"
+    },
+    "code_commit": "520cc60",
+    "registered_run": {
+      "above_final_case_limit": [
+        "gm-ev"
+      ],
+      "assignments": [
+        {
+          "case": "gm-ev",
+          "estimated_cost_usd": "0.1521404",
+          "provider_generations": 9,
+          "retrieved_editions": 16,
+          "state": "withheld",
+          "web_search_receipts": 2
+        }
+      ],
+      "attempted": 1,
+      "enrolled": 1,
+      "estimated_cost_usd": "0.1521404",
+      "interpretation": "One team report on the original GM question and cutoff. The preceding two-case study retains its original denominator and stop decision.",
+      "qualified": 0,
+      "registration": "6b6d080d048d7c91bc4152f9753fb477c3e13a3e982f9ba69da17a1dd41efc3a",
+      "released": 0,
+      "source_mode": "public-web",
+      "stopped_on": "gm-ev"
+    },
+    "sources_supplied": 0
+  },
+  "hermes_identical_draft_retrospective": {
+    "blind_grades": {
+      "cases": {
+        "event-0d14640891fe": {
+          "direction": "above",
+          "forward_process": 1,
+          "pre": 0.875,
+          "realized": 0
+        },
+        "event-e37e8e609a5e": {
+          "direction": "unclear",
+          "forward_process": 0,
+          "pre": 0,
+          "realized": 0
+        }
+      },
+      "mean": {
+        "forward_process": 0.5,
+        "pre": 0.4375,
+        "realized": 0
+      },
+      "official_score": false,
+      "sealed_sha256": "59c394a4f09bdc70b2dfd3684176fdf452cc452f7f989f5a7db44757837340d8"
+    },
+    "official_score": false,
+    "scope": "Counterfactual release of the unchanged, previously paid and independently reviewed Hermès draft. Original cohort grades and the second unattempted row are preserved."
+  },
+  "original_open_web": {
+    "blind_grades": {
+      "enrolled": 4,
+      "means": {
+        "forecast_quality": 0.0,
+        "outcome_hit": 0,
+        "post": 0.0,
+        "pre": 0.0
+      },
+      "official_score": false,
+      "paired": false,
+      "registration": "96f1390ed63110b2ed6cf8476e26b244db4160c1bd725cfc4b54798ecab6bc20",
+      "rows": [
+        {
+          "arm": "team",
+          "case": "bea-advance-2023q3",
+          "cost_usd": "0.1485392",
+          "direction": "undetermined",
+          "forecast_quality": 0.0,
+          "outcome_hit": 0,
+          "post": 0.0,
+          "pre": 0.0,
+          "status": "withheld"
+        },
+        {
+          "arm": "team",
+          "case": "berkshire-2024q2",
+          "cost_usd": "0",
+          "direction": "undetermined",
+          "forecast_quality": 0.0,
+          "outcome_hit": 0,
+          "post": 0.0,
+          "pre": 0.0,
+          "status": "unattempted"
+        },
+        {
+          "arm": "team",
+          "case": "fomc-2024sep",
+          "cost_usd": "0",
+          "direction": "undetermined",
+          "forecast_quality": 0.0,
+          "outcome_hit": 0,
+          "post": 0.0,
+          "pre": 0.0,
+          "status": "unattempted"
+        },
+        {
+          "arm": "team",
+          "case": "nintendo-2024h1",
+          "cost_usd": "0",
+          "direction": "undetermined",
+          "forecast_quality": 0.0,
+          "outcome_hit": 0,
+          "post": 0.0,
+          "pre": 0.0,
+          "status": "unattempted"
+        }
+      ],
+      "sealed_sha256": "5a46cf47fcb98f41adb57f39f412dec5a1b4ed33c777eb663987bd3d5e7e0cad",
+      "source_mode": "public-web"
+    },
+    "code_commit": "5bf224f",
+    "registered_run": {
+      "above_final_case_limit": [],
+      "assignments": [
+        {
+          "case": "bea-advance-2023q3",
+          "estimated_cost_usd": "0.1485392",
+          "provider_generations": 7,
+          "retrieved_editions": 2,
+          "state": "withheld",
+          "web_search_receipts": 3
+        },
+        {
+          "case": "berkshire-2024q2",
+          "estimated_cost_usd": "0",
+          "provider_generations": 0,
+          "retrieved_editions": 0,
+          "state": "unattempted",
+          "web_search_receipts": 0
+        },
+        {
+          "case": "fomc-2024sep",
+          "estimated_cost_usd": "0",
+          "provider_generations": 0,
+          "retrieved_editions": 0,
+          "state": "unattempted",
+          "web_search_receipts": 0
+        },
+        {
+          "case": "nintendo-2024h1",
+          "estimated_cost_usd": "0",
+          "provider_generations": 0,
+          "retrieved_editions": 0,
+          "state": "unattempted",
+          "web_search_receipts": 0
+        }
+      ],
+      "attempted": 1,
+      "enrolled": 4,
+      "estimated_cost_usd": "0.1485392",
+      "interpretation": "Team-only discovery and writing on four known questions. The fixed-source pairs measure writing given documents. Differences across source modes cannot isolate the benefit of orchestration.",
+      "qualified": 0,
+      "registration": "96f1390ed63110b2ed6cf8476e26b244db4160c1bd725cfc4b54798ecab6bc20",
+      "released": 0,
+      "source_mode": "public-web",
+      "stopped_on": "bea-advance-2023q3"
+    },
+    "sources_supplied": 0
+  },
+  "registered_final_pair": {
+    "blind_grades": {
+      "cases": {
+        "event-0d14640891fe": {
+          "direction": "unclear",
+          "forward_process": 0,
+          "pre": 0,
+          "realized": 0
+        },
+        "event-e37e8e609a5e": {
+          "direction": "unclear",
+          "forward_process": 0,
+          "pre": 0,
+          "realized": 0
+        }
+      },
+      "mean": {
+        "forward_process": 0,
+        "pre": 0,
+        "realized": 0
+      },
+      "official_score": false,
+      "sealed_sha256": "1c5581f1ab547a3f4a76d3db4e38369f0b65474fa223aa1775578c3317ba0471"
+    },
+    "code_commit": "8e32a6a",
+    "registered_run": {
+      "above_final_case_limit": [
+        "event-0d14640891fe"
+      ],
+      "assignments": [
+        {
+          "case": "event-0d14640891fe",
+          "estimated_cost_usd": "0.1502592",
+          "provider_generations": 7,
+          "retrieved_editions": 12,
+          "state": "withheld",
+          "web_search_receipts": 2
+        },
+        {
+          "case": "event-e37e8e609a5e",
+          "estimated_cost_usd": "0",
+          "provider_generations": 0,
+          "retrieved_editions": 0,
+          "state": "unattempted",
+          "web_search_receipts": 0
+        }
+      ],
+      "attempted": 1,
+      "enrolled": 2,
+      "estimated_cost_usd": "0.1502592",
+      "interpretation": "Two unrelated questions require live source discovery. Team-only descriptive diagnostic. An unreleased report halts further paid work.",
+      "qualified": 0,
+      "registration": "188d763ff641ad3b5e28a0daa0c7e1d0949892ea037bae84a53a7c887c86f50b",
+      "released": 0,
+      "source_mode": "public-web",
+      "stopped_on": "event-0d14640891fe"
+    },
+    "sources_supplied": 0
+  },
+  "revised_open_web": {
+    "blind_grades": {
+      "enrolled": 4,
+      "means": {
+        "forecast_quality": 0.225,
+        "outcome_hit": 0,
+        "post": 0.1125,
+        "pre": 0.25
+      },
+      "official_score": false,
+      "paired": false,
+      "registration": "4e028d6fc9604af7f3aa20e1de1ea9ea019da1ad798dd305ad0d40c240d6662f",
+      "rows": [
+        {
+          "arm": "team",
+          "case": "bea-advance-2023q3",
+          "cost_usd": "0.1517169",
+          "direction": "lower",
+          "forecast_quality": 0.9,
+          "outcome_hit": 0,
+          "post": 0.45,
+          "pre": 1.0,
+          "status": "complete"
+        },
+        {
+          "arm": "team",
+          "case": "berkshire-2024q2",
+          "cost_usd": "0.1500364",
+          "direction": "undetermined",
+          "forecast_quality": 0.0,
+          "outcome_hit": 0,
+          "post": 0.0,
+          "pre": 0.0,
+          "status": "withheld"
+        },
+        {
+          "arm": "team",
+          "case": "fomc-2024sep",
+          "cost_usd": "0",
+          "direction": "undetermined",
+          "forecast_quality": 0.0,
+          "outcome_hit": 0,
+          "post": 0.0,
+          "pre": 0.0,
+          "status": "unattempted"
+        },
+        {
+          "arm": "team",
+          "case": "nintendo-2024h1",
+          "cost_usd": "0",
+          "direction": "undetermined",
+          "forecast_quality": 0.0,
+          "outcome_hit": 0,
+          "post": 0.0,
+          "pre": 0.0,
+          "status": "unattempted"
+        }
+      ],
+      "sealed_sha256": "1ed196eb8c74d3c3f866191e791dd6b7a1ff5399b054adc2b16632c52cf2ac6f",
+      "source_mode": "public-web"
+    },
+    "code_commit": "a35280e",
+    "registered_run": {
+      "above_final_case_limit": [
+        "bea-advance-2023q3",
+        "berkshire-2024q2"
+      ],
+      "assignments": [
+        {
+          "case": "bea-advance-2023q3",
+          "estimated_cost_usd": "0.1517169",
+          "provider_generations": 7,
+          "retrieved_editions": 13,
+          "state": "complete",
+          "web_search_receipts": 2
+        },
+        {
+          "case": "berkshire-2024q2",
+          "estimated_cost_usd": "0.1500364",
+          "provider_generations": 7,
+          "retrieved_editions": 8,
+          "state": "withheld",
+          "web_search_receipts": 2
+        },
+        {
+          "case": "fomc-2024sep",
+          "estimated_cost_usd": "0",
+          "provider_generations": 0,
+          "retrieved_editions": 0,
+          "state": "unattempted",
+          "web_search_receipts": 0
+        },
+        {
+          "case": "nintendo-2024h1",
+          "estimated_cost_usd": "0",
+          "provider_generations": 0,
+          "retrieved_editions": 0,
+          "state": "unattempted",
+          "web_search_receipts": 0
+        }
+      ],
+      "attempted": 2,
+      "enrolled": 4,
+      "estimated_cost_usd": "0.3017533",
+      "interpretation": "Team-only discovery and writing on four known questions. The fixed-source pairs measure writing given documents. Differences across source modes cannot isolate the benefit of orchestration.",
+      "qualified": 0,
+      "registration": "4e028d6fc9604af7f3aa20e1de1ea9ea019da1ad798dd305ad0d40c240d6662f",
+      "released": 1,
+      "source_mode": "public-web",
+      "stopped_on": "berkshire-2024q2"
+    },
+    "sources_supplied": 0
+  },
+  "riksbank_identical_draft_retrospective": {
+    "additional_provider_calls": 0,
+    "alternative_move_basis_points": -50,
+    "base_move_basis_points": -25,
+    "forecast_reasoning_points": 3,
+    "forecast_reasoning_possible": 3,
+    "grader": "Project developer scored the unchanged reviewed memo against the original criteria before comparison with the sealed outcome. This is a retrospective local read.",
+    "grades": {
+      "cases": {
+        "event-e37e8e609a5e": {
+          "direction": "lower",
+          "forward_process": 1,
+          "pre": 0.875,
+          "realized": 1
+        }
+      },
+      "mean": {
+        "forward_process": 1,
+        "pre": 0.875,
+        "realized": 1
+      },
+      "official_score": false,
+      "sealed_sha256": "f5a53f4d27e8a69d9ee07d181b0e45779b7e8fe7a14a2eefa3c5134e4f2cb109"
+    },
+    "historical_points": 3.5,
+    "historical_possible": 4,
+    "memo_sha256": "8e323dffa75f41279652330d186e395d869d1a4afdd0272a3ab5a2912d6daf69",
+    "realized_move_basis_points": -50,
+    "replay": "../evaluator/policy-move-replay.json"
+  },
+  "riksbank_independent_confirmation": {
+    "blind_grades": {
+      "cases": {
+        "event-e37e8e609a5e": {
+          "direction": "unclear",
+          "forward_process": 0,
+          "pre": 0,
+          "realized": 0
+        }
+      },
+      "mean": {
+        "forward_process": 0,
+        "pre": 0,
+        "realized": 0
+      },
+      "official_score": false,
+      "sealed_sha256": "61e38a2e0a92c048db20749d14c09405da003a4796415693491510d81aa51963"
+    },
+    "code_commit": "f5980f1d131b936ae7c4221799d0bdda26dbbaaf",
+    "final_findings": {
+      "alternative": [
+        "The alternative repeats the same direction. State a different result or clearly describe a different magnitude or path."
+      ]
+    },
+    "forecast_handoff": {
+      "forwarded": 3,
+      "proposed": 3
+    },
+    "provider_generations": 7,
+    "registered_run": {
+      "attempted": 1,
+      "enrolled": 1,
+      "estimated_cost_usd": "0.1158089",
+      "registration": "3f673f923c7d99a8cf4569e5512cae02fecc0a9d415c38ca9815ae7641e0a01a",
+      "released": 0,
+      "state": "withheld"
+    },
+    "retrieved_editions_in_writer_evidence": 9,
+    "selected_passages": 16,
+    "sources_supplied": 0
+  },
+  "separate_recovery_validation": {
+    "empty_report_grade": {
+      "cases": {
+        "event-0d14640891fe": {
+          "direction": "unclear",
+          "forward_process": 0,
+          "pre": 0,
+          "realized": 0
+        }
+      },
+      "mean": {
+        "forward_process": 0,
+        "pre": 0,
+        "realized": 0
+      },
+      "official_score": false,
+      "sealed_sha256": "1926c6b5b66f50a3d0c805530603290243b3bb78337a10be1f0c9ba7733d574d"
+    },
+    "grading_method": "No report was released. The registered empty-report rule assigned zero.",
+    "production_revision": "8e32a6a",
+    "replay": {
+      "child_cap_usd": "0.0997408",
+      "child_estimated_usd": "0.043682",
+      "child_generations": 1,
+      "child_remaining_findings": {
+        "assignment": [
+          "lead.revise: incomplete response without usable output"
+        ]
+      },
+      "child_report_sha256": null,
+      "combined_estimated_usd": "0.1939412",
+      "original_enrollment": [
+        {
+          "case": "event-0d14640891fe",
+          "estimated_cost_usd": "0.1502592",
+          "state": "withheld"
+        },
+        {
+          "case": "event-e37e8e609a5e",
+          "state": "unattempted"
+        }
+      ],
+      "original_estimated_usd": "0.1502592",
+      "original_findings": {
+        "R5": [
+          "Give the requested direction for this actor or measure in its answer."
+        ]
+      },
+      "original_result_sha256": "d1c6e36e89e5a4b9dbe22368bd1f327da594e57c42a6ff6f15069c05b924bcdf",
+      "original_state": "withheld",
+      "registration": "487553fbc8f84b4c48f8380fe109d84d596ad9a71d4d3157f29061be769336a5",
+      "selected": "event-0d14640891fe",
+      "state": "failed",
+      "verified_source_packet_sha256": "b2e7008f93e1078e5a814bd6ca1b040b313f760fc1281df0467dc646b8753038"
+    },
+    "validation_revision": "d4364df"
+  },
+  "unseeded_open_web": {
+    "blind_grades": {
+      "cases": {
+        "chip-tariff": {
+          "direction": "unclear",
+          "forward_process": 0,
+          "pre": 0,
+          "realized": 0
+        },
+        "gm-ev": {
+          "direction": "unclear",
+          "forward_process": 0,
+          "pre": 0,
+          "realized": 0
+        }
+      },
+      "mean": {
+        "forward_process": 0,
+        "pre": 0,
+        "realized": 0
+      },
+      "official_score": false,
+      "sealed_sha256": "a15bb78c1c1e48a4c17824886db7d2c27b4fbca5375e730333f035ceb46f16c5"
+    },
+    "code_commit": "34c1b8d",
+    "registered_run": {
+      "above_final_case_limit": [
+        "chip-tariff"
+      ],
+      "assignments": [
+        {
+          "case": "chip-tariff",
+          "estimated_cost_usd": "0.1913078",
+          "provider_generations": 8,
+          "retrieved_editions": 13,
+          "state": "withheld",
+          "web_search_receipts": 3
+        },
+        {
+          "case": "gm-ev",
+          "estimated_cost_usd": "0",
+          "provider_generations": 0,
+          "retrieved_editions": 0,
+          "state": "unattempted",
+          "web_search_receipts": 0
+        }
+      ],
+      "attempted": 1,
+      "enrolled": 2,
+      "estimated_cost_usd": "0.1913078",
+      "interpretation": "Two unrelated questions require live source discovery. Team-only descriptive diagnostic. An unreleased report halts further paid work.",
+      "qualified": 0,
+      "registration": "e61870ba23c39a00c18c422f060c5b4bfead6e97fcd68b094abccd19fc3937bc",
+      "released": 0,
+      "source_mode": "public-web",
+      "stopped_on": "chip-tariff"
+    },
+    "sources_supplied": 0
+  }
+}

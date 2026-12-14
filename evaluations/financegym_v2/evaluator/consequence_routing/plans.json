@@ -1,0 +1,1165 @@
+{
+  "69f904b728538874c086db2e": {
+    "plan": {
+      "needs": [
+        {
+          "anchor": "Panasonic's aggressive expansion into North American EV battery production and AI partnerships",
+          "question": "What are the scale, timing, and strategic aims of Panasonic’s North American EV-battery expansion and AI partnerships, and how do these commitments fit together as investment priorities?",
+          "search": {
+            "filing_terms": "Panasonic battery investment North America AI partnerships capital expenditures",
+            "query": "Panasonic North American EV battery production expansion AI partnerships announcements investment capacity 2025",
+            "titles": [
+              "Panasonic Holdings",
+              "Panasonic Energy"
+            ]
+          }
+        },
+        {
+          "anchor": "concurrent 10,000-person workforce reduction",
+          "question": "What prompted Panasonic’s 10,000-person workforce reduction, where and when is it being implemented, and how does it relate to the company’s expansion investments and cost restructuring?",
+          "search": {
+            "filing_terms": "Panasonic workforce reduction restructuring 10,000 employees costs",
+            "query": "Panasonic 10,000 job cuts workforce reduction restructuring rationale locations timing 2025",
+            "titles": [
+              "Panasonic Holdings"
+            ]
+          }
+        },
+        {
+          "anchor": "termination of long-standing global sponsorships",
+          "question": "Which long-standing global sponsorships is Panasonic terminating, why, and what does that choice indicate about how it is reprioritizing spending relative to its growth investments?",
+          "search": {
+            "filing_terms": "",
+            "query": "Panasonic ends long-standing global sponsorships rationale 2025 sponsorships",
+            "titles": [
+              "Panasonic Holdings"
+            ]
+          }
+        },
+        {
+          "anchor": "shifting capital allocation priorities",
+          "question": "Taken together, what do Panasonic’s growth investments, workforce cuts, and sponsorship exits signal about its shifting capital-allocation priorities?",
+          "search": {
+            "filing_terms": "Panasonic capital allocation strategy restructuring investment priorities",
+            "query": "Panasonic capital allocation priorities restructuring battery expansion sponsorship cuts strategy 2025",
+            "titles": [
+              "Panasonic Holdings",
+              "Panasonic Energy"
+            ]
+          }
+        },
+        {
+          "anchor": "projected 2026 profitability",
+          "question": "What profitability does Panasonic project for 2026, on what fiscal-year basis and assumptions, and how do the restructuring and growth investments affect that outlook?",
+          "search": {
+            "filing_terms": "Panasonic FY2026 forecast operating profit net profit outlook restructuring",
+            "query": "Panasonic fiscal 2026 profit forecast outlook restructuring battery investment 2025",
+            "titles": [
+              "Panasonic Holdings"
+            ]
+          }
+        }
+      ],
+      "requires_calculation": false
+    },
+    "status": "valid"
+  },
+  "6a04cfe2a3882eb36cfc9347": {
+    "plan": {
+      "needs": [
+        {
+          "anchor": "the operational headwinds at Mozal Aluminium",
+          "question": "What operational headwinds affected Mozal Aluminium, when did they arise, and how could they affect South32’s earnings outlook?",
+          "search": {
+            "filing_terms": "",
+            "query": "South32 Mozal Aluminium operational headwinds 2025 power supply smelter production contemporaneous",
+            "titles": [
+              "South32 Limited",
+              "Mozal Aluminium"
+            ]
+          }
+        },
+        {
+          "anchor": "the reported $203 million net loss",
+          "question": "What period and reporting basis does the reported $203 million net loss refer to, what drove it, and how does it relate to South32’s underlying operating performance and outlook?",
+          "search": {
+            "filing_terms": "",
+            "query": "South32 reported $203 million net loss 2025 results drivers Mozal",
+            "titles": [
+              "South32 Limited",
+              "South32 Limited Annual Report 2025"
+            ]
+          }
+        },
+        {
+          "anchor": "the upward trend in consensus EPS estimates",
+          "question": "Over what period and for which forecast period did consensus EPS estimates rise, and what assumptions or developments could explain that trend despite the reported loss and Mozal headwinds?",
+          "search": {
+            "filing_terms": "",
+            "query": "South32 consensus EPS estimate revisions upward 2025 April July analyst forecasts",
+            "titles": [
+              "South32 Limited"
+            ]
+          }
+        },
+        {
+          "anchor": "the shift in major analyst ratings from 'strong-buy' to 'hold' between April and July 2025",
+          "question": "Which major analysts’ ratings changed from strong-buy to hold between April and July 2025, and what reasons did they give for the changes?",
+          "search": {
+            "filing_terms": "",
+            "query": "South32 analyst rating strong buy to hold April July 2025 broker rating change",
+            "titles": [
+              "South32 Limited"
+            ]
+          }
+        },
+        {
+          "anchor": "How do the operational headwinds at Mozal Aluminium and the reported $203 million net loss reconcile with the upward trend in consensus EPS estimates and the shift in major analyst ratings from 'strong-buy' to 'hold' between April and July 2025 for South32 Limited?",
+          "question": "How can the operating challenges and reported loss coexist with rising consensus EPS estimates but more cautious analyst ratings, considering differences in reporting periods, forecast horizons, underlying versus statutory earnings, and analyst assumptions?",
+          "search": {
+            "filing_terms": "",
+            "query": "South32 2025 Mozal operational headwinds net loss consensus EPS estimate revisions analyst rating changes April July 2025",
+            "titles": [
+              "South32 Limited",
+              "Mozal Aluminium"
+            ]
+          }
+        }
+      ],
+      "requires_calculation": false
+    },
+    "status": "valid"
+  },
+  "6a04cfe2a3882eb36cfc9339": {
+    "plan": {
+      "needs": [
+        {
+          "anchor": "persistent bearish sentiment in Caterpillar Inc.’s (CAT) options market throughout 2025—including a $450 strike put sweep in September",
+          "question": "What contemporaneous options-market evidence indicates persistent bearish sentiment during 2025, and what does the September $450-strike put sweep show about that sentiment?",
+          "search": {
+            "filing_terms": "",
+            "query": "Caterpillar CAT options 2025 bearish put call flow September $450 strike put sweep options open interest sentiment",
+            "titles": [
+              "Caterpillar Inc."
+            ]
+          }
+        },
+        {
+          "anchor": "CEO Joe Creed’s reporting of resilient demand and strong order backlogs during recent earnings and strategy updates",
+          "question": "What did CEO Joe Creed report about demand and order backlogs in recent earnings and strategy updates, and what context or qualifications did he give?",
+          "search": {
+            "filing_terms": "Caterpillar 2025 quarterly earnings demand backlog orders CEO Joe Creed",
+            "query": "Joe Creed Caterpillar resilient demand strong order backlog earnings strategy update 2025 transcript",
+            "titles": [
+              "Caterpillar Inc."
+            ]
+          }
+        },
+        {
+          "anchor": "How does the persistent bearish sentiment in Caterpillar Inc.’s (CAT) options market throughout 2025—including a $450 strike put sweep in September—reconcile with CEO Joe Creed’s reporting of resilient demand and strong order backlogs during recent earnings and strategy updates?",
+          "question": "Reconcile the bearish options positioning with management’s reported demand and backlog: explain how the two can coexist, including differences in timing, market expectations, risks, or what each signal measures.",
+          "search": {
+            "filing_terms": "Caterpillar 2025 10-Q backlog demand orders outlook risks",
+            "query": "Caterpillar 2025 options bearish sentiment September $450 put sweep compared with earnings backlog demand risks guidance investor expectations",
+            "titles": [
+              "Caterpillar Inc."
+            ]
+          }
+        }
+      ],
+      "requires_calculation": false
+    },
+    "status": "valid"
+  },
+  "6a04cfe2a3882eb36cfc9334": {
+    "status": "invalid"
+  },
+  "6a04cfe2a3882eb36cfc934a": {
+    "plan": {
+      "needs": [
+        {
+          "anchor": "Following its April 2025 Nasdaq listing via merger with SK Growth Opportunities",
+          "question": "What was the timing and transaction context for Webull’s Nasdaq listing, and how does that frame the period being assessed?",
+          "search": {
+            "filing_terms": "Webull merger closing Nasdaq listing April 2025 registration statement 8-K",
+            "query": "Webull April 2025 Nasdaq listing merger SK Growth Opportunities closing date contemporaneous announcement",
+            "titles": [
+              "Webull Corporation",
+              "SK Growth Opportunities Corporation"
+            ]
+          }
+        },
+        {
+          "anchor": "its U.S. cryptocurrency relaunch",
+          "question": "What did Webull’s U.S. crypto relaunch offer, when did it occur, and what evidence by September 2, 2025 indicates whether it was attracting users or activity that could help compete with Robinhood?",
+          "search": {
+            "filing_terms": "Webull crypto relaunch users trading volume funded accounts 2025 10-Q 8-K",
+            "query": "Webull U.S. cryptocurrency trading relaunch 2025 product availability users trading volume adoption through September 2 2025",
+            "titles": [
+              "Webull Corporation",
+              "Robinhood Markets, Inc."
+            ]
+          }
+        },
+        {
+          "anchor": "strategic partnerships with BlackRock and Kalshi",
+          "question": "What products or capabilities did each partnership add, and through what mechanisms could they strengthen Webull’s competitive position relative to Robinhood?",
+          "search": {
+            "filing_terms": "",
+            "query": "Webull BlackRock partnership 2025 product launch Kalshi partnership event contracts contemporaneous announcement",
+            "titles": [
+              "Webull Corporation",
+              "BlackRock, Inc."
+            ]
+          }
+        },
+        {
+          "anchor": "challenge Robinhood’s market share",
+          "question": "By the cutoff, what evidence on relevant customers, trading activity, or product market share shows whether Webull’s initiatives were narrowing the competitive gap with Robinhood?",
+          "search": {
+            "filing_terms": "Webull Robinhood customer accounts trading volume crypto assets 2025 10-Q 10-K",
+            "query": "Webull Robinhood market share customer accounts trading activity crypto 2025 comparison through September 2 2025",
+            "titles": [
+              "Webull Corporation",
+              "Robinhood Markets, Inc."
+            ]
+          }
+        },
+        {
+          "anchor": "given analyst concerns regarding net deposit growth",
+          "question": "What were analysts’ concerns about Webull’s net deposit growth, what evidence supported or countered them, and how do those concerns qualify the assessment of whether the initiatives were translating into durable competitive gains?",
+          "search": {
+            "filing_terms": "Webull net deposits net new assets customer cash 2025 10-Q 10-K",
+            "query": "analyst concerns Webull net deposit growth 2025 deposits organic growth analyst commentary",
+            "titles": [
+              "Webull Corporation",
+              "Robinhood Markets, Inc."
+            ]
+          }
+        }
+      ],
+      "requires_calculation": false
+    },
+    "status": "valid"
+  },
+  "6a04cfe2a3882eb36cfc9344": {
+    "plan": {
+      "needs": [
+        {
+          "anchor": "how does the repeated consolidation around the 147.30 pivot level influence the probability of a range break toward the bank's 142.00 target",
+          "question": "Assess how Scotiabank’s repeated observations of consolidation near 147.30 affect its view of the likelihood, direction, and conditions for a break toward 142.00, distinguishing evidence of consolidation from any stated probability forecast.",
+          "search": {
+            "filing_terms": "",
+            "query": "Scotiabank USD/JPY 147.30 pivot consolidation 142.00 target mid-2025 forecast range break",
+            "titles": [
+              "Scotiabank Global Banking and Markets",
+              "Scotiabank Economics"
+            ]
+          }
+        },
+        {
+          "anchor": "what fundamental drivers justify their divergence from the 146.50–148.50 support-resistance bands",
+          "question": "Identify the fundamental drivers Scotiabank cited for its bearish USD/JPY view and explain how those drivers support a 142.00 target despite the technical 146.50–148.50 support-resistance bands.",
+          "search": {
+            "filing_terms": "",
+            "query": "Scotiabank USD/JPY bearish 142.00 target fundamental drivers 146.50 148.50 support resistance 2025",
+            "titles": [
+              "Scotiabank Global Banking and Markets",
+              "Scotiabank Economics"
+            ]
+          }
+        }
+      ],
+      "requires_calculation": false
+    },
+    "status": "valid"
+  },
+  "6a04cfe2a3882eb36cfc932e": {
+    "plan": {
+      "needs": [
+        {
+          "anchor": "the Nordstrom family's efforts to take JWN private",
+          "question": "What concrete steps, financing arrangements, and transaction status characterized the Nordstrom family's effort to take Nordstrom private by the cutoff, and what do they imply for a management-led buyout's feasibility in 2025?",
+          "search": {
+            "filing_terms": "Nordstrom take-private proposal; special committee; merger agreement; financing; beneficial ownership; related party transactions",
+            "query": "Nordstrom family take-private offer 2024 2025 financing transaction status board special committee management buyout",
+            "titles": [
+              "Nordstrom, Inc.",
+              "Reuters"
+            ]
+          }
+        },
+        {
+          "anchor": "the aggressive expansion of the Nordstrom Rack banner",
+          "question": "What was the scale and strategic rationale of Nordstrom Rack's expansion, and how might its expected effect on growth, margins, and capital needs shape the company's strategic outlook and capacity to support a buyout?",
+          "search": {
+            "filing_terms": "Nordstrom Rack; new store openings; capital expenditures; segment net sales; operating results; liquidity",
+            "query": "Nordstrom Rack store expansion plans 2024 2025 openings capital expenditures sales margins strategy",
+            "titles": [
+              "Nordstrom, Inc.",
+              "Nordstrom Rack"
+            ]
+          }
+        },
+        {
+          "anchor": "the company's valuation discount relative to the industry P/E",
+          "question": "Was Nordstrom trading at a P/E discount to relevant industry peers near the cutoff, how large was any discount, and what would it imply for the buyout price, financing burden, and potential upside?",
+          "search": {
+            "filing_terms": "earnings per share; diluted EPS; market price; valuation; debt; cash and cash equivalents",
+            "query": "Nordstrom JWN forward trailing P/E valuation compared department store retail industry peers March 2025",
+            "titles": [
+              "Nordstrom, Inc.",
+              "Reuters"
+            ]
+          }
+        },
+        {
+          "anchor": "How do the Nordstrom family's efforts to take JWN private, alongside the aggressive expansion of the Nordstrom Rack banner and the company's valuation discount relative to the industry P/E, affect the strategic outlook and feasibility of a management-led buyout in 2025?",
+          "question": "Synthesize how the family’s take-private efforts, Rack expansion, and any P/E discount interact to shape Nordstrom’s strategic outlook and the practical feasibility of a management-led buyout in 2025, distinguishing strategic rationale from financing and execution constraints.",
+          "search": {
+            "filing_terms": "merger; acquisition; financing; debt; liquidity; capital expenditures; Nordstrom Rack; risk factors",
+            "query": "Nordstrom 2025 management-led buyout feasibility family take private Rack expansion valuation debt financing strategic outlook",
+            "titles": [
+              "Nordstrom, Inc.",
+              "Reuters"
+            ]
+          }
+        }
+      ],
+      "requires_calculation": true
+    },
+    "status": "valid"
+  },
+  "6a04cfe2a3882eb36cfc92fd": {
+    "plan": {
+      "needs": [
+        {
+          "anchor": "How does the clinical progression of zanzalintinib, particularly the anticipated H2 2025 colorectal cancer data, underpin Morgan Stanley's aggressive valuation increases for Exelixis (EXEL)",
+          "question": "What zanzalintinib trial milestones and expected H2 2025 colorectal cancer readouts were available by the cutoff, and how did Morgan Stanley connect that evidence to its valuation increases for EXEL?",
+          "search": {
+            "filing_terms": "zanzalintinib colorectal cancer trial clinical data guidance",
+            "query": "Morgan Stanley EXEL price target valuation increase zanzalintinib H2 2025 colorectal cancer data clinical progression analyst note",
+            "titles": [
+              "Morgan Stanley",
+              "Exelixis"
+            ]
+          }
+        },
+        {
+          "anchor": "to what extent does EXEL’s mid-2025 valuation depend on zanzalintinib succeeding as a franchise successor to cabozantinib?",
+          "question": "How much of EXEL’s mid-2025 valuation rests on zanzalintinib becoming a successful successor franchise to cabozantinib, considering cabozantinib’s role in current revenue and the evidence, risks, and timing for zanzalintinib to replace or extend that franchise?",
+          "search": {
+            "filing_terms": "cabozantinib revenue concentration patent expiration zanzalintinib commercial opportunity risk factors 2025",
+            "query": "Exelixis 2025 valuation cabozantinib patent erosion zanzalintinib successor franchise analyst valuation dependence June 2025",
+            "titles": [
+              "Exelixis",
+              "Morgan Stanley"
+            ]
+          }
+        }
+      ],
+      "requires_calculation": false
+    },
+    "status": "valid"
+  },
+  "6a04cfe2a3882eb36cfc9303": {
+    "plan": {
+      "needs": [
+        {
+          "anchor": "brand extension strategy",
+          "question": "How could Nintendo’s brand extension strategy—through its mechanisms, likely financial effects, and risks—affect its ability to meet Goldman Sachs’ ¥13,600 price target and reverse recent revenue declines?",
+          "search": {
+            "filing_terms": "",
+            "query": "Nintendo FY2025 brand extension strategy IP licensing theme parks films merchandise revenue outlook Switch 2 Goldman Sachs ¥13,600 price target",
+            "titles": [
+              "Nintendo Co., Ltd.",
+              "The Pokémon Company"
+            ]
+          }
+        },
+        {
+          "anchor": "retail pre-order momentum",
+          "question": "What does retail pre-order momentum indicate about Switch 2 demand, and how could it affect Nintendo’s ability to meet Goldman Sachs’ ¥13,600 price target and reverse recent revenue declines, accounting for supply constraints and the timing of sales?",
+          "search": {
+            "filing_terms": "",
+            "query": "Nintendo Switch 2 pre-orders retail demand launch supply constraints revenue forecast Goldman Sachs ¥13,600 price target April 2025",
+            "titles": [
+              "Nintendo Co., Ltd.",
+              "Nintendo of America Inc."
+            ]
+          }
+        }
+      ],
+      "requires_calculation": false
+    },
+    "status": "valid"
+  },
+  "6a03ef0efa21f81d852c0ba5": {
+    "plan": {
+      "needs": [
+        {
+          "anchor": "To what degree is the rapid commercial adoption and market traction of Palantir’s Artificial Intelligence Platform (AIP) the primary driver behind the sustained bullish options sentiment and the upward revision of earnings expectations observed through July 2025?",
+          "question": "How did bullish options sentiment for Palantir evolve through July 16, 2025, and what contemporaneous evidence indicates whether AIP adoption and commercial traction drove it versus other influences?",
+          "search": {
+            "filing_terms": "",
+            "query": "Palantir options sentiment through July 16 2025 call put volume open interest implied volatility unusual options activity; contemporaneous analyst commentary linking options demand to AIP adoption, earnings, stock momentum, or other drivers",
+            "titles": [
+              "Palantir Technologies Inc.",
+              "Cboe Global Markets, Inc."
+            ]
+          }
+        },
+        {
+          "anchor": "To what degree is the rapid commercial adoption and market traction of Palantir’s Artificial Intelligence Platform (AIP) the primary driver behind the sustained bullish options sentiment and the upward revision of earnings expectations observed through July 2025?",
+          "question": "How did earnings expectations for Palantir change through July 16, 2025, and what evidence attributes upward revisions to AIP adoption and commercial traction rather than other business or market factors?",
+          "search": {
+            "filing_terms": "Palantir AIP customer count, commercial customer growth, U.S. commercial revenue growth, remaining deal value, customer conversions, revenue",
+            "query": "Palantir analyst consensus earnings estimate revisions 2024 2025 through July 16 2025; analyst reports explain AIP commercial adoption, U.S. commercial revenue, deal conversions, margins, guidance, and other revision drivers",
+            "titles": [
+              "Palantir Technologies Inc.",
+              "FactSet Research Systems Inc."
+            ]
+          }
+        },
+        {
+          "anchor": "To what degree is the rapid commercial adoption and market traction of Palantir’s Artificial Intelligence Platform (AIP) the primary driver behind the sustained bullish options sentiment and the upward revision of earnings expectations observed through July 2025?",
+          "question": "Assess the degree to which AIP adoption and market traction were the primary driver of both bullish options sentiment and upward earnings revisions through July 16, 2025, weighing the strength and timing of evidence against other plausible drivers.",
+          "search": {
+            "filing_terms": "AIP commercial adoption customer growth U.S. commercial revenue guidance government revenue customer concentration risk factors",
+            "query": "Palantir AIP bootcamps commercial adoption market traction earnings revisions options sentiment 2024 2025 analyst attribution alternative drivers valuation momentum government contracts guidance macro factors",
+            "titles": [
+              "Palantir Technologies Inc.",
+              "Cboe Global Markets, Inc."
+            ]
+          }
+        }
+      ],
+      "requires_calculation": false
+    },
+    "status": "valid"
+  },
+  "6a03ef0efa21f81d852c0b59": {
+    "plan": {
+      "needs": [
+        {
+          "anchor": "significant insider liquidations by CEO Andrew Houston and CFO Timothy Regan, totaling over $50 million",
+          "question": "What were the timing, scale, and stated context of Houston's and Regan's stock sales, including whether they were conducted under trading plans or reflected other disclosed circumstances?",
+          "search": {
+            "filing_terms": "Form 4; transaction date; shares sold; price; Rule 10b5-1; Form 144",
+            "query": "Dropbox Andrew Houston Timothy Regan stock sales over $50 million timing 10b5-1 plan",
+            "titles": [
+              "Dropbox, Inc.",
+              "Andrew Houston"
+            ]
+          }
+        },
+        {
+          "anchor": "Dropbox's strategic pivot toward AI-integrated products like Dash",
+          "question": "What did Dropbox's AI strategy and Dash aim to do, and what business opportunity or execution implications did management describe?",
+          "search": {
+            "filing_terms": "AI strategy; Dash; product development; competition; risk factors",
+            "query": "Dropbox Dash AI strategy management investor presentation 2024 2025 product announcement",
+            "titles": [
+              "Dropbox, Inc.",
+              "Dropbox Dash"
+            ]
+          }
+        },
+        {
+          "anchor": "its reported Q4 2024 earnings beat",
+          "question": "What results did Dropbox report for Q4 2024, what benchmarks did they beat, and what did management say about the outlook?",
+          "search": {
+            "filing_terms": "fourth quarter 2024; revenue; non-GAAP earnings per share; guidance",
+            "query": "Dropbox Q4 2024 earnings results analyst expectations outlook February 2025",
+            "titles": [
+              "Dropbox, Inc."
+            ]
+          }
+        },
+        {
+          "anchor": "How do the significant insider liquidations by CEO Andrew Houston and CFO Timothy Regan, totaling over $50 million, reconcile with Dropbox's strategic pivot toward AI-integrated products like Dash and its reported Q4 2024 earnings beat?",
+          "question": "Taken together, how should the insider sales be interpreted alongside Dropbox's AI strategy and Q4 2024 performance—do the available facts indicate a contradiction, or can the sales and business developments have distinct explanations?",
+          "search": {
+            "filing_terms": "insider transactions; Rule 10b5-1; Q4 2024 results; forward-looking statements",
+            "query": "Dropbox insider sales Houston Regan AI Dash Q4 2024 earnings beat company response analyst interpretation",
+            "titles": [
+              "Dropbox, Inc.",
+              "Andrew Houston"
+            ]
+          }
+        }
+      ],
+      "requires_calculation": false
+    },
+    "status": "valid"
+  },
+  "69f904b728538874c086dafa": {
+    "plan": {
+      "needs": [
+        {
+          "anchor": "Flagstar Financial’s narrowing quarterly losses",
+          "question": "What contemporaneous financial results show the losses narrowing, and what do revenue, expenses, credit costs, and management guidance imply about the durability of the improvement?",
+          "search": {
+            "filing_terms": "10-Q quarterly results net loss net interest income provision for credit losses",
+            "query": "Flagstar Financial quarterly earnings narrowing net loss revenue expenses provision for credit losses management outlook",
+            "titles": [
+              "Flagstar Financial, Inc.",
+              "Flagstar Bank, N.A."
+            ]
+          }
+        },
+        {
+          "anchor": "aggressive litigation against Pinnacle Group and Extell Development",
+          "question": "What litigation did Flagstar pursue against Pinnacle Group and Extell Development, what are the disputes about, and what financial or operational exposure and uncertainty do they create?",
+          "search": {
+            "filing_terms": "litigation legal proceedings Pinnacle Extell contingencies",
+            "query": "Flagstar Financial lawsuit Pinnacle Group Extell Development complaint litigation claims damages 2025",
+            "titles": [
+              "Flagstar Financial, Inc.",
+              "Extell Development Company"
+            ]
+          }
+        },
+        {
+          "anchor": "its 29.2% YTD outperformance",
+          "question": "What period, benchmark, and share-price evidence support the stated 29.2% year-to-date outperformance, and what company or market developments may have contributed?",
+          "search": {
+            "filing_terms": "",
+            "query": "Flagstar Financial 29.2% year-to-date outperformance stock performance July 2025 benchmark",
+            "titles": [
+              "Flagstar Financial, Inc."
+            ]
+          }
+        },
+        {
+          "anchor": "the recent price target reductions by Truist Securities and JPMorgan Chase & Co.",
+          "question": "When and by how much did Truist Securities and JPMorgan Chase & Co. reduce their Flagstar price targets, and what reasons, assumptions, or risks did each cite?",
+          "search": {
+            "filing_terms": "",
+            "query": "Flagstar Financial Truist Securities price target cut JPMorgan Chase price target reduction July 2025 reasons",
+            "titles": [
+              "Flagstar Financial, Inc.",
+              "Truist Securities"
+            ]
+          }
+        },
+        {
+          "anchor": "Given Flagstar Financial’s narrowing quarterly losses and aggressive litigation against Pinnacle Group and Extell Development, what factors drive the divergence between its 29.2% YTD outperformance and the recent price target reductions by Truist Securities and JPMorgan Chase & Co.?",
+          "question": "Synthesize how the reported earnings trajectory, litigation risks, share-price and benchmark context, and the analysts’ stated valuation assumptions explain why strong year-to-date performance can coexist with lower price targets.",
+          "search": {
+            "filing_terms": "10-Q earnings outlook litigation risk factors net interest margin credit quality",
+            "query": "Flagstar Financial 2025 stock rally analyst target cuts Truist JPMorgan earnings litigation Pinnacle Extell valuation risks",
+            "titles": [
+              "Flagstar Financial, Inc.",
+              "JPMorgan Chase & Co."
+            ]
+          }
+        }
+      ],
+      "requires_calculation": false
+    },
+    "status": "valid"
+  },
+  "6a03ef0efa21f81d852c0b68": {
+    "plan": {
+      "needs": [
+        {
+          "anchor": "its ability to secure sanctioned shipping capacity",
+          "question": "What operational constraints and financial consequences does Novatek face in securing shipping capacity for Arctic LNG 2 exports under sanctions through late 2025?",
+          "search": {
+            "filing_terms": "",
+            "query": "Novatek Arctic LNG 2 sanctioned LNG carriers shipping capacity sanctions vessels charter ownership financing export plans 2025",
+            "titles": [
+              "Novatek PJSC",
+              "Arctic LNG 2"
+            ]
+          }
+        },
+        {
+          "anchor": "navigate seasonal ice-lane closures through late 2025",
+          "question": "How do seasonal ice-lane closures affect Arctic LNG 2’s feasible export routes, timing and costs through late 2025, and what operational and financial implications follow for Novatek?",
+          "search": {
+            "filing_terms": "",
+            "query": "Arctic LNG 2 seasonal ice route closure Northern Sea Route late 2025 ice-class vessels winter navigation export delays costs Novatek",
+            "titles": [
+              "Arctic LNG 2",
+              "Northern Sea Route"
+            ]
+          }
+        }
+      ],
+      "requires_calculation": false
+    },
+    "status": "valid"
+  },
+  "6a03ef0efa21f81d852c0bbd": {
+    "plan": {
+      "needs": [
+        {
+          "anchor": "Following the completion of Newmont's strategic reshaping under CEO Tom Palmer in May 2025, how did the company’s divestiture program and portfolio rationalization influence its stock performance and valuation premium relative to the S&P 500, given its unique status as the index's sole gold miner?",
+          "question": "How did Newmont’s divestitures and portfolio rationalization affect its stock performance after the reshaping was completed in May 2025, and what evidence links those changes to the performance?",
+          "search": {
+            "filing_terms": "divestitures; asset sales; portfolio rationalization; proceeds; use of proceeds",
+            "query": "Newmont May 2025 strategic reshaping completed divestitures portfolio rationalization stock performance market reaction",
+            "titles": [
+              "Newmont Corporation"
+            ]
+          }
+        },
+        {
+          "anchor": "Following the completion of Newmont's strategic reshaping under CEO Tom Palmer in May 2025, how did the company’s divestiture program and portfolio rationalization influence its stock performance and valuation premium relative to the S&P 500, given its unique status as the index's sole gold miner?",
+          "question": "How did the reshaping affect Newmont’s valuation relative to the S&P 500, and what do the relative performance and valuation evidence imply about whether a premium or discount emerged?",
+          "search": {
+            "filing_terms": "valuation; segment results; divestitures; portfolio rationalization",
+            "query": "Newmont valuation premium discount S&P 500 May July 2025 forward P/E gold miner index comparison",
+            "titles": [
+              "Newmont Corporation",
+              "S&P 500"
+            ]
+          }
+        },
+        {
+          "anchor": "Following the completion of Newmont's strategic reshaping under CEO Tom Palmer in May 2025, how did the company’s divestiture program and portfolio rationalization influence its stock performance and valuation premium relative to the S&P 500, given its unique status as the index's sole gold miner?",
+          "question": "How does Newmont’s status as the S&P 500’s sole gold miner affect interpretation of its relative stock performance and valuation, including the role of gold exposure and limited direct index peers?",
+          "search": {
+            "filing_terms": "",
+            "query": "Newmont sole gold miner S&P 500 index gold exposure stock performance valuation May 2025",
+            "titles": [
+              "Newmont Corporation",
+              "S&P 500"
+            ]
+          }
+        }
+      ],
+      "requires_calculation": false
+    },
+    "status": "valid"
+  },
+  "6a04cfe2a3882eb36cfc9377": {
+    "plan": {
+      "needs": [
+        {
+          "anchor": "What structural or macroeconomic factors catalyzed the substantial institutional accumulation of the iShares MSCI Brazil ETF (EWZ) by firms like Raymond James and FMR LLC during late 2024",
+          "question": "What contemporaneous structural or macroeconomic developments plausibly motivated the late-2024 EWZ accumulation, and what do Raymond James’s and FMR LLC’s reported positions and changes show about the timing and scale of their respective purchases?",
+          "search": {
+            "filing_terms": "13F-HR EWZ; FMR LLC 13F-HR EWZ; Raymond James Financial 13F-HR EWZ",
+            "query": "late 2024 EWZ institutional ownership Raymond James FMR LLC 13F Brazil ETF flows Brazilian real interest rates fiscal policy commodities China equities",
+            "titles": [
+              "iShares MSCI Brazil ETF",
+              "Raymond James Financial, Inc."
+            ]
+          }
+        },
+        {
+          "anchor": "What structural or macroeconomic factors catalyzed the substantial institutional accumulation of the iShares MSCI Brazil ETF (EWZ) by firms like Raymond James and FMR LLC during late 2024",
+          "question": "What does FMR LLC’s late-2024 EWZ position history indicate, and is there contemporaneous evidence connecting its accumulation to specific Brazil-related market or macroeconomic factors?",
+          "search": {
+            "filing_terms": "FMR LLC 13F-HR EWZ 2024 Q3 Q4",
+            "query": "FMR LLC EWZ 13F fourth quarter 2024 position change Brazil ETF rationale contemporaneous Brazil macroeconomic outlook",
+            "titles": [
+              "FMR LLC",
+              "iShares MSCI Brazil ETF"
+            ]
+          }
+        },
+        {
+          "anchor": "to what extent did these inflows contribute to EWZ’s 17% outperformance against the SPY in early 2025?",
+          "question": "How much of EWZ’s early-2025 outperformance versus SPY can reasonably be attributed to institutional and ETF inflows, as distinct from underlying Brazilian equity returns, currency movements, sector composition, and other market drivers?",
+          "search": {
+            "filing_terms": "",
+            "query": "EWZ SPY early 2025 performance attribution ETF flows institutional inflows Brazil stocks BRL currency return January February March 2025",
+            "titles": [
+              "iShares MSCI Brazil ETF",
+              "SPDR S&P 500 ETF Trust"
+            ]
+          }
+        }
+      ],
+      "requires_calculation": true
+    },
+    "status": "valid"
+  },
+  "6a03ef0efa21f81d852c0b43": {
+    "plan": {
+      "needs": [
+        {
+          "anchor": "Aston Martin's turnaround strategy, led by CEO Adrian Hallmark",
+          "question": "What turnaround actions has Adrian Hallmark led, and how are they intended to improve Aston Martin’s operating performance and financial position?",
+          "search": {
+            "filing_terms": "",
+            "query": "Aston Martin Adrian Hallmark turnaround strategy operational restructuring cost savings production execution 2024 2025 results",
+            "titles": [
+              "Aston Martin Lagonda Global Holdings plc",
+              "Adrian Hallmark"
+            ]
+          }
+        },
+        {
+          "anchor": "immediate operational headwinds—such as vehicle recalls and workforce reductions",
+          "question": "What do the recalls and workforce reductions indicate about near-term operational pressures, and how do the reductions mitigate costs while potentially affecting execution or capacity?",
+          "search": {
+            "filing_terms": "",
+            "query": "Aston Martin vehicle recalls workforce reduction job cuts 2024 2025 operational issues cost savings contemporaneous",
+            "titles": [
+              "Aston Martin Lagonda Global Holdings plc"
+            ]
+          }
+        },
+        {
+          "anchor": "the capital-intensive requirements of its hypercar program and EV transition",
+          "question": "What investment and funding demands do the hypercar program and EV transition create, and how do their timing and strategic purpose interact with the need to conserve cash?",
+          "search": {
+            "filing_terms": "",
+            "query": "Aston Martin Valhalla hypercar investment costs capital expenditure EV transition funding delay 2024 2025",
+            "titles": [
+              "Aston Martin Lagonda Global Holdings plc"
+            ]
+          }
+        },
+        {
+          "anchor": "given the company's widening pre-tax losses",
+          "question": "How have pre-tax losses and related cash or financing pressures changed, and what do they imply for the company’s ability to fund its turnaround and product investments?",
+          "search": {
+            "filing_terms": "",
+            "query": "Aston Martin widening loss before tax 2024 2025 annual results cash liquidity funding capital expenditure",
+            "titles": [
+              "Aston Martin Lagonda Global Holdings plc"
+            ]
+          }
+        },
+        {
+          "anchor": "How is Aston Martin's turnaround strategy, led by CEO Adrian Hallmark, balancing immediate operational headwinds—such as vehicle recalls and workforce reductions—against the capital-intensive requirements of its hypercar program and EV transition, given the company's widening pre-tax losses?",
+          "question": "Overall, how does the strategy trade off near-term operational fixes and cost restraint against investment in hypercars and electrification, and what do the widening losses indicate about the risks and feasibility of that balance?",
+          "search": {
+            "filing_terms": "",
+            "query": "Aston Martin 2024 annual results 2025 outlook Hallmark recalls workforce cuts Valhalla EV investment losses cash strategy balance",
+            "titles": [
+              "Aston Martin Lagonda Global Holdings plc",
+              "Adrian Hallmark"
+            ]
+          }
+        }
+      ],
+      "requires_calculation": false
+    },
+    "status": "valid"
+  },
+  "6a03ef0efa21f81d852c0b28": {
+    "plan": {
+      "needs": [
+        {
+          "anchor": "the operational divergence between H World Group's Legacy-Huazhu and Legacy-DH segments",
+          "question": "What operational differences between Legacy-Huazhu and Legacy-DH—such as business mix, operating model, cost structure, and growth—could explain different margin trajectories, and how do they bear on the group’s long-term margin profile?",
+          "search": {
+            "filing_terms": "Legacy-Huazhu Legacy-DH segment revenue operating costs margins",
+            "query": "H World Group Q1 2025 Legacy-Huazhu Legacy-DH segment operating model margins business mix",
+            "titles": [
+              "H World Group Limited",
+              "H World Group Limited"
+            ]
+          }
+        },
+        {
+          "anchor": "its long-term margin profile",
+          "question": "What has management said about the direction and drivers of H World Group’s long-term margins, and how does the divergence between the two segments affect that outlook?",
+          "search": {
+            "filing_terms": "long-term margin outlook operating margin Legacy-Huazhu Legacy-DH",
+            "query": "H World Group long-term margin outlook Legacy-Huazhu Legacy-DH 2025 earnings call",
+            "titles": [
+              "H World Group Limited"
+            ]
+          }
+        },
+        {
+          "anchor": "the Q1 2025 earnings miss",
+          "question": "Which Q1 2025 results or expectations were missed, what factors drove the miss, and what does management indicate about whether those factors are temporary or relevant to long-term margins?",
+          "search": {
+            "filing_terms": "first quarter 2025 results revenue operating profit margin guidance",
+            "query": "H World Group Q1 2025 earnings miss analyst expectations results drivers margin May 2025",
+            "titles": [
+              "H World Group Limited"
+            ]
+          }
+        },
+        {
+          "anchor": "the aggressive transition to a 91% manachised business model under CEO Jin Hui's expansion strategy",
+          "question": "What does the transition to a 91% manachised model entail, and through what mechanisms could it affect margins, capital requirements, and growth under CEO Jin Hui’s expansion strategy?",
+          "search": {
+            "filing_terms": "manachised hotels percentage expansion strategy Jin Hui franchise management fees margins",
+            "query": "H World Group 91% manachised business model Jin Hui expansion strategy Q1 2025 margins",
+            "titles": [
+              "H World Group Limited",
+              "H World Group Limited"
+            ]
+          }
+        }
+      ],
+      "requires_calculation": false
+    },
+    "status": "valid"
+  },
+  "6a03ef0efa21f81d852c0b1b": {
+    "plan": {
+      "needs": [
+        {
+          "anchor": "Eli Lilly’s resolution of the tirzepatide shortage",
+          "question": "What did Lilly’s shortage-resolution steps and the resulting availability or regulatory changes mean for tirzepatide supply, sales growth, pricing, and valuation expectations for its GLP-1 franchise by the cutoff?",
+          "search": {
+            "filing_terms": "tirzepatide shortage; Mounjaro; Zepbound; supply; compounding",
+            "query": "Eli Lilly tirzepatide shortage resolution FDA shortage list compounding transition supply sales investor commentary 2024 2025",
+            "titles": [
+              "Eli Lilly and Company",
+              "U.S. Food and Drug Administration"
+            ]
+          }
+        },
+        {
+          "anchor": "its legal strategy against compounding competitors like Hims & Hers",
+          "question": "What legal and regulatory actions did Lilly pursue against compounders, including Hims & Hers, and how could their outcomes affect competition, market access, and the franchise’s valuation?",
+          "search": {
+            "filing_terms": "compounding; compounded tirzepatide; Hims & Hers; litigation; intellectual property",
+            "query": "Eli Lilly legal action Hims & Hers compounded tirzepatide cease and desist lawsuit 2024 2025 contemporaneous",
+            "titles": [
+              "Eli Lilly and Company",
+              "Hims & Hers Health, Inc."
+            ]
+          }
+        },
+        {
+          "anchor": "as it targets secondary indications like heart failure, sleep apnea, and MASH",
+          "question": "What clinical, regulatory, and commercial evidence existed for tirzepatide or Lilly’s GLP-1 franchise in heart failure, sleep apnea, and MASH, and how might each indication expand the addressable market or change valuation expectations?",
+          "search": {
+            "filing_terms": "tirzepatide; heart failure; obstructive sleep apnea; MASH; clinical trial; indication",
+            "query": "Lilly tirzepatide heart failure sleep apnea MASH clinical trials results 2024 2025 investor valuation indication",
+            "titles": [
+              "Eli Lilly and Company",
+              "ClinicalTrials.gov"
+            ]
+          }
+        },
+        {
+          "anchor": "affect the valuation of its GLP-1 franchise",
+          "question": "How do shortage resolution, anti-compounding strategy, and secondary-indication prospects together change the valuation outlook for Lilly’s GLP-1 franchise, including the balance between near-term supply and competition risks and longer-term growth opportunities?",
+          "search": {
+            "filing_terms": "Mounjaro; Zepbound; tirzepatide; revenue guidance; competition; risk factors; valuation",
+            "query": "Eli Lilly GLP-1 franchise valuation tirzepatide shortage compounding legal strategy secondary indications analyst estimates 2025",
+            "titles": [
+              "Eli Lilly and Company",
+              "Hims & Hers Health, Inc."
+            ]
+          }
+        }
+      ],
+      "requires_calculation": false
+    },
+    "status": "valid"
+  },
+  "6a03ef0efa21f81d852c0b5e": {
+    "plan": {
+      "needs": [
+        {
+          "anchor": "PACB's 38.3% year-to-date underperformance",
+          "question": "What does PACB’s year-to-date performance through the question’s cutoff show, and what benchmark or market trajectory is the underperformance measured against?",
+          "search": {
+            "filing_terms": "",
+            "query": "PACB year-to-date stock performance 38.3% underperformance benchmark through May 11 2025",
+            "titles": [
+              "PacBio (Pacific Biosciences of California, Inc.)"
+            ]
+          }
+        },
+        {
+          "anchor": "looming threats to NIH grant funding",
+          "question": "What contemporaneous NIH funding proposals or actions threatened PacBio’s business, and what was their plausible significance to its outlook?",
+          "search": {
+            "filing_terms": "",
+            "query": "May 2025 NIH grant funding cuts threats impact PacBio genomics research funding",
+            "titles": [
+              "National Institutes of Health",
+              "PacBio (Pacific Biosciences of California, Inc.)"
+            ]
+          }
+        },
+        {
+          "anchor": "major institutional investors like SoftBank and Millennium Management significantly increased their stakes",
+          "question": "Did SoftBank and Millennium Management increase their PACB holdings, over what reporting periods, and what do filings or contemporaneous reports establish about the scale and nature of those changes?",
+          "search": {
+            "filing_terms": "PACB 13F-HR 13F-NT beneficial ownership holdings shares quarter ended",
+            "query": "SoftBank Millennium Management increased PACB holdings 13F 2025 stake increase",
+            "titles": [
+              "SoftBank Group Corp.",
+              "Millennium Management LLC"
+            ]
+          }
+        },
+        {
+          "anchor": "insider selling activity",
+          "question": "What PACB insider sales occurred over the relevant period, who made them, and what do the reported transactions indicate about their scale and context?",
+          "search": {
+            "filing_terms": "PACB Form 4 sale shares transaction code S insider",
+            "query": "PacBio PACB insider selling Form 4 transactions 2025 executives directors",
+            "titles": [
+              "PacBio (Pacific Biosciences of California, Inc.)"
+            ]
+          }
+        },
+        {
+          "anchor": "Does this aggressive accumulation suggest an institutional consensus on valuation that contradicts the current market trajectory and insider selling activity?",
+          "question": "Taken together, do the institutional holding changes support an inference of broad institutional consensus on PACB’s valuation, and how should that evidence be weighed against its market performance, NIH funding risks, and insider sales? Distinguish reported holdings from evidence of investors’ valuation views and account for reporting l\u001e",
+          "search": {
+            "filing_terms": "PACB 13F-HR 13F-NT Form 4 10-K 10-Q",
+            "query": "PACB institutional ownership 13F holdings SoftBank Millennium 2025 insider sales valuation market performance NIH funding risk",
+            "titles": [
+              "PacBio (Pacific Biosciences of California, Inc.)",
+              "Millennium Management LLC"
+            ]
+          }
+        }
+      ],
+      "requires_calculation": false
+    },
+    "status": "valid"
+  },
+  "69f904b728538874c086db30": {
+    "plan": {
+      "needs": [
+        {
+          "anchor": "How does SoftBank Group’s strategic pivot toward capital-intensive AI infrastructure and semiconductor manufacturing—evidenced by the $500 billion Stargate initiative and proposed $1 trillion U.S. factory plan—alter its corporate risk profile compared to the legacy Vision Fund venture capital model?",
+          "question": "What new financing, capital-allocation, concentration, and execution risks does SoftBank assume through the Stargate initiative and proposed U.S. factory plan, and how do these differ from the Vision Fund model’s venture-investment risks?",
+          "search": {
+            "filing_terms": "SoftBank Group annual report risk factors capital commitments debt liquidity Vision Fund investment semiconductor manufacturing AI data-cent",
+            "query": "SoftBank Stargate $500 billion financing commitments SoftBank exposure capital requirements risk allocation January 2025; proposed $1 trillion U.S. factory plan SoftBank semiconductor manufacturing investment financing feasibility",
+            "titles": [
+              "SoftBank Group Corp.",
+              "OpenAI"
+            ]
+          }
+        },
+        {
+          "anchor": "How does SoftBank Group’s strategic pivot toward capital-intensive AI infrastructure and semiconductor manufacturing—evidenced by the $500 billion Stargate initiative and proposed $1 trillion U.S. factory plan—alter its corporate risk profile compared to the legacy Vision Fund venture capital model?",
+          "question": "How does the Vision Fund’s historical portfolio structure and investment model shape the risks SoftBank is moving away from, and what does the comparison imply about portfolio diversification, valuation exposure, liquidity, and potential losses?",
+          "search": {
+            "filing_terms": "SoftBank Group annual report Vision Fund investment portfolio valuation impairment exits liquidity concentration risk",
+            "query": "SoftBank Vision Fund historical portfolio model concentration valuations write-downs exits liquidity losses versus AI infrastructure capital-intensive strategy 2024 2025",
+            "titles": [
+              "SoftBank Group Corp.",
+              "SoftBank Vision Fund"
+            ]
+          }
+        },
+        {
+          "anchor": "How does SoftBank Group’s strategic pivot toward capital-intensive AI infrastructure and semiconductor manufacturing—evidenced by the $500 billion Stargate initiative and proposed $1 trillion U.S. factory plan—alter its corporate risk profile compared to the legacy Vision Fund venture capital model?",
+          "question": "What is the overall change in SoftBank’s corporate risk profile when the new infrastructure and manufacturing commitments are compared with the legacy venture-capital model, including whether risk shifts toward larger, longer-duration funding and operating exposures rather than primarily portfolio-company and valuation risk?",
+          "search": {
+            "filing_terms": "SoftBank Group annual report risk factors AI infrastructure capital expenditure semiconductor manufacturing debt leverage funding strategy",
+            "query": "SoftBank Group 2025 strategy AI infrastructure semiconductor manufacturing Stargate corporate risk compared Vision Fund capital intensity leverage operating exposure",
+            "titles": [
+              "SoftBank Group Corp.",
+              "OpenAI"
+            ]
+          }
+        }
+      ],
+      "requires_calculation": false
+    },
+    "status": "valid"
+  },
+  "6a03ef0efa21f81d852c0baa": {
+    "plan": {
+      "needs": [
+        {
+          "anchor": "impact UK business investment",
+          "question": "According to Capital Economics’ fiscal analysis, how are the proposed £30–40bn tax package and National Insurance hikes expected to affect UK business investment, and through what mechanisms?",
+          "search": {
+            "filing_terms": "",
+            "query": "Capital Economics analysis November 2024 Autumn Budget £30-40bn tax package National Insurance employer contributions business investment forecast",
+            "titles": [
+              "Capital Economics",
+              "HM Treasury"
+            ]
+          }
+        },
+        {
+          "anchor": "hiring trends",
+          "question": "According to Capital Economics’ fiscal analysis, how are the proposed £30–40bn tax package and National Insurance hikes expected to affect UK hiring trends, and through what mechanisms?",
+          "search": {
+            "filing_terms": "",
+            "query": "Capital Economics November 2024 Budget employer National Insurance hikes impact hiring employment wage costs business recruitment",
+            "titles": [
+              "Capital Economics",
+              "HM Treasury"
+            ]
+          }
+        }
+      ],
+      "requires_calculation": false
+    },
+    "status": "valid"
+  },
+  "6a03ef0efa21f81d852c0b52": {
+    "plan": {
+      "needs": [
+        {
+          "anchor": "BXP's recent high-profile leasing successes",
+          "question": "What notable BXP leasing successes occurred before or during the first half of 2025, and what do they indicate about tenant demand, occupancy, and rental income?",
+          "search": {
+            "filing_terms": "BXP 10-Q 2025 leasing activity occupancy rental rates significant leases",
+            "query": "BXP Boston Properties high-profile lease signing major tenant leasing success first half 2025 occupancy rents",
+            "titles": [
+              "Boston Properties, Inc."
+            ]
+          }
+        },
+        {
+          "anchor": "institutional capital inflows from firms like Boston Partners",
+          "question": "What evidence shows Boston Partners or other institutions increasing exposure to BXP during the relevant period, and what does that indicate about investor positioning?",
+          "search": {
+            "filing_terms": "BXP 13F Boston Partners holdings 2025 institutional ownership",
+            "query": "Boston Partners increased BXP Boston Properties shares 2025 institutional ownership 13F",
+            "titles": [
+              "Boston Properties, Inc.",
+              "Boston Partners"
+            ]
+          }
+        },
+        {
+          "anchor": "the wave of price target reductions from major investment banks such as UBS, Wells Fargo, and Scotiabank during the first half of 2025",
+          "question": "Which price-target reductions did UBS, Wells Fargo, and Scotiabank make for BXP in the first half of 2025, and what concerns or assumptions did they cite?",
+          "search": {
+            "filing_terms": "",
+            "query": "BXP price target cut UBS Wells Fargo Scotiabank first half 2025 analyst reasons",
+            "titles": [
+              "Boston Properties, Inc.",
+              "UBS"
+            ]
+          }
+        },
+        {
+          "anchor": "How do BXP's recent high-profile leasing successes and institutional capital inflows from firms like Boston Partners reconcile with the wave of price target reductions from major investment banks such as UBS, Wells Fargo, and Scotiabank during the first half of 2025?",
+          "question": "How can positive leasing and institutional-investor signals coexist with analyst price-target cuts, considering differences in time horizon, valuation, financing costs, office-market risks, and what each signal measures?",
+          "search": {
+            "filing_terms": "BXP 2025 10-Q occupancy leasing debt maturities interest expense capital expenditures",
+            "query": "BXP Boston Properties 2025 lease announcements Boston Partners 13F UBS Wells Fargo Scotiabank price target cuts first half 2025 valuation interest rates office risks",
+            "titles": [
+              "Boston Properties, Inc.",
+              "Boston Partners"
+            ]
+          }
+        }
+      ],
+      "requires_calculation": false
+    },
+    "status": "valid"
+  },
+  "6a03ef0efa21f81d852c0bbc": {
+    "plan": {
+      "needs": [
+        {
+          "anchor": "the NFL's 10% equity stake acquisition in ESPN",
+          "question": "What were the announced terms and strategic rationale for the NFL receiving a 10% equity stake in ESPN, and how might the stake affect Disney's economics, control, and valuation over the long term?",
+          "search": {
+            "filing_terms": "Disney 10-K and 10-Q; ESPN NFL transaction; equity stake; valuation; sports rights; strategic investments",
+            "query": "August 2025 ESPN NFL 10% equity stake announcement transaction terms rationale valuation Disney",
+            "titles": [
+              "ESPN",
+              "The Walt Disney Company"
+            ]
+          }
+        },
+        {
+          "anchor": "the transfer of NFL Network assets",
+          "question": "Which NFL Network assets and responsibilities were to transfer to ESPN, and through what mechanisms could that transfer affect ESPN's distribution, costs, revenues, and Disney's long-term valuation?",
+          "search": {
+            "filing_terms": "Disney 10-K and 10-Q; NFL Network; sports programming rights; asset transfer; distribution revenue; operating costs",
+            "query": "August 2025 ESPN NFL Network assets transfer announcement rights distribution costs revenues",
+            "titles": [
+              "ESPN",
+              "National Football League"
+            ]
+          }
+        },
+        {
+          "anchor": "the integration of fantasy football operations",
+          "question": "What fantasy football operations were to be integrated, how was integration expected to work, and what potential effects could it have on ESPN engagement, monetization, costs, and Disney's valuation?",
+          "search": {
+            "filing_terms": "",
+            "query": "August 2025 ESPN NFL fantasy football operations integration announcement app users monetization",
+            "titles": [
+              "ESPN",
+              "National Football League"
+            ]
+          }
+        },
+        {
+          "anchor": "What are the long-term implications of the NFL's 10% equity stake acquisition in ESPN for Disney's valuation, considering the transfer of NFL Network assets and the integration of fantasy football operations as announced in August 2025?",
+          "question": "Taken together, how might the equity arrangement, NFL Network asset transfer, and fantasy football integration influence Disney's long-term valuation, including strategic benefits, costs, risks, and material uncertainties?",
+          "search": {
+            "filing_terms": "Disney 10-K and 10-Q; ESPN NFL agreement; equity issuance; sports rights and assets; ESPN valuation; risk factors; segment operating income",
+            "query": "August 2025 ESPN NFL strategic agreement valuation Disney long-term benefits risks equity NFL Network fantasy football",
+            "titles": [
+              "The Walt Disney Company",
+              "National Football League"
+            ]
+          }
+        }
+      ],
+      "requires_calculation": false
+    },
+    "status": "valid"
+  },
+  "6a04cfe2a3882eb36cfc934b": {
+    "plan": {
+      "needs": [
+        {
+          "anchor": "the abrupt reversal in China's trade policy regarding U.S. soybeans",
+          "question": "What policy change occurred, when did it occur, and how did it alter Chinese purchases or expected demand for U.S. soybeans?",
+          "search": {
+            "filing_terms": "",
+            "query": "China abrupt reversal trade policy U.S. soybean imports purchases announcement timeline 2025 contemporaneous reporting",
+            "titles": [
+              "Reuters",
+              "U.S. Department of Agriculture"
+            ]
+          }
+        },
+        {
+          "anchor": "global price stability",
+          "question": "Through what supply, demand, and market-expectations channels could the policy reversal affect global soybean prices and volatility, and how might the Canadian planting and inventory signals condition that effect?",
+          "search": {
+            "filing_terms": "",
+            "query": "2025 China U.S. soybean trade policy global soybean futures prices volatility supply demand Canadian stocks planting intentions contemporaneous",
+            "titles": [
+              "Reuters",
+              "U.S. Department of Agriculture"
+            ]
+          }
+        },
+        {
+          "anchor": "inventory liquidation strategies for exporters",
+          "question": "How could exporters adjust the timing, destination, pricing, or pace of inventory liquidation in response to the policy reversal and the competing supply signals?",
+          "search": {
+            "filing_terms": "",
+            "query": "2025 soybean exporters inventory liquidation strategies China trade policy sales destinations storage pricing Canadian stocks planting intentions",
+            "titles": [
+              "Reuters",
+              "U.S. Department of Agriculture"
+            ]
+          }
+        },
+        {
+          "anchor": "divergent planting intentions and inventory surpluses reported by Stats Canada earlier in 2025",
+          "question": "What did Statistics Canada report earlier in 2025 about planting intentions and inventories, and how do those signals differ or interact as evidence of prospective supply and near-term exportable stocks?",
+          "search": {
+            "filing_terms": "",
+            "query": "site:statcan.gc.ca 2025 planting intentions soybean stocks inventories Statistics Canada release",
+            "titles": [
+              "Statistics Canada"
+            ]
+          }
+        }
+      ],
+      "requires_calculation": false
+    },
+    "status": "valid"
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "id": "2026-12-12-development",
+  "scope": "Non-benchmark Disney planning contract only. No other dispatch, requeue, batch, pilot or retry.",
+  "incremental_limit_usd": "5",
+  "prior_ceiling_usd": "142.938364275",
+  "prior_estimate_usd": "142.9165188",
+  "prior_hold_usd": "0.008229375",
+  "maximum_input_per_call": 1600,
+  "maximum_output_per_call": 768,
+  "maximum_commitment_usd": "0.012264",
+  "pricing": "https://developers.openai.com/api/docs/pricing/",
+  "generation_hashes": {
+    "gpt-6-luna": "2e78013b1178b67b271c797930960d79573592aea310f1125740d847d3d4f92e",
+    "gpt-6.2-sol": "46e7b1e85811b2b6df7c77c9035ea034b043d3688d0712a8b540a57fd5b34658"
+  },
+  "funded_study_limit_usd": "5",
+  "record_scope": "Closed study limits only. Personal funding and reserve details are omitted."
+}

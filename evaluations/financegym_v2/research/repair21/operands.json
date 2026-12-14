@@ -1,0 +1,311 @@
+{
+  "cases": {
+    "02608": {
+      "after": {
+        "all": true,
+        "checks": [
+          "row and heading",
+          "row and heading"
+        ]
+      },
+      "before": {
+        "all": true,
+        "checks": [
+          "row and heading",
+          "row and heading"
+        ]
+      },
+      "public_reference": "2.8%",
+      "reproduced_with_selected_rows": true,
+      "rounded": "2.8",
+      "rows": [
+        [
+          56,
+          "millions",
+          "2017 2016 2015",
+          "Net earnings attributable to Best Buy Co., Inc. shareholders",
+          "1,228 897 1,233"
+        ],
+        [
+          56,
+          "millions",
+          "2017 2016 2015",
+          "Revenue",
+          "39,403 39,528 40,339"
+        ]
+      ],
+      "source_calculation": "2.814128933194880682294766782"
+    },
+    "02981": {
+      "after": {
+        "all": true,
+        "checks": [
+          "row and heading",
+          "row and heading"
+        ]
+      },
+      "before": {
+        "all": true,
+        "checks": [
+          "row and heading",
+          "row and heading"
+        ]
+      },
+      "public_reference": "10.3%",
+      "reproduced_with_selected_rows": true,
+      "rounded": "10.3",
+      "rows": [
+        [
+          65,
+          "millions",
+          "2021 2020 2019",
+          "Operating income",
+          "2,112 509 1,306"
+        ],
+        [
+          65,
+          "millions",
+          "2021 2020 2019",
+          "Net sales",
+          "14,082 11,303 11,503"
+        ]
+      ],
+      "source_calculation": "10.28488626428501702305544943"
+    },
+    "03838": {
+      "after": {
+        "all": true,
+        "checks": [
+          "row and heading"
+        ]
+      },
+      "before": {
+        "all": true,
+        "checks": [
+          "row and heading"
+        ]
+      },
+      "public_reference": "101.5%",
+      "reproduced_with_selected_rows": true,
+      "rounded": "101.5",
+      "rows": [
+        [
+          86,
+          "thousands",
+          "2020 2019",
+          "Total net revenue",
+          "9,497,578 4,713,500"
+        ]
+      ],
+      "source_calculation": "101.4973586506842049432481171"
+    },
+    "03849": {
+      "after": {
+        "all": true,
+        "checks": [
+          "row and heading",
+          "row and heading"
+        ]
+      },
+      "before": {
+        "all": false,
+        "checks": [
+          "row only",
+          "row and heading"
+        ]
+      },
+      "public_reference": "7.9%",
+      "reproduced_with_selected_rows": true,
+      "rounded": "7.9",
+      "rows": [
+        [
+          67,
+          "thousands",
+          "2020 2019 2018",
+          "Capital expenditures, net of construction payable",
+          "(270,579) (739,006) (1,486,843)"
+        ],
+        [
+          65,
+          "thousands",
+          "2020 2019 2018",
+          "Reimbursed costs 244,949 436,887 425,492",
+          "5,162,082 12,899,672 11,763,096"
+        ]
+      ],
+      "source_calculation": "7.87014453635628161681111722"
+    },
+    "04417": {
+      "after": {
+        "all": true,
+        "checks": [
+          "row and heading"
+        ]
+      },
+      "before": {
+        "all": true,
+        "checks": [
+          "row and heading"
+        ]
+      },
+      "public_reference": "$5409.00",
+      "reproduced_with_selected_rows": true,
+      "rounded": "5409",
+      "rows": [
+        [
+          52,
+          "millions",
+          "2019",
+          "Merchandise inventories",
+          "5,409"
+        ]
+      ],
+      "source_calculation": "5409"
+    },
+    "04660": {
+      "after": {
+        "all": true,
+        "checks": [
+          "row and heading",
+          "row and heading"
+        ]
+      },
+      "before": {
+        "all": true,
+        "checks": [
+          "row and heading",
+          "row and heading"
+        ]
+      },
+      "public_reference": "1.73",
+      "reproduced_with_selected_rows": true,
+      "rounded": "1.73",
+      "rows": [
+        [
+          68,
+          "thousands",
+          "2016",
+          "Total current assets",
+          "1,001,425"
+        ],
+        [
+          68,
+          "thousands",
+          "2016",
+          "Total current liabilities",
+          "577,464"
+        ]
+      ],
+      "source_calculation": "1.734177368632503498053558317"
+    },
+    "05915": {
+      "after": {
+        "all": true,
+        "checks": [
+          "row and heading",
+          "row and heading"
+        ]
+      },
+      "before": {
+        "all": true,
+        "checks": [
+          "row and heading",
+          "row and heading"
+        ]
+      },
+      "public_reference": "17.98",
+      "reproduced_with_selected_rows": true,
+      "rounded": "17.98",
+      "rows": [
+        [
+          302,
+          "millions",
+          "2018",
+          "Total revenues",
+          "194,579"
+        ],
+        [
+          304,
+          "millions",
+          "2018 2017",
+          "Property and equipment, net",
+          "11,349 10,292"
+        ]
+      ],
+      "source_calculation": "17.98244073748902546093064091"
+    },
+    "07661": {
+      "after": {
+        "all": true,
+        "checks": [
+          "row and heading"
+        ]
+      },
+      "before": {
+        "all": true,
+        "checks": [
+          "row and heading"
+        ]
+      },
+      "public_reference": "$382.00",
+      "reproduced_with_selected_rows": true,
+      "rounded": "382",
+      "rows": [
+        [
+          90,
+          "thousands",
+          "2020",
+          "Net cash provided by operating activities",
+          "381,603"
+        ]
+      ],
+      "source_calculation": "381.603"
+    },
+    "10130": {
+      "after": {
+        "all": true,
+        "checks": [
+          "row and heading",
+          "row and heading",
+          "row and heading"
+        ]
+      },
+      "before": {
+        "all": true,
+        "checks": [
+          "row and heading",
+          "row and heading",
+          "row and heading"
+        ]
+      },
+      "public_reference": "63.86",
+      "reproduced_with_selected_rows": true,
+      "rounded": "63.86",
+      "rows": [
+        [
+          72,
+          "millions",
+          "2020 2019",
+          "Accounts payable",
+          "1,174 1,587"
+        ],
+        [
+          70,
+          "millions",
+          "2020",
+          "Cost of sales",
+          "7,772"
+        ],
+        [
+          72,
+          "millions",
+          "2020 2019",
+          "Inventories, net (Note 6)",
+          "2,438 2,320"
+        ]
+      ],
+      "source_calculation": "63.86343472750316856780735108"
+    }
+  },
+  "scope": "Evaluator-specified formula and literal row checks on developer-inspected misses. No change to retrieval scores, no model use, no credit for missing heading or row."
+}

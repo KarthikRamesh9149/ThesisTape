@@ -1,0 +1,5 @@
+{
+ "6a03ef0efa21f81d852c0b27": {"name":"Canada","targets":[["ca-gdp","final domestic demand"],["ca-month","contracting 0.2% in February"],["ca-permits","(-6.6%) to $11.7 billion"],["ca-retail","retail sales increased 0.9% in March"],["ca-jobs","rose 0.1 percentage points to 7.0%"]]},
+ "6a03ef0efa21f81d852c0b2a": {"name":"Teck","targets":[["teck-q2","between $2.1 and $2.4 billion"],["teck-q2","US$2.25 – $2.45 per pound"],["teck-q2","210,000 to 230,000 tonnes"]]},
+ "69f904b728538874c086db35": {"name":"Intel","targets":[["intel-altera","enterprise value for the Company of $8.75 billion"],["intel-altera","$4.40 billion after adjustments"]]}
+}

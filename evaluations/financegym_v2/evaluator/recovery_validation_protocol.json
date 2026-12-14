@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "experiment": "final-pair-withheld-recovery-validation",
+  "source": "The registered two-case confirmation on frozen production commit 8e32a6a, in its original enrollment order, team arm only.",
+  "selection": "After the original tranche reaches its frozen completion or early-stop rule, with each enrollment having an explicit disposition (terminal if attempted, unattempted if stopped by an earlier case) and all original charges reconciled, choose once the first actually attempted original withheld case in the frozen enrollment order with an exact replay of its independent review, original question, original dated passages, obligations and verified calculations, and positive unspent funds in its original USD 0.25 case allowance. If its protected writer or reviewer cannot be funded, stop. Never switch cases after selection. If neither qualifies, finish without dispatch.",
+  "maximum_extra_usd": "0.10",
+  "original_case_ceiling_usd": "0.25",
+  "project_test_credit_limit_usd": "4.00",
+  "allowance": "One child budget is the smaller of USD 0.10 and USD 0.25 minus the original case's verified provider settlements. Protect remaining original case funding and cumulative reconciled project and test limits before dispatch. A writer that cannot reserve its cost together with protected review funding is skipped.",
+  "method": "Apply the production batch recovery on the same original checked question, source passages, calculations, independent reviewer findings and memo hash. One redraft and one fresh independent review, no new research, no format retries, no further child. A billed or ambiguous call is never retried.",
+  "analysis": "Keep original scores, decisions, and charges immutable. Report replayed primary state, child state, additional and combined costs, observed issue resolutions, and any remaining scope limitations separately. Do not claim a FinanceGym score, include this child among the original two arms, or infer 400-question effectiveness."
+}

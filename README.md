@@ -23,6 +23,16 @@ The largest weakness was forward-looking analysis. All 400 reports can be replay
 
 Both are the original submitted texts. [Sample task IDs and hashes](docs/financegym-examples/README.md) · [Contemporary releases the Canada memo missed](docs/research-brief.md#where-the-system-missed-evidence)
 
+## V2 development results
+
+**V2 has no official score.** In [two development comparisons](evaluations/financegym_v2/research/paired-confirmation/delivery.md), the adaptive workflow delivered 9 of 12 reports on corporate and US economic events, then 6 of 12 on transactions, strategy and international data. It matched V1 on correct forecasts in the first group and trailed it in the second. Both comparisons count missing reports as zero.
+
+The [three undelivered cases in the first group](evaluations/financegym_v2/research/paired-confirmation/delivery.md#known-case-regression-checks) now have reviewed reports. The original grades are unchanged. Consistent delivery on new questions remains the main obstacle to a full run.
+
+[Latest 48 assignments](evaluations/financegym_v2/research/paired-confirmation/delivery.csv) · [Reproduce the results](evaluations/financegym_v2/research/paired-confirmation/delivery.py) · [Earlier 28 events](evaluations/financegym_v2/research/paired-confirmation/validation.md) · [First 48 events](evaluations/financegym_v2/research/paired-confirmation/astra.md) · [Readiness review](evaluations/financegym_v2/research/repair21/README.md) · [FinanceGym leaderboard](https://financegym.github.io/#leaderboard)
+
+[Original architecture and model costs](ThesisTape-Architecture.pdf) · [Original workflow diagram](ThesisTape-Architecture.png) · [V2 workflow and routing](evaluations/financegym_v2/research/preparation/architecture.md) · [How the FinanceGym candidate was selected](evaluations/financegym/selection.md)
+
 ## What the agent comparison found
 
 On **24 matched financial events**, the single analyst scored **79.7%** on the local evaluation and released **24/24** reports. The multi-agent team scored **70.1%** and released **22/24**. Each received the same dated documents and a USD 0.30 ceiling per event. Both anticipated the correct direction in 7 of 16 forward-looking cases. The project selected the single analyst as its primary FinanceGym researcher and used other configurations for recovery. [Paired results and uncertainty](evaluations/paired/revisions/analyst_product/blind/evaluation.md) · [Selection rule](evaluations/financegym/selection.md)

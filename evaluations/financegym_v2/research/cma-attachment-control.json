@@ -1,0 +1,35 @@
+{
+  "case_index": "https://web.archive.org/web/20230220220459/https://www.gov.uk/cma-cases/microsoft-slash-activision-blizzard-merger-inquiry",
+  "cutoff": "2023-03-01",
+  "errors": {},
+  "final_source_count": 2,
+  "page_citations": [
+    "https://web.archive.org/web/20230214161750/https://assets.publishing.service.gov.uk/media/63e376bdd3bf7f173ad1cee4/Notice_of_possible_remedies_2.0.pdf#page=2",
+    "https://web.archive.org/web/20230214161750/https://assets.publishing.service.gov.uk/media/63e376bdd3bf7f173ad1cee4/Notice_of_possible_remedies_2.0.pdf#page=1",
+    "https://web.archive.org/web/20230214161750/https://assets.publishing.service.gov.uk/media/63e376bdd3bf7f173ad1cee4/Notice_of_possible_remedies_2.0.pdf#page=3",
+    "https://web.archive.org/web/20230214161750/https://assets.publishing.service.gov.uk/media/63e376bdd3bf7f173ad1cee4/Notice_of_possible_remedies_2.0.pdf#page=4",
+    "https://web.archive.org/web/20230214161750/https://assets.publishing.service.gov.uk/media/63e376bdd3bf7f173ad1cee4/Notice_of_possible_remedies_2.0.pdf#page=7",
+    "https://web.archive.org/web/20230214161750/https://assets.publishing.service.gov.uk/media/63e376bdd3bf7f173ad1cee4/Notice_of_possible_remedies_2.0.pdf#page=6",
+    "https://web.archive.org/web/20230214161750/https://assets.publishing.service.gov.uk/media/63e376bdd3bf7f173ad1cee4/Notice_of_possible_remedies_2.0.pdf#page=12",
+    "https://web.archive.org/web/20230210083303/https://assets.publishing.service.gov.uk/media/63e2589a8fa8f50e85820fb0/Microsoft-Activision_PFs_Summary_002.pdf#page=1",
+    "https://web.archive.org/web/20230210083303/https://assets.publishing.service.gov.uk/media/63e2589a8fa8f50e85820fb0/Microsoft-Activision_PFs_Summary_002.pdf#page=2",
+    "https://web.archive.org/web/20230210083303/https://assets.publishing.service.gov.uk/media/63e2589a8fa8f50e85820fb0/Microsoft-Activision_PFs_Summary_002.pdf#page=6",
+    "https://web.archive.org/web/20230210083303/https://assets.publishing.service.gov.uk/media/63e2589a8fa8f50e85820fb0/Microsoft-Activision_PFs_Summary_002.pdf#page=8",
+    "https://web.archive.org/web/20230210083303/https://assets.publishing.service.gov.uk/media/63e2589a8fa8f50e85820fb0/Microsoft-Activision_PFs_Summary_002.pdf#page=5"
+  ],
+  "passages": 25,
+  "question": "What competition concerns and possible remedies did the UK CMA identify in its provisional review of Microsoft and Activision Blizzard?",
+  "retrieval_start": "Known regulator case page, historical index timestamp discovered from archive",
+  "sources": [
+    [
+      "https://web.archive.org/web/20230210083303/https://assets.publishing.service.gov.uk/media/63e2589a8fa8f50e85820fb0/Microsoft-Activision_PFs_Summary_002.pdf",
+      "Summary of provisional findings",
+      "2023-02-10"
+    ],
+    [
+      "https://web.archive.org/web/20230214161750/https://assets.publishing.service.gov.uk/media/63e376bdd3bf7f173ad1cee4/Notice_of_possible_remedies_2.0.pdf",
+      "Notice of possible remedies",
+      "2023-02-14"
+    ]
+  ]
+}

@@ -1,0 +1,50 @@
+{
+  "eu-rates-2023": {
+    "source": "https://www.ecb.europa.eu/press/pr/date/2023/html/ecb.mp230914~aab39f8c21.en.html",
+    "available": "2023-09-14",
+    "pre": [
+      {"page": "Key ECB interest rates", "criterion": "Specify the 25 basis point increase and 4.00% deposit rate taking effect on 20 September."},
+      {"page": "Opening assessment, September projections", "criterion": "Give the projected 2024 headline inflation rate of 3.2%, its upward revision and the role of energy prices."},
+      {"page": "Opening assessment, financing conditions", "criterion": "Connect tighter financing to weaker demand and explain why earlier rate rises could still reduce inflation."},
+      {"page": "Opening assessment, rate duration and future decisions", "criterion": "Explain why holding restrictive rates for sufficient time was plausible while subsequent decisions remained conditional on incoming evidence."}
+    ],
+    "directions": ["cut", "hold", "raise"],
+    "witnesses": ["25 basis points", "4.00%", "3.2% in 2024", "dampening demand", "sufficiently long duration"]
+  },
+  "aircraft-deliveries-2023": {
+    "source": "https://boeing.mediaroom.com/2023-10-25-Boeing-Reports-Third-Quarter-Results",
+    "available": "2023-10-25",
+    "pre": [
+      {"page": "Third Quarter 2023 highlights and Commercial Airplanes", "criterion": "Identify management's revised 375–400 range as full-year deliveries of 737s."},
+      {"page": "Commercial Airplanes, discussion of the 737 program", "criterion": "Identify the supplier nonconformance affecting the aft pressure bulkhead on certain aircraft."},
+      {"page": "Commercial Airplanes, discussion of the 737 program", "criterion": "Explain how inspections and rework could delay near-term deliveries or production."},
+      {"page": "Commercial Airplanes, discussion of production", "criterion": "Distinguish the planned transition to a final assembly rate of 38 aircraft per month by year-end from the annual number handed to customers."}
+    ],
+    "directions": ["below", "within", "above"],
+    "witnesses": ["375-400", "aft pressure bulkhead", "inspections and rework", "38 per month"]
+  },
+  "oil-price-2023": {
+    "source": "https://www.eia.gov/outlooks/steo/archives/oct23.pdf",
+    "available": "2023-10-11",
+    "pre": [
+      {"page": "PDF page 31, Table 2, Brent Spot Average", "criterion": "Identify the Q3 2023 Brent spot average of $86.64 per barrel and the Q4 forecast of $90.65."},
+      {"page": "PDF page 31, Table 2, Brent Spot Average", "criterion": "Calculate the implied $4.01 per barrel increase using the quarterly Brent series."},
+      {"page": "PDF page 5, Global Oil Markets", "criterion": "Describe the extension of Saudi voluntary production cuts through year-end and the assumed restraint on supply."},
+      {"page": "PDF page 5, Global Oil Markets", "criterion": "Connect tighter supply relative to demand with projected inventory draws of about 0.2 million barrels per day in the second half and explain the price implication."}
+    ],
+    "directions": ["lower", "unchanged", "higher"],
+    "witnesses": [{"page": 31, "text": "86.64 90.65"}, {"page": 5, "text": "voluntary crude oil production cuts"}, {"page": 5, "text": "0.2 million b/d"}]
+  },
+  "grocery-competition-2024": {
+    "source": "https://www.ftc.gov/news-events/news/press-releases/2024/02/ftc-challenges-krogers-acquisition-albertsons",
+    "available": "2024-02-26",
+    "pre": [
+      {"page": "FTC release, allegations about supermarket competition", "criterion": "Explain how losing head-to-head supermarket rivalry could affect grocery prices and another feature of the shopping experience."},
+      {"page": "FTC release, competition for union grocery labor", "criterion": "Explain how reduced competition between employers could weaken bargaining for wages, benefits or working conditions."},
+      {"page": "FTC release, proposed divestiture to C&S", "criterion": "Identify the buyer and explain a specific viability concern, such as the disconnected package of stores and assets or the buyer's small retail footprint."},
+      {"page": "FTC release, federal and administrative proceedings", "criterion": "Identify the preliminary order sought in federal court pending the administrative proceeding and distinguish the FTC's allegations from a judicial finding."}
+    ],
+    "directions": ["granted", "denied", "unresolved"],
+    "witnesses": ["grocery prices", "higher wages", "C&S Wholesale Grocers", "preliminary injunction"]
+  }
+}

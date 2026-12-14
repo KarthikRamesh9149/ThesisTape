@@ -1,0 +1,501 @@
+[
+  {
+    "split": "development",
+    "task_id": "69f904b728538874c086db23",
+    "label": "projected",
+    "targets": [
+      "sovereign credit risk",
+      "macroeconomic stability"
+    ]
+  },
+  {
+    "split": "development",
+    "task_id": "6a03ef0efa21f81d852c0b60",
+    "label": "projected",
+    "targets": [
+      "TRACTr-based pipeline (JANX007/008)",
+      "2025 buyout potential"
+    ]
+  },
+  {
+    "split": "development",
+    "task_id": "6a04cfe2a3882eb36cfc931c",
+    "label": "ambiguous",
+    "targets": []
+  },
+  {
+    "split": "development",
+    "task_id": "6a04cfe2a3882eb36cfc9300",
+    "label": "projected",
+    "targets": [
+      "sports segment’s operating margins",
+      "Disney’s ability to offset terminal linear cable subscriber declines"
+    ]
+  },
+  {
+    "split": "development",
+    "task_id": "6a03ef0efa21f81d852c0b5f",
+    "label": "as_of",
+    "targets": []
+  },
+  {
+    "split": "development",
+    "task_id": "6a04cfe2a3882eb36cfc930e",
+    "label": "ambiguous",
+    "targets": []
+  },
+  {
+    "split": "development",
+    "task_id": "6a04cfe2a3882eb36cfc935c",
+    "label": "ambiguous",
+    "targets": []
+  },
+  {
+    "split": "development",
+    "task_id": "6a03ef0efa21f81d852c0b1e",
+    "label": "as_of",
+    "targets": []
+  },
+  {
+    "split": "development",
+    "task_id": "6a04cfe2a3882eb36cfc936b",
+    "label": "as_of",
+    "targets": []
+  },
+  {
+    "split": "development",
+    "task_id": "6a03ef0efa21f81d852c0b38",
+    "label": "as_of",
+    "targets": []
+  },
+  {
+    "split": "development",
+    "task_id": "6a04cfe2a3882eb36cfc92f3",
+    "label": "as_of",
+    "targets": []
+  },
+  {
+    "split": "development",
+    "task_id": "6a04cfe2a3882eb36cfc93a3",
+    "label": "projected",
+    "targets": [
+      "US residential real estate volume",
+      "pricing"
+    ]
+  },
+  {
+    "split": "development",
+    "task_id": "6a04cfe2a3882eb36cfc930d",
+    "label": "projected",
+    "targets": [
+      "commodity-linked portfolio risk"
+    ]
+  },
+  {
+    "split": "development",
+    "task_id": "6a03ef0efa21f81d852c0ba8",
+    "label": "ambiguous",
+    "targets": []
+  },
+  {
+    "split": "development",
+    "task_id": "6a03ef0efa21f81d852c0b7f",
+    "label": "projected",
+    "targets": [
+      "FY2026 revenue outlook",
+      "margin stability"
+    ]
+  },
+  {
+    "split": "development",
+    "task_id": "6a04cfe2a3882eb36cfc9340",
+    "label": "as_of",
+    "targets": []
+  },
+  {
+    "split": "development",
+    "task_id": "6a04cfe2a3882eb36cfc9348",
+    "label": "ambiguous",
+    "targets": []
+  },
+  {
+    "split": "development",
+    "task_id": "69f904b728538874c086db01",
+    "label": "ambiguous",
+    "targets": []
+  },
+  {
+    "split": "development",
+    "task_id": "6a04cfe2a3882eb36cfc9337",
+    "label": "as_of",
+    "targets": []
+  },
+  {
+    "split": "development",
+    "task_id": "6a03ef0efa21f81d852c0b1c",
+    "label": "as_of",
+    "targets": []
+  },
+  {
+    "split": "development",
+    "task_id": "6a03ef0efa21f81d852c0b81",
+    "label": "projected",
+    "targets": [
+      "long-term risk profile of CRWV"
+    ]
+  },
+  {
+    "split": "development",
+    "task_id": "6a04cfe2a3882eb36cfc9395",
+    "label": "ambiguous",
+    "targets": []
+  },
+  {
+    "split": "development",
+    "task_id": "6a04cfe2a3882eb36cfc9345",
+    "label": "projected",
+    "targets": [
+      "long-term pricing",
+      "supply security of cobalt and copper"
+    ]
+  },
+  {
+    "split": "development",
+    "task_id": "6a03ef0efa21f81d852c0b10",
+    "label": "ambiguous",
+    "targets": []
+  },
+  {
+    "split": "validation",
+    "task_id": "69f904b728538874c086db2e",
+    "label": "projected",
+    "targets": [
+      "projected 2026 profitability"
+    ]
+  },
+  {
+    "split": "validation",
+    "task_id": "6a04cfe2a3882eb36cfc9347",
+    "label": "as_of",
+    "targets": []
+  },
+  {
+    "split": "validation",
+    "task_id": "6a04cfe2a3882eb36cfc9339",
+    "label": "as_of",
+    "targets": []
+  },
+  {
+    "split": "validation",
+    "task_id": "6a04cfe2a3882eb36cfc9334",
+    "label": "ambiguous",
+    "targets": []
+  },
+  {
+    "split": "validation",
+    "task_id": "6a04cfe2a3882eb36cfc934a",
+    "label": "ambiguous",
+    "targets": []
+  },
+  {
+    "split": "validation",
+    "task_id": "6a04cfe2a3882eb36cfc9344",
+    "label": "projected",
+    "targets": [
+      "probability of a range break toward the bank's 142.00 target"
+    ]
+  },
+  {
+    "split": "validation",
+    "task_id": "6a04cfe2a3882eb36cfc932e",
+    "label": "projected",
+    "targets": [
+      "strategic outlook",
+      "feasibility of a management-led buyout"
+    ]
+  },
+  {
+    "split": "validation",
+    "task_id": "6a04cfe2a3882eb36cfc92fd",
+    "label": "projected",
+    "targets": [
+      "zanzalintinib succeeding as a franchise successor to cabozantinib"
+    ]
+  },
+  {
+    "split": "validation",
+    "task_id": "6a04cfe2a3882eb36cfc9303",
+    "label": "projected",
+    "targets": [
+      "ability to meet Goldman Sachs’ ¥13,600 price target",
+      "reverse recent revenue declines"
+    ]
+  },
+  {
+    "split": "validation",
+    "task_id": "6a03ef0efa21f81d852c0ba5",
+    "label": "as_of",
+    "targets": []
+  },
+  {
+    "split": "validation",
+    "task_id": "6a03ef0efa21f81d852c0b59",
+    "label": "as_of",
+    "targets": []
+  },
+  {
+    "split": "validation",
+    "task_id": "69f904b728538874c086dafa",
+    "label": "as_of",
+    "targets": []
+  },
+  {
+    "split": "validation",
+    "task_id": "6a03ef0efa21f81d852c0b68",
+    "label": "projected",
+    "targets": [
+      "secure sanctioned shipping capacity",
+      "navigate seasonal ice-lane closures"
+    ]
+  },
+  {
+    "split": "validation",
+    "task_id": "6a03ef0efa21f81d852c0bbd",
+    "label": "as_of",
+    "targets": []
+  },
+  {
+    "split": "validation",
+    "task_id": "6a04cfe2a3882eb36cfc9377",
+    "label": "as_of",
+    "targets": []
+  },
+  {
+    "split": "validation",
+    "task_id": "6a03ef0efa21f81d852c0b43",
+    "label": "ambiguous",
+    "targets": []
+  },
+  {
+    "split": "validation",
+    "task_id": "6a03ef0efa21f81d852c0b28",
+    "label": "projected",
+    "targets": [
+      "long-term margin profile"
+    ]
+  },
+  {
+    "split": "validation",
+    "task_id": "6a03ef0efa21f81d852c0b1b",
+    "label": "ambiguous",
+    "targets": []
+  },
+  {
+    "split": "validation",
+    "task_id": "6a03ef0efa21f81d852c0b5e",
+    "label": "as_of",
+    "targets": []
+  },
+  {
+    "split": "validation",
+    "task_id": "69f904b728538874c086db30",
+    "label": "ambiguous",
+    "targets": []
+  },
+  {
+    "split": "validation",
+    "task_id": "6a03ef0efa21f81d852c0baa",
+    "label": "projected",
+    "targets": [
+      "UK business investment",
+      "hiring trends"
+    ]
+  },
+  {
+    "split": "validation",
+    "task_id": "6a03ef0efa21f81d852c0b52",
+    "label": "as_of",
+    "targets": []
+  },
+  {
+    "split": "validation",
+    "task_id": "6a03ef0efa21f81d852c0bbc",
+    "label": "projected",
+    "targets": [
+      "Disney's valuation"
+    ]
+  },
+  {
+    "split": "validation",
+    "task_id": "6a04cfe2a3882eb36cfc934b",
+    "label": "projected",
+    "targets": [
+      "global price stability",
+      "inventory liquidation strategies for exporters"
+    ]
+  },
+  {
+    "split": "validation",
+    "task_id": "6a04cfe2a3882eb36cfc9368",
+    "label": "as_of",
+    "targets": []
+  },
+  {
+    "split": "validation",
+    "task_id": "69f904b728538874c086db2d",
+    "label": "as_of",
+    "targets": []
+  },
+  {
+    "split": "validation",
+    "task_id": "69f904b728538874c086dada",
+    "label": "as_of",
+    "targets": []
+  },
+  {
+    "split": "validation",
+    "task_id": "6a03ef0efa21f81d852c0b12",
+    "label": "projected",
+    "targets": [
+      "valuation outlook"
+    ]
+  },
+  {
+    "split": "validation",
+    "task_id": "6a04cfe2a3882eb36cfc9312",
+    "label": "projected",
+    "targets": [
+      "offset the margin compression"
+    ]
+  },
+  {
+    "split": "validation",
+    "task_id": "6a04cfe2a3882eb36cfc9370",
+    "label": "ambiguous",
+    "targets": []
+  },
+  {
+    "split": "validation",
+    "task_id": "6a03ef0efa21f81d852c0b06",
+    "label": "ambiguous",
+    "targets": []
+  },
+  {
+    "split": "validation",
+    "task_id": "69f904b728538874c086daec",
+    "label": "as_of",
+    "targets": []
+  },
+  {
+    "split": "validation",
+    "task_id": "6a03ef0efa21f81d852c0b8b",
+    "label": "as_of",
+    "targets": []
+  },
+  {
+    "split": "validation",
+    "task_id": "6a04cfe2a3882eb36cfc931f",
+    "label": "ambiguous",
+    "targets": []
+  },
+  {
+    "split": "validation",
+    "task_id": "69f904b728538874c086db09",
+    "label": "projected",
+    "targets": [
+      "mitigate competitive risks",
+      "protect UTHR’s valuation"
+    ]
+  },
+  {
+    "split": "validation",
+    "task_id": "69f904b728538874c086db26",
+    "label": "projected",
+    "targets": [
+      "valuation",
+      "institutional sentiment heading into Q3 2025"
+    ]
+  },
+  {
+    "split": "validation",
+    "task_id": "6a03ef0efa21f81d852c0bb3",
+    "label": "projected",
+    "targets": [
+      "2025 market share",
+      "valuation"
+    ]
+  },
+  {
+    "split": "validation",
+    "task_id": "6a04cfe2a3882eb36cfc9341",
+    "label": "ambiguous",
+    "targets": []
+  },
+  {
+    "split": "validation",
+    "task_id": "6a03ef0efa21f81d852c0b3e",
+    "label": "ambiguous",
+    "targets": []
+  },
+  {
+    "split": "validation",
+    "task_id": "6a04cfe2a3882eb36cfc937a",
+    "label": "projected",
+    "targets": [
+      "closing certainty"
+    ]
+  },
+  {
+    "split": "validation",
+    "task_id": "6a03ef0efa21f81d852c0b09",
+    "label": "projected",
+    "targets": [
+      "EUR/USD exchange rate stability",
+      "Eurozone fixed-income risk premiums"
+    ]
+  },
+  {
+    "split": "validation",
+    "task_id": "6a03ef0efa21f81d852c0bc6",
+    "label": "ambiguous",
+    "targets": []
+  },
+  {
+    "split": "validation",
+    "task_id": "6a03ef0efa21f81d852c0b53",
+    "label": "ambiguous",
+    "targets": []
+  },
+  {
+    "split": "validation",
+    "task_id": "69f904b728538874c086db2f",
+    "label": "ambiguous",
+    "targets": []
+  },
+  {
+    "split": "validation",
+    "task_id": "6a03ef0efa21f81d852c0b97",
+    "label": "projected",
+    "targets": [
+      "potential for a strategic pivot or recapitalization"
+    ]
+  },
+  {
+    "split": "validation",
+    "task_id": "6a03ef0efa21f81d852c0b9c",
+    "label": "ambiguous",
+    "targets": []
+  },
+  {
+    "split": "validation",
+    "task_id": "6a03ef0efa21f81d852c0b5b",
+    "label": "as_of",
+    "targets": []
+  },
+  {
+    "split": "validation",
+    "task_id": "6a04cfe2a3882eb36cfc933e",
+    "label": "as_of",
+    "targets": []
+  }
+]
