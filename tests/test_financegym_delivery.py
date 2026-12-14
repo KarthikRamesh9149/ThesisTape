@@ -306,6 +306,44 @@ class ReviewTests(unittest.TestCase):
         prior = proposal.replace("October 2023", "January 2023")
         self.assertEqual(render(prior, rollover), prior)
 
+    def test_rate_acceleration_uses_prior_quarter_as_the_hurdle(self):
+        q = (
+            "What drove unit growth in the second quarter of fiscal 2024? "
+            "Will year-over-year unit growth be lower in the third quarter?"
+        )
+        guide = forecast_budget.growth_comparison(q)
+        self.assertIn("Q3 year-over-year growth with Q2", guide)
+        self.assertIsNone(forecast_budget.growth_comparison(q, {"kind": "custom"}))
+        for other in (
+            q.replace("third", "fourth"),
+            q.replace("third quarter", "third quarter of 2025"),
+            q.replace("lower in", "lower than last year in"),
+            q.replace("year-over-year unit growth", "unit volume"),
+            q.replace("lower", "higher than 7%"),
+        ):
+            self.assertIsNone(forecast_budget.growth_comparison(other))
+
+        def check(text, enabled=True):
+            findings = {}
+            ctx = {"growth_comparison": guide} if enabled else {}
+            forecast_budget.check_growth_reversal(
+                ctx, {"reversal": [{"text": text}]}, findings
+            )
+            return set(findings)
+
+        for text in (
+            "Change my view if orders point to growth at or above the year-earlier 5% benchmark.",
+            "Switch to acceleration if demand signals growth above the prior-year 6%.",
+        ):
+            self.assertEqual(check(text), {"reversal"})
+            self.assertFalse(check(text, False))
+        for text in (
+            "Reverse if orders imply growth at or above the preceding quarter's 4%.",
+            "If orders rise, 4% is enough to match the prior quarter, even below the year-earlier 5%.",
+            "Last year's comparison is difficult, but a steady 4% pace would change this view.",
+        ):
+            self.assertFalse(check(text))
+
     def test_resolver_and_title_require_unique_legal_prefix(self):
         names = issuer_events.hints(
             ["Alloy and Coatings — Reports First Quarter 2024"], ""

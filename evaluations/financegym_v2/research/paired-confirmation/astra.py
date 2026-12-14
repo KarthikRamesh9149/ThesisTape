@@ -28,9 +28,11 @@ def check(condition, message):
         raise ValueError(message)
 
 
-def read_results():
-    data = Path(__file__).with_name("astra.csv").read_bytes()
-    check(sha256(data).hexdigest() == FINGERPRINT, "Measurements changed")
+def read_results(
+    filename="astra.csv", fingerprint=FINGERPRINT, costs=COSTS, sizes=None
+):
+    data = Path(__file__).with_name(filename).read_bytes()
+    check(sha256(data).hexdigest() == fingerprint, "Measurements changed")
     panels = defaultdict(lambda: defaultdict(dict))
     for row in csv.DictReader(StringIO(data.decode("utf-8"))):
         event, arm = row["event"], row["workflow"]
@@ -111,10 +113,11 @@ def read_results():
             "Repair ceiling exceeded",
         )
         expected[arm] = row
-    check(panels.keys() == COSTS.keys(), "Missing or unexpected development panel")
+    check(panels.keys() == costs.keys(), "Missing or unexpected development panel")
     seen = set()
     for panel, events in panels.items():
-        check(len(events) == 12, "Every panel must include all 12 events")
+        count = sizes[panel] if sizes else 12
+        check(len(events) == count, f"Every panel must include all {count} events")
         commits = set()
         for pair in events.values():
             check(set(pair) == {"v1", "adaptive"}, "Incomplete pair")
@@ -140,7 +143,7 @@ def read_results():
         check(len(commits) == 1, "Different candidates within a panel")
         check(
             sum(D(a["cost_usd"]) for pair in events.values() for a in pair.values())
-            == COSTS[panel],
+            == costs[panel],
             "Unbalanced panel",
         )
     return panels

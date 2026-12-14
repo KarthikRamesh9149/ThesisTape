@@ -28,7 +28,7 @@ flowchart TD
 
 ## Adaptive workflow used in the latest comparisons
 
-The [development study](../paired-confirmation/astra.md) uses three OpenAI models and Python. The controller sends only the current stage's question, eligible evidence and required context. Model choices are explicit in the [dispatch policy](../../model_meter.py). The role is checked again before a paid request.
+The [development study](../paired-confirmation/validation.md) uses three OpenAI models and Python. The controller sends only the current stage's question, eligible evidence and required context. Model choices are explicit in the [dispatch policy](../../model_meter.py). The role is checked again before a paid request.
 
 | Stage | Responsibility |
 |---|---|
@@ -42,6 +42,16 @@ The [development study](../paired-confirmation/astra.md) uses three OpenAI model
 | Verification | Python checks citations, numbers, dates, required sections, provider receipts and the spending limit. |
 
 The [allocation rule](../../forecast_budget.py) looks for missing comparisons and counterevidence. When there is a gap and an eligible search, the system can spend a follow-up on research. Otherwise a forecast question can receive more reasoning on the available evidence. Both routes share a controller and a release policy. The choice is observational. Comparing their success rates cannot establish which choice would have worked on the same case. A causal experiment would split identical dated evidence into matched-cost alternatives before viewing the outcomes.
+
+### How the controller checks a forecast
+
+The [latest experiment](../paired-confirmation/validation.md) tests whether the analyst's comparison reaches the writer. A trigger can send Luna back for a missing period or ask Astra to weigh the existing evidence. Guidance alone cannot establish what happened in a past quarter. A separate table reader preserves the period, real or nominal basis and units of a reported figure. The issuer resolver rejects ambiguous short names.
+
+Astra labels the observation behind each side as a measured figure, guidance, an indirect indicator or an assumption. It identifies the main source of uncertainty and gives a confidence judgement. Each side must compile with its own exact supporting quotations. A pair reaches Sol only when the lead reference on each side is among that side's citations. The second revision restricts these choices to individual IDs from the current packet, including on a format retry. Multiple passages from one release cannot justify high confidence, and an assumption as the leading signal forces low confidence. A surviving one-sided lead is labelled for further checking.
+
+Before review, the controller can remove a supplementary factual sentence that cannot be verified. It records the reason and a hash of that sentence. The first claim, calculations and outlook stay subject to the normal checks. The independent reviewer must give direct credit to each affected answer in the surviving text. Optional improvements are separate from evidence errors and incomplete answers. If a repair is necessary, checked calculations stay attached to their original items. The revised memo goes through review again.
+
+A dated question may establish the next quarter being forecast. When the year would need to be inferred, the controller can render the requested ordinal alone under strict period and wording checks. Changing the year, changing fiscal basis, using an ambiguous time span or attempting to attach a quantity fails that conversion. This rule adds no new dated fact to a report.
 
 ## Why these choices could matter
 

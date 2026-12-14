@@ -378,6 +378,12 @@ def _run(job, ask):
     }
 
     arm = job.ticket["arm"]
+    if arm == "adaptive" and (
+        comparison := w.forecast_budget.growth_comparison(
+            task.question, parent.get("comparison_rule")
+        )
+    ):
+        base["growth_comparison"] = comparison
 
     def prompt(instructions, payload, schema):
         stage = "review.recheck" if schema is RecoveryReview else "lead.revise"
@@ -463,6 +469,7 @@ def _run(job, ask):
     memo, blocks, issues = w.assemble(
         task, needs, draft, job.passages, job.original["calculations"]
     )
+    w.forecast_budget.check_growth_reversal(base, blocks, issues)
     edited = {e.item for e in patch.edits}
     for key in (job.original["rendered"].keys() | blocks.keys()) - edited:
         current_lines = [full_links(c["rendered"], memo) for c in blocks.get(key, ())]

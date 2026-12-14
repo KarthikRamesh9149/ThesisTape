@@ -219,6 +219,80 @@ def quarter_label(text):
         yield int(m[3]), number
 
 
+def growth_comparison(question, rule=None):
+    """Distinguish the base of a growth rate from the test for its acceleration."""
+    if rule is not None:
+        return None
+    history, sep, outlook = question.partition("?")
+    if not sep or not (
+        re.search(r"\bgrowth\b", outlook, re.IGNORECASE)
+        and re.search(
+            r"\b(?:year[ -]over[ -]year|annual|yoy)\b", outlook, re.IGNORECASE
+        )
+        and re.search(
+            r"\b(?:accelerat\w*|decelerat\w*|slow\w*|lower|higher|faster)\b",
+            outlook,
+            re.IGNORECASE,
+        )
+    ):
+        return None
+    # Leave an explicit hurdle or a comparison with last year's rate alone.
+    if re.search(
+        r"%|\b(?:compared|versus|relative to|vs|than|prior[ -]year|last year|year[ -]ago|year[ -]earlier|guidance|threshold)\b",
+        outlook,
+        re.IGNORECASE,
+    ):
+        return None
+    anchor = list(quarter_label(history))
+    quarters = re.findall(
+        r"\b(?:Q([1-4])|(first|second|third|fourth)[ -]quarter)\b",
+        outlook,
+        re.IGNORECASE,
+    )
+    if len(anchor) != 1 or len(quarters) != 1:
+        return None
+    year, prior = anchor[0]
+    code, ordinal = quarters[0]
+    target = (
+        int(code)
+        if code
+        else ("first", "second", "third", "fourth").index(ordinal.lower()) + 1
+    )
+    years = re.findall(r"\b20\d\d\b", outlook)
+    if target != prior % 4 + 1 or (years and years != [str(year + int(prior == 4))]):
+        return None
+    return (
+        f"Compare Q{target} year-over-year growth with Q{prior} year-over-year growth "
+        "for the same metric and scope. Cite the latest reported growth rate. "
+        "Last year's sales are the denominator of a growth rate. Last year's growth "
+        "rate is a separate comparison. State both readings if ambiguous. Use the latest "
+        "quarter's growth rate to test the call and its reversal, including a tie."
+    )
+
+
+def check_growth_reversal(context, blocks, issues):
+    """Catch an explicit year-ago hurdle when the latest-quarter comparator is missing."""
+    if "growth_comparison" not in context:
+        return
+    for claim in blocks.get("reversal", ()):
+        text = claim["text"].lower()
+        if re.search(
+            r"\b(?:above|below|exceed\w*|beat\w*|clear\w*|match\w*)\s+(?:the )?"
+            r"(?:prior[ -]year|year[ -]earlier|year[ -]ago|last year)(?:['’]s)?\s+\d+(?:\.\d+)?\s*%",
+            text,
+        ) and not re.search(
+            r"\b(?:Q[1-4]|(?:first|second|third|fourth|prior|last|preceding|latest|previous|reported|current)[ -]quarter)\b"
+            r".{0,45}?\d+(?:\.\d+)?\s*%|\d+(?:\.\d+)?\s*%.{0,35}?\b(?:prior|preceding|latest|previous|reported|current)[ -]quarter\b",
+            text,
+            re.IGNORECASE,
+        ):
+            issues.setdefault("reversal", []).append(
+                "The reversal uses a year-ago rate as its hurdle. Check it against the "
+                "latest reported quarter's growth rate on the same basis."
+            )
+            return
+
+
 def missing_report_period(question, passages):
     # Restrict this check to the historical part before a prospective question.
     history = re.split(

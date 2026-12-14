@@ -2086,6 +2086,8 @@ def research(task, discover, ask, *, arm="team", allow_repair=True, capture_draf
 
     base = plan_context()
     if adaptive:
+        if comparison := forecast_budget.growth_comparison(task.question, task.rule):
+            base["growth_comparison"] = comparison
         base["research_checks"] = research_policy.instructions(task.question)
         # Look for the deciding evidence before the last round of searches.
         focus = decision_leads.forecast_focus(task.question)
@@ -2400,6 +2402,7 @@ headings. Mark each figure separately, including digits in a product name."""
                 task, needs, draft, evidence, calculations
             )
         memo, blocks, issues = assemble(task, needs, draft, evidence, calculations)
+        forecast_budget.check_growth_reversal(base, blocks, issues)
         if capture_draft is not None:
             capture_draft(draft.model_copy(deep=True))
         check_input = {
