@@ -1,7 +1,7 @@
 """Additional checked comparisons when the publisher supplies rounded figures."""
 
 import re
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
 from decimal import Decimal as D
 from decimal import localcontext
 
@@ -280,6 +280,91 @@ def paired_revenue_source(question, cutoff, candidates):
     return rows[values["C25"]["evidence_ids"][0]] if values else None
 
 
+def _traffic_offset(question, cutoff, passages):
+    """Reconcile a decline in customer transactions with comparable sales.
+
+    On a common-store basis, sales = transactions × spend per transaction.
+    A rate for average spend is not itself a contribution in points. Only
+    compare the published changes when the product agrees to reported precision.
+    """
+    if not (
+        re.search(r"\btransactions?\b", question, re.IGNORECASE)
+        and re.search(
+            r"\b(?:cushion|offset|absorb|mitigate|counteract)\w*\b",
+            question,
+            re.IGNORECASE,
+        )
+        and re.search(r"\b(?:quarter|Q[1-4])\b", question, re.IGNORECASE)
+    ):
+        return {}
+    figures = {}
+    statement = re.compile(
+        r"(?:^|(?<=[.!?] ))(The comparable (?:store )?sales decrease of (\d{1,2}\.\d)% "
+        r"for the (?:13|thirteen) weeks ended ([A-Z][a-z]+ \d{1,2}, 20\d\d) was (?:driven by|due to) "
+        r"an? (\d{1,2}\.\d)% decrease in (?:customer )?transactions and an? "
+        r"(\d{1,2}\.\d)% increase in average (?:ticket|transaction (?:amount|value))\.)"
+    )
+    for pid, p in passages.items():
+        issuer = re.split(
+            r",| (?:Inc\.?|Corp\.?|Corporation|Ltd\.?)\b", p.get("publisher", "")
+        )[0].strip()
+        if not (
+            p.get("kind") == "sec_filing"
+            and len(issuer) >= 3
+            and re.search(rf"(?<!\w){re.escape(issuer)}(?!\w)", question, re.IGNORECASE)
+            and p.get("title", "").startswith(
+                p["publisher"] + " — SEC 10-Q, accession "
+            )
+            and re.fullmatch(
+                r"https://www\.sec\.gov/Archives/edgar/data/\d+/\d{18}/[^/?#]+\.htm[l]?",
+                p.get("edition", ""),
+            )
+            and p.get("available")
+            and p["available"] <= cutoff
+        ):
+            continue
+        for witness, sales, period, traffic, ticket in statement.findall(p["text"]):
+            try:
+                end = datetime.strptime(period, "%B %d, %Y").date()
+                filing = date.fromisoformat(p["available"])
+            except ValueError:
+                continue
+            if (
+                not p.get("locator", "").endswith(f"period ended {end}")
+                or not 0 <= (filing - end).days <= 90
+                or len(witness) > 240
+            ):
+                continue
+            net, visits, spend = map(D, (sales, traffic, ticket))
+            if not (0 < net < visits < 100 and spend > 0):
+                return {}
+            if abs((100 - visits) * spend / 100 - (visits - net)) > D("0.15"):
+                return {}
+            figures[(p["edition"], end, net, visits, spend)] = (pid, witness)
+    if len(figures) != 1:
+        return {}
+    (_, end, net, visits, spend), (pid, witness) = next(iter(figures.items()))
+    delta = visits - net
+    return {
+        "C26": _estimated(
+            pid,
+            f"spending offset to the comparable transaction decline, quarter ended {end}",
+            "percentage points",
+            delta,
+            f"(-{net}) − (-{visits})",
+            [witness],
+        ),
+        "C27": _estimated(
+            pid,
+            f"share of the comparable transaction decline offset, quarter ended {end}",
+            "percent",
+            delta * 100 / visits,
+            f"({visits} − {net}) ÷ {visits} × 100",
+            [witness],
+        ),
+    }
+
+
 def derive(question, cutoff, passages):
     with localcontext() as ctx:
         ctx.prec = 28
@@ -287,6 +372,7 @@ def derive(question, cutoff, passages):
             labour_tables.midpoint(question, cutoff, passages)
             | _services(question, cutoff, passages)
             | _brands(question, cutoff, passages)
+            | _traffic_offset(question, cutoff, passages)
         )
 
 

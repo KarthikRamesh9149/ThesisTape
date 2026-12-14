@@ -82,6 +82,10 @@ def stage_model(stage, arm):
         return MODEL if arm == "single" else LUNA
     if role in {"review.initial", "review.recheck", "forecast.analyze"}:
         return ASTRA_63 if arm == "adaptive" else MODEL
+    if arm == "adaptive" and stage == "research.supplement":
+        return LUNA
+    if arm == "adaptive" and stage == "lead.memo_repair":
+        return MODEL
     if role in {"lead.memo", "lead.revise"}:
         return MODEL
     raise CaseError("Unknown research role")
@@ -632,7 +636,12 @@ def verify_ledger(record: dict, *, partial=False):
                 and not (
                     truncated(call)
                     and (
-                        stage == "forecast.analyze"
+                        stage
+                        in {
+                            "forecast.analyze",
+                            "lead.memo_repair",
+                            "research.supplement",
+                        }
                         or stage + ".format" in record["calls"]
                     )
                 )

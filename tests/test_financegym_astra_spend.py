@@ -364,7 +364,7 @@ class DevelopmentCosts(TestCase):
             spend.LIMIT - (accrued - spend.OPENING) - earlier, D("35.8184111")
         )
         self.assertEqual(
-            total,
+            spend.CARRY_SETTLED,
             accrued
             + D("2.0253728")
             + D("0.9914508")
@@ -376,7 +376,19 @@ class DevelopmentCosts(TestCase):
             + D("1.2689786")
             + D("0.3687990"),
         )
-        self.assertEqual(spend.LIMIT - (total - spend.OPENING) - hold, D("20.9529916"))
+        self.assertEqual(
+            spend.LIMIT - (spend.CARRY_SETTLED - spend.OPENING) - spend.CARRY_HELD,
+            D("20.9529916"),
+        )
+        cumulative = spend.CARRY_SETTLED
+        cumulative += D("3.9957178")  # Panel 20
+        self.assertEqual(total, cumulative)
+        self.assertEqual(
+            spend.development_available(total, hold, D(50)),
+            spend.CARRY_LIMIT
+            - (cumulative - spend.CARRY_SETTLED)
+            - (hold - spend.CARRY_HELD),
+        )
         rec = next((HISTORY / "wave-01").rglob("receipts/*.json"))
         with self.assertRaisesRegex(ValueError, "Repeated development receipt"):
             spend.reconcile(
