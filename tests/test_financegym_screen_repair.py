@@ -85,8 +85,13 @@ class SearchAndForecastTests(unittest.TestCase):
 
         result = w.research(task, lambda jobs, cutoff: docs, ask, arm="adaptive")
         prompt, limit, options = calls["forecast.analyze"]
-        self.assertEqual(limit, 2200)
-        self.assertEqual(options["keep_usd"], Decimal(".125"))
+        self.assertEqual(prompt["model"], "gpt-6.3-astra")
+        self.assertEqual(limit, 3400)
+        # A small packet protects a 3,800 input plus 1,700 output Astra
+        # review, with another seven cents reserved for the Sol draft.
+        self.assertEqual(options["keep_usd"], Decimal(".176"))
+        self.assertEqual(calls["lead.memo"][2]["keep_usd"], Decimal(".106"))
+        self.assertEqual(calls["review.initial"][0]["model"], "gpt-6.3-astra")
         spec = prompt["text"]["format"]["schema"]["properties"]["hypotheses"]
         self.assertEqual(spec["maxItems"], 2)
         self.assertNotIn("three distinct hypotheses", prompt["instructions"])
