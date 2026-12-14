@@ -384,7 +384,10 @@ def _run(job, ask):
             " changed item, preserving its supported facts and checked calculations. Answer the scoped"
             " question directly, including an explicit forecast for any requested actor and measure."
             " An outlook item needs exactly one claim. Return no untouched items, memo, headings or"
-            " copied findings. A reviewer allegation is not evidence. Keep each claim under 500 characters."
+            " copied findings. For base_case, alternative and reversal use conditional mode and name"
+            " the outcome you would expect if the stated conditions hold. Keep the most defensible"
+            " ranking under explicit assumptions. A lack of confirmation is not evidence for the opposite."
+            " A reviewer allegation is not evidence. Keep each claim under 500 characters."
             " Use separate complete claims for the comparison and its implications. Never end mid-sentence."
             + link_rules,
             writer,

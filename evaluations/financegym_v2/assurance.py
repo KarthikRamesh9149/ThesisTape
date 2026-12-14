@@ -104,6 +104,12 @@ def protect(blocks, review, failures, issues, witnessed, memo, forward, fields):
             # Only a supported passage of a partial answer is locked. A wrong
             # denominator can still be challenged through an anchored objection.
             frozen[item] = [r for r in rows if v.witness in r["text"]] or rows
+            # A request for a missing comparator must not erase the actuals
+            # that the same item already established.
+            if GAP.fullmatch(v.witness) and any(
+                row["text"].startswith(v.witness) for row in frozen[item]
+            ):
+                frozen[item] = rows
         elif item in issues:
             # A rejected claim is absent from blocks. Keep the surviving direct
             # propositions when adding a missing comparison or fixing a citation.
@@ -151,6 +157,36 @@ def refresh_gap(claim, compiled, witness, compile_one):
     match = GAP.match(compiled["text"])
     raw = GAP.match(claim.text)
     if not match or not raw or match[0] != witness:
+        return claim
+    if (
+        ("," in raw[0] or re.search(r"\bor\b", raw[0]))
+        and raw[0] == witness
+        and not re.search(
+            r"\d|[{}%$:]|\b(?:but|although|because|despite|while|whereas)\b",
+            raw[0],
+            re.IGNORECASE,
+        )
+    ):
+        # A new filing may settle only one part of a multipart caveat. Preserve
+        # all of its words and the original citations, limiting only the scope.
+        lead = re.compile(r"^(?:The )?(?:supplied|available|provided) ", re.IGNORECASE)
+        scoped = lead.sub("The initially cited ", claim.text, count=1)
+        if len(scoped) > 780:
+            return claim
+        changed = claim.model_copy(update={"text": scoped})
+        try:
+            check = compile_one(changed)
+        except ValueError:
+            return claim
+        if (
+            check["text"] == lead.sub("The initially cited ", compiled["text"], count=1)
+            and all(
+                check[k] == compiled[k]
+                for k in ("citations", "calculation_ids", "pids")
+            )
+            and check["pids"]
+        ):
+            return changed
         return claim
     # A period copied from the question is allowed. A quoted value or a
     # calculation is never removable under this rule.

@@ -61,6 +61,21 @@ BUSINESS_TREND = re.compile(
     r"\b(?:demand|shipments?|revenue|sales|margins?|growth|profitability|orders?|market share|earnings)\b",
     re.IGNORECASE,
 )
+LOSS_REPORT = re.compile(
+    r"\b(?:credit (?:costs?|loss(?:es)?)|charge[- ]offs?|delinquenc(?:y|ies)|loan loss(?:es)?)\b",
+    re.IGNORECASE,
+)
+
+
+def credit_results(question):
+    return bool(
+        LOSS_REPORT.search(question)
+        and re.search(
+            r"\b(?:results|earnings|Q[1-4]|quarter|quarterly|segment)\b",
+            question,
+            re.IGNORECASE,
+        )
+    )
 
 
 LIQUIDITY = re.compile(
@@ -83,6 +98,7 @@ def analyst_fundamentals(question):
 def relevant(question):
     return bool(
         EARNINGS.search(question)
+        or credit_results(question)
         or analyst_fundamentals(question)
         or LIQUIDITY.search(question)
         or DEAL.search(question)
@@ -127,6 +143,7 @@ def _eligible(rec, cik, cutoff, question):
         items = {field.strip() for field in row[-1].split(",")}
         earnings = "2.02" in items and (
             EARNINGS.search(question)
+            or credit_results(question)
             or NII.search(question)
             or PAYOUT.search(question)
             or analyst_fundamentals(question)
@@ -737,7 +754,113 @@ def registrant(parent):
     return [next(iter(record.issuers)).encode("utf-8")]
 
 
-def excerpts(raw, parent, row, cutoff, name, question, *, version=11):
+FORWARD_REVENUE = re.compile(
+    r"\b(?:growth|slow\w*|accelerat\w*|outlook|guidance|next quarter|(?:first|second|third|fourth) quarter)\b",
+    re.IGNORECASE,
+)
+QUARTER_OUTLOOK = re.compile(
+    r"\b(?:Q[1-4]|(?:first|second|third|fourth)[- ]quarter)\b.{0,55}\b(?:net |total |organic )?(?:sales|revenue)\s+(?:guidance|outlook)\b",
+    re.IGNORECASE,
+)
+
+
+def revenue_signals(prose, question):
+    """Keep short quarterly benchmarks that would lose out to annual commentary."""
+    if not (
+        FORWARD_REVENUE.search(question)
+        and re.search(
+            r"\b(?:sales|revenue|bookings|performance obligations?)\b",
+            question,
+            re.IGNORECASE,
+        )
+    ):
+        return []
+    found = []
+    for paragraph in prose:
+        if not 35 <= len(paragraph) <= 650 or not re.search(
+            r"[$€£]\s*\d|\d\s*%", paragraph
+        ):
+            continue
+        if re.search(
+            r"safe harbor|actual results may differ|forward.looking statements",
+            paragraph,
+            re.IGNORECASE,
+        ):
+            continue
+        if QUARTER_OUTLOOK.search(paragraph):
+            found.append((0, paragraph))
+        elif re.search(
+            r"\b(?:bookings|remaining performance obligations?|crpo)\b",
+            question,
+            re.IGNORECASE,
+        ) and re.search(
+            r"\b(?:current remaining performance obligations?|crpo)\b",
+            paragraph,
+            re.IGNORECASE,
+        ):
+            found.append((1, paragraph))
+    return list(
+        dict.fromkeys(
+            p for _, p in sorted(found, key=lambda item: (item[0], len(item[1])))
+        )
+    )[:3]
+
+
+def additional_context(prose, question):
+    """Include the parties' attributed claims and the requested credit exposure."""
+    if DEAL.search(question):
+        speakers = set()
+        for text in prose:
+            if not 90 <= len(text) <= 1550 or not re.search(
+                r"\b(?:acquir\w+|merger|partner\w*|combin\w*|transaction|join\w*|together|customer\w*)\b",
+                text,
+                re.IGNORECASE,
+            ):
+                continue
+            speaker = re.search(
+                r"\b(?:said|says|commented|stated|added) ([A-Z][\w.'-]+(?: [A-Z][\w.'-]+){1,3})",
+                text,
+            )
+            if (
+                speaker
+                and speaker[1] not in speakers
+                and re.search(
+                    r"\b(?:CEO|President|Chief Executive Officer|Chairman)\b",
+                    text,
+                    re.IGNORECASE,
+                )
+            ):
+                yield text, "attributed rationale"
+                speakers.add(speaker[1])
+                if len(speakers) == 3:
+                    break
+    if credit_results(question):
+        terms = tokens(question) - {
+            "credit",
+            "loss",
+            "losses",
+            "costs",
+            "quarter",
+            "results",
+            "higher",
+            "net",
+            "quarterly",
+        }
+        relevant = [
+            s
+            for s in prose
+            if 35 <= len(s) <= 1100
+            and LOSS_REPORT.search(s)
+            and re.search(r"[$%]|\d[\d,.]* (?:million|billion|basis points)", s)
+            and not re.search(r"forward.looking statements?", s, re.IGNORECASE)
+        ]
+        for s in sorted(
+            dict.fromkeys(relevant), key=lambda s: (-len(terms & tokens(s)), len(s))
+        )[:4]:
+            yield s, "credit performance"
+
+
+def excerpts(raw, parent, row, cutoff, name, question, *, version=12):
     base, available = identity(row, cutoff)
     if name not in announcements(parent, row, question, version=version):
         raise ValueError("Unlinked release")
@@ -873,6 +996,13 @@ def excerpts(raw, parent, row, cutoff, name, question, *, version=11):
         s for block in ranking for s in filtered if s in block and len(s) <= 1150
     )
     material = [(s, "release") for s in list(dict.fromkeys(selected))[:9]]
+    if version >= 12:
+        for item in revenue_signals(prose, question):
+            if (item, "release") not in material:
+                material.append((item, "quarterly outlook"))
+        for item, label in additional_context(prose, question):
+            if (item, "release") not in material:
+                material.append((item, label))
     if (
         version >= 3
         and not deal
@@ -1034,7 +1164,7 @@ def search(cik, question, cutoff, http, html, directory):
     raw = http(ownership.SUBMISSIONS + f"CIK{int(cik):010d}.json", max_bytes=12_000_000)
     status = {
         "source": SOURCE,
-        "statement_version": 11,
+        "statement_version": 12,
         "index_sha256": digest(raw),
         "originals": [],
         "failures": {},
@@ -1090,6 +1220,7 @@ def verify(items, health, cutoff, directory, question):
             9,
             10,
             11,
+            12,
         ):
             raise CaseError("Unrecognised announcement statement version")
         for row, sha, name, child_sha in entry["originals"]:
@@ -1129,6 +1260,59 @@ def hints(titles, question):
     ):
         names.append(m[0])
     return tuple(dict.fromkeys([*titles, *names]))
+
+
+def contribution_points(p, literal, quotes, prefix):
+    """Bind a signed contribution to its named column, period and total growth.
+
+    A percent sign elsewhere in the row cannot grant a unit to an arbitrary cell.
+    Accept only the single company total with an exact additive reconciliation.
+    """
+    if p.get("kind") != KIND or " table " not in p.get("locator", ""):
+        return False
+    rows = p["text"].split(" | ")
+    if len(rows) < 4 or not re.fullmatch(
+        r"\d+ Weeks Ended \d{1,2}/\d{1,2}/\d{4}", rows[0]
+    ):
+        return False
+    header = (
+        "Organic % Change, Non-GAAP Measure(a) Organicvolume(b) Effective net pricing"
+    )
+    if (
+        not rows[2].startswith("Net Revenue Year over Year % Change ")
+        or not rows[2].endswith(header)
+        or sum(s.startswith("Total ") for s in rows) != 1
+        or not all(
+            any(token in quote for quote in quotes)
+            for token in (
+                rows[0],
+                "Net Revenue Year over Year % Change",
+                header,
+                rows[-1],
+            )
+        )
+    ):
+        return False
+    cell = r"(\d{1,2}(?:\.\d)?|\(\d{1,2}(?:\.\d)?\))"
+    adj = r"(?:\d{1,2}(?:\.\d)?|\(\d{1,2}(?:\.\d)?\)|—)"
+    total = re.fullmatch(rf"Total {adj} % {adj} {adj} {cell} % {cell} {cell}", rows[-1])
+    if not total:
+        return False
+    from decimal import Decimal
+
+    def number(x):
+        return -Decimal(x[1:-1]) if x.startswith("(") else Decimal(x)
+
+    if number(total[1]) != number(total[2]) + number(total[3]):
+        return False
+    role = re.search(
+        r"\b(organic volume|effective net pricing) (?:contributed|added|accounted for)(?: about| approximately)? $",
+        prefix,
+        re.IGNORECASE,
+    )
+    return bool(
+        role and literal == total[2 if role[1].lower() == "organic volume" else 3]
+    )
 
 
 def driver_basis(p, literal, quotes):

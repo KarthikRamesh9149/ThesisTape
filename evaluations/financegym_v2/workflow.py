@@ -3,7 +3,7 @@
 import re
 from dataclasses import dataclass
 from decimal import Decimal
-from typing import Literal
+from typing import Annotated, Literal
 
 from pydantic import Field, ValidationError
 
@@ -121,13 +121,20 @@ class Review(StrictOutput):
 
 
 class OpenPage(StrictOutput):
-    passage: str
+    passage: str = Field(min_length=1, max_length=24)
     find: str = Field(min_length=3, max_length=240)
+
+
+class FollowUp(core.Search):
+    # Entity names should not take up the space needed for the remaining queries.
+    titles: list[Annotated[str, Field(min_length=1, max_length=96)]] = Field(
+        max_length=2
+    )
 
 
 class Research(StrictOutput):
     open_pages: list[OpenPage] = Field(max_length=3)
-    searches: list[core.Search] = Field(max_length=3)
+    searches: list[FollowUp] = Field(max_length=3)
 
 
 class Hypothesis(StrictOutput):
@@ -176,7 +183,7 @@ second-order effects when relevant to the question. Describe a credible counterc
 make it more likely. Use an actionable reference only in light of its quoted signal and contrary evidence. A no-change comparator alone supplies no forecast evidence. Weigh contrary evidence and explain any departure.
 Check the reversal against the actual base case after writing it. A reason to be more confident in the same direction is not a reversal. For a comparison, say which side exceeds the other in each scenario. Treat forecast notes as hypotheses. A note shared by several obligations still needs evidence for each conclusion. Identify the dated observation that favors the base case over its strongest alternative. If the evidence establishes only a starting level or the size of past changes, explain the assumption behind the directional lean and its uncertainty.
 For year-over-year calls, identify what changes relative to the same period last year. A driver common to both periods cannot explain the difference on its own. Label the assumption linking a leading indicator to the outcome. Avoid claims of necessity when several drivers can substitute for one another.
-When analysing profit and margin, give the corresponding sales, profit and margin figures together for both periods if available. Explain how funding costs affect the party carrying inventory. For a policy forecast compare the current reading, projected path and rate assumption. Weigh any change along that path against revisions since the last assessment.
+When analysing profit and margin, give the corresponding sales, profit and margin figures together for both periods if available. Separate company and segment effects. An aggregate result alone cannot establish a segment change. Explain how funding costs affect the party carrying inventory. For a policy forecast compare the current reading, projected path and rate assumption. Weigh any change along that path against revisions since the last assessment.
 If evidence is missing, use a precisely scoped condition and answer the rest. Keep a missing-evidence statement in its own claim. When a requested future period has no year, repeat that relative period in plain words without adding a year or using a Q marker. Never invent details. """
     + RULES
 )
@@ -465,6 +472,7 @@ PERIOD_WORD = (
 )
 COMPOUND_PERIOD = re.compile(
     rf"(?:(?:the )?(?:end|start|beginning) of (?:fiscal |calendar )?{YEAR}"
+    rf"|(?:the )?(?:end|start|beginning) of (?:January|February|March|April|May|June|July|August|September|October|November|December) {YEAR}"
     rf"|(?:fiscal|calendar) {PERIOD_CODE} (?:FY\s*)?{YEAR}"
     rf"|(?:fiscal|calendar) (?:first|second|third|fourth)[ -]quarter (?:of )?{YEAR}"
     rf"|{PERIOD_CODE} FY\s*{YEAR}|(?:the )?{PERIOD_WORD} (?:of )?(?:FY\s*|fiscal |calendar )?{YEAR}"
@@ -896,6 +904,13 @@ def compile_claim(claim, task, passages, calculations):
                 fits_units(claimed, units, surrounding, headers)
                 for units, surrounding in occurrences
             ):
+                if claimed == {"pp"}:
+                    from .issuer_events import contribution_points
+
+                    if contribution_points(
+                        passages[ident], literal, witnesses[ident], prefix
+                    ):
+                        continue
                 ref = table_declaration(
                     ident, passages, literal, witnesses[ident], paragraph.text
                 )
@@ -1837,10 +1852,15 @@ def research(task, discover, ask, *, arm="team", allow_repair=True, capture_draf
     initial = request(
         "research.evidence",
         research_model,
-        RESEARCH,
+        RESEARCH
+        + (
+            " Return compact queries and short entity names. Do not include results, guessed rates, prices, growth figures or URLs in a search. Seek the preceding period for the same business and the latest applicable quarterly outlook. Use one distinct query per missing comparison. Omit redundant queries."
+            if adaptive
+            else ""
+        ),
         {**base, "passages": packet(evidence)},
         Research,
-        1400,
+        2800 if adaptive else 1400,
         ask,
     )
     valid_opens = [r for r in initial.open_pages if r.passage in evidence]
@@ -1925,6 +1945,7 @@ def research(task, discover, ask, *, arm="team", allow_repair=True, capture_draf
             and not routing["forecast_triggers"]
         ):
             routing["forecast_triggers"].append("explicit decision")
+            routing["next_action"] = "stress competing drivers"
         if research_policy.demand_gap(task.question, evidence):
             ctx["comparison_check"] = (
                 "Verify both activity and prices separately. A higher loan payment describes "

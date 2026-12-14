@@ -862,6 +862,15 @@ def find_primary(initial, candidates, question, cutoff, *, chars=3600):
                         re.IGNORECASE,
                     )
                 )
+                or " quarterly outlook " in p.locator
+                or (
+                    " attributed rationale " in p.locator
+                    and issuer_events.DEAL.search(question)
+                )
+                or (
+                    " credit performance " in p.locator
+                    and issuer_events.credit_results(question)
+                )
                 or " guidance table " in p.locator
                 and re.search(
                     r"\b(?:guidance|revenue outlook|sales outlook)\b",

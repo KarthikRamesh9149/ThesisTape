@@ -125,7 +125,15 @@ class AstraControls(unittest.TestCase):
         self.assertEqual(gap["action"], "search")
         counter = replace(
             actual,
-            text=actual.text + " Capacity constraints remain despite more orders.",
+            text="Q2 cloud infrastructure revenue was up 37% after 31% in Q1. Capacity constraints remain despite more orders.",
+        )
+        duplicate = replace(
+            counter, text=counter.text.replace("Q1", "the second quarter")
+        )
+        self.assertTrue(
+            fb.decide(q, {}, {"P1": source, "P2": duplicate}, cutoff, ["open"])[
+                "comparison_missing"
+            ]
         )
         decision = fb.decide(q, {}, {"P1": source, "P2": counter}, cutoff, ["open"])
         self.assertEqual((decision["action"], decision["effort"]), ("reason", "medium"))

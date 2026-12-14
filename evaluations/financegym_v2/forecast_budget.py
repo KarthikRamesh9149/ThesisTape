@@ -184,6 +184,46 @@ def decide(question, needs, evidence, cutoff, extra):
     contrary = [k for k, p in direct.items() if CONTRAST.search(p.text)]
     asks = bool(FORECAST.search(question))
     missing = []
+    # A growth comparison requires an observed baseline. Annual guidance
+    # and several copies of a single quarterly release are insufficient.
+    basis = re.search(
+        r"\b(?:recovery|accelerat\w*|slow\w*|sequential\w*|rebound\w*|improv\w*)\b",
+        question,
+        re.IGNORECASE,
+    ) and re.search(
+        r"\b(?:revenue|earnings|sales|margin|orders|income|bookings|profit)\b",
+        question,
+        re.IGNORECASE,
+    )
+    if basis:
+        periods = set()
+        names = ("first", "second", "third", "fourth")
+        for row in direct.values():
+            if QUANT.search(row.text):
+                periods.update(
+                    int(m[1]) if m[1] else names.index(m[2].lower()) + 1
+                    for m in re.finditer(
+                        r"\b(?:Q([1-4])|(first|second|third|fourth)[- ]quarter)\b",
+                        row.text,
+                        re.IGNORECASE,
+                    )
+                )
+        if len(periods) < 2:
+            missing.append("previous quarter")
+    if re.search(
+        r"\b(?:backlog|remaining performance obligations?|cRPO|guidance)\b",
+        question,
+        re.IGNORECASE,
+    ) and not any(
+        re.search(
+            r"\b(?:Q[1-4]|(?:first|second|third|fourth) quarter)\b.{0,75}\b(?:guidance|expects|outlook)\b",
+            row.text,
+            re.IGNORECASE,
+        )
+        and QUANT.search(row.text)
+        for row in direct.values()
+    ):
+        missing.append("quarterly outlook")
     for topic, metric, measure in TOPICS:
         if re.search(topic, question, re.IGNORECASE) and not any(
             measured(p, metric, measure) for p in direct.values()
