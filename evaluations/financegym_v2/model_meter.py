@@ -47,8 +47,8 @@ from scripts.team_meter import (
 from scripts.team_meter import (
     check_decision_order,
     event_time,
-    provider_receipt,
 )
+from scripts.team_meter import provider_receipt as original_receipt
 from scripts.team_meter import (
     recorded_output as original_output,
 )
@@ -90,12 +90,83 @@ def stage_model(stage, arm):
 TRUNCATED = object()
 
 
+def _output_conflict(body):
+    """Check envelope and item signals before the shared parser drops item metadata."""
+    limited = body.get("status") == "incomplete" and body.get("incomplete_details") == {
+        "reason": "max_output_tokens"
+    }
+
+    def invalid(item):
+        if not isinstance(item, dict):
+            return True
+        status = item.get("status", "completed")
+        if status is None and item.get("type") == "reasoning":
+            status = "completed"
+        return (
+            item.get("type") in ("error", "refusal", "incomplete")
+            or item.get("error") is not None
+            or item.get("refusal") is not None
+            or (status != "completed" and not (limited and status == "incomplete"))
+            or (
+                item.get("incomplete_details") is not None
+                and not (
+                    limited
+                    and status == "incomplete"
+                    and item["incomplete_details"] == body["incomplete_details"]
+                )
+            )
+        )
+
+    if invalid(body) or not isinstance(body.get("output", []), list):
+        return True
+    for item in body.get("output", []):
+        if invalid(item):
+            return True
+        parts = item.get("content", [])
+        if parts is None and item.get("type") == "reasoning":
+            continue
+        if not isinstance(parts, list) or any(invalid(part) for part in parts):
+            return True
+    return False
+
+
+def provider_receipt(record, stage, call, response, tools, when):
+    """Preserve usage and IDs. Never persist or retry a disputed completion."""
+    receipt = original_receipt(record, stage, call, response, tools, when)
+    if _output_conflict(response.body):
+        receipt.pop("output", None)
+        provider = receipt["provider"]
+        provider["output_conflict"] = True
+        # Unrecognised detail payloads can contain private error text.
+        if provider.get("incomplete_details") not in (
+            {"reason": "max_output_tokens"},
+            {"reason": "content_filter"},
+        ):
+            provider.pop("incomplete_details", None)
+        receipt["output_error"] = "Conflicting or unsuccessful provider output"
+    return receipt
+
+
+def _conflicted(provider):
+    # Older receipts retain the top-level incomplete_details but no item status.
+    return (
+        "output_conflict" in provider
+        or provider.get("error") is not None
+        or provider.get("refusal") is not None
+        or (
+            provider.get("status") == "completed"
+            and provider.get("incomplete_details") is not None
+        )
+    )
+
+
 def truncated(call):
     """A settled output limit is neither a refusal nor an unknown dispatch."""
     p = call.get("provider", {})
     return (
         call.get("discarded") == "max_output_tokens"
         and "output" not in call
+        and not _conflicted(p)
         and p.get("status") == "incomplete"
         and p.get("incomplete_details") == {"reason": "max_output_tokens"}
         and p.get("usage", {}).get("output_tokens") == call["max_output_tokens"]
@@ -117,6 +188,11 @@ def verified_limit(call, receipt):
 
 
 def recorded_output(call, stage, prompt, limit, keep_usd=None):
+    provider = call.get("provider", {})
+    if _conflicted(provider) or (
+        "output" in call and provider and provider.get("status") != "completed"
+    ):
+        raise CaseError("Conflicting provider output cannot be replayed")
     if not truncated(call):
         return original_output(call, stage, prompt, limit, keep_usd)
     # Still check the exact original prompt, grant, model and protected reserve.
@@ -389,6 +465,8 @@ class Meter(FrozenMeter):
                     call["discarded"] = "max_output_tokens"
                     return
                 raise CaseError(receipt["output_error"])
+            if _conflicted(provider) or provider.get("status") != "completed":
+                raise CaseError("Conflicting provider completion")
             call["output"] = receipt["output"]
         finally:
             self.save()
@@ -531,6 +609,15 @@ def verify_ledger(record: dict, *, partial=False):
         elif event == "settle" and stage in pending:
             cost = usage_cost(call["provider"], expected_model=model)
             check_usage(call, cost)
+            if (
+                _conflicted(call["provider"])
+                and (not partial or "output" in call)
+                or "output" in call
+                and call["provider"]["status"] != "completed"
+            ):
+                raise CaseError(
+                    "Conflicting provider output cannot support a completion"
+                )
             if "discarded" in call and (
                 not truncated(call)
                 or record.get("ticket", {}).get("arm") != "adaptive"

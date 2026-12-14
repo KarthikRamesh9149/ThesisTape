@@ -2025,7 +2025,7 @@ def statement_basis(p, literal, peers=()):
     if _OPERATIONS.fullmatch(pieces[0]):
         return _inline_basis(pieces, literal)
     header = re.search(
-        r"\(In (millions|billions|thousands)(?:, except (?:number of shares, which are reflected in (?:millions|thousands), and )?(?:per-share|per share) (?:amounts|data))?\)$",
+        r"\(In (millions|billions|thousands)(?:, except (?:number of shares, which are reflected in (?:millions|thousands), and )?(?:per-share|per share) (?:amounts|data))?(?:; unaudited)?\)$",
         pieces[0],
         re.IGNORECASE,
     )

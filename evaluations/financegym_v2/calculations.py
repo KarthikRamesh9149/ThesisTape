@@ -109,7 +109,7 @@ For a residual contribution subtract the component change directly from the tota
 
 def evaluate(op, passages, opened, calculated, rule):
     if not isinstance(op, Mean):
-        op = operand_units.printed_operands(op, opened)
+        op = operand_units.printed_operands(op, opened, passages)
     if isinstance(op, Magnitude):
         return operand_units.magnitude(op, passages, opened, calculated)
     if not isinstance(op, Mean):
@@ -177,8 +177,22 @@ def direct_change(op, operations, passages, values, errors):
     token = re.escape(amount)
     change = rf"(?<![0-9.,(−-])\${token} (thousand|million|billion|trillion)(?:\s*or\s+\d+(?:\.\d+)?\s*%)?\s*increase\b"
     matches = list(re.finditer(change, text, re.IGNORECASE))
-    if len(matches) != 1 or re.search(
-        r"\b(?:not|no|negative|minus)\s*$", text[: matches[0].start()], re.IGNORECASE
+    if len(matches) != 1:
+        return op
+    # Recovery is narrower than accepting an ordinary sourced operand.
+    # Require a reported result in this clause, including joined PDF words.
+    before = re.split(r"(?<=[.!?;])\s+", text[: matches[0].start()])[-1]
+    after = re.split(r"(?<=[.!?;])\s+", text[matches[0].end() :], maxsplit=1)[0]
+    if not re.search(
+        r"\b(?:(?:posted|recorded|reported|saw|registered|showed|posting|reporting|recording|registering|showing)\s+(?:an?\s+)?|postinga)$",
+        before,
+        re.IGNORECASE,
+    ) or re.search(
+        r"\b(?:no|not|never|without|negative|minus|denied|denies|expect\w*|"
+        r"could|would|may have|might|will|if|forecast\w*|project\w*|anticipat\w*|"
+        r"guidance|target\w*|previous|prior|next|last year)\b|n['’]t\b",
+        before + " " + after,
+        re.IGNORECASE,
     ):
         return op
     scale = operand_units.unit("$ " + matches[0][1].lower())
@@ -194,7 +208,6 @@ def compile_plan(operations, passages, rule):
         ctx.prec = 28
         for i, op in enumerate(operations, 1):
             key = f"C{i}"
-            op = direct_change(op, operations, passages, values, errors)
             metric = re.sub(
                 r"\b(?:FY\s?(?:19|20)\d{2}|[QH][1-4])\b",
                 "",
@@ -211,6 +224,7 @@ def compile_plan(operations, passages, rule):
             elif metric.endswith((" after", " in", " for", " from")):
                 metric = metric.rsplit(" ", 1)[0]
             try:
+                op = direct_change(op, operations, passages, values, errors)
                 values[key] = evaluate(
                     op.model_copy(update={"metric": metric}),
                     passages,

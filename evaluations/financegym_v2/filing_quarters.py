@@ -5,6 +5,7 @@ import re
 from collections import defaultdict
 from datetime import date, timedelta
 from decimal import Decimal
+from http.client import HTTPException
 from itertools import pairwise
 
 from scripts.sol_baseline import fingerprint, json_bytes
@@ -52,7 +53,7 @@ def guidance_period(question):
     return int(years.pop()), 2 if half else 3
 
 
-def report_periods(http, cik, wanted, *, fiscal_starts=None):
+def report_periods(http, cik, wanted, *, fiscal_starts=None, fiscal_quarters=None):
     """Verify each report end and find the preceding as-filed quarter boundary."""
     prefix = f"https://data.sec.gov/submissions/CIK{int(cik):010d}"
     index = json.loads(http(prefix + ".json", max_bytes=12_000_000))
@@ -90,13 +91,18 @@ def report_periods(http, cik, wanted, *, fiscal_starts=None):
     if "recent" not in filings:
         return {}
     read(filings["recent"])
+    older = []
     for shard in filings.get("files", []):
         name = shard["name"]
         if (
             re.fullmatch(rf"CIK{int(cik):010d}-submissions-\d+\.json", name)
             and shard["filingFrom"] <= last_filed
-            and shard["filingTo"] >= first_filed
+            and shard["filingFrom"] <= shard["filingTo"]
         ):
+            if shard["filingTo"] < first_filed:
+                if fiscal_starts is not None and fiscal_quarters in {2, 3}:
+                    older.append((shard["filingTo"], name))
+                continue
             read(
                 json.loads(
                     http(
@@ -104,6 +110,34 @@ def report_periods(http, cik, wanted, *, fiscal_starts=None):
                     )
                 )
             )
+    # Q3 can be filed more than 245 days after the annual report. Only
+    # extend a YTD lookup if one older, trusted shard could supply that
+    # missing boundary. Three verified quarters can span at most 300 days.
+    if older:
+        through, name = max(older)
+        for (_, filed, form), (end, _) in resolved.items():
+            if form not in {"10-Q", "10-Q/A"}:
+                continue
+            earliest = max(
+                date.fromisoformat(end) - timedelta(days=100 * fiscal_quarters),
+                date.fromisoformat(first_filed) - timedelta(days=120),
+            ).isoformat()
+            if through < earliest or any(
+                earliest <= finish < end and published <= filed
+                for finish, published in annual.items()
+            ):
+                continue
+            try:
+                extra = json.loads(
+                    http(
+                        f"https://data.sec.gov/submissions/{name}", max_bytes=12_000_000
+                    )
+                )
+            except (OSError, HTTPException, json.JSONDecodeError):
+                # Preserve the already verified quarter on an optional fetch failure.
+                break
+            read(extra)
+            break
     periods = {}
     for key, (end, primary) in resolved.items():
         previous = max(
@@ -212,7 +246,9 @@ def quarterly_docs(
     starts = (
         {} if include_ytd and fiscal and not calendar and quarter in {2, 3} else None
     )
-    indexed = report_periods(http, cik, set(groups), fiscal_starts=starts)
+    indexed = report_periods(
+        http, cik, set(groups), fiscal_starts=starts, fiscal_quarters=quarter
+    )
     documents = []
     if latest:
         # Never rank on today's company-facts frames or an amendment from after the cutoff.

@@ -83,10 +83,19 @@ def read_results(
         check(int(row["correct"]) == int(hit), "Incorrect forecast classification")
         if row["final"] == "interrupted":
             check(
-                int(row["panel"]) == 4
-                and event == "payments"
-                and arm == "adaptive"
-                and D(row["cost_usd"]) + D(".0584775") <= D(row["peak_usd"]),
+                arm == "adaptive"
+                and (
+                    (
+                        int(row["panel"]) == 4
+                        and event == "payments"
+                        and D(row["cost_usd"]) + D(".0584775") <= D(row["peak_usd"])
+                    )
+                    or (
+                        int(row["panel"]) == 13
+                        and event == "domestic-demand"
+                        and D(row["cost_usd"]) + D(".059985") <= D(row["peak_usd"])
+                    )
+                ),
                 "Invalid retained request",
             )
         if row["research_tokens"]:

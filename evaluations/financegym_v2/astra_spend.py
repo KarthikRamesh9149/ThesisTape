@@ -23,6 +23,7 @@ CLOSED = (
     "d76c8e6f1c9d06c01cac20f316ba46c43f43fa63af7f63105f2aae5bd5e60960",
     "b678db40550481871905660e4ae52bb93b1fce18db10f4da1021eaf50ac7368e",
     "9a5779e816ff6aa7df973cae01fa443d0d024dcc0faffa7ba2ba3eead8f2d104",
+    "7216f5a510bc6a28221cd4dd099c52796fbed12a5ce82b69e7550a73f34e7d05",
 )
 OPENING = D("167.5722916")
 LIMIT = D(83)
@@ -37,11 +38,29 @@ FAILED = fresh_spend.FailedDispatch(
     D("0.0584775"),
 )
 
+# These requests had a provider error response and no usage receipt. Keep
+# the full maximum of each in the cumulative exposure, never as a credit.
+SERVICE_STOPS = {
+    4: (INTERRUPTED, FAILED),
+    13: (
+        "20a3e3c66c97dfa1ec5e2f52a5af8d6674da0419b47c14ff18ae564f5f30b605",
+        fresh_spend.FailedDispatch(
+            "bcc17a738588debf044fcb0dc91590bda9360ab5792757024c28eddf231d36c4",
+            "domestic-demand",
+            "8f9b85427ffa2be4ba1aad506e4e621272518aa43007e51c19674107372460a6",
+            "b1337727d3b20b267abcfcd92cd24ab886b153ba8dbbfd845a3338857ada7dd7",
+            "lead.memo",
+            D("0.059985"),
+        ),
+    ),
+}
+RETAINED = sum((failure.maximum for _, failure in SERVICE_STOPS.values()), D(0))
+
 
 def _continuation(folder, close, work, n):
     if "continuation" not in close:
         require(
-            n not in (1, 4) and not close.get("previous_stop"),
+            n != 1 and n not in SERVICE_STOPS and not close.get("previous_stop"),
             "Missing development continuation",
         )
         return
@@ -56,13 +75,14 @@ def _continuation(folder, close, work, n):
         and all(close["rows"][k] == v for k, v in before["rows"].items()),
         "Unverified restart",
     )
-    if n == 4:
+    if n in SERVICE_STOPS:
+        stopped, incident = SERVICE_STOPS[n]
         require(
-            close["previous_stop"] == INTERRUPTED
+            close["previous_stop"] == stopped
             and saved["previous"].keys() == set(before["pending"])
-            and D(saved["retained"]) == FAILED.maximum
+            and D(saved["retained"]) == incident.maximum
             and before["stop"] == "CaseError"
-            and close["registration"] == FAILED.registration,
+            and close["registration"] == incident.registration,
             "Unrecognised interrupted comparison",
         )
     for label, original in saved["previous"].items():
@@ -83,7 +103,11 @@ def _audit(folder, close, plan, seen):
         key = ticket["case"]
         arm = ticket["arm"]
         row = close["rows"][key]
-        cap = CAPS[arm]
+        cap = (
+            D(".65")
+            if arm == "adaptive" and close["registration"] == DELIVERY_13
+            else CAPS[arm]
+        )
         require(
             D(ticket["cap_usd"]) == cap
             and set(row["attempts"]) in ({"primary"}, {"primary", "recovery"})
@@ -91,14 +115,21 @@ def _audit(folder, close, plan, seen):
             "Changed case attempts or cap",
         )
         bill = D(0)
-        affected = close["registration"] == FAILED.registration and key == FAILED.case
-        if affected:
+        incident = next(
+            (
+                stop
+                for _, stop in SERVICE_STOPS.values()
+                if close["registration"] == stop.registration and key == stop.case
+            ),
+            None,
+        )
+        if incident:
             require(
                 arm == "adaptive"
                 and set(row["attempts"]) == {"primary"}
                 and row["state"] == "interrupted"
                 and not row["release"]
-                and D(row["cost"]) + FAILED.maximum <= D(row["peak"]),
+                and D(row["cost"]) + incident.maximum <= D(row["peak"]),
                 "Invalid service failure disposition",
             )
         for tag in ("primary", "recovery"):
@@ -108,9 +139,9 @@ def _audit(folder, close, plan, seen):
             area = (loc / "recovery" if tag == "recovery" else loc) / arm
             record = row["attempts"][tag]
             expected.add(area / "run.json")
-            if affected:
+            if incident:
                 expected.add(
-                    area / f"provider-request-{digest(FAILED.stage.encode())}.json"
+                    area / f"provider-request-{digest(incident.stage.encode())}.json"
                 )
             for charge in record["calls"]:
                 stage = charge["stage"]
@@ -124,7 +155,7 @@ def _audit(folder, close, plan, seen):
                 seen,
                 cap - bill,
                 upgraded=True,
-                incident=FAILED if affected else None,
+                incident=incident,
             )
         require(
             bill == D(row["cost"]) <= D(row["peak"]) <= cap, "Incorrect comparison cost"
@@ -154,6 +185,8 @@ ROUNDING = "943619740e796ca9ec8bf3807f48d24defee9f11db08fd9228d3748227c464ae"
 DELIVERY_11 = "94c08b8f2a5f10527360602b3a03d832d726fb8bddc28f51306752adf6ee01c1"
 
 DELIVERY_12 = "7aec2ce200f215479762fd441be951c17d41c842e380c4b7679f5741ed531b06"
+
+DELIVERY_13 = "bcc17a738588debf044fcb0dc91590bda9360ab5792757024c28eddf231d36c4"
 
 
 def _validation_funding(work, registration, plan, prior, held, allocation):
@@ -190,6 +223,8 @@ def _validation_funding(work, registration, plan, prior, held, allocation):
     elif registration == DELIVERY_12:
         filename, expected, tickets_per_arm, limit = "panel-12.md", 12, 3, D("2.55")
         arms = {"adaptive"}
+    elif registration == DELIVERY_13:
+        filename, expected, tickets_per_arm, limit = "panel-13.md", 13, 12, D("11.40")
     else:
         raise ValueError("Unregistered validation panel")
     protocol = work.parent / "dec14-validation" / filename
@@ -210,7 +245,17 @@ def _validation_funding(work, registration, plan, prior, held, allocation):
         prior + limit,
     )
     require(
-        D(plan["protected"]) == held == fresh_spend.RETAINED + FAILED.maximum
+        D(plan["protected"])
+        == held
+        == fresh_spend.RETAINED
+        + sum(
+            (
+                failed.maximum
+                for idx, (_, failed) in SERVICE_STOPS.items()
+                if idx < expected
+            ),
+            D(0),
+        )
         and len(tickets) == len(paired) == len(arms) * tickets_per_arm
         and len({(q, d) for q, d, _ in paired}) == tickets_per_arm
         and {arm for _, _, arm in paired} == arms
@@ -282,14 +327,17 @@ def reconcile(prior, root, seen):
             "Incomplete, unfunded or overlapping development panel",
         )
         _continuation(folder, close, work, n)
-        if n == 4:
+        if n in SERVICE_STOPS:
+            stopped, failed = SERVICE_STOPS[n]
             require(
-                close.get("retained_ticket") == FAILED.case
-                and D(close["retained_usd"]) == FAILED.maximum
-                and FAILED.case in close["rows"],
+                close.get("retained_ticket") == failed.case
+                and D(close["retained_usd"]) == failed.maximum
+                and failed.case in close["rows"]
+                and close["previous_stop"] == stopped
+                and close["registration"] == failed.registration,
                 "Missing service reservation",
             )
-            retained += FAILED.maximum
+            retained += failed.maximum
         else:
             require(
                 not close.get("retained_usd") and not close.get("retained_ticket"),
@@ -302,5 +350,5 @@ def reconcile(prior, root, seen):
             "Invalid lifetime exposure",
         )
         previous = seal
-    require(retained == FAILED.maximum, "Missing development hold")
+    require(retained == RETAINED, "Missing development hold")
     return prior, retained

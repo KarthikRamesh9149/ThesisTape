@@ -31,6 +31,33 @@ def pdf(text, page="p. 2"):
 
 
 class PercentDenominator(TestCase):
+    def test_qualifier_after_the_rate_must_not_change_its_scope(self):
+        for qualifier in (
+            " last year",
+            " for the prior period",
+            " for a rival",
+            " of a different division's sales",
+            " of prior revenue",
+        ):
+            with self.subTest(qualifier=qualifier):
+                rows, errors = run(
+                    [operation("P1:48", "P1:7.5", "divide")],
+                    {
+                        "P1": {
+                            "text": f"Profit was $48 million at a margin of 7.5%{qualifier}."
+                        }
+                    },
+                )
+                self.assertFalse(rows)
+                self.assertIn("C1", errors)
+        for tail in ("7.5% of total sales.", "7.5 percent of net revenue."):
+            rows, errors = run(
+                [operation("P1:48", "P1:7.5", "divide")],
+                {"P1": {"text": "Profit was $48 million, representing " + tail}},
+            )
+            self.assertFalse(errors)
+            self.assertEqual(Decimal(rows["C1"]["value"]), 640)
+
     def test_implied_base_then_annual_residual_preserves_sources_and_precision(self):
         source = {
             "P1": {
@@ -124,6 +151,55 @@ class MixedAmounts(TestCase):
         "Costs Goods 19,100 21,000 9.9 Balances Goods 900 1,500 ... r revised"
     )
     change = "The group grew,postinga$1.5 billionor 8.4%increase."
+
+    def test_only_a_realised_positive_component_can_repair_a_residual(self):
+        ops = [
+            operation("P1:22500", "P1:20000"),
+            {
+                **operation("P2:2.0", "P2:0", unit="billion dollars"),
+                "metric": "category increase",
+            },
+            {**operation("C1", "C2"), "metric": "increase outside the category"},
+        ]
+        for text in (
+            "a category largely composed of unwrought gold—contributedthemosttothegrowth,postinga$2.0 billionor 68.8%increase.",
+            "The category recorded a $2.0 billion increase.",
+        ):
+            with self.subTest(text=text):
+                values, errors = run(ops, {"P1": pdf(self.table), "P2": pdf(text)})
+                self.assertEqual(set(errors), {"C2"})
+                self.assertEqual(Decimal(values["C3"]["value"]), 500)
+                self.assertEqual(values["C3"]["right"], "P2:2.0")
+                self.assertEqual(values["C3"]["evidence_ids"], ["P1", "P2"])
+        for text in (
+            "There was not a $2.0 billion increase.",
+            "The group denied a $2.0 billion increase.",
+            "The company did not record a $2.0 billion increase.",
+            "The company reported no such gain, never posting a $2.0 billion increase.",
+            "It forecast a $2.0 billion increase next year.",
+            "It expects to report a $2.0 billion increase.",
+            "It could have reported a $2.0 billion increase.",
+            "It posted a $2.0 billion increase last year.",
+            "It posted a $2.0 billion increase in its guidance.",
+        ):
+            with self.subTest(text=text):
+                values, errors = run(ops, {"P1": pdf(self.table), "P2": pdf(text)})
+                self.assertEqual(set(values), {"C1"})
+                self.assertEqual(set(errors), {"C2", "C3"})
+
+    def test_bad_rejected_unit_cannot_abort_independent_operations(self):
+        ops = [
+            operation("P1:22500", "P1:20000"),
+            {
+                **operation("P2:1.5", "P2:0", unit="percent per share"),
+                "metric": "category increase",
+            },
+            {**operation("C1", "C2"), "metric": "increase outside the category"},
+            operation("P1:21000", "P1:19100"),
+        ]
+        values, errors = run(ops, {"P1": pdf(self.table), "P2": pdf(self.change)})
+        self.assertEqual(set(errors), {"C2", "C3"})
+        self.assertEqual(set(values), {"C1", "C4"})
 
     def test_gross_residual_and_net_change_use_only_published_amounts(self):
         inputs = {
@@ -229,6 +305,26 @@ class DollarScenario(TestCase):
         }
         self.first = operation("P1:1.3", "P2:710500000")
 
+    def test_guide_currency_and_period_qualifiers_after_the_amounts(self):
+        for extension in (
+            ". All amounts in Singapore dollars.",
+            ". All amounts in New Zealand dollars.",
+            ". All amounts in Hong Kong dollars.",
+            ". Reported in Mexican pesos.",
+            " for the European division.",
+            " for the first half only.",
+            " in the second quarter.",
+            " excluding the acquired portfolio.",
+        ):
+            with self.subTest(extension=extension):
+                guide = {
+                    **self.p["P1"],
+                    "text": self.p["P1"]["text"].rstrip(".") + extension,
+                }
+                values, errors = run([self.first], {**self.p, "P1": guide})
+                self.assertFalse(values)
+                self.assertIn("C1", errors)
+
     def test_explicit_scenario_survives_calculation_chain_and_rendering(self):
         from evaluations.financegym_v2 import workflow as w
 
@@ -255,6 +351,16 @@ class DollarScenario(TestCase):
             vals,
         )
         self.assertIn("same dollar currency", result["text"])
+
+    def test_separate_margin_guidance_preserves_annual_revenue_period(self):
+        source = self.p["P1"]
+        text = (
+            source["text"][:-1]
+            + " with a non-GAAP operating margin forecast above 30%."
+        )
+        values, err = run([self.first], {**self.p, "P1": {**source, "text": text}})
+        self.assertFalse(err)
+        self.assertIn("assumes", values["C1"]["assumption"])
 
     def test_filing_suffix_and_trading_name_must_agree(self):
         for legal in (
@@ -322,3 +428,30 @@ class GoodsLevel(TestCase):
         for new in ("Table2 Imports", "thousands Imports", "Exports"):
             row = {**sample, "text": sample["text"].replace("Imports", new)}
             self.assertIsNone(balance_level(row, "123", [header, cells]))
+
+
+class CalendarOperand(TestCase):
+    def test_date_is_not_a_second_financial_amount(self):
+        prefix = "The margin ratio was elevated as of April 28, 2021. "
+        text = "Expected savings were $70 million ($28 million excluding payroll)."
+
+        def evaluate(body):
+            return run(
+                [
+                    operation("P1:70", "P1:28"),
+                    operation("C1", "P1:70", operator="ratio_percent", unit="percent"),
+                ],
+                {"P1": {"kind": "wayback", "text": body}},
+            )
+
+        rows, errs = evaluate(prefix + text)
+        self.assertFalse(errs)
+        self.assertEqual(Decimal(rows["C2"]["value"]), Decimal(60))
+        for bad in [
+            prefix + "Expected savings were $70 million.",
+            prefix + text + " Obligations were $28 billion.",
+            prefix + text + " Debt rose 28%.",
+            "Orders were 28. " + text,
+        ]:
+            with self.subTest(body=bad):
+                self.assertFalse(evaluate(bad)[0])

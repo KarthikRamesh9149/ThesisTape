@@ -210,14 +210,16 @@ class DevelopmentCosts(TestCase):
                 check(spend.ROUNDING, "0.85")
 
     def test_no_credit_or_replacement_for_a_service_failure(self):
-        incident = spend.FAILED
+        for i, (_, incident) in spend.SERVICE_STOPS.items():
+            with self.subTest(panel=i):
+                self.check_failed_dispatch(incident, ".65" if i == 13 else ".85")
+
+    def check_failed_dispatch(self, incident, cap):
         with self.assertRaisesRegex(ValueError, "Unrecognised pending"):
             fresh_spend._failed_request(
                 Path("work"), {}, {}, {}, {}, "other", set(), incident=incident
             )
-        plan = {
-            "tickets": [{"case": incident.case, "arm": "adaptive", "cap_usd": ".85"}]
-        }
+        plan = {"tickets": [{"case": incident.case, "arm": "adaptive", "cap_usd": cap}]}
         row = {
             "state": "interrupted",
             "attempts": {"primary": {}},
@@ -272,15 +274,19 @@ class DevelopmentCosts(TestCase):
     )
     def test_full_exposure_and_earlier_id_reuse(self):
         total, hold = batch.current_exposure()
-        self.assertEqual(hold, fresh_spend.RETAINED + spend.FAILED.maximum)
-        self.assertEqual(hold, D("0.1008425"))
+        earlier = fresh_spend.RETAINED + spend.FAILED.maximum
+        self.assertEqual(earlier, D("0.1008425"))
+        self.assertEqual(hold, earlier + spend.SERVICE_STOPS[13][1].maximum)
+        self.assertEqual(hold, D("0.1608275"))
         # Preserve the exact earlier reconciliation and add each new panel once.
         accrued = D("214.3200989") + D("0.3329391")
         self.assertEqual(
-            spend.LIMIT - (accrued - spend.OPENING) - hold, D("35.8184111")
+            spend.LIMIT - (accrued - spend.OPENING) - earlier, D("35.8184111")
         )
-        self.assertEqual(total, accrued + D("2.0253728") + D("0.9914508"))
-        self.assertEqual(spend.LIMIT - (total - spend.OPENING) - hold, D("32.8015875"))
+        self.assertEqual(
+            total, accrued + D("2.0253728") + D("0.9914508") + D("5.8221681")
+        )
+        self.assertEqual(spend.LIMIT - (total - spend.OPENING) - hold, D("26.9194344"))
         rec = next((HISTORY / "wave-01").rglob("receipts/*.json"))
         with self.assertRaisesRegex(ValueError, "Repeated development receipt"):
             spend.reconcile(

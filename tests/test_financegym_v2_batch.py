@@ -93,7 +93,7 @@ class BatchTests(unittest.TestCase):
                     "current_exposure",
                     return_value=(
                         prior,
-                        batch.fresh_spend.RETAINED + batch.astra_spend.FAILED.maximum,
+                        batch.fresh_spend.RETAINED + batch.astra_spend.RETAINED,
                     ),
                 ),
                 self.assertRaisesRegex(ValueError, "funding"),
@@ -116,7 +116,7 @@ class BatchTests(unittest.TestCase):
     def test_unknown_hold_blocks_and_known_rejection_consumes_pool_and_credit(self):
         allowance = Decimal(12) + self.cap
         base = batch.screen_spend.PROJECT_LIMIT - allowance
-        both = batch.fresh_spend.RETAINED + batch.astra_spend.FAILED.maximum
+        both = batch.fresh_spend.RETAINED + batch.astra_spend.RETAINED
         for prior, credits, held, reason in (
             (base, Decimal(500), both, "funding"),
             (Decimal(149), allowance, both, "funding"),
@@ -130,6 +130,12 @@ class BatchTests(unittest.TestCase):
                 Decimal(149),
                 Decimal(500),
                 batch.astra_spend.FAILED.maximum,
+                "Unexpected outstanding",
+            ),
+            (
+                Decimal(149),
+                Decimal(500),
+                batch.fresh_spend.RETAINED + batch.astra_spend.FAILED.maximum,
                 "Unexpected outstanding",
             ),
             (Decimal(149), Decimal(500), Decimal(0), "Unexpected outstanding"),

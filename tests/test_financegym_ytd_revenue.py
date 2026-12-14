@@ -1,5 +1,6 @@
 """Cumulative revenue is a separately scoped, directly filed flow."""
 
+import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest import TestCase
@@ -33,6 +34,136 @@ class CumulativeRevenue(TestCase):
         return filings.quarterly_docs(
             self.f.http, "1234", (2025, 2), END, include_ytd=True, **kwargs
         )
+
+    def nine_month_fixture(self, archived=False):
+        annual = (ANNUAL[0], "2024-02-21", "10-K", ANNUAL[3])
+        q3 = ("0000001234-24-000030", "2024-11-27", "10-Q", "2024-10-27")
+        quarter = {
+            **self.quarter,
+            "accn": q3[0],
+            "filed": q3[1],
+            "fp": "Q3",
+            "end": q3[-1],
+            "start": "2024-07-29",
+            "val": 93000000,
+        }
+        self.facts["SalesRevenueNet"] = {
+            "units": {
+                "USD": [quarter, {**quarter, "start": "2024-01-29", "val": 230000000}]
+            }
+        }
+        shard = {
+            "name": "CIK0000001234-submissions-001.json",
+            "filingFrom": "2023-01-28",
+            "filingTo": annual[1],
+        }
+        periods = [self.f.previous, self.f.current, q3]
+        self.f.submissions["filings"] = {
+            "recent": fixtures.index(periods if archived else [annual, *periods]),
+            "files": [
+                shard,
+                {
+                    **shard,
+                    "name": "CIK0000001234-submissions-002.json",
+                    "filingTo": "2024-02-20",
+                },
+                {
+                    **shard,
+                    "name": "https://elsewhere.invalid/index.json",
+                    "filingTo": "2024-02-22",
+                },
+            ],
+        }
+
+        def http(url, *, max_bytes):
+            if url.endswith("/" + shard["name"]):
+                self.f.calls.append(url)
+                return json.dumps(fixtures.index([annual])).encode()
+            return self.f.http(url, max_bytes=max_bytes)
+
+        return http
+
+    def test_nine_month_shard_is_bounded_and_only_when_annual_is_missing(self):
+        def docs(archived, include=True):
+            self.f.calls.clear()
+            return filings.quarterly_docs(
+                self.nine_month_fixture(archived),
+                "1234",
+                (2025, 3),
+                "2024-11-28",
+                include_ytd=include,
+            )
+
+        inline = docs(False)
+        self.assertEqual(len(inline), 2)
+        self.assertEqual(len(self.f.calls), 2)
+        self.assertEqual(docs(True), inline)
+        self.assertEqual(len(self.f.calls), 3)
+        self.assertTrue(self.f.calls[-1].endswith("CIK0000001234-submissions-001.json"))
+        self.assertEqual(docs(True, False), inline[:1])
+        self.assertEqual(len(self.f.calls), 2)
+        http = self.nine_month_fixture(True)
+        self.f.calls.clear()
+        for shard in self.f.submissions["filings"]["files"]:
+            shard["filingTo"] = "2023-12-15"
+        self.assertEqual(
+            filings.quarterly_docs(
+                http, "1234", (2025, 3), "2024-11-28", include_ytd=True
+            ),
+            inline[:1],
+        )
+        self.assertEqual(len(self.f.calls), 2)
+
+    def test_explicit_nine_month_sales_query_takes_precedence_over_future_q4(self):
+        task = Task(
+            "What Q4 FY2025 revenue is needed to reach the FY2025 target?", "2024-11-28"
+        )
+        with TemporaryDirectory() as temp:
+            gateway = PublicGateway(
+                task, Path(temp), Path(temp), http=self.nine_month_fixture(True)
+            )
+
+            def lookup(q):
+                return gateway._quarterly_filing(
+                    Search(
+                        query="Example Inc " + q, titles=["Example"], filing_terms=""
+                    ),
+                    task.cutoff,
+                )
+
+            rows = lookup("first nine months revenue fiscal 2025")
+            self.assertEqual(lookup("first nine months revenue fiscal 2025"), rows)
+            self.assertEqual(len(self.f.calls), 4)
+            [cum] = [p for p in rows if "first nine months" in p.title]
+            self.assertIn("230000000 USD", cum.text)
+            self.assertIn("2024-01-29 to 2024-10-27", cum.text)
+            for query in (
+                "Q4 FY2025 revenue",
+                "first nine months revenue FY2024",
+                "calendar nine months sales",
+                "first half revenue",
+            ):
+                with self.subTest(query=query):
+                    self.assertFalse(
+                        any("first nine months" in p.title for p in lookup(query))
+                    )
+
+    def test_unavailable_annual_shard_does_not_discard_the_quarter(self):
+        http = self.nine_month_fixture(True)
+        attempts = []
+
+        def flaky(url, *, max_bytes):
+            if "-submissions-" in url:
+                attempts.append(url)
+                raise TimeoutError
+            return http(url, max_bytes=max_bytes)
+
+        rows = filings.quarterly_docs(
+            flaky, "1234", (2025, 3), "2024-11-28", include_ytd=True
+        )
+        self.assertEqual(len(attempts), 1)
+        self.assertEqual(len(rows), 1)
+        self.assertIn("93000000 USD", rows[0]["blocks"][0])
 
     def test_retain_quarter_and_verified_year_to_date_with_original_boundaries(self):
         before = filings.quarterly_docs(self.f.http, "1234", (2025, 2), END)

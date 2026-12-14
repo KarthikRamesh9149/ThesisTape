@@ -24,6 +24,7 @@ from . import (
     financial_drivers,
     forecast_budget,
     forecasting,
+    holding_math,
     ownership,
     publisher_search,
     question_horizon,
@@ -902,6 +903,7 @@ def compile_claim(claim, task, passages, calculations):
         raise ValueError(
             "The answer ends unfinished at the text limit. Split into short complete sentences, each with local evidence."
         )
+    holding_math.bind(claim, task.question, calculations)
     refs = [repair_reference(ref, passages, task.cutoff) for ref in claim.citations]
     if refs != claim.citations:
         # Preserve the model response. If every citation to an ID moved to one
@@ -930,6 +932,9 @@ def compile_claim(claim, task, passages, calculations):
 
     text = question_horizon.relative_quarter(
         paragraph.text, claim.mode, task.question, adjacent_units
+    )
+    text = question_horizon.statement_quarters(
+        text, task.question, witnesses, passages, adjacent_units
     )
     text = question_horizon.release_month(
         text, claim.mode, task.question, adjacent_units
@@ -2084,7 +2089,7 @@ into an obligation or query. Request the reported rates as well as their interpr
 Keep distinct periods, metric definitions and parties. Use one need per decision, avoiding near duplicates.
 For company results include the issuer's formal name in titles and its segment table or earnings release in filing_terms. For economic policy obtain both the latest data release and the decision or minutes that establish the current stance. For deals cover the target's position, financial terms and each step still required before closing. Use these as research leads within existing needs.
 Use a calculation for a required estimate, remaining hurdle, contribution or decomposition even if one operand is itself derived. Ask for both reported segment results and group totals, and request the underlying time series in an economic comparison. Where a deadline matters, search for evidence of progress toward it, including unresolved conditions. Never use a future result to formulate a query.
-Use financial statements that include the latest cumulative period and both business units. For sales targets, also look for management’s margin reconciliation. Ask for separately published component movements as well as levels. Do not ask the analyst to verify the entire premise before reasoning."""
+For an annual sales target find the matching interim cumulative revenue, prior-year comparable and guidance range. For a transaction find the original unit terms and reference date. For a contribution separate changes from levels. For a statistical release seek the complete table, adjustment basis, comparison period and first publication. Keep a forecast of the first print separate from the publication date. Do not turn a question's hypothetical holding or threshold into an observed event. Search under both formal and short issuer names when they identify the same company."""
 )
 
 
@@ -2566,6 +2571,16 @@ def research(task, discover, ask, *, arm="team", allow_repair=True, capture_draf
             research_model,
             arithmetic_tools.INSTRUCTIONS
             + (
+                " For a share attributable to a component, subtract the amount excluding it from the same-basis total, then use ratio_percent with that difference over the full total. Do not average a total and an excluded subtotal. Use the explicit amount token when its number also appears in a date."
+                if adaptive
+                and re.search(
+                    r"\b(?:what (?:percentage|portion|share|fraction)|attributable to|excluding)\b",
+                    task.question,
+                    re.IGNORECASE,
+                )
+                else ""
+            )
+            + (
                 " Use the cumulative first-half or nine-month revenue explicitly labelled in the filing, if present. For the same issuer and fiscal year subtract that filed amount directly from each printed annual revenue endpoint. Use raw source digits, including every zero, and keep dollar outputs in million dollars. Never add mismatched periods."
                 if adaptive
                 and any(
@@ -2589,6 +2604,10 @@ def research(task, discover, ask, *, arm="team", allow_repair=True, capture_draf
         operations = arithmetic.operations
         calculations, math_errors = arithmetic_tools.compile_plan(
             operations, packet(evidence), task.rule
+        )
+    if adaptive:
+        calculations.update(
+            holding_math.derive(task.question, task.cutoff, packet(evidence))
         )
     ctx = {
         **base,
@@ -2706,6 +2725,8 @@ def research(task, discover, ask, *, arm="team", allow_repair=True, capture_draf
         + " For each requested comparison, give both values on a common basis, the difference or relative direction and its implication. In a statement showing both quarter and cumulative figures, use the requested period's level columns, excluding change columns. For a survey, report the initial estimate and its uncertainty when available. Explain how the uncertainty affects your conclusion."
     )
     if adaptive:
+        if any(v.get("holding") for v in calculations.values()):
+            writing += " Use each applicable checked holding calculation in its own conditional sentence. Begin with If the holder owns {{Q|exact holding}} target shares at closing, then cite the share result in shares or the approximate reference value in the printed dollars. Replace exact holding with its question literal. Quote the full verbatim terms shown for that result. Use the calculation marker alone for the result. The price is a historical reference, not guaranteed proceeds."
         if routing["forecast_triggers"]:
             writing += " " + forecast_budget.GUIDE + forecast_budget.DECIDE
         if any(
@@ -2726,12 +2747,12 @@ def research(task, discover, ask, *, arm="team", allow_repair=True, capture_draf
             )
         writing += """ Verify every quotation against the BODY of the identified passage. Titles and search terms are not witnesses. Quote a movement's full sentence with its direction, basis and period. Give facts with parenthesised amounts their own fact claim. For a two-segment comparison give observed performance of both sides, even if the exact profit measures are missing. When an estimate uses a rounded margin, call the estimate approximate. Separate nominal contributions from any inference about real demand.
 In the first answer about a future event and the base case, name the outcome you favour on balance and why the strongest contrary fact carries less weight. Assess the assumption itself. Distinguish low confidence from no evidence. For a deadline explicitly favour a close by the deadline or a miss, with the observed timing evidence. If genuinely balanced, identify the unresolved step and give a conditional scenario. Keep the same conclusion in both places. For a dated transaction, compare a timely close with a delay or failure using the time still available at the cutoff, management's stated window, approval stage and the process most likely to delay it. Missing exact approval dates lower confidence but are not by themselves evidence for a tie. Weigh evidence both ways and prefer the direction with fewer unsupported assumptions. Do not give equal odds or assert a particular risk has materialised without evidence.
-When required, show the remaining pace for each end of guidance. Use checked period amounts, converted by the calculator. Distinguish a gross change outside one category from the net change after offsetting costs, imports or declines. A subtotal cannot be attributed to a single constituent without evidence. If a document reports two businesses in a table under each metric, first compare their same-quarter columns.
+Report an available checked estimate in the corresponding numbered answer. Quote every input. Separate the reported change from the inferred contribution. Use a plain month name for a requested reporting month, and a separate cited source for the release date. When required, show the remaining pace for each end of guidance. Use checked period amounts, converted by the calculator. Distinguish a gross change outside one category from the net change after offsetting costs, imports or declines. A subtotal cannot be attributed to a single constituent without evidence. If a document reports two businesses in a table under each metric, first compare their same-quarter columns.
 Use short, complete claims. Stop well before the character limit and split independent facts into separate claims.
 Use the space saved by short citations for omitted comparisons. When available include the current measure, a like-for-like prior observation, underlying drivers with scale and what the strongest opposing evidence changes. Check the relevant business line against the group, and name the adverse exposure even if the headline improved. Read the period row and scale of a segment table before using it. Do not silently borrow the group's units. When reporting a deal distinguish signing, closing, payment and integration. For macro questions connect the measured change to the policy stance and transmission lag.
 For a question about the credibility of guidance, state the target and progress on the same basis, the implied remaining pace and the constraint on achieving it. If the evidence supports a lean, specify whether hitting or missing is more likely. 'Plausible' does not rank the alternatives. Label any assumption, and identify exactly what remains unobservable if ranking would require guessing. For a position change, distinguish shares sold from the remaining stake.
 When a measure has a stock and a flow, give both levels from the same release. For recurring revenue give the ending base, the additions and separate guidance periods. For regional results establish the group baseline too.
-Give the highest-impact answer first. Cover every named channel and the interaction
+Start with a direct answer, ideally one or two sentences per requested comparison. Give a ranked prediction when supportable and put the deciding observation next to it. Avoid repeating source passages in the prose. Cover every named channel and the interaction
 between them. Distinguish the dated baseline from a new forecast. State the most likely next decision,
 who would act, what observable change would follow, when, and why an alternative is less likely.
 Use only warranted precision. Show a conflicting signal where the evidence allows it. Use the shortest
@@ -2796,7 +2817,7 @@ headings. Mark each figure separately, including digits in a product name."""
             REVIEW
             + (
                 REVIEW_SCOPE
-                + " Grade the likelihood judgement on its reasoning. A dated, evidence-backed lean may be low-confidence. Distinguish an unranked possibility from a forecast. For a deadline, check the relative likelihood of on-time versus late completion, not only ultimate success. For direct items use a short witness and a concise reason. Give actionable reasons for defects."
+                + " Grade the likelihood judgement on its reasoning. A dated, evidence-backed lean may be low-confidence. Distinguish an unranked possibility from a forecast. For a deadline, check the relative likelihood of on-time versus late completion, not only ultimate success. For direct items use a short witness and a concise reason. For a direct verdict give one short reason identifying its strongest source. Spend the detail on conflicts, unsupported figures and concrete corrections."
                 if adaptive
                 else ""
             )
@@ -3094,6 +3115,10 @@ headings. Mark each figure separately, including digits in a product name."""
             calculations, math_errors = arithmetic_tools.compile_plan(
                 operations, packet(evidence), task.rule
             )
+            if adaptive:
+                calculations.update(
+                    holding_math.derive(task.question, task.cutoff, packet(evidence))
+                )
             ctx = {
                 **ctx,
                 "calculations": calculations,

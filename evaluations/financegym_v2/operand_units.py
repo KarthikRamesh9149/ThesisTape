@@ -144,7 +144,7 @@ def amount_token(literal, text):
     return match[2]
 
 
-def printed_operands(op, opened):
+def printed_operands(op, opened, passages=None):
     """Resolve optional thousands separators in a complete numeric token in its named passage."""
     updates = {}
     for field in ("left", "right"):
@@ -182,6 +182,20 @@ def printed_operands(op, opened):
                     "The operand omits a printed sign or accounting parentheses"
                 )
             forms.add(match[0])
+        if not forms and number.startswith("-") and passages is not None:
+            # A minus can denote an accounting loss. Require the same negative
+            # amount in one monetary statement cell, outside EPS and footnotes.
+            from .issuer_events import statement_basis
+
+            options = [
+                m[0]
+                for m in NUMBER.finditer(raw)
+                if m[0].startswith("(") and m[0][1:-1].replace(",", "") == key[1:]
+            ]
+            if len(options) == 1 and statement_basis(
+                passages[pid], options[0], passages.values()
+            ):
+                forms.add(options[0])
         if forms:
             # Comma grouping and ungrouped integers are the only aliases. Prefer the
             # literal the caller named; input_unit still checks all equivalent occurrences.
@@ -277,6 +291,26 @@ def mixed_table_amount(text, number):
     return None
 
 
+def _is_calendar_day(left, number, right):
+    """A complete valid narrative date cannot be the amount for this operand."""
+    if not re.fullmatch(r"[1-9]|[12]\d|3[01]", number):
+        return False
+    month = re.search(
+        r"\b(January|February|March|April|May|June|July|August|September|October|November|December) $",
+        left,
+    )
+    year = re.match(r", ((?:19|20)\d\d)(?![\d.,]*\d)", right)
+    if not month or not year:
+        return False
+    from datetime import datetime
+
+    try:
+        datetime.strptime(f"{month[1]} {number}, {year[1]}", "%B %d, %Y")
+    except ValueError:
+        return False
+    return True
+
+
 def input_unit(spec, passages, computed):
     if spec in computed:
         u = unit(computed[spec]["unit"])
@@ -330,6 +364,8 @@ def input_unit(spec, passages, computed):
         if m[0].replace(",", "") != numeric_key:
             continue
         left, right = text[: m.start()], text[m.end() :]
+        if _is_calendar_day(left, m[0], right):
+            continue
         # PDF extraction can join the article to a dollar symbol and "or"
         # to its multiplier. Never read a lower-case article as Australian
         # dollars or borrow a different scale from the rest of the page.
@@ -477,7 +513,15 @@ def paired_percent(op, passages):
         return False
     # Adjacency alone is insufficient: another division or an earlier
     # period can have its own margin in the same sentence.
-    if not re.match(r"\s*(?:%|percent\b)(?!\s*points?)", suffix, re.IGNORECASE):
+    # A following qualifier can assign the rate to another period or
+    # business. Accept only a closed observation or an explicit plain base.
+    if not re.match(
+        r"\s*(?:%|percent\b)(?:\s+of (?:the |its )?(?:(?:total|net|gross|consolidated) )?"
+        r"(?:sales|revenues?|turnover|income|profit|costs?|expenses?|earnings|assets?|total))?"
+        r"\s*(?:[.!?;]|$)",
+        suffix,
+        re.IGNORECASE,
+    ):
         return False
     return bool(
         re.fullmatch(
@@ -556,9 +600,18 @@ def revenue_scenario(op, passages, units):
     ):
         return False
     text = guide["text"]
+    scope_text = title + " " + text
+    # A generic dollar sign is eligible only when the source does not
+    # specify a competing denomination or a narrower reporting scope.
     if re.search(
-        r"\b(?:[A-Za-z]{1,3}\$|AUD|CAD|NZD|HKD|SGD|EUR|GBP|JPY|CNY|Canadian|Australian|acquisition|segment|constant currency)\b|[€£¥]",
-        title + " " + text,
+        r"\b(?:[A-Za-z]{1,3}\$|AUD|CAD|NZD|HKD|SGD|TWD|MXN|INR|EUR|GBP|JPY|CNY|"
+        r"Canadian|Australian|acquisition|segment|division|subsidiary|constant currency|"
+        r"pesos?|euros?|pounds?|yuan|yen|rupees?|francs?|renminbi)\b|[€£¥]",
+        scope_text,
+        re.IGNORECASE,
+    ) or re.search(
+        r"\b(?!(?:in|US|American|million|billion|thousand|trillion)\b)[a-z]+ dollars?\b",
+        scope_text,
         re.IGNORECASE,
     ):
         return False
@@ -571,6 +624,11 @@ def revenue_scenario(op, passages, units):
         matched
         and text.count("$") == 2
         and matched[2].lower() == matched[4].lower()
+        and re.match(
+            r"(?:\s*[.!?;]|\s*$|,?\s+and\b|\s+with (?:a |an )?(?:non-GAAP )?(?:gross|operating) margin\b)",
+            text[matched.end() :],
+            re.IGNORECASE,
+        )
         and op.left.split(":")[1] in {matched[1], matched[3]}
     )
 

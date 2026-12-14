@@ -779,14 +779,31 @@ class PublicGateway:
         bridge = filing_quarters.guidance_period(self.task.question)
         if (
             bridge
-            and not period
             and re.search(r"\b(?:sales|revenues?)\b", job.query, re.IGNORECASE)
             and not re.search(
                 r"\b(?:calendar|Q[1-4]|quarter)\b", job.query, re.IGNORECASE
             )
-            and set(re.findall(r"\b20\d\d\b", job.query)) <= {str(bridge[0])}
+            and set(re.findall(r"\b(?:FY\s*)?(20\d\d)\b", job.query, re.IGNORECASE))
+            <= {str(bridge[0])}
+            and not issuer_releases.specified_ending(source)
+            and not re.search(r"\bcalendar\b", source, re.IGNORECASE)
         ):
-            period = bridge
+            # A prospective Q4 in the question is not the filing period
+            # of a follow-up explicitly looking for nine months of actuals.
+            half = re.search(
+                r"\b(?:first[ -]half|H1|1H|(?:six|6)[ -]months?)\b",
+                job.query,
+                re.IGNORECASE,
+            )
+            nine = re.search(
+                r"\b(?:(?:nine|9)[ -]months?|9M)\b", job.query, re.IGNORECASE
+            )
+            requested = half if bridge[1] == 2 else nine
+            conflicting = nine if bridge[1] == 2 else half
+            if not conflicting and (
+                not period or (requested and period[0] == bridge[0])
+            ):
+                period = bridge
         financial = issuer_releases.METRICS.search(text) or re.search(
             r"\b(?:assets?|cash|debt|equity|EPS|capital expenditure|R&D)\b",
             text,

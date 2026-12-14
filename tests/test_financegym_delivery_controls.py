@@ -305,6 +305,8 @@ class EvidenceChecks(TestCase):
         q = "Will the acquisition close by 30 June 2025?"
         for text in [
             "I favour eventual approval.",
+            "Neither deadline outcome leads. A close would be favored if all approvals arrive.",
+            "The two paths look equally likely.",
             "Use an on-time close as a planning case.",
             "Approval is possible if the votes clear.",
         ]:

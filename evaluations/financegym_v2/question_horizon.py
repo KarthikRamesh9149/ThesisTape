@@ -304,6 +304,105 @@ def release_month(text, mode, question, units):
     return re.sub(r"\{\{Q\|([^{}|]+)\}\}", replace, text)
 
 
+def statement_quarters(text, question, witnesses, passages, units):
+    """Translate only a quoted three-month column to its literal calendar end."""
+    if re.search(r"\bfiscal\b|\bFY\s*\d", question, re.IGNORECASE):
+        return text
+    from .issuer_events import statement_basis
+
+    def replace(m):
+        q, year = int(m[1]), m[2]
+        ending = ("March 31", "June 30", "September 30", "December 31")[q - 1]
+        if (
+            units(text[: m.start()], "", text[m.end() :])
+            or re.search(
+                r"\b(?:fiscal|FY|calendar)\s*$|[\w$£€¥%./+-]$",
+                text[: m.start()],
+                re.IGNORECASE,
+            )
+            or re.match(r"[\w/%+-]|[ ,.-]*\d", text[m.end() :])
+        ):
+            return m[0]
+        explicit = re.findall(
+            rf"\b{ORDINAL[q - 1]}[ -]quarter(?: of)? {year}\b", question, re.IGNORECASE
+        )
+        if len(explicit) == 1:
+            return "{{Q|" + explicit[0] + "}}"
+        choices = []
+        for pid, quotes in witnesses.items():
+            row = passages[pid]
+            cells = row["text"].split(" | ")
+            if (
+                len(cells) < 5
+                or cells[1] != "Three Months Ended " + ending + ","
+                or not re.fullmatch(r"20\d\d 20\d\d", cells[2])
+                or year not in cells[2].split()
+                or not any(" | ".join(cells[1:3]) in x for x in quotes)
+            ):
+                continue
+            latest, previous = cells[2].split()
+            if int(latest) != int(previous) + 1 or not re.search(
+                rf"\b(?:{ORDINAL[q - 1]}[ -]quarter(?: of)?|Q{q}) {latest}\b",
+                question,
+                re.IGNORECASE,
+            ):
+                continue
+            # Bind the year to a subsequently cited same-statement number
+            # from that column, never a year merely repeated on the page.
+            values = re.findall(
+                r"\{\{" + re.escape(pid) + r"\|([^{}]+)\}\}", text[m.end() :]
+            )
+            if not values:
+                continue
+            literal = values[0]
+            rows = [part for part in cells[3:] if literal in part.split()]
+            if len(rows) != 1 or not statement_basis(row, literal, passages.values()):
+                continue
+            numbers = re.findall(r"(?:^| )(\(?\d[\d,]*(?:\.\d+)?\)?)(?= |$)", rows[0])
+            if (
+                len(numbers) != 2
+                or numbers.count(literal) != 1
+                or numbers[cells[2].split().index(year)] != literal
+            ):
+                continue
+            choices.append(
+                "{{"
+                + pid
+                + "|"
+                + cells[1].rstrip(",")
+                + "}}, {{"
+                + pid
+                + "|"
+                + year
+                + "}}"
+            )
+        return choices[0] if len(choices) == 1 else m[0]
+
+    text = re.sub(r"\{\{Q\|Q([1-4]) (20\d\d)\}\}", replace, text)
+
+    def printed(m):
+        pid = m[2]
+        if pid not in witnesses:
+            return m[0]
+        heading = f"Three Months Ended {m[1]}, | {m[3]} {m[4]}"
+        row = passages[pid]
+        if (
+            row.get("kind") == "sec_current_report"
+            and " statement " in row.get("locator", "")
+            and int(m[3]) == int(m[4]) + 1
+            and " | " + heading + " | " in row["text"]
+            and any(heading in quote for quote in witnesses[pid])
+        ):
+            return m[0].replace(m[1], "{{" + pid + "|" + m[1] + "}}")
+        return m[0]
+
+    return re.sub(
+        r"(?i:\bthree months ended) (March 31|June 30|September 30|December 31), \{\{(P[1-9]\d*)\|(20\d\d)\}\} (?:versus|and|vs\.) \{\{\2\|(20\d\d)\}\}",
+        printed,
+        text,
+    )
+
+
 def requested_month(text, mode, question, units):
     """Reduce a unique next-month forecast to the month named by the question."""
     if mode != "conditional" or "{{Q|" not in text:

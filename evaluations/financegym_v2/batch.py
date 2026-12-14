@@ -508,9 +508,9 @@ def funded_run(
             if prior_exposure is not _prior_exposure:
                 raise ValueError("Official run requires verified project accounting")
             settled, outstanding = current_exposure()
-            # Both verified service interruptions stay reserved in the project
+            # All verified service interruptions stay reserved in the project
             # and credit checks. An unknown or partial balance cannot be spent.
-            if outstanding != fresh_spend.RETAINED + astra_spend.FAILED.maximum:
+            if outstanding != fresh_spend.RETAINED + astra_spend.RETAINED:
                 raise ValueError("Unexpected outstanding development commitments")
             project_cap = min(project_cap, screen_spend.PROJECT_LIMIT)
             contingency = max(contingency, screen_spend.CONTINGENCY)
