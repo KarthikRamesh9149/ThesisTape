@@ -30,6 +30,104 @@ MEETING = re.compile(
 )
 
 
+MONTH_NAMES = (
+    "January",
+    "February",
+    "March",
+    "April",
+    "May",
+    "June",
+    "July",
+    "August",
+    "September",
+    "October",
+    "November",
+    "December",
+)
+MONTH_NAME = re.compile(r"\b(?:" + "|".join(MONTH_NAMES) + r")\b")
+
+
+def requested_month(text, mode, question, units):
+    """Reduce a unique next-month forecast to the month named by the question."""
+    if mode != "conditional" or "{{Q|" not in text:
+        return text
+    dates = list(MONTH.finditer(question))
+    months = MONTH_NAME.findall(question)
+    if (
+        len(dates) != 1
+        or len(months) != 2
+        or len(re.findall(r"\b(?:19|20)\d\d\b", question)) != 1
+    ):
+        return text
+    start, year = dates[0][0].split()
+    index = MONTH_NAMES.index(start)
+    target = MONTH_NAMES[(index + 1) % 12]
+    if months != [start, target] or not re.search(
+        rf"\b(?:will|would|could|should|likely|expect\w*)\b[^.?!]*\b(?:in|for|during) {target}(?:\?|$)",
+        question[dates[0].end() :],
+        re.IGNORECASE,
+    ):
+        return text
+    label = target + " " + str(int(year) + (index == 11))
+    marker = "{{Q|" + label + "}}"
+    if text.count(marker) != 1:
+        return text
+    prefix, _, suffix = text.partition(marker)
+    sentence = (
+        re.split(r"[.!?;]\s+", prefix)[-1] + " " + re.split(r"[.!?;]\s+", suffix)[0]
+    )
+    if (
+        not re.search(r"\b(?:in|for|during) $", prefix)
+        or not re.search(
+            r"\b(?:would|expect\w*|likely|might|may|could|should)\b",
+            sentence,
+            re.IGNORECASE,
+        )
+        or re.match(r"(?:[\w/%+-]|[ ,.-]*\d| (?:of|on|in) \d)", suffix)
+        or units(prefix, label, suffix)
+    ):
+        return text
+    # The usual month check still has to validate the exact relation and units.
+    return prefix + "{{Q|" + target + "}}" + suffix
+
+
+def named_quarter_text(literal, question, mode, prefix, suffix):
+    """Allow punctuation and optional 'of' only for the same question period."""
+    if mode not in {"conditional", "interpretation"}:
+        return None
+    if re.search(
+        r"(?i)\b(?:fiscal|calendar|fy)\s*$|[+\-−$£€%]\s*$|\w$", prefix
+    ) or re.match(r"[\w%/+-]|\s*(?:\d|(?:of|on|in)\s+\d)", suffix, re.IGNORECASE):
+        return None
+    code = re.fullmatch(
+        r"(fiscal|calendar) Q([1-4]) ((?:19|20)\d\d)", literal, re.IGNORECASE
+    )
+    if code:
+        ordinal = ORDINAL[int(code[2]) - 1]
+        period = rf"{ordinal}[ -]quarter (?:of )?{code[1]} {code[3]}"
+    else:
+        named = re.fullmatch(
+            r"(?:the )?(first|second|third|fourth)[ -]quarter (?:of )?((?:19|20)\d\d)",
+            literal,
+            re.IGNORECASE,
+        )
+        if not named or re.search(
+            r"\b(?:fiscal|calendar|FY\d*)\b", question, re.IGNORECASE
+        ):
+            return None
+        period = rf"{named[1]}[ -]quarter (?:of )?{named[2]}"
+    found = re.search(
+        rf"(?<![\w-]){period}(?![\w/%+-]|[.,]\d)",
+        question,
+        re.IGNORECASE,
+    )
+    if not found:
+        return None
+    # Re-express quarter codes with the question's exact ordinal. This leaves
+    # only the year to bind, never a free-standing invented Q-number.
+    return found[0] if code else literal
+
+
 def named_meeting(text, mode, question, units):
     """Unwrap a verbatim requested forecast horizon. Never infer a date or an outcome."""
     if mode not in {"conditional", "interpretation"} or "{{Q|" not in text:

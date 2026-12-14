@@ -16,6 +16,7 @@ CLOSED = (
     "7842237fbb6f3faaed6595781e5d8d93c663bf4ac15538b4dafe8ec31c967984",
     "12abea22d350645a3d52f3aa252fbe139f558d04cbec14350ef72f6418dffe9e",
     "2561e130dca20a756737667650f36328e7f1f5e95ee59119f36f69fad5d9b6fd",
+    "8e80db11733bbdb3520666ffd851553bb3c0c3582aedca81869a0a62b0540a70",
 )
 OPENING = D("167.5722916")
 LIMIT = D(83)
@@ -138,13 +139,20 @@ def _audit(folder, close, plan, seen):
 
 
 VALIDATION = "d0910f21dd3343b790db03bda4863f1fabd3d0577edf33334bd8963e0625fddf"
+FOLLOW_UP = "869ec8e2054024c73369781362dcca1c09e6bd902404acc8ef7f8b32a7a42d13"
 
 
 def _validation_funding(work, registration, plan, prior, held, allocation):
-    """Bind the fifth comparison to its remaining balance and unchanged protocol."""
-    protocol = work.parent / "dec14-validation" / "protocol.md"
+    """Check both validation panels against the same balance and their own protocols."""
+    if registration == VALIDATION:
+        filename, expected, tickets_per_arm, limit = "protocol.md", 5, 16, D("18.40")
+    elif registration == FOLLOW_UP:
+        filename, expected, tickets_per_arm, limit = "followup.md", 6, 12, D("13.80")
+    else:
+        raise ValueError("Unregistered validation panel")
+    protocol = work.parent / "dec14-validation" / filename
     require(
-        registration == VALIDATION
+        plan["n"] == expected
         and protocol.is_file()
         and not protocol.parent.is_symlink()
         and not protocol.is_symlink()
@@ -157,15 +165,15 @@ def _validation_funding(work, registration, plan, prior, held, allocation):
         OPENING + LIMIT - held,
         screen_spend.PROJECT_LIMIT - screen_spend.CONTINGENCY - held,
         prior + D(plan["credit_floor"]) - screen_spend.CONTINGENCY - held,
-        prior + D("18.40"),
+        prior + limit,
     )
     require(
         D(plan["protected"]) == held == fresh_spend.RETAINED + FAILED.maximum
-        and len(tickets) == len(paired) == 32
-        and len({(q, d) for q, d, _ in paired}) == 16
+        and len(tickets) == len(paired) == 2 * tickets_per_arm
+        and len({(q, d) for q, d, _ in paired}) == tickets_per_arm
         and {arm for _, _, arm in paired} == CAPS.keys()
         and prior + allocation == D(plan["ceiling_including_new_spend"]) == ceiling
-        and allocation == D("18.40"),
+        and allocation == limit,
         "Unfunded or unpaired validation",
     )
 
@@ -211,7 +219,7 @@ def reconcile(prior, root, seen):
         tickets = plan["tickets"]
         protected = fresh_spend.RETAINED + retained
         assigned = sum(D(t["cap_usd"]) for t in tickets)
-        if n == 5:
+        if n >= 5:
             _validation_funding(
                 work, close["registration"], plan, prior, protected, assigned
             )

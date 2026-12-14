@@ -52,6 +52,7 @@ class DevelopmentCosts(TestCase):
                 for arm in spend.CAPS
             ]
             plan = {
+                "n": 5,
                 "protocol": spend.digest(b"sealed"),
                 "tickets": tickets,
                 "protected": ".1008425",
@@ -97,6 +98,43 @@ class DevelopmentCosts(TestCase):
             protocol.write_bytes(b"changed")
             with self.assertRaisesRegex(ValueError, "Unverified development protocol"):
                 check()
+
+    def test_follow_up_cannot_reuse_prior_capacity_or_registration(self):
+        with TemporaryDirectory() as d:
+            parent = Path(d)
+            folder = parent / "dec14-validation"
+            folder.mkdir()
+            (folder / "followup.md").write_bytes(b"later")
+            plan = {
+                "n": 6,
+                "protocol": spend.digest(b"later"),
+                "tickets": [
+                    {"question": str(i), "cutoff": "2023-01-04", "arm": arm}
+                    for i in range(12)
+                    for arm in spend.CAPS
+                ],
+                "credit_floor": "31.00",
+                "protected": ".1008425",
+                "ceiling_including_new_spend": "209.4971380",
+            }
+
+            def check(reg=spend.FOLLOW_UP, reserved="13.80"):
+                spend._validation_funding(
+                    parent / "data",
+                    reg,
+                    plan,
+                    D("195.6971380"),
+                    D(".1008425"),
+                    D(reserved),
+                )
+
+            check()
+            with self.assertRaisesRegex(ValueError, "Unverified development protocol"):
+                check(spend.VALIDATION)
+            with self.assertRaisesRegex(ValueError, "Unregistered validation panel"):
+                check("other")
+            with self.assertRaisesRegex(ValueError, "Unfunded or unpaired"):
+                check(reserved="18.40")
 
     def test_no_credit_or_replacement_for_a_service_failure(self):
         incident = spend.FAILED
@@ -163,8 +201,8 @@ class DevelopmentCosts(TestCase):
         total, hold = batch.current_exposure()
         self.assertEqual(hold, fresh_spend.RETAINED + spend.FAILED.maximum)
         self.assertEqual(hold, D("0.1008425"))
-        self.assertEqual(total, D("195.6971380"))
-        self.assertEqual(spend.LIMIT - (total - spend.OPENING) - hold, D("54.7743111"))
+        self.assertEqual(total, D("200.9323401"))
+        self.assertEqual(spend.LIMIT - (total - spend.OPENING) - hold, D("49.5391090"))
         rec = next((HISTORY / "wave-01").rglob("receipts/*.json"))
         with self.assertRaisesRegex(ValueError, "Repeated development receipt"):
             spend.reconcile(

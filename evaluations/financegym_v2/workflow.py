@@ -850,6 +850,9 @@ def compile_claim(claim, task, passages, calculations):
     text = question_horizon.relative_quarter(
         paragraph.text, claim.mode, task.question, adjacent_units
     )
+    text = question_horizon.requested_month(
+        text, claim.mode, task.question, adjacent_units
+    )
     text = question_horizon.month_of_decision(
         text, claim.mode, task.question, task.cutoff, witnesses, passages
     )
@@ -963,13 +966,20 @@ def compile_claim(claim, task, passages, calculations):
                 )
             ):
                 return "{{" + pid + "|" + literal + "}}"
-        if (
-            not claimed
-            and COMPOUND_PERIOD.fullmatch(literal)
-            and exact_period(literal, task.question)
-        ):
-            # Preserve the author's exact spelling while binding each numeric token to the question.
-            return PERIOD_TOKEN.sub(lambda m: "{{Q|" + m[0] + "}}", literal)
+        if not claimed and COMPOUND_PERIOD.fullmatch(literal):
+            label = (
+                literal
+                if exact_period(literal, task.question)
+                else question_horizon.named_quarter_text(
+                    literal,
+                    task.question,
+                    claim.mode,
+                    paragraph.text[: match.start()],
+                    paragraph.text[match.end() :],
+                )
+            )
+            if label:
+                return PERIOD_TOKEN.sub(lambda m: "{{Q|" + m[0] + "}}", label)
         return match[0]
 
     paragraph = paragraph.model_copy(

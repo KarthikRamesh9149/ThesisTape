@@ -224,6 +224,88 @@ class ReviewTests(unittest.TestCase):
             self.assertEqual(render(bad), bad)
         self.assertEqual(render(raw, "fact"), raw)
 
+    def test_named_quarter_spelling_keeps_the_original_question_period(self):
+        _, pages = demo.case()
+        p = pages[0].public()
+        q = "How did demand change in first-quarter 2024 and what might come next?"
+        phrase = "first quarter of 2024"
+        claim = w.Claim(
+            mode="conditional",
+            text="If the reported trend in the {{Q|first quarter of 2024}} persists, sales could rise.",
+            citations=[w.core.Ref(passage="P1", quote=p["text"][:54])],
+        )
+
+        def compile_with(period, question=q, mode="conditional"):
+            return w.compile_claim(
+                claim.model_copy(
+                    update={"text": claim.text.replace(phrase, period), "mode": mode}
+                ),
+                w.Task(question, "2024-04-30"),
+                {"P1": p},
+                {},
+            )
+
+        self.assertIn(phrase, compile_with(phrase)["text"])
+        fiscal = q.replace("first-quarter 2024", "first quarter of fiscal 2024")
+        self.assertIn(
+            "first quarter of fiscal 2024",
+            compile_with("fiscal Q1 2024", fiscal)["text"],
+        )
+        for changed in ("fiscal Q2 2024", "calendar Q1 2024", "fiscal Q1 2025"):
+            with self.assertRaises(ValueError):
+                compile_with(changed, fiscal)
+        for wrong in (
+            "third quarter of 2024",
+            "first quarter of 2025",
+            "first quarter of 2024 million",
+            "first fiscal quarter of 2024",
+        ):
+            with self.assertRaises(ValueError):
+                compile_with(wrong)
+        for context in (
+            q.replace("first-", "fiscal first-"),
+            q.replace("2024", "2024/25"),
+            q.replace("first-", "prior first-half "),
+        ):
+            with self.assertRaises(ValueError):
+                compile_with(phrase, context)
+        with self.assertRaises(ValueError):
+            compile_with(phrase, mode="fact")
+
+    def test_next_month_keeps_the_named_horizon_and_no_added_year(self):
+        q = "How did September 2023 prices move? Will growth slow in October?"
+        proposal = (
+            "I would expect less pressure in {{Q|October 2023}} if energy is flat."
+        )
+
+        def render(text, question=q, mode="conditional"):
+            return w.question_horizon.requested_month(
+                text, mode, question, w.adjacent_units
+            )
+
+        self.assertEqual(render(proposal), proposal.replace("October 2023", "October"))
+        for wrong in ("October 2024", "November 2023", "October 1 2023"):
+            label = proposal.replace("October 2023", wrong)
+            self.assertEqual(render(label), label)
+        for changed in (
+            q.replace("September", "August"),
+            q.replace("Will", "Did"),
+            q + " Compare August.",
+            q.replace("October?", "October 2024?"),
+        ):
+            self.assertEqual(render(proposal, changed), proposal)
+        self.assertEqual(render(proposal, mode="fact"), proposal)
+        for suffix in (" 31", " in 2026", " million", "/year"):
+            text = proposal.replace("}}", "}}" + suffix)
+            self.assertEqual(render(text), text)
+        rollover = q.replace("September", "December").replace("October", "January")
+        self.assertIn(
+            "{{Q|January}}",
+            render(proposal.replace("October 2023", "January 2024"), rollover),
+        )
+        prior = proposal.replace("October 2023", "January 2023")
+        self.assertEqual(render(prior, rollover), prior)
+
     def test_resolver_and_title_require_unique_legal_prefix(self):
         names = issuer_events.hints(
             ["Alloy and Coatings — Reports First Quarter 2024"], ""

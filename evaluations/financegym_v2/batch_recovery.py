@@ -386,6 +386,14 @@ def _run(job, ask):
             constrain_review(data, needs, findings)
             if arm == "adaptive":
                 w.require_all_verdicts(data, needs)
+                data["instructions"] += (
+                    " For each resolution use only wording absent from previous_item_text for that item."
+                    " Compare each proposed quote to the old item before returning. A repeated sentence"
+                    " is context, never proof of a correction. Do not add one as an extra resolution."
+                    " Address each finding separately using only one of its listed owners. Even"
+                    " when a correction affects several items, all quotes for that finding must"
+                    " come from the same owner. Do not reuse an omission ID for other findings."
+                )
         elif arm == "adaptive":
             constrain_patch(data, payload["editable_items"])
         return w.pack_prompt(data)
