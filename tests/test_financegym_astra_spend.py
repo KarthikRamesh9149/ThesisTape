@@ -292,9 +292,10 @@ class DevelopmentCosts(TestCase):
             + D("1.1057256")
             + D("1.8610141")
             + D("0.9917107")
-            + D("0.3702148"),
+            + D("0.3702148")
+            + D("1.2689786"),
         )
-        self.assertEqual(spend.LIMIT - (total - spend.OPENING) - hold, D("22.5907692"))
+        self.assertEqual(spend.LIMIT - (total - spend.OPENING) - hold, D("21.3217906"))
         rec = next((HISTORY / "wave-01").rglob("receipts/*.json"))
         with self.assertRaisesRegex(ValueError, "Repeated development receipt"):
             spend.reconcile(
