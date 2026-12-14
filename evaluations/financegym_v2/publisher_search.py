@@ -884,6 +884,164 @@ def _snb_context(candidates, question, cutoff, seen, chars):
             yield replace(p, text=text)
 
 
+# Only release archives with a publication date in both the URL and the PDF
+# qualify. No search result, current data table or calendar entry is evidence.
+BLS_SERIES = {
+    "eci": (r"\bemployment cost index\b", "Employment Cost Index"),
+    "ximpim": (
+        r"\b(?:import|export)(?: and (?:export|import))? prices?\b",
+        "Import and Export Price Indexes",
+    ),
+    "prod2": (
+        r"\b(?:nonfarm business (?:sector )?(?:labor )?productivity|productivity and costs)\b",
+        "Productivity and Costs",
+    ),
+}
+
+
+def statistical_series(question):
+    if not re.search(US, question, re.IGNORECASE):
+        return None
+    matches = [
+        tag
+        for tag, (pattern, _) in BLS_SERIES.items()
+        if re.search(pattern, question, re.IGNORECASE)
+    ]
+    if (
+        len(matches) != 1
+        or CPI_QUERY.search(question)
+        or PPI_QUERY.search(question)
+        or labour_tables.period(question)
+    ):
+        return None
+    return matches[0]
+
+
+def statistical_leads(question, cutoff):
+    """Look back only through recent business days for a dated first release."""
+    tag = statistical_series(question)
+    if not tag:
+        return []
+    end = datetime.strptime(cutoff, "%Y-%m-%d").date()
+    dates = calendar_dates(question, end) + [end - timedelta(days=i) for i in range(12)]
+    return [
+        f"https://{LABOUR}/news.release/archives/{tag}_{d:%m%d%Y}.pdf"
+        for d in dict.fromkeys(dates)
+        if d <= end and d.weekday() < 5
+    ][:8]
+
+
+def employment_cost_tables(candidates, question, cutoff):
+    """Read the seasonally adjusted all-worker rows with their own column labels."""
+    if statistical_series(question) != "eci":
+        return
+    reports = {}
+    for p in candidates:
+        if (
+            p.kind != "publisher_pdf"
+            or p.publisher != "Bureau of Labor Statistics"
+            or not p.page_views
+            or not re.fullmatch(r"p\. [1-9]\d*", p.locator)
+            or p.url != p.edition + "#page=" + p.locator[3:]
+            or not p.edition.startswith(
+                "https://www.bls.gov/news.release/archives/eci_"
+            )
+        ):
+            continue
+        pub = macro_lead(p.edition, cutoff)
+        if pub and pub.isoformat() == p.available:
+            reports.setdefault(pub, {})[p.locator] = p
+    if not reports:
+        return
+    pub = max(reports)
+    pages = reports[pub]
+    if "p. 1" not in pages or not statistical_title(
+        "eci", pub, pages["p. 1"].page_views[0]
+    ):
+        return
+    ref = pub.replace(day=1) - timedelta(days=1)
+    labels = []
+    for _ in range(9):
+        labels.append(ref.strftime("%b. %Y"))
+        ref = ref.replace(
+            day=1,
+            month=ref.month - 3 if ref.month > 3 else 12,
+            year=ref.year - int(ref.month == 3),
+        )
+    # Two period levels, followed by nine successive three-month rates.
+    columns = " ".join([labels[1], labels[0], *reversed(labels)])
+    for p in sorted(pages.values(), key=lambda p: int(p.locator[3:])):
+        text = p.page_views[0]
+        header = re.match(
+            r"Table ([123])\. Employment Cost Index for (total compensation|wages and salaries|bene(?:fi|ﬁ)ts), "
+            r"by occupational group and industry1?(?: — Continued)? \[Seasonally adjusted\] "
+            r"Occupational group and industry Indexes \(Dec\. ?2005=100\) Percent changes for 3-months ended- "
+            + re.escape(columns),
+            text,
+        )
+        if (
+            not header
+            or header[2].replace("ﬁ", "fi")
+            != ("total compensation", "wages and salaries", "benefits")[
+                int(header[1]) - 1
+            ]
+        ):
+            continue
+        rows = list(
+            re.finditer(
+                r"(?:Civilian|Private industry|State and local government) workers All workers[12]?(?:\. ){4,55}"
+                r"\d{2,3}\.\d \d{2,3}\.\d(?: [−-]?\d{1,2}\.\d){9}(?![\d.]| (?!1 Includes workers )[−-]?\d)",
+                text,
+            )
+        )
+        if rows:
+            yield replace(p, text=header[0])
+            for row in rows:
+                yield replace(p, text=row[0])
+
+
+def statistical_title(tag, pub, header):
+    """Require the agency identifier, dated embargo and the right reference period."""
+    header = header[:3400]
+    if not re.search(
+        rf"\bembargoed until.{{1,85}}?\b{pub:%A}, {pub:%B} {pub.day}, {pub:%Y}\b",
+        header,
+        re.IGNORECASE,
+    ):
+        return None
+    if (
+        not re.search(rf"\bUSDL[- ]{pub:%y}-\d{{4}}\b", header)
+        or "Bureau of Labor Statistics" not in header
+    ):
+        return None
+    _, title = BLS_SERIES[tag]
+    if tag == "prod2":
+        match = re.search(
+            r"PRODUCTIVITY AND COSTS (First|Second|Third|Fourth) Quarter (20\d\d), Preliminary\b",
+            header,
+        )
+        if not match or "www.bls.gov/productivity" not in header:
+            return None
+        quarter = ["First", "Second", "Third", "Fourth"].index(match[1]) + 1
+        end = datetime(int(match[2]), quarter * 3, 1).date()
+        end = end.replace(day=monthrange(end.year, end.month)[1])
+        if not 20 <= (pub - end).days <= 55:
+            return None
+        return f"{title}, {match[1]} Quarter {match[2]}, Preliminary, released {pub}"
+    last = pub.replace(day=1) - timedelta(days=1)
+    if tag == "eci":
+        if last.month not in (3, 6, 9, 12) or "www.bls.gov/eci" not in header:
+            return None
+        suffix = r"Compensation costs for civilian workers"
+    else:
+        if "www.bls.gov/mxp" not in header:
+            return None
+        suffix = r"Prices for U\.S\. imports"
+    if re.search(rf"\b{title} [–—-] {last:%B %Y} {suffix}\b", header, re.IGNORECASE):
+        return f"{title}, {last:%B %Y}, released {pub}"
+    return None
+
+
 def macro_lead(url, cutoff):
     """Identify a publication series. A month in a URL does not supply a release day."""
     parsed = urlsplit(url)
@@ -934,6 +1092,12 @@ def macro_lead(url, cutoff):
                 month = datetime.strptime(match[2] + " " + match[1], "%B %Y").date()
                 return month if month.isoformat() <= cutoff else None
         if parsed.hostname == LABOUR:
+            series = re.fullmatch(
+                r"/news\.release/archives/([a-z0-9]+)_(\d{8})\.pdf", parsed.path
+            )
+            if series and series[1] in BLS_SERIES:
+                pub = datetime.strptime(series[2], "%m%d%Y").date()
+                return pub if pub.isoformat() <= cutoff else None
             match = re.fullmatch(
                 rf"(?:{re.escape(JOBS_PATH)}|{re.escape(CPI_PATH)})(\d{{8}})\.pdf",
                 parsed.path,
@@ -1204,7 +1368,16 @@ def macro_edition(url, cutoff, lead, header):
     elif host == LABOUR:
         owner, zone = "Bureau of Labor Statistics", "America/New_York"
         pub = lead
-        if urlsplit(url).path.startswith(labour_tables.PATH):
+        series = urlsplit(url).path.rsplit("/", 1)[-1].partition("_")[0]
+        if series in BLS_SERIES:
+            if (
+                not pub
+                or macro_lead(url, cutoff) != pub
+                or not (title := statistical_title(series, pub, header))
+            ):
+                return None
+            title = f"{owner} {title}"
+        elif urlsplit(url).path.startswith(labour_tables.PATH):
             if (
                 not pub
                 or labour_tables.release(url, cutoff) != pub
@@ -2186,6 +2359,11 @@ def macro_context(candidates, question, cutoff, initial, chars):
         ),
     }
     seen = list(initial.values())
+    for p in employment_cost_tables(candidates, question, cutoff):
+        if p not in seen and len(p.text) <= chars:
+            chars -= len(p.text)
+            seen.append(p)
+            yield p
     if ref := labour_tables.period(question):
         for p in labour_tables.extract(candidates, ref, cutoff):
             if p not in seen and len(p.text) <= chars:

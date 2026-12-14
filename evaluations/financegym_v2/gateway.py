@@ -388,6 +388,9 @@ class PublicGateway:
         job_month = labour_tables.period(self.task.question)
         assessments = publisher_search.snb_periods(self.task.question, cutoff)
         request = [cutoff, job.query]
+        series = publisher_search.statistical_series(self.task.question)
+        if series:
+            request.append({"statistical_release": series})
         if job_month:
             request.append({"openings_month": job_month.isoformat()})
         if producer_month:
@@ -588,6 +591,15 @@ class PublicGateway:
                 )
             failures.update(self.snb_failures)
 
+        if series:
+            # A dated release must pass direct_edition, metadata and page verification.
+            # The existing cache is private to this question and cutoff.
+            for url in publisher_search.statistical_leads(self.task.question, cutoff):
+                if publisher_search.LABOUR in blocked:
+                    break
+                try_url(url, "release_calendar")
+                if url in entries:
+                    break
         for url in [
             *search(query, "publisher_discovery"),
             *(s.get("proof", {}).get("original_url", "") for s in found["sources"]),

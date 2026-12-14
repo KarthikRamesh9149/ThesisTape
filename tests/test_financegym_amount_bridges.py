@@ -621,3 +621,50 @@ class CalendarOperand(TestCase):
         ]:
             with self.subTest(body=bad):
                 self.assertFalse(evaluate(bad)[0])
+
+
+class PerShareProposal(TestCase):
+    @staticmethod
+    def prices(price):
+        text = f"The cash offer of {price} was higher than the opening bid of $25 per share."
+        return run(
+            [
+                operation("P1:30", "P1:25", unit="dollars per share"),
+                operation("C1", "P1:25", "ratio_percent", "percent"),
+            ],
+            {"P1": {"text": text}},
+        )
+
+    def test_equivalent_distributive_basis_preserves_currency_and_percentage(self):
+        for phrase in (
+            "$30 for each of the remaining shares",
+            "$30 for each outstanding share",
+            "$30 for each share",
+            "$30 for each of the common shares",
+        ):
+            with self.subTest(phrase=phrase):
+                vals, errors = self.prices(phrase)
+                self.assertFalse(errors)
+                self.assertEqual(Decimal(vals["C1"]["value"]), 5)
+                self.assertEqual(Decimal(vals["C2"]["value"]), 20)
+                self.assertEqual(vals["C2"]["evidence_ids"], ["P1"])
+
+    def test_no_currency_scale_or_grouping_inferred(self):
+        for price in (
+            "C$30 for each share",
+            "HK$30 for each share",
+            "$30 for all the remaining shares",
+            "$30 billion for each share",
+            "$30 for each group of shares",
+            "$30 for each share option",
+            "$30 for each share-equivalent",
+            "$30 for each of the remaining shareholders",
+            "$30 for each two shares",
+            "30 for each share",
+            "$30 for each share or unit",
+            "$30 for each share and $30 in total",
+        ):
+            with self.subTest(price=price):
+                vals, errors = self.prices(price)
+                self.assertFalse(vals)
+                self.assertEqual(set(errors), {"C1", "C2"})

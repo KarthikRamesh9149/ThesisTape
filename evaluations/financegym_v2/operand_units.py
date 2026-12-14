@@ -436,6 +436,17 @@ def input_unit(spec, passages, computed):
             right,
             re.IGNORECASE,
         )
+        # A cash bid may state the number of shares in the deal elsewhere.
+        # Only the local distributive phrase can establish an individual price.
+        if not per_share and prefix and u.kind in CURRENCIES.values():
+            if prefix.start() and left[prefix.start() - 1].isalpha():
+                raise ValueError("Unsupported currency on a per-share amount")
+            per_share = re.match(
+                r"\s+for each (?:of (?:the |its )?(?:remaining |outstanding )?(?:(?:common|ordinary) )?shares"
+                r"|(?:outstanding )?(?:(?:common|ordinary) )?share)\b(?=$|[,.—;:]| (?:in|of|that|which|held|they|to|for|was|is|outstanding)\b)",
+                right,
+                re.IGNORECASE,
+            )
         # Repeated cells indicate a tabular row. A currency symbol on such a
         # row does not establish whether the statement is in thousands or millions.
         row = text[

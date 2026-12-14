@@ -109,6 +109,12 @@ def labelled_quarter(text, mode, question, units):
                 r"\b(?:benchmark|comparator|baseline) for $", before, re.IGNORECASE
             )
             and re.match(r" (?:is|was) ", after)
+            or re.search(
+                r"\b(?:forecast|outlook|projection) is for (?:the (?:full )?)?$",
+                before,
+                re.IGNORECASE,
+            )
+            and re.match(r"(?:[,.] |\.$| (?:versus|relative to|compared with) )", after)
         ):
             return m[0]
         return m[1] + " {{Q|" + m[2] + "}}"

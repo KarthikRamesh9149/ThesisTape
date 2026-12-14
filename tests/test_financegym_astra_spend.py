@@ -382,6 +382,7 @@ class DevelopmentCosts(TestCase):
         )
         cumulative = spend.CARRY_SETTLED
         cumulative += D("3.9957178")  # Panel 20
+        cumulative += D("3.7538341")  # Panel 21
         self.assertEqual(total, cumulative)
         self.assertEqual(
             spend.development_available(total, hold, D(50)),
