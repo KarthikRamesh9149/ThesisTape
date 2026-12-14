@@ -215,6 +215,31 @@ ADAPTIVE_CAPS = {
 }
 
 
+# Only the unspent balance of this development authority may continue past
+# the 19th close. Earlier screens and the official launcher retain their own
+# limits. The balance includes all unresolved requests, even across restarts.
+CARRY_SETTLED = D("229.4584725")
+CARRY_HELD = D("0.1608275")
+CARRY_LIMIT = D("20.95")
+# Registration -> (panel number, pairs), sealed after provider receipt audit.
+PAIRED = {}
+
+
+def development_available(prior, held, credit):
+    """Unused development dollars after old and new commitments, never a new grant."""
+    require(
+        all(isinstance(x, D) and x.is_finite() for x in (prior, held, credit))
+        and prior >= CARRY_SETTLED
+        and held >= CARRY_HELD
+        and credit >= 0,
+        "Unverified development balance",
+    )
+    used = (prior - CARRY_SETTLED) + (held - CARRY_HELD)
+    return max(
+        D(0), min(CARRY_LIMIT - used, OPENING + LIMIT - prior - held, credit - held)
+    )
+
+
 def _validation_funding(work, registration, plan, prior, held, allocation):
     """Check each validation panel against the shared ceiling and its protocol."""
     arms = set(CAPS)
@@ -269,6 +294,23 @@ def _validation_funding(work, registration, plan, prior, held, allocation):
     elif registration == DELIVERY_19:
         filename, expected, tickets_per_arm, limit = "panel-19.md", 19, 1, D("0.62")
         arms = {"adaptive"}
+    elif registration in PAIRED:
+        expected, tickets_per_arm = PAIRED[registration]
+        filename = f"panel-{expected:02d}.md"
+        limit = tickets_per_arm * (CAPS["v1"] + ADAPTIVE_CAPS[registration])
+        require(
+            expected > 19
+            and 0 < tickets_per_arm <= 16
+            and plan["amendment"] == AUTHORITY
+            and all(
+                t["source_mode"] == "public-web"
+                and t["arm"] in arms
+                and D(t["cap_usd"])
+                == (CAPS["v1"] if t["arm"] == "v1" else ADAPTIVE_CAPS[registration])
+                for t in plan["tickets"]
+            ),
+            "Invalid continuation",
+        )
     else:
         raise ValueError("Unregistered validation panel")
     protocol = work.parent / "dec14-validation" / filename
@@ -282,12 +324,17 @@ def _validation_funding(work, registration, plan, prior, held, allocation):
     )
     tickets = plan["tickets"]
     paired = {(t["question"], t["cutoff"], t["arm"]) for t in tickets}
-    ceiling = min(
-        OPENING + LIMIT - held,
-        screen_spend.PROJECT_LIMIT - screen_spend.CONTINGENCY - held,
-        prior + D(plan["credit_floor"]) - screen_spend.CONTINGENCY - held,
-        prior + limit,
-    )
+    if registration in PAIRED:
+        ceiling = prior + min(
+            limit, development_available(prior, held, D(plan["credit_floor"]))
+        )
+    else:
+        ceiling = min(
+            OPENING + LIMIT - held,
+            screen_spend.PROJECT_LIMIT - screen_spend.CONTINGENCY - held,
+            prior + D(plan["credit_floor"]) - screen_spend.CONTINGENCY - held,
+            prior + limit,
+        )
     require(
         D(plan["protected"])
         == held

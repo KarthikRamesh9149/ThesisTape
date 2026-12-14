@@ -15,6 +15,86 @@ HISTORY = ROOT / spend.NAME
 
 
 class DevelopmentCosts(TestCase):
+    def test_existing_development_balance_is_nonrenewable_and_held_once(self):
+        available = spend.development_available
+        start, hold = spend.CARRY_SETTLED, spend.CARRY_HELD
+        self.assertEqual(spend.OPENING + spend.LIMIT - start - hold, D("20.9529916"))
+        self.assertEqual(available(start, hold, D(30)), D("20.95"))
+        self.assertEqual(available(start + D(2), hold + D(".1"), D(40)), D("18.85"))
+        self.assertEqual(available(start + D("2.1"), hold, D(40)), D("18.85"))
+        self.assertEqual(available(start, hold, D(3)), D(3) - hold)
+        self.assertEqual(available(start, hold, D(".01")), 0)
+        self.assertEqual(available(start + D("20.95"), hold, D(100)), 0)
+        for args in [
+            (start - D(".01"), hold, D(30)),
+            (start, D(0), D(30)),
+            (start, hold, D("NaN")),
+            (start, hold, D(-1)),
+            (start, hold, D("Infinity")),
+        ]:
+            with self.assertRaises(ValueError):
+                available(*args)
+        self.assertEqual(batch.BENCHMARK_LIMIT, D(100))
+
+    def test_only_paired_public_development_can_use_remainder(self):
+        with (
+            TemporaryDirectory() as d,
+            patch.dict(spend.PAIRED, {"sample": (20, 1)}),
+            patch.dict(spend.ADAPTIVE_CAPS, {"sample": D(".65")}),
+        ):
+            folder = Path(d) / "dec14-validation"
+            folder.mkdir()
+            (folder / "panel-20.md").write_bytes(b"test")
+            start, hold = spend.CARRY_SETTLED, spend.CARRY_HELD
+            tickets = [
+                {
+                    "question": "example",
+                    "cutoff": "2024-11-01",
+                    "arm": a,
+                    "cap_usd": x,
+                    "source_mode": "public-web",
+                }
+                for a, x in (("v1", ".30"), ("adaptive", ".65"))
+            ]
+            plan = {
+                "tickets": tickets,
+                "n": 20,
+                "protocol": spend.digest(b"test"),
+                "credit_floor": "21",
+                "protected": str(hold),
+                "amendment": spend.AUTHORITY,
+                "ceiling_including_new_spend": str(start + D(".95")),
+            }
+
+            def audit(prior=start):
+                spend._validation_funding(
+                    Path(d) / "work", "sample", plan, prior, hold, D(".95")
+                )
+
+            audit()
+            for changes in [
+                {"n": 19},
+                {"amendment": "other"},
+                {"credit_floor": "1"},
+                {"protected": "0"},
+                {"tickets": tickets[:-1]},
+            ]:
+                with patch.dict(plan, changes), self.assertRaises(ValueError):
+                    audit()
+            for changes in [
+                {"cap_usd": "0.4"},
+                {"source_mode": "official"},
+                {"arm": "adaptive"},
+                {"cutoff": "2024-12-01"},
+            ]:
+                with patch.dict(tickets[0], changes), self.assertRaises(ValueError):
+                    audit()
+            with (
+                patch.dict(plan, ceiling_including_new_spend=str(start + D("20.96"))),
+                self.assertRaises(ValueError),
+            ):
+                audit(start + D("20.01"))
+
     def test_receipts_cannot_be_omitted_or_reset(self):
         with TemporaryDirectory() as d:
             root = Path(d)
