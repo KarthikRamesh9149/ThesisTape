@@ -326,6 +326,8 @@ def read_mixed_patch(text, editable):
         )
     ):
         raise w.ModelContractError("Invalid correction structure")
+    if not any(edits.values()):
+        return None
     return RecoveryPatch(
         edits=[ItemEdit(item=key, claims=cs) for key, cs in edits.items() if cs]
     )
@@ -609,6 +611,14 @@ def _run(job, ask):
         if mixed_patch
         else RecoveryPatch.model_validate_json(draft_text)
     )
+    if patch is None:
+        return {
+            **task.public(),
+            "state": "withheld",
+            "memo": parent["memo"],
+            "memo_sha256": digest(parent["memo"].encode()),
+            "reasons": {"recovery": ["Original withheld memo was unchanged"]},
+        }
     draft = apply_correction(job.original["draft"], patch, targets)
     memo, blocks, issues = w.assemble(
         task, needs, draft, job.passages, job.original["calculations"]

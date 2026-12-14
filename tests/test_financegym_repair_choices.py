@@ -99,6 +99,9 @@ class CorrectionTests(unittest.TestCase):
         raw = {"edits": {"R1": [entry, entry], "mechanism": [entry], "horizon": []}}
         patch = repair.read_mixed_patch(json.dumps(raw), keys)
         self.assertEqual([e.item for e in patch.edits], ["R1", "mechanism"])
+        self.assertIsNone(
+            repair.read_mixed_patch(json.dumps({"edits": {k: [] for k in keys}}), keys)
+        )
         for bad in ({"horizon": [entry, entry]}, {"R2": [entry]}, {"R1": None}):
             with self.assertRaises(w.ModelContractError):
                 repair.read_mixed_patch(json.dumps({"edits": raw["edits"] | bad}), keys)
@@ -205,6 +208,35 @@ class ForecastWordingTests(unittest.TestCase):
         self.assertFalse(
             check("December", q, "fact", "I forecast the first ", " annual rate")
         )
+
+    def test_possessive_baseline_must_match_the_printed_observation_month(self):
+        task = w.Task(
+            "Will annual inflation be higher in December than in November?",
+            "2023-12-14",
+        )
+        for mode in ("conditional", "interpretation"):
+            for name in ("November", "October", "a recent month"):
+                quote = "The annual inflation rate was 3.1% in " + name + "."
+                refs = {
+                    "P1": {
+                        "text": quote,
+                        "url": "https://example.org/prices",
+                        "proof": {"locator": "p. 1"},
+                    }
+                }
+                c = w.Claim(
+                    mode=mode,
+                    text="I forecast the first {{Q|December}} annual rate will be above {{Q|November}}’s {{P1|3.1%}}.",
+                    citations=[w.core.Ref(passage="P1", quote=quote)],
+                )
+                with self.subTest(mode=mode, month=name):
+                    if name == "November":
+                        self.assertIn(
+                            "November", w.compile_claim(c, task, refs, {})["text"]
+                        )
+                    else:
+                        with self.assertRaisesRegex(ValueError, "comparison month"):
+                            w.compile_claim(c, task, refs, {})
 
     def test_review_floor_is_replayed_and_stays_scoped_to_new_recoveries(self):
         from decimal import Decimal

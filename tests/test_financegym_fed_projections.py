@@ -194,9 +194,17 @@ class ProjectionArchive(TestCase):
         from evaluations.financegym_v2 import workflow as w
 
         source = passages()
-        page = expand_filing_context(
-            evidence.find_primary({}, source, QUESTION, DAY), source, QUESTION, DAY
-        )
+        initial = evidence.select(source, [QUESTION], DAY)
+        extra = evidence.find_primary(initial, source, QUESTION, DAY)
+        for p in extra.values():
+            if p not in initial.values():
+                initial[f"P{len(initial) + 1}"] = p
+        full = expand_filing_context(initial, source, QUESTION, DAY)
+        self.assertTrue({HEADER, ROWS, BASIS} <= {p.text for p in full.values()})
+        page = {
+            f"P{i}": next(p for p in full.values() if p.text == excerpt)
+            for i, excerpt in enumerate((HEADER, ROWS, BASIS), 1)
+        }
         packet = {
             pid: {**p.public(), "proof": {"locator": p.locator}}
             for pid, p in page.items()
@@ -214,9 +222,10 @@ class ProjectionArchive(TestCase):
             unit="%",
             citations=refs,
             data=packet,
+            when="year-end",
         ):
             text = (
-                meeting + "’s median federal funds rate projection for year-end "
+                meeting + "’s median federal funds rate projection for " + when + " "
                 "{{P1|" + year + "}} was {{P2|" + rate + "}}" + unit + "."
             )
             claim = w.Claim(mode="fact", text=text, citations=citations)
@@ -224,9 +233,15 @@ class ProjectionArchive(TestCase):
 
         self.assertIn("1.2%", compile_rate())
         self.assertIn("2.2%", compile_rate("June", rate="2.2"))
+        self.assertIn("1.4%", compile_rate(year="2026", rate="1.4"))
         for bad in [
             {"meeting": "June"},
             {"meeting": "March"},
+            {"when": "mid-year"},
+            {"when": "the first quarter of"},
+            {"when": "the meeting in"},
+            {"meeting": "June", "unit": " (percent)"},
+            {"meeting": "June", "unit": ""},
             {"year": "2025"},
             {"year": "2026", "meeting": "June", "rate": "2.4"},
             {"rate": "1.8"},

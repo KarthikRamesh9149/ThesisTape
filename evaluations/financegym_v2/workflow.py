@@ -931,6 +931,10 @@ def compile_claim(claim, task, passages, calculations):
             ) and question_horizon.paired_month(
                 literal, task.question, claim.mode, prefix, suffix
             ):
+                if suffix.startswith(("'s ", "’s ")):
+                    question_horizon.verify_month_baseline(
+                        literal, suffix, witnesses, passages, task.question
+                    )
                 return literal
             raise ValueError("Month is not a standalone horizon in the question")
         if ident == "Q" and re.fullmatch(
@@ -1040,8 +1044,7 @@ def compile_claim(claim, task, passages, calculations):
             claimed = adjacent_units(prefix, literal, suffix)
             page = passages[ident]["url"].split("#:~:text=")[0]
             if (
-                claimed
-                and passages[ident].get("kind") == "publisher_pdf"
+                passages[ident].get("kind") == "publisher_pdf"
                 and "Memo: Projected appropriate policy path Federal funds rate "
                 in source_text
             ):
@@ -2287,7 +2290,7 @@ def research(task, discover, ask, *, arm="team", allow_repair=True, capture_draf
         ):
             ctx["projection_columns"] = (
                 "For the federal funds rate use the Median columns, before central tendency and range. "
-                "Give one rate per claim. Name the meeting month, target year and median federal funds rate. "
+                "Give one rate per claim with %. Name the meeting month, year-end target year and median federal funds rate. "
                 "Quote the column headings, rate row and year-end definition from the same page. "
                 "The longer-run value is separate from every calendar year."
             )

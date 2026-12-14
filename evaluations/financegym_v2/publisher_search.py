@@ -359,7 +359,7 @@ def substantive(host, query, passages):
         return any(
             urlsplit(p.edition).path.startswith(CPI_PATH)
             and p.locator == "p. 1"
-            and _cpi_reference(p.edition, p.available, query)
+            and cpi_reference(p.edition, p.available, query)
             for p in passages
         )
     if host == FED and re.search(
@@ -433,7 +433,7 @@ def macro_lead(url, cutoff):
     return None
 
 
-def _cpi_reference(url, available, question):
+def cpi_reference(url, available, question):
     """A CPI edition reports on the month before its verified publication day."""
     release = macro_lead(url, available)
     if not release or release.isoformat() != available:
@@ -444,7 +444,7 @@ def _cpi_reference(url, available, question):
     return None
 
 
-def _cpi_headline(text, month):
+def cpi_headline(text, month):
     # Some BLS editions split individual words in the PDF text layer. Only the
     # check uses folded whitespace. The delivered excerpt remains verbatim.
     return re.search(
@@ -595,6 +595,11 @@ def projection_median(pid, passages, witnesses, literal, display, cutoff):
         not table
         or len(targets) != 1
         or len(months) != 1
+        or not re.search(
+            r"\b(?:year[- ]end |end (?:of )?|end-)(?:calendar year )?20\d\d\b|\b20\d\d year[- ]end\b",
+            display,
+            re.IGNORECASE,
+        )
         or not re.search(r"\bmedian\b", display, re.IGNORECASE)
         or not re.search(r"\bfederal funds (?:rate|target)\b", display, re.IGNORECASE)
         or re.search(
@@ -602,15 +607,13 @@ def projection_median(pid, passages, witnesses, literal, display, cutoff):
         )
     ):
         return False
-    pair = table.pair(int(targets[0]))
-    if not pair:
-        return False
-    return (
-        dict(
-            zip((pub.strftime("%B").lower(), previous.strftime("%B").lower()), pair)
-        ).get(months[0].lower())
-        == literal
-    )
+    # September introduces a further calendar year absent from the prior row.
+    # Its current median is usable on its own. Never shift the longer-run column.
+    vector = {
+        pub.strftime("%B").lower(): table.current,
+        previous.strftime("%B").lower(): table.previous,
+    }.get(months[0].lower(), ())
+    return dict(zip(table.years, vector)).get(int(targets[0])) == literal
 
 
 def macro_edition(url, cutoff, lead, header):
@@ -689,7 +692,7 @@ def macro_edition(url, cutoff, lead, header):
             return None
         if urlsplit(url).path.startswith(CPI_PATH):
             month = pub.replace(day=1) - timedelta(days=1)
-            if not _cpi_headline(header[:850], month):
+            if not cpi_headline(header[:850], month):
                 return None
             title = f"{owner} Consumer Price Index, {month:%B %Y}, released {pub}"
         elif not re.search(r"THE EMPLOYMENT SITUATION", header[:850], re.IGNORECASE):
@@ -718,12 +721,12 @@ def _cpi_context(candidates, question, cutoff, seen, chars):
             and p.available <= cutoff
             and p.edition.startswith(f"https://{LABOUR}{CPI_PATH}")
             and p.locator in {"p. 1", "p. 2", "p. 3", "p. 4"}
-            and (month := _cpi_reference(p.edition, p.available, question))
+            and (month := cpi_reference(p.edition, p.available, question))
         ):
             editions.setdefault((month, p.edition), []).append(p)
     for (month, url), pages in sorted(editions.items(), reverse=True):
         headline = next(
-            (p for p in pages if p.locator == "p. 1" and _cpi_headline(p.text, month)),
+            (p for p in pages if p.locator == "p. 1" and cpi_headline(p.text, month)),
             None,
         )
         if not headline:
@@ -804,7 +807,7 @@ def _projection_context(candidates, question, cutoff, seen, chars):
         if not any(
             other.edition == p.edition
             and other.locator == p.locator
-            and text in other.text
+            and text == other.text
             for other in seen
         )
     ]

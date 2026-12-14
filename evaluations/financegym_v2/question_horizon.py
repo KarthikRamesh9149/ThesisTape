@@ -124,6 +124,55 @@ def forecast_wording(question):
     }
 
 
+def verify_month_baseline(month, suffix, witnesses, passages, question):
+    """A historical baseline in a forecast still needs its own dated witness."""
+    from scripts import research_desk_agent as core
+
+    from . import publisher_search as ps
+
+    marker = core.MARK.match(suffix[3:])
+    if not marker or marker[1] not in witnesses:
+        raise ValueError("Cite a printed figure for the comparison month")
+    pid, value = marker[1], marker[2]
+    source = passages[pid]
+    sentences = [
+        sentence
+        for sentence in re.split(r"(?<=[.?!])\s+", source["text"])
+        if core.literal_in(value, sentence)
+        and any(
+            core.literal_in(value, quote) and (quote in sentence or sentence in quote)
+            for quote in witnesses[pid]
+        )
+    ]
+    if len(sentences) == 1:
+        sentence = sentences[0]
+        named = set(MONTH_NAME.findall(sentence))
+        if named == {month}:
+            return
+        # The annual BLS headline uses the preceding edition heading for its period.
+        url = source.get("edition", "")
+        if (
+            not named
+            and url.startswith(f"https://{ps.LABOUR}{ps.CPI_PATH}")
+            and source.get("locator") == "p. 1"
+            and source.get("url") == url + "#page=1"
+            and source.get("kind") == "publisher_pdf"
+        ):
+            edition = ps.cpi_reference(url, source.get("available", ""), question)
+            if (
+                edition
+                and edition.strftime("%B") == month
+                and ps.cpi_headline(source["text"], edition)
+                and re.match(
+                    r"Over the last 12 months, the all items index ",
+                    sentence,
+                    re.IGNORECASE,
+                )
+            ):
+                return
+    raise ValueError("The printed figure does not establish the comparison month")
+
+
 def paired_month(literal, question, mode, prefix, suffix):
     """Allow a forecast month and a possessive comparison, never a calendar date."""
     explicit = mode == "interpretation" and re.search(
