@@ -600,6 +600,27 @@ def tables(body, question, *, version=5):
     return [text for _, text in sorted(hits)[:2]]
 
 
+GUIDANCE_QUERY = re.compile(r"\b(?:guidance|backlog)\b", re.IGNORECASE)
+ANNUAL_UPDATE = re.compile(
+    r"\b(?:Our |The )(?:(?:full[- ]year|fiscal(?: year)?) )?(20\d\d) guidance (?:has been|is) updated as follows:$",
+    re.IGNORECASE,
+)
+
+
+def updated_guidance(body):
+    """Keep the year and both columns when a release puts the date above the table."""
+    content = Contents(body)
+    for rows, context in zip(content.tables, content.contexts, strict=True):
+        heading = ANNUAL_UPDATE.search(context)
+        if not heading or not 2 <= len(rows) <= 16 or rows[0] != "Prior Current":
+            continue
+        block = " | ".join([heading[0], *rows])
+        if len(block) <= 1050 and any(
+            re.search(r"\d.*\bto\b.*\d", line) for line in rows[1:]
+        ):
+            yield block
+
+
 def revenue_outlook(body, question):
     """Short fiscal-year columns are also dated guidance. Retain the entire table."""
     if not re.search(
@@ -1395,7 +1416,7 @@ def segment_narrative(prose, question):
     )[:2]
 
 
-def excerpts(raw, parent, row, cutoff, name, question, *, version=16):
+def excerpts(raw, parent, row, cutoff, name, question, *, version=17):
     base, available = identity(row, cutoff)
     if name not in announcements(parent, row, question, version=version):
         raise ValueError("Unlinked release")
@@ -1681,6 +1702,10 @@ def excerpts(raw, parent, row, cutoff, name, question, *, version=16):
     material.extend(
         (table, "table") for table in tables(body, question, version=version)
     )
+    if version >= 17 and GUIDANCE_QUERY.search(question):
+        updates = list(dict.fromkeys(updated_guidance(body)))
+        if len(updates) == 1:
+            material.append((updates[0], "guidance table"))
     if version >= 9:
         material.extend(
             (table, "guidance table")
@@ -1734,7 +1759,9 @@ def search(cik, question, cutoff, http, html, directory):
     raw = http(ownership.SUBMISSIONS + f"CIK{int(cik):010d}.json", max_bytes=12_000_000)
     status = {
         "source": SOURCE,
-        "statement_version": 16 if volume_question(question) else 15,
+        "statement_version": 17
+        if GUIDANCE_QUERY.search(question)
+        else (16 if volume_question(question) else 15),
         "index_sha256": digest(raw),
         "originals": [],
         "failures": {},
@@ -1795,6 +1822,7 @@ def verify(items, health, cutoff, directory, question):
             14,
             15,
             16,
+            17,
         ):
             raise CaseError("Unrecognised announcement statement version")
         for row, sha, name, child_sha in entry["originals"]:

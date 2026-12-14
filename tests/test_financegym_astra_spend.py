@@ -386,6 +386,7 @@ class DevelopmentCosts(TestCase):
         cumulative += D("3.7921377")  # Panel 22
         cumulative += D("4.5009024")  # Panel 23
         cumulative += D("1.6729652")  # Panel 24
+        cumulative += D("1.7792979")  # Panel 25
         self.assertEqual(total, cumulative)
         self.assertEqual(
             spend.development_available(total, hold, D(50)),

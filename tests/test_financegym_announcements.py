@@ -607,3 +607,122 @@ class Release(unittest.TestCase):
             self.assertIsNone(
                 events.statement_basis(p, "5,420", [{**other, key: value}])
             )
+
+
+class AnnualGuidanceTests(unittest.TestCase):
+    q = "At Acorn's first-quarter 2023 update, how many years of backlog does annual shipment guidance imply at the annual sales pace?"
+    header = "Our 2023 guidance has been updated as follows:"
+    sales = "Volume Sold (1) 10MW to 14MW Unchanged"
+    table = f"<p>{header}</p><table><tr><td>Prior</td><td>Current</td></tr><tr><td>{sales}</td></tr></table>"
+
+    def test_updated_table_needs_its_own_heading_and_current_column(self):
+        def pick(html, version=17):
+            doc = EXHIBIT.replace(b"</body>", html.encode() + b"</body>")
+            return [
+                p
+                for p in events.excerpts(
+                    doc, PARENT, ROW, DAY, "x.htm", self.q, version=version
+                )
+                if self.sales in p.text
+            ]
+
+        self.assertFalse(pick(self.table, 16))
+        (table,) = pick(self.table)
+        self.assertIn(table, find_primary({}, [table], self.q, DAY).values())
+        self.assertEqual(table.text, self.header + " | Prior Current | " + self.sales)
+        for bad in (
+            self.table.replace("Our 2023", "Second quarter 2023"),
+            self.table.replace("Current", "Forecast"),
+            self.table.replace("2023", ""),
+            self.table.replace("<table>", "<p>Unrelated figures</p><table>"),
+            self.table + self.table.replace("10MW", "9MW"),
+        ):
+            self.assertFalse(pick(bad))
+
+    def setUp(self):
+        self.task = w.Task(self.q, DAY)
+        self.ev = {}
+        for i, text in enumerate(
+            [
+                "Acorn Corp Announces First Quarter 2023 Financial Results",
+                "Expected sales backlog of 42 MW",
+                self.header + " | Prior Current | " + self.sales,
+            ],
+            1,
+        ):
+            label = "release" if i != 3 else "guidance table"
+            link = (
+                "https://www.sec.gov/Archives/edgar/data/701/000000070123000123/x.htm"
+            )
+            self.ev[f"P{i}"] = Passage(
+                "SEC 8-K",
+                link,
+                link,
+                "SEC EDGAR",
+                DAY,
+                events.KIND,
+                f"EX-99.1 {label} · {ROW[1]}",
+                text,
+            ).public()
+
+    def compute(self):
+        return w.reported_changes.derive(self.q, DAY, self.ev)
+
+    def test_years_at_midpoint_bind_the_release_and_both_amounts(self):
+        numbers = self.compute()
+        self.assertEqual(numbers["C28"]["value"], "3.5")
+        self.assertEqual(set(numbers["C28"]["evidence_ids"]), set(self.ev))
+        text = "The backlog represents approximately {{C28}} years at the annual guidance midpoint."
+        claim = w.Claim(
+            mode="interpretation",
+            text=text,
+            citations=[w.core.Ref(passage="P2", quote=self.ev["P2"]["text"])],
+        )
+        with self.assertRaises(ValueError):
+            w.compile_claim(claim, self.task, self.ev, numbers)
+        claim = claim.model_copy(
+            update={
+                "citations": [
+                    w.core.Ref(passage=k, quote=t)
+                    for k, t in numbers["C28"]["signed_terms"]
+                ]
+            }
+        )
+        out = w.compile_claim(claim, self.task, self.ev, numbers)
+        self.assertIn("3.5 years", out["text"])
+        for word in ("approximately", "years", "midpoint"):
+            with self.assertRaises(ValueError):
+                w.compile_claim(
+                    claim.model_copy(update={"text": text.replace(word, "")}),
+                    self.task,
+                    self.ev,
+                    numbers,
+                )
+        self.ev["P3"]["text"] = self.ev["P3"]["text"].replace("14MW", "16MW")
+        with self.assertRaises(ValueError):
+            w.compile_claim(claim, self.task, self.ev, numbers)
+
+    def test_incompatible_guidance_is_never_used(self):
+        for key, prop, old, new in (
+            ("P1", "available", DAY, "2023-05-11"),
+            ("P1", "text", "First", "Second"),
+            ("P1", "text", "Acorn", "Birch"),
+            ("P2", "text", "42 MW", "42 GW"),
+            ("P2", "edition", "x.htm", "other.htm"),
+            ("P2", "locator", "EX-99.1", "EX-99.2"),
+            ("P3", "text", "2023", "2024"),
+            ("P3", "text", "Unchanged", "Withdrawn"),
+            ("P3", "text", "14MW", "9MW"),
+            ("P3", "text", "10MW", "0MW"),
+            ("P3", "text", "Volume Sold", "Production Capacity"),
+            ("P3", "text", "Prior Current", "Current Prior"),
+            ("P3", "text", self.sales, self.sales + " | " + self.sales),
+        ):
+            with self.subTest(field=prop, value=new):
+                before = self.ev[key][prop]
+                self.assertIn(old, before)
+                self.ev[key][prop] = before.replace(old, new)
+                self.assertFalse(self.compute())
+                self.ev[key][prop] = before
+        self.ev["P4"] = {**self.ev["P2"], "text": "Expected sales backlog of 96 MW"}
+        self.assertFalse(self.compute())

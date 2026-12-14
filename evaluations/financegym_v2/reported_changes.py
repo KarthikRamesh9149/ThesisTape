@@ -365,6 +365,109 @@ def _traffic_offset(question, cutoff, passages):
     }
 
 
+def _backlog_years(question, cutoff, passages):
+    """A stock divided by an annual sales pace, never a scheduled delivery date."""
+    if not all(
+        re.search(p, question, re.IGNORECASE)
+        for p in (
+            r"\bbacklog\b",
+            r"\bhow many years\b",
+            r"\bannual (?:shipment|sales|delivery) (?:pace|rate|volume)\b",
+            r"\bguidance\b",
+        )
+    ):
+        return {}
+    from .issuer_events import ANNUAL_UPDATE
+
+    title_pattern = re.compile(
+        r"([^|]{3,110}) Announces (First|Second|Third|Fourth) Quarter (20\d\d) Financial Results",
+        re.IGNORECASE,
+    )
+    order_pattern = re.compile(
+        r"[•●]?\s*Expected sales backlog of (\d+(?:\.\d+)?)\s*(GW|MW|units)\.?"
+    )
+    figures = {}
+    for pid, p in passages.items():
+        if (
+            p.get("kind") != "sec_current_report"
+            or not p.get("available")
+            or p["available"] > cutoff
+        ):
+            continue
+        source = re.fullmatch(
+            r"https://www\.sec\.gov/Archives/edgar/data/\d+/(\d{18})/[^/?#]+\.html?",
+            p.get("edition", ""),
+        )
+        loc = re.fullmatch(
+            r"(EX-99\.\d{1,2}) (release|guidance table) · (\d{10}-\d\d-\d{6})",
+            p.get("locator", ""),
+        )
+        if not source or not loc or loc[3].replace("-", "") != source[1]:
+            continue
+        try:
+            date.fromisoformat(p["available"])
+        except (TypeError, ValueError):
+            continue
+        group = figures.setdefault((p["edition"], p["available"], loc[1]), {})
+        text = p["text"]
+        if loc[2] == "release":
+            if title_pattern.fullmatch(text):
+                group.setdefault("issuer", {})[text] = pid
+            if order_pattern.fullmatch(text):
+                group.setdefault("orders", {})[text] = pid
+        elif " | Prior Current | " in text:
+            group.setdefault("guidance", {})[text] = pid
+    candidates = []
+    for (_, available, _), group in figures.items():
+        if not all(
+            len(group.get(k, {})) == 1 for k in ("issuer", "orders", "guidance")
+        ):
+            continue
+        (title, issuer), (backlog, bid), (table, tid) = (
+            next(iter(group[k].items())) for k in ("issuer", "orders", "guidance")
+        )
+        company, quarter, year = title_pattern.fullmatch(title).groups()
+        name = re.sub(r",? (?:Inc|Corp|Ltd)\.?$", "", company)
+        if not re.search(rf"(?<!\w){re.escape(name)}(?!\w)", question, re.IGNORECASE):
+            continue
+        if (
+            not re.search(rf"\b{quarter}[ -]quarter {year}\b", question, re.IGNORECASE)
+            or year != available[:4]
+        ):
+            continue
+        heading, _, *rows = table.split(" | ")
+        heading_match = ANNUAL_UPDATE.fullmatch(heading)
+        if not heading_match or heading_match[1] != year:
+            continue
+        sales = [
+            line for line in rows if line.startswith(("Volume Sold ", "Shipments "))
+        ]
+        if len(sales) != 1:
+            continue
+        order = order_pattern.fullmatch(backlog)
+        qty = rf"(\d+(?:\.\d+)?)\s*{order[2]}"
+        band = re.fullmatch(
+            rf"(?:Volume Sold|Shipments)(?: \(\d+\))? {qty} to {qty} Unchanged",
+            sales[0],
+        )
+        if not band or not (0 < D(band[1]) < D(band[2]) and D(order[1]) > 0):
+            continue
+        years = 2 * D(order[1]) / (D(band[1]) + D(band[2]))
+        calc = _estimated(
+            tid,
+            "backlog coverage at the midpoint of annual volume guidance",
+            "years",
+            years,
+            f"{order[1]} ÷ (({band[1]} + {band[2]}) ÷ 2)",
+            [heading + " | Prior Current", sales[0]],
+        )
+        calc["coverage_years"] = True
+        calc["evidence_ids"].extend([bid, issuer])
+        calc["signed_terms"].extend([[bid, backlog], [issuer, title]])
+        candidates.append(calc)
+    return {"C28": candidates[0]} if len(candidates) == 1 else {}
+
+
 def derive(question, cutoff, passages):
     with localcontext() as ctx:
         ctx.prec = 28
@@ -373,6 +476,7 @@ def derive(question, cutoff, passages):
             | _services(question, cutoff, passages)
             | _brands(question, cutoff, passages)
             | _traffic_offset(question, cutoff, passages)
+            | _backlog_years(question, cutoff, passages)
         )
 
 
@@ -386,6 +490,11 @@ def bind(claim, calculations):
             raise ValueError(
                 "State that the amount is an estimate from rounded source figures"
             )
+        if entry.get("coverage_years") and not (
+            re.search(r"\{\{" + key + r"\}\} years?\b", claim.text, re.IGNORECASE)
+            and re.search(r"\bmidpoint\b", claim.text, re.IGNORECASE)
+        ):
+            raise ValueError("State years at the midpoint of annual volume guidance")
         if (
             key == "C19"
             and entry.get("unit") == "openings"
