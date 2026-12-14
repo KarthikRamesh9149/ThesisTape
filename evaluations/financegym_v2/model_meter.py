@@ -170,7 +170,11 @@ def request_record(stage, payload, input_tokens, budget_remaining) -> dict:
     }
 
 
-def funded_limit(stage, model, input_tokens, available, desired):
+REVIEW_MIN_OUTPUT = 900
+RECOVERY_POLICY = "localized-patch-linked-outlook-full-review-v5"
+
+
+def funded_limit(stage, model, input_tokens, available, desired, *, ticket=None):
     if stage not in (
         "lead.memo",
         "lead.memo_repair",
@@ -187,8 +191,18 @@ def funded_limit(stage, model, input_tokens, available, desired):
         (available * MILLION - input_tokens * Decimal(rates["cache_write_30m"]))
         / Decimal(rates["output"])
     )
-    # Keep enough output for the structured report or review.
-    return min(desired, affordable) if affordable >= min(768, desired) else desired
+    # Leave archived assignments on their registered funding policy. For current
+    # adaptive recovery, a smaller grant could buy an unusable partial review.
+    recovery = (
+        stage == "review.recheck"
+        and ticket is not None
+        and ticket.get("arm") == "adaptive"
+        and ticket.get("policy") == RECOVERY_POLICY
+    )
+    minimum = REVIEW_MIN_OUTPUT if recovery else 768
+    if recovery and desired < minimum:
+        raise CaseError("Recovery review request below its minimum")
+    return min(desired, affordable) if affordable >= min(minimum, desired) else desired
 
 
 class Meter(FrozenMeter):
@@ -274,7 +288,9 @@ class Meter(FrozenMeter):
                 if not keep_usd.is_finite() or keep_usd < 0:
                     raise CaseError("Invalid protected review allowance")
                 available -= keep_usd
-            granted = funded_limit(stage, model, tokens, available, limit)
+            granted = funded_limit(
+                stage, model, tokens, available, limit, ticket=self.record.get("ticket")
+            )
             payload = generation_request(prompt, max_output_tokens=granted)
             if (
                 keep_usd is not None
@@ -356,7 +372,12 @@ def verify_ledger(record: dict, *, partial=False):
             available = budget - spent - sum(pending.values()) - protected
             requested = call.get("requested_output_tokens", call["max_output_tokens"])
             granted = funded_limit(
-                stage, model, call["input_tokens_preflight"], available, requested
+                stage,
+                model,
+                call["input_tokens_preflight"],
+                available,
+                requested,
+                ticket=record.get("ticket"),
             )
             if granted != call["max_output_tokens"]:
                 raise CaseError(

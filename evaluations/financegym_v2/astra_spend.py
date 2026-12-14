@@ -17,6 +17,7 @@ CLOSED = (
     "12abea22d350645a3d52f3aa252fbe139f558d04cbec14350ef72f6418dffe9e",
     "2561e130dca20a756737667650f36328e7f1f5e95ee59119f36f69fad5d9b6fd",
     "8e80db11733bbdb3520666ffd851553bb3c0c3582aedca81869a0a62b0540a70",
+    "356f91f314a8d21cdfd22a321fc178ad17cde7b96eb3ab60f882cd9f069d546d",
 )
 OPENING = D("167.5722916")
 LIMIT = D(83)
@@ -140,14 +141,17 @@ def _audit(folder, close, plan, seen):
 
 VALIDATION = "d0910f21dd3343b790db03bda4863f1fabd3d0577edf33334bd8963e0625fddf"
 FOLLOW_UP = "869ec8e2054024c73369781362dcca1c09e6bd902404acc8ef7f8b32a7a42d13"
+DELIVERY = "1db15770f1156982db02927a59ad97f5ff61e39168534e0c3566337cfdd82fa2"
 
 
 def _validation_funding(work, registration, plan, prior, held, allocation):
-    """Check both validation panels against the same balance and their own protocols."""
+    """Check each validation panel against the shared ceiling and its protocol."""
     if registration == VALIDATION:
         filename, expected, tickets_per_arm, limit = "protocol.md", 5, 16, D("18.40")
     elif registration == FOLLOW_UP:
         filename, expected, tickets_per_arm, limit = "followup.md", 6, 12, D("13.80")
+    elif registration == DELIVERY:
+        filename, expected, tickets_per_arm, limit = "delivery.md", 7, 12, D("13.80")
     else:
         raise ValueError("Unregistered validation panel")
     protocol = work.parent / "dec14-validation" / filename

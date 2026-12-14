@@ -3,8 +3,10 @@
 import json
 import re
 from calendar import monthrange
+from dataclasses import dataclass, replace
 from datetime import datetime, timedelta
 from urllib.parse import urlencode, urlsplit
+from zoneinfo import ZoneInfo
 
 BANK = "www.bankofengland.co.uk"
 BANK_PATH = "/-/media/boe/files/monetary-policy-summary-and-minutes/"
@@ -19,6 +21,52 @@ CPI_QUERY = re.compile(
 CENSUS = "www.census.gov"
 CONSTRUCTION = "/construction/nrc/pdf/"
 ISSUE = "newresconst_"
+FED = "www.federalreserve.gov"
+SEP_PATH = "/monetarypolicy/files/fomcprojtabl"
+FED_ACTOR = r"\b(?:federal reserve|fomc|federal open market|federal funds|fed)\b"
+PROJECTIONS = re.compile(
+    r"\b(?:projections?|projected|dot[ -]plots?|median (?:rate|path)|(?-i:SEP))\b",
+    re.IGNORECASE,
+)
+
+
+def wants_projections(question):
+    return bool(
+        re.search(r"\bsummary of economic projections\b", question, re.IGNORECASE)
+        or re.search(FED_ACTOR, question, re.IGNORECASE)
+        and PROJECTIONS.search(question)
+    )
+
+
+def _meeting_month(question):
+    """Use the most recent named historical vintage, separate from forecast years."""
+    months = []
+    for name, year in re.findall(
+        r"\b(March|June|September|December)(?: \d{1,2},?)? (20\d\d)\b",
+        question.partition("?")[0],
+        re.IGNORECASE,
+    ):
+        months.append(datetime.strptime(f"{name} {year}", "%B %Y").date())
+    return max(months, default=None)
+
+
+def _comparison_years(question):
+    """Only enforce years explicitly requested for a comparison in the historical clause."""
+    history = question.partition("?")[0]
+    if not re.search(
+        r"\b(?:compar\w*|previous|earlier|prior|versus|vs|revis\w*|change\w*|from)\b",
+        history,
+        re.IGNORECASE,
+    ):
+        return set()
+    without_vintages = re.sub(
+        r"\b(?:March|June|September|December)(?: \d{1,2},?)? 20\d\d\b",
+        "",
+        history,
+        flags=re.IGNORECASE,
+    )
+    return {int(y) for y in re.findall(r"\b20\d\d\b", without_vintages)}
+
 
 ROUTES = (
     (
@@ -29,7 +77,7 @@ ROUTES = (
     (r"\bnintendo\b", "www.nintendo.co.jp", "/ir/pdf/"),
     (
         r"\bfederal reserve\b|\bfomc\b|\bfederal open market\b",
-        "www.federalreserve.gov",
+        FED,
         "/monetarypolicy/files/",
     ),
     (
@@ -65,11 +113,14 @@ EARNINGS = re.compile(
 
 
 def routes(query):
-    return [
+    selected = [
         (host, path)
         for pattern, host, path in ROUTES
         if re.search(pattern, query, re.IGNORECASE)
     ]
+    if wants_projections(query) and not any(h == FED for h, _ in selected):
+        selected.append((FED, "/monetarypolicy/files/"))
+    return selected
 
 
 def archived_links(http, host, path, end):
@@ -213,10 +264,13 @@ def calendar_urls(host, query, end):
                 if d <= end and d.month == month.month
             )
         return leads
-    if host == "www.federalreserve.gov" and re.search(
-        r"FOMC|policy rate|funds|rate decision|target range|monetary policy",
-        query,
-        re.IGNORECASE,
+    if host == FED and (
+        wants_projections(query)
+        or re.search(
+            r"FOMC|policy rate|funds|rate decision|target range|monetary policy",
+            query,
+            re.IGNORECASE,
+        )
     ):
         start = end - timedelta(days=52)
         through = end
@@ -235,6 +289,13 @@ def calendar_urls(host, query, end):
             else:
                 continue
             break
+        if wants_projections(query) and (named := _meeting_month(query)):
+            start = named
+            through = min(
+                end, named.replace(day=monthrange(named.year, named.month)[1])
+            )
+            if start > through:
+                return []
         days = [through - timedelta(days=i) for i in range((through - start).days + 1)]
         # Scheduled meetings usually end on Wednesday. Explicit dates and other recent
         # weekdays also cover off-cycle announcements. Only verified statements are admitted.
@@ -243,10 +304,16 @@ def calendar_urls(host, query, end):
             + [d for d in days if d.weekday() == 2]
             + days[:7]
         )
-        return [
-            f"https://{host}/monetarypolicy/files/monetary{d:%Y%m%d}a1.pdf"
-            for d in list(sequence)[:14]
-        ]
+        leads = []
+        for d in sequence:
+            if wants_projections(query) and not start <= d <= through:
+                continue
+            leads.append(
+                f"https://{host}/monetarypolicy/files/monetary{d:%Y%m%d}a1.pdf"
+            )
+            if wants_projections(query) and d.month in (3, 6, 9, 12):
+                leads.append(f"https://{host}{SEP_PATH}{d:%Y%m%d}.pdf")
+        return leads[:14]
     if host == "www.bea.gov" and re.search(
         r"gdp|gross domestic product", query, re.IGNORECASE
     ):
@@ -277,6 +344,17 @@ def calendar_urls(host, query, end):
 
 
 def substantive(host, query, passages):
+    if host == FED and wants_projections(query):
+        # The policy decision and the projections are different documents.
+        # The second can arrive first in the search results.
+        named = _meeting_month(query)
+        if not any(
+            p.edition.startswith(f"https://{FED}{SEP_PATH}")
+            and p.locator == "p. 2"
+            and (not named or p.available.startswith(named.isoformat()[:7]))
+            for p in passages
+        ):
+            return False
     if host == LABOUR and CPI_QUERY.search(query):
         return any(
             urlsplit(p.edition).path.startswith(CPI_PATH)
@@ -284,8 +362,8 @@ def substantive(host, query, passages):
             and _cpi_reference(p.edition, p.available, query)
             for p in passages
         )
-    if host == "www.federalreserve.gov" and re.search(
-        r"FOMC|target range|rate decision|policy rate|federal funds",
+    if host == FED and re.search(
+        r"FOMC|target range|rate decision|policy rate|federal funds|rate (?:hold|pause)",
         query,
         re.IGNORECASE,
     ):
@@ -320,6 +398,12 @@ def macro_lead(url, cutoff):
     ):
         return None
     try:
+        if parsed.hostname == FED:
+            match = re.fullmatch(re.escape(SEP_PATH) + r"(20\d{6})\.pdf", parsed.path)
+            if match:
+                d = datetime.strptime(match[1], "%Y%m%d").date()
+                if d.month in (3, 6, 9, 12) and d.isoformat() <= cutoff:
+                    return d
         if parsed.hostname == CENSUS:
             match = re.fullmatch(
                 re.escape(CONSTRUCTION + ISSUE) + r"(20\d{4})\.pdf", parsed.path
@@ -373,11 +457,185 @@ def _cpi_headline(text, month):
     )
 
 
+def _sep_dateline(pub):
+    eastern = ZoneInfo("America/New_York")
+    zone = datetime(pub.year, pub.month, pub.day, 14, tzinfo=eastern).tzname()
+    return rf"F ?or release at 2:00 p\.m\., {zone}, {pub:%B} {pub.day}, {pub.year}"
+
+
+@dataclass(frozen=True)
+class ProjectionTable:
+    """The two annual vectors exclude the separate longer-run median."""
+
+    years: tuple[int, ...]
+    current: tuple[str, ...]
+    previous: tuple[str, ...]
+    excerpts: tuple[str, ...]
+
+    def pair(self, year):
+        if year not in self.years:
+            return None
+        index = self.years.index(year)
+        if index >= len(self.previous):
+            return None
+        return self.current[index], self.previous[index]
+
+
+def _annual_medians(row, count):
+    """Reject a missing cell, an interval in a median column or a shifted row."""
+    cells = row.split()
+    if len(cells) != count * 3:
+        return None
+    for i in range(count):
+        median = cells[i]
+        if not re.fullmatch(r"\d+\.\d", median):
+            return None
+        for offset in (count, 2 * count):
+            value = cells[i + offset]
+            if not re.fullmatch(r"\d+\.\d(?:[–-]\d+\.\d)?", value):
+                return None
+            bounds = re.split("[–-]", value)
+            if not float(bounds[0]) <= float(median) <= float(bounds[-1]):
+                return None
+    return tuple(cells[: count - 1])
+
+
+def _projection_layout(pub):
+    width = 4 if pub.month in (9, 12) else 3
+    years = tuple(range(pub.year, pub.year + width))
+    columns = " ".join(map(str, years)) + " Longer run"
+    heading = (
+        _sep_dateline(pub)
+        + r" T ?able 1\. Economic projections of Federal Reserve Board members and "
+        r"Federal Reserve Bank presidents, under their individual assumptions of "
+        rf"projected appropriate monetary policy, {pub:%B %Y} "
+        r"Median1 Cen ?tral Tendency2 Range3 " + re.escape(" ".join([columns] * 3))
+    )
+    previous = pub.replace(
+        year=pub.year - int(pub.month == 3), month=pub.month - 3 or 12, day=1
+    )
+    rows = (
+        r"Memo: Projected appropriate policy path Federal funds rate ([\d. –-]+) "
+        rf"{previous:%B} projection ([\d. –-]+) V ?ariable P ?ercent"
+    )
+    basis = (
+        r"The projections for the federal funds rate are the value of the midpoint "
+        r"of the projected appropriate target range for the federal funds rate or "
+        r"the projected appropriate target level for the federal funds rate at the "
+        r"end of the speci(?:fi|ﬁ)ed calendar year or over the longer run\. "
+        rf"The {previous:%B} projections were made in conjunction with the meeting "
+        rf"of the Federal Open Market Committee on {previous:%B} \d{{1,2}}[–-]\d{{1,2}}, {previous.year}\."
+    )
+    return years, (heading, rows, basis), previous
+
+
+def _projection_vectors(pub, years, heading, rows, basis):
+    width = len(years)
+    current = _annual_medians(rows[1], width + 1)
+    # September adds the furthest calendar year. The previous row has a blank
+    # there, followed by its longer-run median. Never shift that value left.
+    prior = _annual_medians(rows[2], width + 1 - int(pub.month == 9))
+    if not current or not prior:
+        return None
+    return ProjectionTable(years, current, prior, (heading[0], rows[0], basis[0]))
+
+
+def projection_table(pub, text):
+    """Validate the rotated Table 1 in the original reading order on page two."""
+    if pub.month not in (3, 6, 9, 12):
+        return None
+    years, (header, rates, definition), _ = _projection_layout(pub)
+    heading = re.match(header + r"(?= Change in real GDP )", text)
+    if not heading or text.count("Memo: Projected appropriate policy path") != 1:
+        return None
+    rows = re.search(rates + r"(?= Note:)", text)
+    basis = re.search(definition, text)
+    if not rows or not basis or not heading.end() < rows.start() < basis.start():
+        return None
+    return _projection_vectors(pub, years, heading, rows, basis)
+
+
+def projection_median(pid, passages, witnesses, literal, display, cutoff):
+    """Bind one rate to its exact meeting, year and median in the cited excerpts."""
+    row = passages[pid]
+    url = row.get("edition", "")
+    if not url.startswith(f"https://{FED}{SEP_PATH}"):
+        return False
+    pub = macro_lead(url, cutoff)
+    if not pub or row.get("available") != pub.isoformat():
+        return False
+    years, patterns, previous = _projection_layout(pub)
+    parts = []
+    for n, pattern in enumerate(patterns):
+        matches = []
+        for ident, quotes in witnesses.items():
+            p = passages[ident]
+            if not (
+                p.get("kind") == "publisher_pdf"
+                and p.get("publisher") == "Federal Reserve"
+                and p.get("locator") == "p. 2"
+                and p.get("edition") == url
+                and p.get("available") == pub.isoformat()
+                and p.get("url") == url + "#page=2"
+                and (n != 1 or ident == pid)
+            ):
+                continue
+            m = re.fullmatch(pattern, p["text"])
+            if m and any(q in p["text"] and (n != 1 or literal in q) for q in quotes):
+                matches.append(m)
+        if len(matches) != 1:
+            return False
+        parts.append(matches[0])
+    table = _projection_vectors(pub, years, *parts)
+    targets = re.findall(r"\b20\d\d\b", display)
+    months = re.findall(
+        r"\b(?:March|June|September|December)\b", display, re.IGNORECASE
+    )
+    if (
+        not table
+        or len(targets) != 1
+        or len(months) != 1
+        or not re.search(r"\bmedian\b", display, re.IGNORECASE)
+        or not re.search(r"\bfederal funds (?:rate|target)\b", display, re.IGNORECASE)
+        or re.search(
+            r"\b(?:range|longer.run|central tendency)\b", display, re.IGNORECASE
+        )
+    ):
+        return False
+    pair = table.pair(int(targets[0]))
+    if not pair:
+        return False
+    return (
+        dict(
+            zip((pub.strftime("%B").lower(), previous.strftime("%B").lower()), pair)
+        ).get(months[0].lower())
+        == literal
+    )
+
+
 def macro_edition(url, cutoff, lead, header):
     """Read actual release date, not the earlier MPC meeting or the payroll reference month."""
     host = urlsplit(url).hostname
     title = None
-    if host == CENSUS:
+    if host == FED:
+        owner, zone = "Federal Reserve", "America/New_York"
+        pub = lead
+        if (
+            not pub
+            or macro_lead(url, cutoff) != pub
+            or not re.match(
+                _sep_dateline(pub)
+                + r" Summary of Economic Projections In conjunction with the "
+                r"Federal Open Market Committee \(FOMC\) meeting held on "
+                + rf"{pub:%B} \d{{1,2}}[–-]{pub.day}, {pub.year}\b",
+                header,
+            )
+        ):
+            return None
+        title = (
+            f"{owner} Summary of Economic Projections, {pub:%B} {pub.day}, {pub.year}"
+        )
+    elif host == CENSUS:
         owner, zone = "U.S. Census Bureau", "America/New_York"
         announcement = re.search(
             r"\bFOR RELEASE AT [^,]{1,45}, [A-Z]+, ([A-Z]+ \d{1,2}, 20\d\d) "
@@ -512,6 +770,48 @@ def _cpi_context(candidates, question, cutoff, seen, chars):
         return
 
 
+def _projection_context(candidates, question, cutoff, seen, chars):
+    """Keep one same-edition set of unaltered page excerpts or none at all."""
+    named = _meeting_month(question)
+    pages = {}
+    for p in candidates:
+        if (
+            p.kind == "publisher_pdf"
+            and p.publisher == "Federal Reserve"
+            and p.locator == "p. 2"
+            and p.edition.startswith(f"https://{FED}{SEP_PATH}")
+            and p.url == p.edition + "#page=2"
+            and (pub := macro_lead(p.edition, cutoff))
+            and pub.isoformat() == p.available
+            and (not named or pub.replace(day=1) == named)
+            and any(p.text in view for view in p.page_views)
+        ):
+            if pub in pages and pages[pub].page_views != p.page_views:
+                return
+            pages[pub] = p
+    if not pages:
+        return
+    pub = max(pages)
+    p = pages[pub]
+    table = projection_table(pub, p.page_views[0])
+    if not table or any(
+        table.pair(year) is None for year in _comparison_years(question)
+    ):
+        return
+    parts = [
+        replace(p, text=text)
+        for text in table.excerpts
+        if not any(
+            other.edition == p.edition
+            and other.locator == p.locator
+            and text in other.text
+            for other in seen
+        )
+    ]
+    if sum(len(part.text) for part in parts) <= chars:
+        yield from parts
+
+
 def macro_context(candidates, question, cutoff, initial, chars):
     """Select distinct clauses from verified editions for the requested series."""
     specs = {
@@ -535,6 +835,10 @@ def macro_context(candidates, question, cutoff, initial, chars):
         ),
     }
     seen = list(initial.values())
+    if wants_projections(question):
+        for p in _projection_context(candidates, question, cutoff, seen, chars):
+            chars -= len(p.text)
+            yield p
     if CPI_QUERY.search(question):
         for p in _cpi_context(candidates, question, cutoff, seen, chars):
             chars -= len(p.text)

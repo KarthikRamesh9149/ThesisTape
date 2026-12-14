@@ -47,6 +47,122 @@ MONTH_NAMES = (
 MONTH_NAME = re.compile(r"\b(?:" + "|".join(MONTH_NAMES) + r")\b")
 
 
+def bind_quarter_codes(text, mode, question, units):
+    """Tag verbatim quarter labels in forecasts. Never infer a year or a fact."""
+    if mode not in {"conditional", "interpretation"} or "Q" not in text:
+        return text
+    code = re.compile(r"\b(?:(fiscal|calendar) )?(Q[1-4])\b", re.IGNORECASE)
+    asked = {m[2].upper() for m in code.finditer(question)}
+    if len(asked) < 2:
+        return text
+
+    def bind(m):
+        if m[0].startswith("{{") or not m[2] or m[2] not in asked:
+            return m[0]
+        basis = m[1]
+        if basis and not re.search(rf"\b{re.escape(m[0])}\b", question, re.IGNORECASE):
+            return m[0]
+        before, after = text[: m.start()], text[m.end() :]
+        if (
+            re.search(
+                r"[\w$£€¥%./+-]$|\b(?:FY|year|calendar|fiscal)\s*$",
+                before,
+                re.IGNORECASE,
+            )
+            or re.match(
+                r"[-/%+]|[ ,.-]*\d| (?:of |FY|fiscal |calendar )", after, re.IGNORECASE
+            )
+            or units(before, m[0], after)
+        ):
+            return m[0]
+        temporal = re.search(
+            r"\b(?:in|by|to|than|for|from|versus|vs\.?|below|above|during|through|exceed(?:ing)?|match(?:ing)?) $",
+            before,
+            re.IGNORECASE,
+        ) or re.match(
+            r"(?:['’]s\b| (?:growth|rate|pace|level|earnings|sales|orders|revenue|data|performance|results|comparable|year.over.year)\b)",
+            after,
+            re.IGNORECASE,
+        )
+        if not temporal:
+            return m[0]
+        return (basis + " " if basis else "") + "{{Q|" + m[2] + "}}"
+
+    # Preserve existing evidence and question markers byte for byte.
+    return re.sub(r"\{\{[^{}]*\}\}|" + code.pattern, bind, text, flags=re.IGNORECASE)
+
+
+def forecast_wording(question):
+    """Offer verbatim horizon labels without supplying a date or an answer."""
+    relation = re.compile(
+        r"\b(in|for|by|during|through|before|after|until|into) "
+        rf"({MONTH_NAME.pattern}|(?:the )?(?:first|second|third|fourth)[ -]quarter|Q[1-4])"
+        r"\b(?!['’]|[ ,.-]*\d| (?:of |FY|fiscal |calendar )| \w* ?(?:meeting|decision)\b)"
+    )
+    labels = []
+    for m in relation.finditer(question):
+        clause = re.split(r"[?!.;]\s+", question[: m.start()])[-1]
+        if not re.search(
+            r"\b(?:will|would|could|should|likely|expect\w*|forecast\w*)\b",
+            clause,
+            re.IGNORECASE,
+        ):
+            continue
+        # An ordinal needs no numeric marker. For standalone months keep the
+        # exact preposition required by the compiler and the conditional mode.
+        label = m[2]
+        if MONTH_NAME.fullmatch(label) or re.fullmatch(r"Q[1-4]", label):
+            label = "{{Q|" + label + "}}"
+        labels.append(m[1] + " " + label)
+    if not labels:
+        return {}
+    return {
+        "forecast_period_wording": {
+            "phrases": list(dict.fromkeys(labels))[:4],
+            "scope": "For conditional forecasts use this exact wording, without adding a year. Cite dated evidence for facts and any event date.",
+        }
+    }
+
+
+def paired_month(literal, question, mode, prefix, suffix):
+    """Allow a forecast month and a possessive comparison, never a calendar date."""
+    explicit = mode == "interpretation" and re.search(
+        r"\b(?:I|we) (?:tentatively )?(?:forecast|expect|project|anticipate)\b",
+        prefix,
+        re.IGNORECASE,
+    )
+    if mode != "conditional" and not explicit:
+        return False
+    m = re.search(
+        rf"\b(?:Will|Would|Could|Should|Is)\b[^?!.]*?\b(?:higher|lower|greater|less|larger|smaller)"
+        rf" in ({MONTH_NAME.pattern}) than in ({MONTH_NAME.pattern})\?\s*$",
+        question,
+    )
+    if (
+        not m
+        or m[1] == m[2]
+        or not re.search(
+            r"\b(?:if|expect|lean|forecast|likely|would|could|should|might)\b",
+            prefix,
+            re.IGNORECASE,
+        )
+    ):
+        return False
+    if literal == m[1]:
+        return bool(
+            re.search(r"\b(?:first|first reported|the) $", prefix)
+            and re.match(
+                r" (?:unadjusted |adjusted |monthly |annual |headline |core |growth |rate\b)",
+                suffix,
+            )
+        )
+    return bool(
+        literal == m[2]
+        and re.search(r"\b(?:exceed|below|above|match|than) $", prefix)
+        and re.match(r"['’]s \{\{P[1-9]\d*\|", suffix)
+    )
+
+
 def requested_month(text, mode, question, units):
     """Reduce a unique next-month forecast to the month named by the question."""
     if mode != "conditional" or "{{Q|" not in text:

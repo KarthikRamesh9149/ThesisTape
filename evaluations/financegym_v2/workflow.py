@@ -265,12 +265,14 @@ def screen_supplementary(task, needs, draft, evidence, calculations):
     return draft.model_copy(update={"answers": answers}), excluded
 
 
+def preservation_reason(key):
+    return f"An excluded draft sentence left {key} without direct coverage."
+
+
 def require_retained_answers(excluded, review, failures):
     direct = {v.item for v in review.checks if v.grade == "direct"}
     for key in sorted(set(excluded) - direct):
-        failures.setdefault("preservation", []).append(
-            f"An excluded draft sentence left {key} without direct coverage."
-        )
+        failures.setdefault("preservation", []).append(preservation_reason(key))
 
 
 REVIEW_SCOPE = (
@@ -703,7 +705,19 @@ def check_comparable_claim(claim, witnesses, passages=None):
         len(months_in_claim) == len(months_in_source) == 1
         and months_in_claim != months_in_source
     ):
-        raise ValueError("Claim assigns the figure to a different month")
+        # A Fed table prints the prior meeting beside its two adjoining rows.
+        # Check the actual column and meeting before treating it as a date mismatch.
+        from . import publisher_search
+
+        if not passages or not publisher_search.projection_median(
+            pid,
+            passages,
+            witnesses,
+            value,
+            core.MARK.sub(lambda m: m[2] or "", claim.text),
+            passages[pid].get("available", ""),
+        ):
+            raise ValueError("Claim assigns the figure to a different month")
     up, down = bool(UP.search(support)), bool(DOWN.search(support))
     # A different sentence may describe a different component or period. Do not
     # attribute its verb to the figure. The reviewer still sees the whole paragraph.
@@ -859,6 +873,9 @@ def compile_claim(claim, task, passages, calculations):
     text = question_horizon.named_meeting(
         text, claim.mode, task.question, adjacent_units
     )
+    text = question_horizon.bind_quarter_codes(
+        text, claim.mode, task.question, adjacent_units
+    )
     text = change_binding.bind_declines(text, claim.mode, witnesses, passages)
     paragraph = paragraph.model_copy(
         update={"text": bind_product_codes(text, witnesses)}
@@ -907,6 +924,12 @@ def compile_claim(claim, task, passages, calculations):
                 )
                 and not re.match(r"(?:\w|[ ,.-]*\d)", suffix)
                 and not adjacent_units(prefix, literal, suffix)
+            ):
+                return literal
+            if not adjacent_units(
+                prefix, literal, suffix
+            ) and question_horizon.paired_month(
+                literal, task.question, claim.mode, prefix, suffix
             ):
                 return literal
             raise ValueError("Month is not a standalone horizon in the question")
@@ -1016,6 +1039,22 @@ def compile_claim(claim, task, passages, calculations):
                 witnesses[ident].append(ref.quote)
             claimed = adjacent_units(prefix, literal, suffix)
             page = passages[ident]["url"].split("#:~:text=")[0]
+            if (
+                claimed
+                and passages[ident].get("kind") == "publisher_pdf"
+                and "Memo: Projected appropriate policy path Federal funds rate "
+                in source_text
+            ):
+                from . import publisher_search
+
+                display = core.MARK.sub(lambda m: m[2] or "", paragraph.text)
+                if claimed != {"percent"} or not publisher_search.projection_median(
+                    ident, passages, witnesses, literal, display, task.cutoff
+                ):
+                    raise ValueError(
+                        "Cite the three projection excerpts. Give one median federal funds rate per claim, with its meeting month and target year."
+                    )
+                continue
             table_text = source_text
             # On a structured table, use its matched row and enclosing declaration.
             # An author's quote of another section, or the per-share exception,
@@ -2240,6 +2279,18 @@ def research(task, discover, ask, *, arm="team", allow_repair=True, capture_draf
         "calculations": calculations,
         "calculation_errors": math_errors,
     }
+    if adaptive:
+        ctx.update(question_horizon.forecast_wording(task.question))
+        if any(
+            "Memo: Projected appropriate policy path Federal funds rate " in p.text
+            for p in evidence.values()
+        ):
+            ctx["projection_columns"] = (
+                "For the federal funds rate use the Median columns, before central tendency and range. "
+                "Give one rate per claim. Name the meeting month, target year and median federal funds rate. "
+                "Quote the column headings, rate row and year-end definition from the same page. "
+                "The longer-run value is separate from every calendar year."
+            )
     policy = forecasting.policy_reference(task.question, task.cutoff, evidence)
     if policy:
         ctx["policy_comparator"] = policy

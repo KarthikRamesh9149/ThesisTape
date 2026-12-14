@@ -20,10 +20,10 @@ from . import checkpoint
 from . import workflow as w
 from .dispatch_trace import Meter
 from .evidence import Passage, digest
-from .model_meter import reservation_cost, stage_model
+from .model_meter import RECOVERY_POLICY, reservation_cost, stage_model
 from .prompt_packet import review_text
 
-POLICY = "localized-patch-linked-outlook-full-review-v4"
+POLICY = RECOVERY_POLICY
 
 
 class ItemEdit(StrictOutput):
@@ -287,6 +287,50 @@ def constrain_patch(prompt, editable):
         )
 
 
+def constrain_mixed_patch(prompt, editable):
+    """Allow several answer claims but only one claim per outlook component."""
+    schema = prompt["text"]["format"]["schema"]
+    item = schema["$defs"].pop("ItemEdit")["properties"]["claims"]["items"]
+    schema["properties"]["edits"] = {
+        "type": "object",
+        "required": sorted(editable),
+        "properties": {
+            key: {
+                "type": "array",
+                "items": item,
+                "maxItems": 1 if key in w.FIELDS else 4,
+            }
+            for key in sorted(editable)
+        },
+        "additionalProperties": False,
+    }
+    prompt["instructions"] += (
+        " For each item return an array of replacement claims. Use [] to leave"
+        " the item unchanged. Each outlook field permits one complete claim."
+    )
+
+
+def read_mixed_patch(text, editable):
+    try:
+        data = json.loads(text)
+    except (ValueError, TypeError) as exc:
+        raise w.ModelContractError("Invalid correction") from exc
+    edits = data.get("edits") if isinstance(data, dict) else None
+    if (
+        not isinstance(edits, dict)
+        or set(data) != {"edits"}
+        or edits.keys() != editable
+        or any(
+            not isinstance(cs, list) or (key in w.FIELDS and len(cs) > 1)
+            for key, cs in edits.items()
+        )
+    ):
+        raise w.ModelContractError("Invalid correction structure")
+    return RecoveryPatch(
+        edits=[ItemEdit(item=key, claims=cs) for key, cs in edits.items() if cs]
+    )
+
+
 def constrain_review(prompt, needs, findings):
     """A finding names an objection. It cannot serve as an answer verdict."""
     allowed = sorted(set(needs) | set(w.FIELDS))
@@ -379,6 +423,21 @@ def read_selection(text, options):
     return RecoveryReview.model_validate({**data, "resolutions": resolutions})
 
 
+def preservation_owners(previous, reason, needs):
+    """Only restore the specific omitted answer, never reopen other preservation failures."""
+    excluded = previous.get("excluded_draft_errors", {})
+    return [
+        key
+        for key in needs
+        if key in excluded
+        and reason == w.preservation_reason(key)
+        and any(
+            v["item"] == key and v["grade"] != "direct"
+            for v in previous["review"]["checks"]
+        )
+    ]
+
+
 def _run(job, ask):
     parent = job.parent
     task = w.Task(parent["question"], parent["cutoff"])
@@ -408,6 +467,10 @@ def _run(job, ask):
                     if c["reason"] == finding["reason"]
                     and c["item"] in {*needs, *w.FIELDS}
                 }
+            )
+        elif owner == "preservation" and job.ticket["arm"] == "adaptive":
+            finding["owners"] = preservation_owners(
+                parent["history"][-1], finding["reason"], needs
             )
         elif owner == "outlook":
             finding["owners"] = list(w.FIELDS)
@@ -468,13 +531,21 @@ def _run(job, ask):
                 w.require_all_verdicts(data, needs)
                 select_changes(data, options)
         elif arm == "adaptive":
-            constrain_patch(data, payload["editable_items"])
+            if mixed_patch:
+                constrain_mixed_patch(data, editable)
+            else:
+                constrain_patch(data, payload["editable_items"])
         return w.pack_prompt(data)
 
     targets = {k for finding in findings.values() for k in finding["owners"]}
     old = claim_groups(job.original["draft"])
     dependent = dependent_outlook(job.original["draft"], targets)
     editable = targets | dependent
+    mixed_patch = (
+        arm == "adaptive"
+        and bool(editable & set(w.FIELDS))
+        and bool(editable - set(w.FIELDS))
+    )
     writer = {
         **base,
         "needs": {k: v for k, v in public_needs.items() if k in targets},
@@ -497,6 +568,8 @@ def _run(job, ask):
             " prediction. If a ranking is uncertain, give a test that disproves the remaining mechanism"
             " or forecast. Simply resolving the ranking does not disprove an effect. Keep unaffected text."
         )
+    if arm == "adaptive":
+        writer.update(w.question_horizon.forecast_wording(task.question))
     writer_limit, review_limit, protected = allowances(
         job.original, len(editable), len(findings), arm=arm
     )
@@ -507,8 +580,8 @@ def _run(job, ask):
             + " Patch only the listed items. Give the complete replacement claims for each"
             " changed item, preserving its supported facts and checked calculations. Answer the scoped"
             " question directly, including an explicit forecast for any requested actor and measure."
-            " An outlook item needs exactly one claim. Return no untouched items, memo, headings or"
-            " copied findings. For base_case, alternative and reversal use conditional mode and name"
+            " An edited outlook item needs exactly one claim. Never rewrite unaffected items."
+            " Return no memo or copied findings. For base_case, alternative and reversal use conditional mode and name"
             " the outcome you would expect if the stated conditions hold. Keep the most defensible"
             " ranking under explicit assumptions. A lack of confirmation is not evidence for the opposite."
             " A reviewer allegation is not evidence. Keep each claim under 500 characters."
@@ -531,7 +604,11 @@ def _run(job, ask):
         return checkpoint.failed(
             task, "Insufficient funding for recovery writer and protected review"
         )
-    patch = RecoveryPatch.model_validate_json(draft_text)
+    patch = (
+        read_mixed_patch(draft_text, editable)
+        if mixed_patch
+        else RecoveryPatch.model_validate_json(draft_text)
+    )
     draft = apply_correction(job.original["draft"], patch, targets)
     memo, blocks, issues = w.assemble(
         task, needs, draft, job.passages, job.original["calculations"]
@@ -563,6 +640,9 @@ def _run(job, ask):
     }
     options = None
     if arm == "adaptive":
+        excluded = parent["history"][-1].get("excluded_draft_errors")
+        if excluded:
+            review_input["excluded_draft_errors_not_evidence"] = excluded
         options = changed_claims(
             review_input["item_text"], review_input["previous_item_text"], findings
         )
@@ -621,6 +701,10 @@ def _run(job, ask):
     failures = w.assess(
         memo, blocks, issues, needs, review, job.original["calculations"]
     )
+    if arm == "adaptive":
+        w.require_retained_answers(
+            parent["history"][-1].get("excluded_draft_errors", {}), review, failures
+        )
     seen = {}
     for res in review.resolutions:
         old = note_resolution(findings, res, seen)

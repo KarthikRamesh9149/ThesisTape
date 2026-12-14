@@ -112,15 +112,32 @@ _ACCOUNTING_END = re.compile(rf"^\s*(?:{MONEY}\s*)?\)", re.IGNORECASE)
 
 
 def amount_token(literal, text):
-    """Unwrap a complete printed money amount. Never infer a currency or multiplier."""
+    """Unwrap an exact printed operand. Never infer currency, rate or multiplier."""
     if not 1 <= len(literal) <= 40:
         return literal
     match = re.fullmatch(
         rf"({MONEY})\s*(\d(?:[\d,.]*\d)?)\s+({SCALE})", literal, re.IGNORECASE
     )
-    if not match or not re.search(
-        r"(?<![\w.$€£¥])" + re.escape(literal) + r"(?!\w|[.,]\d)", text
-    ):
+    if not match:
+        # Preserve exact punctuation and units. Never append a % to a bare number
+        # or drop the multiplier from an amount quoted in scaled currency.
+        suffix = re.fullmatch(
+            r"(\d+(?:\.\d+)?)(?:%| (?:USD|EUR|GBP|CAD|AUD|JPY|CNY))", literal
+        )
+        price = re.fullmatch(rf"(?:{MONEY})\s*(\d+(?:\.\d+)?)", literal)
+        if not suffix and not price:
+            return literal
+        escaped = re.escape(literal)
+        if re.search(r"[-+−(]\s*" + escaped, text):
+            raise ValueError("A printed sign or parenthesis cannot be omitted")
+        if not re.search(
+            rf"(?<![\w.,$€£¥/%+−-]){escaped}(?![\w/%]|[.,]\d|\s*(?:{SCALE})\b)",
+            text,
+            re.IGNORECASE,
+        ):
+            return literal
+        return (suffix or price)[1]
+    if not re.search(r"(?<![\w.$€£¥])" + re.escape(literal) + r"(?!\w|[.,]\d)", text):
         return literal
     if re.search(r"[-+−(]\s*" + re.escape(literal), text):
         raise ValueError("A printed sign or parenthesis cannot be omitted")
@@ -228,6 +245,16 @@ def input_unit(spec, passages, computed):
         return Unit(u.kind, u.power if u.power is not None else 0)
     pid, _, num = spec.partition(":")
     passage = passages[pid]
+    if passage.get("kind") == "sec_xbrl":
+        # The gateway prints raw SEC units before the reporting period.
+        fact = re.fullmatch(
+            rf"[A-Za-z][A-Za-z0-9]* = {re.escape(num)} (USD|EUR|GBP|CAD|AUD|JPY|CNY); "
+            r"(?:period \d{4}-\d{2}-\d{2} to |as of )\d{4}-\d{2}-\d{2}\. "
+            r"SEC (?:10-Q|10-K) filed \d{4}-\d{2}-\d{2}\.",
+            passage["text"],
+        )
+        if fact:
+            return Unit(fact[1], 0)
     if passage.get("kind") == "sec_current_report" and " statement " in passage.get(
         "locator", ""
     ):
@@ -478,6 +505,12 @@ def checked(op, passages, opened, computed, rule):
     elif typ == "price_before_premium" and len(powers) == 2:
         if units[1].kind != "rate":
             raise ValueError("Premium requires a rate")
+        if (
+            units[0].kind
+            and out.kind
+            and units[0].kind.split("/")[0] != out.kind.split("/")[0]
+        ):
+            raise ValueError("A premium calculation cannot change the printed currency")
         if numbers[1][0].scaleb(powers[1]) <= -100:
             raise ValueError("Premium implies a nonpositive price factor")
         powers[0] -= out_power

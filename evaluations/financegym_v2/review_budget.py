@@ -5,12 +5,12 @@ from scripts.sol_provider import project_key
 from scripts.team_meter import Meter
 
 from .dispatch_trace import MeteredResponses
-from .model_meter import reserve
+from .model_meter import REVIEW_MIN_OUTPUT, reserve
 
 # The shortest of 47 confirmed usable reviews consumed 958 output tokens.
 # A separately metered 776-token review ended incomplete. This floor is an
 # admission threshold; the normal request still allows up to 2,700.
-MIN_OUTPUT = 900
+MIN_OUTPUT = REVIEW_MIN_OUTPUT
 
 
 class ReviewBudget:

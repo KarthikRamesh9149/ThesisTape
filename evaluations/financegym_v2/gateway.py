@@ -115,7 +115,19 @@ def direct_edition(url, cutoff, raw=None):
         if not pages:
             return None
         header = " ".join((pages[0].extract_text() or "").split())
-        return publisher_search.macro_edition(url, cutoff, lead, header)
+        edition = publisher_search.macro_edition(url, cutoff, lead, header)
+        if (
+            edition
+            and parts.hostname == publisher_search.FED
+            and (
+                len(pages) < 2
+                or not publisher_search.projection_table(
+                    lead, " ".join((pages[1].extract_text() or "").split())
+                )
+            )
+        ):
+            return None
+        return edition
     if issuer_releases.pdf_route(url, cutoff):
         return issuer_releases.edition(url, cutoff, raw)
     month = bea_lead(url, cutoff)
@@ -368,9 +380,16 @@ class PublicGateway:
         end = day(cutoff)
         query = job.query
         context = query + " " + self.task.question
+        fed_pages = []
 
         def eligible(row, passages):
             host = urlsplit(row["url"]).hostname
+            if host == publisher_search.FED and publisher_search.wants_projections(
+                context
+            ):
+                # A policy statement alone must not end a search for the SEP.
+                fed_pages.extend(passages)
+                passages = fed_pages
             if (end - day(row["date"])).days <= 14 and publisher_search.substantive(
                 host, context, passages
             ):

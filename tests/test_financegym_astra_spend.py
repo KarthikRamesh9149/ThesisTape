@@ -136,6 +136,17 @@ class DevelopmentCosts(TestCase):
             with self.assertRaisesRegex(ValueError, "Unfunded or unpaired"):
                 check(reserved="18.40")
 
+            (folder / "delivery.md").write_bytes(b"new study")
+            with self.assertRaisesRegex(ValueError, "Unverified development protocol"):
+                check(spend.DELIVERY)
+            plan.update(n=7, protocol=spend.digest(b"new study"))
+            check(spend.DELIVERY)
+            with self.assertRaisesRegex(ValueError, "Unverified development protocol"):
+                check(spend.FOLLOW_UP)
+            plan["tickets"][-1] = plan["tickets"][0]
+            with self.assertRaisesRegex(ValueError, "Unfunded or unpaired"):
+                check(spend.DELIVERY)
+
     def test_no_credit_or_replacement_for_a_service_failure(self):
         incident = spend.FAILED
         with self.assertRaisesRegex(ValueError, "Unrecognised pending"):
@@ -201,8 +212,8 @@ class DevelopmentCosts(TestCase):
         total, hold = batch.current_exposure()
         self.assertEqual(hold, fresh_spend.RETAINED + spend.FAILED.maximum)
         self.assertEqual(hold, D("0.1008425"))
-        self.assertEqual(total, D("200.9323401"))
-        self.assertEqual(spend.LIMIT - (total - spend.OPENING) - hold, D("49.5391090"))
+        self.assertEqual(total, D("200.9323401") + D("5.7334742"))
+        self.assertEqual(spend.LIMIT - (total - spend.OPENING) - hold, D("43.8056348"))
         rec = next((HISTORY / "wave-01").rglob("receipts/*.json"))
         with self.assertRaisesRegex(ValueError, "Repeated development receipt"):
             spend.reconcile(
