@@ -462,6 +462,8 @@ def table_declaration(pid, passages, literal, quotes, display=""):
     text = clean(p["text"])
     from . import release_tables, statcan_cpi
 
+    if basis := table_claims.balance_level(p, literal, quotes):
+        return core.Ref(passage=pid, quote=basis)
     if basis := release_tables.bea_basis(p, literal, quotes, display):
         return core.Ref(passage=pid, quote=basis)
 
@@ -929,6 +931,9 @@ def compile_claim(claim, task, passages, calculations):
     text = question_horizon.relative_quarter(
         paragraph.text, claim.mode, task.question, adjacent_units
     )
+    text = question_horizon.release_month(
+        text, claim.mode, task.question, adjacent_units
+    )
     text = question_horizon.requested_month(
         text, claim.mode, task.question, adjacent_units
     )
@@ -998,6 +1003,51 @@ def compile_claim(claim, task, passages, calculations):
             wrapped = "(" + literal + ")"
             prose_counts[wrapped] = prose_counts.get(wrapped, 0) + 1
             return "{{" + ident + "|" + wrapped + "}}"
+        # A mislabelled reporting period needs a verbatim source, not a guess.
+        if (
+            ident == "Q"
+            and literal
+            and re.fullmatch(r"three months to [A-Z][a-z]+", literal)
+            and not adjacent_units(
+                paragraph.text[: match.start()], literal, paragraph.text[match.end() :]
+            )
+        ):
+            editions = {
+                passages[pid]["edition"]
+                for pid in witnesses
+                if " | KPSA4 | " in passages[pid].get("title", "")
+                and passages[pid].get("kind") == "publisher_pdf"
+                and passages[pid].get("publisher") == "www.ons.gov.uk"
+                and passages[pid].get("edition")
+            }
+            matches = []
+            for key, source in passages.items():
+                edition = source.get("edition", "")
+                if (
+                    len(editions) != 1
+                    or edition not in editions
+                    or source.get("kind") != "publisher_pdf"
+                    or source.get("publisher") != "www.ons.gov.uk"
+                    or not source.get("available", "")
+                    or source["available"] > task.cutoff
+                ):
+                    continue
+                period = publisher_search._ons_period(
+                    task.question, edition, task.cutoff
+                )
+                if (
+                    period
+                    and literal == f"three months to {period:%B}"
+                    and (
+                        phrase
+                        := f"{literal} {period:%Y} when compared with the previous three months"
+                    )
+                    in source["text"]
+                ):
+                    matches.append(core.Ref(passage=key, quote=phrase))
+            if len(matches) == 1:
+                table_refs.append(matches[0])
+                return literal
         # A plain month may identify the requested forecast horizon. Keep it
         # separate from dated facts, quantities and full dates in the question.
         if (
@@ -1149,6 +1199,22 @@ def compile_claim(claim, task, passages, calculations):
                         "Cite the three projection excerpts. Give one median federal funds rate per claim, with its meeting month and target year."
                     )
                 continue
+            if (
+                claimed == {"percent"}
+                and passages[ident].get("publisher") == "www.ons.gov.uk"
+            ):
+                percent = publisher_search.ons_percentage(
+                    passages, ident, literal, task.question, task.cutoff
+                )
+                if percent:
+                    pid, basis = percent
+                    basis_ref = core.Ref(passage=pid, quote=basis)
+                    if (
+                        not any(basis in item for item in witnesses.get(pid, ()))
+                        and basis_ref not in table_refs
+                    ):
+                        table_refs.append(basis_ref)
+                    continue
             table_text = source_text
             # On a structured table, use its matched row and enclosing declaration.
             # An author's quote of another section, or the per-share exception,

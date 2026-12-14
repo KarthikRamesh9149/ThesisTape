@@ -256,6 +256,24 @@ class DollarScenario(TestCase):
         )
         self.assertIn("same dollar currency", result["text"])
 
+    def test_filing_suffix_and_trading_name_must_agree(self):
+        for legal in (
+            "Example, Ltd.",
+            "Example Ltd",
+            "Example, Inc.",
+            "Example Services",
+            "Examples",
+        ):
+            first = self.p["P2"]
+            inputs = {
+                **self.p,
+                "P2": {**first, "title": first["title"].replace("Example", legal)},
+            }
+            with self.subTest(legal=legal):
+                values, errors = run([self.first], inputs)
+                self.assertEqual(bool(values), "Ltd" in legal)
+                self.assertEqual(bool(errors), "Ltd" not in legal)
+
     def test_mixed_issuers_currency_period_and_rates_are_rejected(self):
         for k, column, old, new in [
             ("P1", "title", "Example", "Other"),
@@ -274,3 +292,33 @@ class DollarScenario(TestCase):
             change = {**self.p[k], column: self.p[k][column].replace(old, new)}
             with self.subTest(change=new):
                 self.assertTrue(run([self.first], {**self.p, k: change})[1])
+
+
+class GoodsLevel(TestCase):
+    def test_exclude_changes_and_cross_table_amounts(self):
+        from evaluations.financegym_v2.table_claims import balance_level
+
+        header = (
+            "March 2022r April 2022 March to April 2022 millions of dollars % change"
+        )
+        cells = "Balances Goods 123 2,150 ..."
+        sample = {
+            "text": header
+            + " Exports Goods 333 244 5.4 Imports Goods 99 76 3.5 "
+            + cells,
+            "kind": "publisher_pdf",
+            "publisher": "Statistics Canada",
+            "edition": "https://www150.statcan.gc.ca/n1/daily-quotidien/220601/dq220601a-eng.pdf",
+        }
+        self.assertEqual(
+            balance_level(sample, "2,150", [header, cells]), "millions of dollars"
+        )
+        for num, quotes in (
+            ("123", [cells]),
+            ("5.4", [header, cells]),
+            ("-123", [header, cells]),
+        ):
+            self.assertIsNone(balance_level(sample, num, quotes))
+        for new in ("Table2 Imports", "thousands Imports", "Exports"):
+            row = {**sample, "text": sample["text"].replace("Imports", new)}
+            self.assertIsNone(balance_level(row, "123", [header, cells]))

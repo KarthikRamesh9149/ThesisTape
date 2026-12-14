@@ -1179,6 +1179,56 @@ def ons_retail_context(saved, result, question, cutoff):
     return out
 
 
+def ons_percentage(passages, pid, literal, question, cutoff):
+    """Return a single same-page unit witness for a verified ONS volume row."""
+    row = passages[pid]
+    url = row.get("edition", "")
+    period = _ons_period(question, url, cutoff)
+    if (
+        not period
+        or row.get("kind") != "publisher_pdf"
+        or row.get("publisher") != "www.ons.gov.uk"
+        or row.get("available", "").replace("-", "")
+        != _ONS_RETAIL.fullmatch(url)[1][:8]
+        or not re.fullmatch(r"p\. [1-9]\d*", row.get("locator", ""))
+        or row.get("url") != url + "#page=" + row["locator"][3:]
+    ):
+        return None
+    month = period.strftime("%Y %b" if period.month == 1 else "%b")
+    text = row["text"]
+    if (
+        not re.fullmatch(month + r"(?: [−-]?\d+\.\d+){10}", text)
+        or literal not in text.removeprefix(month).split()
+    ):
+        return None
+    matches = []
+    for key, (basis, codes) in _ONS_TABLES.items():
+        if f" | {key} | " not in row.get("title", ""):
+            continue
+        label = "VOLUME SEASONALLY ADJUSTED PERCENTAGE CHANGE " + basis
+        for other, head in passages.items():
+            if (
+                all(
+                    head.get(k) == row.get(k)
+                    for k in (
+                        "edition",
+                        "available",
+                        "url",
+                        "kind",
+                        "title",
+                        "locator",
+                        "publisher",
+                    )
+                )
+                and head["text"].startswith(key + " RETAIL SALES INDEX: " + label + " ")
+                and head["text"].endswith(" " + codes)
+                and "AGG 21 AGG 21X AGG 1 AGG 12 47.19 AGG 5 AGG 7 AGG 13 AGG 14 47.30 "
+                in head["text"]
+            ):
+                matches.append((other, label))
+    return matches[0] if len(matches) == 1 else None
+
+
 def _ons_context(candidates, question, cutoff, seen, chars):
     groups = {}
     for p in candidates:

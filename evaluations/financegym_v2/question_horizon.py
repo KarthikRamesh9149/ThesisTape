@@ -257,6 +257,53 @@ def paired_month(literal, question, mode, prefix, suffix):
     )
 
 
+def release_month(text, mode, question, units):
+    """Recognise the reporting month of a first estimate, never its publication date."""
+    if mode not in {"conditional", "interpretation"} or "{{Q|" not in text:
+        return text
+    months = MONTH_NAME.findall(question)
+    if len(months) != 2 or months[0] == months[1]:
+        return text
+    start, target = months
+    if not re.search(
+        rf"(?i)\b(?:will|would|could|expect\w*)\b[^.?!]*\b(?:first|initial|advance) (?:{target} (?:release|estimate|print)|(?:release|estimate|print) for {target})\b(?![\s,.-]*\d)",
+        question,
+    ):
+        return text
+    years = re.findall(r"\b(?:19|20)\d\d\b", question)
+    allow = [target]
+    if (
+        len(years) == 1
+        and start + " " + years[0] in question
+        and MONTH_NAMES[(MONTH_NAMES.index(start) + 1) % 12] == target
+    ):
+        allow.append(f"{target} {int(years[0]) + (start == 'December')}")
+
+    def replace(m):
+        prefix, suffix = text[: m.start()], text[m.end() :]
+        if (
+            m[1] not in allow
+            or units(prefix, m[1], suffix)
+            or re.match(r"(?:[^\W\s]|[/%+-]|[ ,.-]*\d| (?:of|on|in) \d)", suffix)
+        ):
+            return m[0]
+        if (
+            re.search(r"\b(?:first|initial|advance) $", prefix, re.IGNORECASE)
+            and re.match(
+                r" (?:release|estimate|print)\b(?![ ,.-]*\d)", suffix, re.IGNORECASE
+            )
+            or re.search(
+                r"\b(?:first|initial|advance) (?:release|estimate|print) for $",
+                prefix,
+                re.IGNORECASE,
+            )
+        ):
+            return target
+        return m[0]
+
+    return re.sub(r"\{\{Q\|([^{}|]+)\}\}", replace, text)
+
+
 def requested_month(text, mode, question, units):
     """Reduce a unique next-month forecast to the month named by the question."""
     if mode != "conditional" or "{{Q|" not in text:

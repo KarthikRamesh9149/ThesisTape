@@ -353,3 +353,45 @@ class EvidenceChecks(TestCase):
         self.assertEqual(len(context["passages"]), 18)
         for pid, row in view["passages"].items():
             self.assertEqual(row, rows[pid])
+
+
+class ReleaseMonth(TestCase):
+    def test_first_estimate_period_never_establishes_a_publication_date_or_number(self):
+        task = w.Task(
+            "After December 2021, will the first January release show a surplus?",
+            "2022-02-01",
+        )
+        source = "The prior release showed strong exports."
+        p = {
+            "P1": {
+                "text": source,
+                "url": "https://example.org/r",
+                "available": "2022-01-29",
+            }
+        }
+
+        def check(text, mode="interpretation"):
+            claim = w.Claim(
+                text=text, mode=mode, citations=[w.core.Ref(passage="P1", quote=source)]
+            )
+            return w.compile_claim(claim, task, p, {})["text"]
+
+        for item in [
+            "the first {{Q|January 2022}} release",
+            "the first release for {{Q|January}}",
+            "the first {{Q|January}} release",
+        ]:
+            self.assertIn("January", check(f"I expect a surplus in {item}."))
+        for token in [
+            "the first {{Q|January 2021}} release",
+            "the first {{Q|March}} release",
+            "the first {{Q|January}} million",
+            "the first release for {{Q|January}} 15",
+            "the first {{Q|January}} release 2025",
+            "the revised {{Q|January}} release",
+            "a release on {{Q|January}}",
+        ]:
+            with self.subTest(token=token), self.assertRaises((ValueError, CaseError)):
+                check(f"I expect a surplus in {token}.")
+        with self.assertRaises((ValueError, CaseError)):
+            check("Exports rose in the first {{Q|January}} release.", "fact")

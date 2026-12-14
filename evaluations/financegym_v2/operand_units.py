@@ -537,11 +537,20 @@ def revenue_scenario(op, passages, units):
     )
     if not scope or scope[4] not in filing["text"]:
         return False
-    company, year = map(re.escape, scope.group(1, 2))
+    # EDGAR often supplies the formal name, while the contemporaneous
+    # release has a short trading name. Ignore punctuation in the legal
+    # suffix only. Do not equate two different entities by a shared stem.
+    issuer = re.fullmatch(
+        r"(.{3,75}?)(?:,? (Inc|Corp|Ltd)\.?)?", scope[1], re.IGNORECASE
+    )
+    if not issuer:
+        return False
+    company, year = re.escape(issuer[1]), scope[2]
+    legal = issuer[2] or "(?:Inc|Corp|Ltd)"
     period = "2" if scope[3] == "first half" else "3"
     title = guide.get("title", "")
     if not re.match(
-        rf"^{company}\b(?:[,. ]+(?:Inc|Corp|Ltd)\.?)?(?: \([A-Z.]+\))? (?:reports |announces )?Q{period} (?:fiscal )?{year}\b",
+        rf"^{company}\b(?:[,. ]+{legal}\.?)?(?: \([A-Z.]+\))? (?:reports |announces )?Q{period} (?:fiscal )?{year}\b",
         title,
         re.IGNORECASE,
     ):

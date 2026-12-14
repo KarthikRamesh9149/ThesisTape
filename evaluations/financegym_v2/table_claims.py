@@ -318,6 +318,48 @@ MONTH_PAIR = re.compile(
 )
 
 
+def balance_level(row, literal, quotes):
+    """Match either level in an explicit two-period balance row with no rate."""
+    if (
+        row.get("kind") != "publisher_pdf"
+        or row.get("publisher") != "Statistics Canada"
+        or not re.fullmatch(
+            r"https://www150\.statcan\.gc\.ca/n1/daily-quotidien/(\d{6})/dq\1[a-z]-eng\.pdf",
+            row.get("edition", ""),
+        )
+    ):
+        return None
+    text = clean(row["text"])
+    header = re.compile(
+        rf"\b({MONTH_NAME}) (20\d\d)[rp]? ({MONTH_NAME}) (20\d\d)[rp]? \1 to \3 \4 (millions of dollars) % change"
+    )
+    headings = list(header.finditer(text))
+    values = list(
+        re.finditer(
+            rf"\bBalances Goods ({NUMBER_CELL}) ({NUMBER_CELL}) \.\.\.(?= |$)", text
+        )
+    )
+    if len(headings) != 1 or len(values) != 1:
+        return None
+    head, item = headings[0], values[0]
+    region = text[head.end() : item.start()]
+    if (
+        literal not in item.groups()
+        or not region.startswith(" Exports Goods ")
+        or " Imports Goods " not in region
+        or re.search(
+            r"\b(?:Table\s*\d|Chart|thousand|million|billion|percent|revision)",
+            region,
+            re.IGNORECASE,
+        )
+        or not all(
+            any(token in quote for quote in quotes) for token in (head[0], item[0])
+        )
+    ):
+        return None
+    return head[5]
+
+
 def mixed_change_header(pid, text, literal, quotes, display):
     """Read a change column only from a quoted header, matching period and complete data row."""
     prefix = display.partition("{{" + pid + "|" + literal + "}}")[0]

@@ -90,6 +90,49 @@ class ONSRetail(unittest.TestCase):
         with self.assertRaises(CaseError):
             web_session.restore_passages(env, DAY)
 
+    def test_period_specific_units_must_be_from_the_same_published_page(self):
+        from evaluations.financegym_v2 import workflow as w
+
+        def sample(text):
+            return {
+                "edition": URL,
+                "available": DAY,
+                "kind": "publisher_pdf",
+                "url": URL + "#page=8",
+                "locator": "p. 8",
+                "publisher": "www.ons.gov.uk",
+                "title": "Consumer bulletin | KPSA3 | volume",
+                "text": text,
+            }
+
+        head, _ = ps._ons_row(panel().splitlines(), ps._ons_period(Q, URL, DAY))
+        sources = {"P1": sample(head), "P2": sample(ROW)}
+        claim = w.Claim(
+            mode="fact",
+            text="Monthly retail sales volumes decreased by {{P2|−1.1}}%.",
+            citations=[w.core.Ref(passage="P2", quote=ROW)],
+        )
+        self.assertEqual(
+            set(w.compile_claim(claim, w.Task(Q, DAY), sources, {})["pids"]),
+            {"P1", "P2"},
+        )
+        for change in (
+            {"locator": "p. 9"},
+            {"text": head.replace("KPSA3", "KPSA4")},
+            {"text": head[:-2]},
+            {"edition": URL + "other"},
+            {"available": "2021-03-27"},
+        ):
+            pages = {**sources, "P1": {**sources["P1"], **change}}
+            with (
+                self.subTest(change=change),
+                self.assertRaises((CaseError, ValueError)),
+            ):
+                w.compile_claim(claim, w.Task(Q, DAY), pages, {})
+        for literal in ("1.1", "−1", "10.00", "2.2"):
+            self.assertIsNone(ps.ons_percentage(sources, "P2", literal, Q, DAY))
+        self.assertIsNone(ps.ons_percentage(sources, "P2", "−1.1", Q, "2021-03-25"))
+
     def test_wrong_date_source_or_digest(self):
         self.assertFalse(extract(COVER, TEXT, q=Q.replace("February", "January")))
         self.assertFalse(extract(COVER, TEXT, day="2021-03-25"))
