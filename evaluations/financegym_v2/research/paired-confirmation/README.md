@@ -1,6 +1,8 @@
 # Can ThesisTape improve on 15.9?
 
-**14 December 2026.** The [newer six-event test](dec14.md) found unresolved delivery and coverage problems. This page records the earlier two-event comparison.
+**Latest evidence, 14 December 2026.** The [ten-event comparison](fresh.md) found a gain on historical questions but fewer correct calls. The [measurements](fresh.csv) include all 126 assignments across 12 development groups and preserve failed attempts.
+
+**14 December 2026.** The [earlier six-event test](dec14.md) found unresolved delivery and coverage problems. This page records the earlier two-event comparison.
 
 **Update after the masked reviews.** The [updated scorecard](scorecard.md) records the six agent readings, the provider evidence that resolved all ten historical reservations, and the remaining delivery and coverage problems. The comparison below preserves the evidence and accounting available at the time of the paid tests.
 

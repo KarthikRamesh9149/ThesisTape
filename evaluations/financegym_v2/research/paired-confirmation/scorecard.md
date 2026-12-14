@@ -1,5 +1,9 @@
 # Decision on the next paid benchmark
 
+## 14 December 2026 · Latest paired study
+
+**Hold.** The [ten-event comparison and earlier development groups](fresh.md) cover 65 events. In the latest comparison, V2 answered nine of ten, improved historical analysis and made four correct calls on nine resolvable outcomes. The original workflow made six. The updated ledger retains the full possible cost of one failed review in group ten. Earlier entries below describe the account at the time of those tests.
+
 ## 14 December 2026 · Six-event study
 
 **Hold.** The [six-event results](dec14.md) cover the 12 first attempts, masked readings, outcome checks and subsequent repairs. Both workflows delivered three of the four reports attempted on the same version. Only two per workflow met the full standard. The earlier decisions below retain their original scope.
