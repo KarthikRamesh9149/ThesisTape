@@ -27,6 +27,7 @@ from evaluations.financegym_v2 import (
 from evaluations.financegym_v2 import (
     workflow as w,
 )
+from evaluations.financegym_v2.dispatch_trace import Meter
 from evaluations.financegym_v2.evaluator import (
     affordability,
     task_inventory,
@@ -39,7 +40,6 @@ from evaluations.financegym_v2.evaluator import (
 )
 from scripts import run_checkpoint, sol_provider
 from scripts.disney_hulu_case import CaseError
-from scripts.team_meter import Meter
 from scripts.verified_arithmetic import Calculation
 from tests import test_financegym_v2 as fixtures
 

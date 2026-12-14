@@ -14,7 +14,9 @@ from scripts.disney_hulu_case import CaseError
 from scripts.run_checkpoint import publish
 from scripts.sol_baseline import fingerprint, json_bytes
 from scripts.sol_provider import OPENAI_URL, NoRedirect, OpenAIResponses, Result
-from scripts.team_meter import Meter as OriginalMeter
+
+from .model_meter import Meter as OriginalMeter
+from .model_meter import stage_model
 
 # Sharing a transport across concurrent stages must not mix up identical requests.
 _assignment = ContextVar("v2_meter_assignment", default=None)
@@ -24,7 +26,9 @@ class Meter(OriginalMeter):
     """Keep the original cost, checkpoint and restart rules for every V2 stage."""
 
     def __init__(self, directory, record, provider, *, continuing=False, pause=None):
-        super().__init__(directory, record, provider, continuing=continuing, pause=pause)
+        super().__init__(
+            directory, record, provider, continuing=continuing, pause=pause
+        )
         self._awaiting_receipts = bool(self.pending)
 
     def restore(self):
@@ -40,6 +44,10 @@ class Meter(OriginalMeter):
         super().check_dispatch()
 
     def __call__(self, stage, prompt, limit, *, keep_usd=None):
+        if self.record.get("ticket", {}).get("arm") == "adaptive" and prompt[
+            "model"
+        ] != stage_model(stage, "adaptive"):
+            raise CaseError("Model does not match the adaptive research role")
         token = _assignment.set((self, stage))
         try:
             return super().__call__(stage, prompt, limit, keep_usd=keep_usd)

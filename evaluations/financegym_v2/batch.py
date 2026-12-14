@@ -479,6 +479,10 @@ def funded_run(
         if root.resolve() == RUN.resolve():
             if prior_exposure is not _prior_exposure:
                 raise ValueError("Official run requires verified project accounting")
+            if (RUN.parent / "TT-ASTRA-20261214-83").exists():
+                raise ValueError(
+                    "Reconcile the Astra development journal before a funded benchmark"
+                )
             settled, outstanding = current_exposure()
             # Only the documented rejection is known. Its full reservation
             # stays in both funding checks. Any other exposure stops here.

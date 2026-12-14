@@ -1,0 +1,215 @@
+"""Spend one bounded follow-up on missing evidence or examine the existing evidence more deeply."""
+
+import re
+
+from . import research_policy as policy
+from .model_meter import ASTRA_63, reservation_cost
+
+
+def review_reserve(evidence):
+    """Protect the next review at planning time. Preflight its actual size again."""
+    # A 30-minute write and 1,700 output tokens. Short briefs have a smaller
+    # reviewer packet. Never rely on a cache hit for an authorisation.
+    chars = sum(len(row.text) for row in evidence.values())
+    estimate = min(16000, max(3800, 2700 + chars // 2))
+    return reservation_cost(estimate, 1700, ASTRA_63)
+
+
+FORECAST = re.compile(
+    r"\b(will|should|likely|expect\w*|outlook|forecast\w*|next|rebound|accelerat\w*|slowdown|improv\w*|guidance|sustain\w*|risk\w*|prospects?)\b",
+    re.IGNORECASE,
+)
+QUANT = re.compile(
+    r"(?:[$£€¥]\s*\d|\d[\d,.]*\s*(?:%|percent\b|basis points|million|billion|thousand))",
+    re.IGNORECASE,
+)
+# Prompts do not expose these rules as financial facts. A candidate must still
+# survive admission, citation checks and independent review.
+TOPICS = (
+    (
+        r"infrastructure|iaas",
+        r"infrastructure|iaas",
+        r"\b(?:up|grew|down|rose|fell|increased|declined|growth of)\s+(?:by )?\d+(?:\.\d+)?\s*(?:%|percent)",
+    ),
+    (
+        r"comparable sales|same.store sales",
+        r"comparable (?:store )?sales|same.store sales",
+        r"\d(?:\.\d+)?\s*(?:%|percent)",
+    ),
+    (r"bookings|order intake", r"net bookings|order intake|new orders", r"\d[,.]?\d*"),
+    (
+        r"operating margin",
+        r"operating margin|operating profit|operating income",
+        r"\d[,.]?\d*",
+    ),
+    (
+        r"(?:acquisition|merger|deal|purchase|closing)\b",
+        r"clos(?:ing|e)|complet\w*",
+        r"20\d\d|months?|quarter|regulatory (?:approvals?|clearance)",
+    ),
+    (
+        r"\b(?:inflation|central bank|policy rate|rate cut|interest rates?)\b",
+        r"core|services inflation|target range|bank rate|policy rate",
+        r"\d(?:\.\d+)?\s*(?:%|percent)",
+    ),
+)
+CONDITION = re.compile(
+    r"\b(?:capacity|ramp\w*|constraint\w*|delay\w*|approval\w*|authori[sz]\w*|conversion|investment|order\w*|backlog|inventory|utili[sz]ation|traffic|mix|pricing|demand|wage\w*|inflation|employment|outlook|guidance|expect\w*)\b",
+    re.IGNORECASE,
+)
+CONTRAST = re.compile(
+    r"\b(?:but|however|despite|although|offset\w*|while|uncertain\w*|headwind\w*|risk\w*|constrain\w*|delay\w*|pressure)\b",
+    re.IGNORECASE,
+)
+
+
+def measured(p, metric, measure):
+    """A growth ambition somewhere on the same page is not a historical reading."""
+    return any(
+        re.search(measure, p.text[m.start() : m.end() + 110], re.IGNORECASE)
+        for m in re.finditer(metric, p.text, re.IGNORECASE)
+    )
+
+
+def comparisons(question, evidence, candidates, cutoff):
+    """Bring back a small number of dated comparator rows lost to general ranking."""
+    specs = [
+        (metric, measure)
+        for topic, metric, measure in TOPICS
+        if re.search(topic, question, re.IGNORECASE)
+    ]
+    if not specs or not evidence:
+        return []
+    visible = list(evidence.values())
+    editions = {p.edition for p in visible}
+    anchors = policy.tokens(question)
+    # Require an issuer or subject named in the source when taking a different edition.
+    distinctive = {
+        x
+        for x in anchors
+        if len(x) > 3
+        and x.isalpha()
+        and x
+        not in {
+            "quarter",
+            "quarterly",
+            "report",
+            "fiscal",
+            "results",
+            "result",
+            "fourth",
+            "third",
+            "second",
+            "first",
+            "guidance",
+            "sales",
+            "revenue",
+            "share",
+            "earnings",
+            "growth",
+            "income",
+            "financial",
+            "year",
+            "operating",
+            "margin",
+            "performance",
+            "forecast",
+            "economic",
+            "statement",
+            "press",
+            "release",
+            "annual",
+        }
+    }
+    room = 1650
+    added = []
+    for metric, measure in specs:
+        if any(
+            measured(p, metric, measure)
+            for p in (*visible, *added)
+            if p.kind != "wikimedia_revision"
+        ):
+            continue
+        pool = [
+            p
+            for p in candidates
+            if p.kind != "wikimedia_revision"
+            and len(p.text) <= room
+            and policy.admissible(p, cutoff)
+            and (
+                p.edition in editions
+                or distinctive & policy.tokens(p.title + " " + p.publisher)
+            )
+            and measured(p, metric, measure)
+        ]
+        if pool:
+            pick = max(
+                pool,
+                key=lambda p: (
+                    p.available,
+                    p.kind in policy.PRIMARY,
+                    len(anchors & policy.tokens(p.text)),
+                    -len(p.text),
+                    p.edition,
+                    p.locator,
+                    p.text,
+                ),
+            )
+            added.append(pick)
+            room -= len(pick.text)
+            if len(added) == 2:
+                break
+    return added
+
+
+def decide(question, needs, evidence, cutoff, extra):
+    """This route sees only dated information. Neither outcomes nor grading keys enter."""
+    clean = {
+        k: v
+        for k, v in evidence.items()
+        if policy.admissible(v, cutoff) and v.kind != "wikimedia_revision"
+    }
+    gaps = [
+        k
+        for k, n in needs.items()
+        if not policy.matches(n, clean) or policy.missing_basis(n, clean)
+    ]
+    direct = {
+        k: p
+        for k, p in clean.items()
+        if p.kind in policy.PRIMARY or p.kind == "wayback"
+    }
+    figures = [k for k, p in direct.items() if QUANT.search(p.text)]
+    drivers = [k for k, p in direct.items() if CONDITION.search(p.text)]
+    contrary = [k for k, p in direct.items() if CONTRAST.search(p.text)]
+    asks = bool(FORECAST.search(question))
+    missing = []
+    for topic, metric, measure in TOPICS:
+        if re.search(topic, question, re.IGNORECASE) and not any(
+            measured(p, metric, measure) for p in direct.values()
+        ):
+            missing.append("requested comparison")
+    uncertain = bool(gaps or missing or len(figures) < 2 or not drivers or not contrary)
+    # An explicit, safe, unresolved query can still add value even if there
+    # are many numerical excerpts. Do not suppress an important factual search.
+    if not asks:
+        action = "research" if extra else "draft"
+    elif extra and (uncertain or len({p.edition for p in direct.values()}) < 2):
+        action = "search"
+    else:
+        action = "reason"
+    return {
+        "action": action,
+        "weak_needs": gaps,
+        "comparison_missing": bool(missing),
+        "quantitative_passages": len(figures),
+        "driver_passages": len(drivers),
+        "contrary_candidates": len(contrary),
+        "proposed_queries": len(extra),
+        "effort": "medium" if action == "reason" else "low",
+    }
+
+
+GUIDE = """Before choosing the direction compare two concrete paths on the same basis. Start with the last relevant level or rate, its comparison period and a plausible persistence case. State which dated fact shifts the odds and which opposing signal matters most. Give greater weight to direct, timely evidence about the requested metric than to general commentary or repeated coverage of the same fact.
+Distinguish demand, orders, conversion to revenue, and profitability. After a sharp move, check whether a low or high base changes the hurdle. Distinguish temporary deferrals from cancellations. A persistent constraint alone cannot prove deceleration. Seek a change relative to the comparison period and test management's claims against the contrary evidence. For a closing forecast compare time to clear the slowest hurdle with time remaining.
+Give a preferred direction by the specified horizon when defensible, explain the uncertainty and name a leading indicator that would reverse it before the outcome. Do not use the target itself as its own predictor. If evidence cannot rank the alternatives, give a decision under a stated assumption and identify the missing discriminator. Never invent odds, numbers or dates."""

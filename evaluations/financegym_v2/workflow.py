@@ -11,7 +11,7 @@ from scripts import research_desk_agent as core
 from scripts import research_terms, verified_arithmetic
 from scripts.baseline_evidence import StrictOutput
 from scripts.sol_baseline import json_bytes
-from scripts.sol_provider import LUNA, MODEL, BudgetExhausted
+from scripts.sol_provider import MODEL, BudgetExhausted
 from scripts.team_report import typed_prompt
 
 from . import (
@@ -21,6 +21,7 @@ from . import (
     coverage,
     decision_leads,
     financial_drivers,
+    forecast_budget,
     forecasting,
     ownership,
     question_horizon,
@@ -32,6 +33,7 @@ from . import (
 from . import calculations as arithmetic_tools
 from .dependencies import read_filing
 from .evidence import clean, day, digest, find_primary, open_pages, select
+from .model_meter import stage_model
 from .prompt_packet import pack_prompt
 from .table_claims import CURRENCY, NUMBER_CELL, SCALE
 
@@ -1411,12 +1413,23 @@ def decode(output, schema, payload):
     return obj
 
 
-def request(stage, model, instructions, payload, schema, limit, ask, *, protect=None):
+def request(
+    stage,
+    model,
+    instructions,
+    payload,
+    schema,
+    limit,
+    ask,
+    *,
+    protect=None,
+    effort="low",
+):
     def dispatch(name, message):
         kwargs = {} if protect is None else {"keep_usd": protect}
         return ask(name, pack_prompt(message), limit, **kwargs)
 
-    prompt = typed_prompt(model, instructions, payload, schema)
+    prompt = typed_prompt(model, instructions, payload, schema, effort=effort)
     output = dispatch(stage, prompt)
     if output is None and protect is not None:
         return None
@@ -1438,6 +1451,7 @@ def request(stage, model, instructions, payload, schema, limit, ask, *, protect=
             + " Your previous JSON did not fit the schema. Return a compact valid result.",
             {**payload, "format_errors": feedback},
             schema,
+            effort=effort,
         )
         retry = dispatch(stage + ".format", constrained)
         if retry is None and protect is not None:
@@ -1572,7 +1586,7 @@ def first_request(task, arm):
     if arm not in ARMS:
         raise ValueError("Unknown arm")
     return typed_prompt(
-        MODEL if arm == "single" else LUNA,
+        stage_model("orchestrator.plan", arm),
         ADAPTIVE_PLAN if arm == "adaptive" else PLAN,
         task.public(),
         Plan,
@@ -1813,7 +1827,12 @@ def research(task, discover, ask, *, arm="team", allow_repair=True, capture_draf
             "If one trade is unsupported, explain the supported facts and their implications. Attribute a trading plan "
             "to a specific trade only when the filing says so. A reported trade alone does not establish motive."
         )
-    research_model = MODEL if arm == "single" else LUNA
+    research_model = stage_model("research.evidence", arm)
+    if adaptive:
+        for passage in forecast_budget.comparisons(
+            task.question, evidence, candidates, task.cutoff
+        ):
+            evidence[f"P{len(evidence) + 1}"] = passage
     initial_packet = dict(evidence)
     initial = request(
         "research.evidence",
@@ -1841,6 +1860,11 @@ def research(task, discover, ask, *, arm="team", allow_repair=True, capture_draf
         )
         # Search results are reranked. Never carry over old passage IDs as writer evidence.
         base.pop("coverage_leads")
+        allocation = forecast_budget.decide(
+            task.question, needs, evidence, task.cutoff, extra
+        )
+        if allocation["action"] == "reason":
+            extra = {}
     if extra:
         candidates.extend(dated(list(extra.values()), task.cutoff))
         evidence = select(candidates, queries + list(extra), task.cutoff)
@@ -1852,6 +1876,10 @@ def research(task, discover, ask, *, arm="team", allow_repair=True, capture_draf
     if adaptive:
         # Reranking on newly discovered material must not erase an entire earlier branch.
         research_policy.restore_missing(needs, initial_packet, evidence)
+        for passage in forecast_budget.comparisons(
+            task.question, evidence, candidates, task.cutoff
+        ):
+            evidence[f"P{len(evidence) + 1}"] = passage
     operations, calculations, math_errors = [], {}, {}
     depth = assurance.analysis_plan(task.question)
     if plan.requires_calculation or (adaptive and depth["compute_if_inputs_exist"]):
@@ -1891,6 +1919,12 @@ def research(task, discover, ask, *, arm="team", allow_repair=True, capture_draf
         else {}
     )
     if adaptive:
+        routing["allocation"] = allocation
+        if (
+            allocation["action"] in {"reason", "search"}
+            and not routing["forecast_triggers"]
+        ):
+            routing["forecast_triggers"].append("explicit decision")
         if research_policy.demand_gap(task.question, evidence):
             ctx["comparison_check"] = (
                 "Verify both activity and prices separately. A higher loan payment describes "
@@ -1924,25 +1958,29 @@ def research(task, discover, ask, *, arm="team", allow_repair=True, capture_draf
     if arm == "team" or (adaptive and routing["forecast_triggers"]):
         notes = request(
             "forecast.analyze",
-            MODEL,
+            stage_model("forecast.analyze", arm),
             FORECAST
             + (
                 """
-Prefer one hypothesis. Use a second only for a distinct requested outcome. Limit each side to 55 words and at most two short exact witnesses. Set mode to conditional for BOTH call and countercase.
+Use your first hypothesis for the exact future event requested, ahead of background interpretation. Use a second only for a distinct requested outcome. Limit each side to 65 words and at most two short exact witnesses. Set mode to conditional for BOTH call and countercase.
 Give a testable lean against a stated comparator and its strongest contrary driver. When relevant trace
 one more link through implementation, timing, pricing, unit economics or a stakeholder response.
 Prefer the most consequential plausible development over a catalogue. Use a dated precedent only when
 genuinely comparable. State what makes it transferable or what breaks it. Never treat the suggested
 mechanisms as evidence. Use separate short markers per figure and per unit, never a multi-value range.
 """
+                + forecast_budget.GUIDE
                 if adaptive
                 else " Use up to three distinct hypotheses."
             ),
             ctx,
             FocusedOutlookNotes if adaptive else OutlookNotes,
-            2200 if adaptive else 1450,
+            3400 if adaptive else 1450,
             ask,
-            protect=Decimal("0.125") if adaptive else None,
+            protect=forecast_budget.review_reserve(evidence) + Decimal("0.070")
+            if adaptive
+            else None,
+            effort=allocation["effort"] if adaptive else "low",
         )
         if notes is None:
             routing["skipped_for_cost"] = True
@@ -1968,6 +2006,8 @@ mechanisms as evidence. Use separate short markers per figure and per unit, neve
         + " For each requested comparison, give both values on a common basis, the difference or relative direction and its implication. In a statement showing both quarter and cumulative figures, use the requested period's level columns, excluding change columns. For a survey, report the initial estimate and its uncertainty when available. Explain how the uncertainty affects your conclusion."
     )
     if adaptive:
+        if routing["forecast_triggers"]:
+            writing += " " + forecast_budget.GUIDE
         if forecasting.earnings_sign_issue(task.question, ""):
             writing += (
                 " The question asks whether earnings cross zero. Explicitly lean toward a loss or a profit if defensible and state the dated basis and the assumption that could reverse that lean."
@@ -1996,7 +2036,7 @@ headings. Mark each figure separately, including digits in a product name."""
         Draft,
         4000,
         ask,
-        protect=Decimal("0.058") if adaptive else None,
+        protect=forecast_budget.review_reserve(evidence) if adaptive else None,
     )
     if draft is None:
         raise BudgetExhausted("Writing would consume protected review funds")
@@ -2023,7 +2063,7 @@ headings. Mark each figure separately, including digits in a product name."""
         }
         review = request(
             "review.initial" if attempt == 0 else "review.recheck",
-            MODEL,
+            stage_model("review.initial" if attempt == 0 else "review.recheck", arm),
             REVIEW
             + " Review every claim in each item. Quote exact local text for partial or wrong too. A missing comparison may be partial. A wrong amount, sign, time, denominator, financial basis, unsupported causal claim or contrary evidence that overturns the conclusion is material. Mark it wrong and name that exact assertion in unsupported_claims. Do not infer absence from silence. Check if the base case, mechanism, horizon, alternative and reversal agree with each direct answer."
             + " For each direct verdict copy a short verbatim excerpt of 12 to 120 characters from ONE string in that item's item_text. Keep punctuation unchanged. Inspect every claim even when the witness is short. Never splice separate answers."
@@ -2363,7 +2403,7 @@ headings. Mark each figure separately, including digits in a product name."""
             RepairDraft,
             3000,
             ask,
-            protect=Decimal("0.058") if adaptive else None,
+            protect=forecast_budget.review_reserve(evidence) if adaptive else None,
         )
         if patch is None:
             # No fresh adverse findings or new evidence. Never resurrect after

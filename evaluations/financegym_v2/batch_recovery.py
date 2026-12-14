@@ -13,13 +13,14 @@ from scripts.disney_hulu_case import CaseError
 from scripts.research_team import check_configuration, new_record
 from scripts.run_checkpoint import publish
 from scripts.sol_baseline import json_bytes
-from scripts.sol_provider import BudgetExhausted, reservation_cost
+from scripts.sol_provider import BudgetExhausted
 from scripts.team_meter import recorded_output
 
 from . import checkpoint
 from . import workflow as w
 from .dispatch_trace import Meter
 from .evidence import Passage, digest
+from .model_meter import reservation_cost, stage_model
 from .prompt_packet import review_text
 
 POLICY = "localized-patch-linked-outlook-full-review-v4"
@@ -176,7 +177,7 @@ def original_context(session, primary, parent):
     }
 
 
-def allowances(original, item_count, finding_count):
+def allowances(original, item_count, finding_count, *, arm="team"):
     # A new writer only emits edited items. Reserve a complete review using measured
     # prior review volume, room for the correction and the additional finding witnesses.
     writer = min(2600, 600 + 500 * item_count)
@@ -188,7 +189,9 @@ def allowances(original, item_count, finding_count):
         ),
     )
     anticipated_input = original["last_review_input_tokens"] + writer + 512
-    protected = reservation_cost(min(anticipated_input, 272000), reviewer, w.MODEL)
+    protected = reservation_cost(
+        min(anticipated_input, 272000), reviewer, stage_model("review.recheck", arm)
+    )
     return writer, reviewer, protected
 
 
@@ -339,8 +342,11 @@ def _run(job, ask):
         "prior_findings": findings,
     }
 
+    arm = job.ticket["arm"]
+
     def prompt(instructions, payload, schema):
-        data = w.typed_prompt(w.MODEL, instructions, payload, schema)
+        stage = "review.recheck" if schema is RecoveryReview else "lead.revise"
+        data = w.typed_prompt(stage_model(stage, arm), instructions, payload, schema)
         if schema is RecoveryReview:
             constrain_review(data, needs, findings)
         return w.pack_prompt(data)
@@ -368,7 +374,7 @@ def _run(job, ask):
             " or forecast. Simply resolving the ranking does not disprove an effect. Keep unaffected text."
         )
     writer_limit, review_limit, protected = allowances(
-        job.original, len(editable), len(findings)
+        job.original, len(editable), len(findings), arm=arm
     )
     draft_text = ask(
         "lead.revise",

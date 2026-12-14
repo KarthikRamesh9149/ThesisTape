@@ -13,12 +13,13 @@ from scripts.disney_hulu_case import CaseError
 from scripts.research_team import check_configuration, new_record
 from scripts.run_checkpoint import own_run
 from scripts.sol_baseline import json_bytes
-from scripts.sol_provider import MODEL_RATES, BudgetExhausted
+from scripts.sol_provider import BudgetExhausted
 
 from . import checkpoint
 from .checkpoint import failed, finish
 from .dispatch_trace import Meter
 from .evidence import CACHE, ROOT, digest, local_passages
+from .model_meter import MODEL_RATES
 from .web_session import WebSession
 from .workflow import ModelContractError, Task, first_request, research
 
@@ -34,6 +35,8 @@ def registration():
         ROOT / n
         for n in (
             "workflow.py",
+            "model_meter.py",
+            "forecast_budget.py",
             "decision_leads.py",
             "batch.py",
             "batch_recovery.py",

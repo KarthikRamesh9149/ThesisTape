@@ -1,10 +1,11 @@
 """Protect the primary independent review before its provider generation is dispatched."""
 
 from scripts.sol_baseline import PROJECT_ROOT
-from scripts.sol_provider import project_key, reserve
+from scripts.sol_provider import project_key
 from scripts.team_meter import Meter
 
 from .dispatch_trace import MeteredResponses
+from .model_meter import reserve
 
 # The shortest of 47 confirmed usable reviews consumed 958 output tokens.
 # A separately metered 776-token review ended incomplete. This floor is an
