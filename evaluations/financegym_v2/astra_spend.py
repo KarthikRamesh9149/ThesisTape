@@ -25,6 +25,7 @@ CLOSED = (
     "9a5779e816ff6aa7df973cae01fa443d0d024dcc0faffa7ba2ba3eead8f2d104",
     "7216f5a510bc6a28221cd4dd099c52796fbed12a5ce82b69e7550a73f34e7d05",
     "7b9fb1415efe6ab70ace6aad4358d3fb28796944a15fab8b22780326441025cb",
+    "8d66d4b9812ecf75a79d6fe62fd77f29d596cbf26d41aa03956544f93ebd5e8d",
 )
 OPENING = D("167.5722916")
 LIMIT = D(83)
@@ -106,7 +107,7 @@ def _audit(folder, close, plan, seen):
         row = close["rows"][key]
         cap = (
             D(".65")
-            if arm == "adaptive" and close["registration"] == DELIVERY_13
+            if arm == "adaptive" and close["registration"] in (DELIVERY_13, DELIVERY_15)
             else CAPS[arm]
         )
         require(
@@ -191,6 +192,8 @@ DELIVERY_13 = "bcc17a738588debf044fcb0dc91590bda9360ab5792757024c28eddf231d36c4"
 
 DELIVERY_14 = "e0dda4c474151eac0529afab429afba8c9bea487640f7b314e698e9ac6dfc1e8"
 
+DELIVERY_15 = "6706f3c008e8a276aaa7ef2b5edb5c9be2222a7dc3d1a8912bd072d3f9f34c4b"
+
 
 def _validation_funding(work, registration, plan, prior, held, allocation):
     """Check each validation panel against the shared ceiling and its protocol."""
@@ -230,6 +233,9 @@ def _validation_funding(work, registration, plan, prior, held, allocation):
         filename, expected, tickets_per_arm, limit = "panel-13.md", 13, 12, D("11.40")
     elif registration == DELIVERY_14:
         filename, expected, tickets_per_arm, limit = "panel-14.md", 14, 3, D("2.55")
+        arms = {"adaptive"}
+    elif registration == DELIVERY_15:
+        filename, expected, tickets_per_arm, limit = "panel-15.md", 15, 6, D("3.90")
         arms = {"adaptive"}
     else:
         raise ValueError("Unregistered validation panel")

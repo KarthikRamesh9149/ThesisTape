@@ -796,6 +796,56 @@ def membership_context(initial, candidates, question, end, chars):
     return [max(matches, key=matches.get)] if matches else []
 
 
+def seasonal_revenue_evidence(initial, candidates, question, end, chars):
+    """Retain a single issuer's complete interim-to-year-end sales comparison."""
+    from . import filing_quarters
+
+    period = filing_quarters.guidance_period(question)
+    if not period:
+        return []
+    year, q = period
+    label = "first half" if q == 2 else "first nine months"
+    scopes = (
+        f"Form 10-Q, fiscal {year} {label} revenue, ",
+        f"Form 10-Q, prior fiscal {year - 1} {label} revenue, ",
+        f"Form 10-K, prior fiscal {year - 1} full year revenue, ",
+    )
+    existing = set(initial.values())
+    groups = {}
+    for p in dict.fromkeys([*initial.values(), *candidates]):
+        if p.kind != "sec_xbrl" or day(p.available) > end:
+            continue
+        issuer = re.match(r"https://www\.sec\.gov/Archives/edgar/data/(\d+)/", p.url)
+        fact = re.fullmatch(
+            r"(\w+) = -?\d+(?:\.\d+)? ([A-Z]{3}); period (\d{4}-\d\d-\d\d to \d{4}-\d\d-\d\d)\. SEC (10-[KQ]) filed (\d{4}-\d\d-\d\d)\.",
+            p.text,
+        )
+        if (
+            not issuer
+            or not fact
+            or fact[1] not in filing_quarters.REVENUE
+            or fact[5] != p.available
+        ):
+            continue
+        for index, name in enumerate(scopes):
+            if p.locator == name + fact[3] and name.startswith("Form " + fact[4] + ","):
+                key = issuer[1], fact[1], fact[2]
+                groups.setdefault(key, {}).setdefault(index, []).append(p)
+    retained = []
+    for rows in groups.values():
+        if len(rows) != 3 or any(len(group) != 1 for group in rows.values()):
+            continue
+        current, prior, annual = (rows[i][0] for i in range(3))
+        if not prior.available < annual.available < current.available:
+            continue
+        if not any(p.edition == current.edition for p in existing):
+            continue
+        retained.append([p for p in (current, prior, annual) if p not in existing])
+    if len(retained) != 1 or sum(len(p.text) for p in retained[0]) > min(1000, chars):
+        return []
+    return retained[0]
+
+
 def find_primary(initial, candidates, question, cutoff, *, chars=3600):
     """Search within the most relevant original publisher edition for a requested financial distinction."""
     from . import (
@@ -812,6 +862,10 @@ def find_primary(initial, candidates, question, cutoff, *, chars=3600):
     end = day(cutoff)
     history = operating_margin_evidence(initial, candidates, question, end, chars)
     chars -= sum(len(p.text) for p in history)
+    for p in seasonal_revenue_evidence(initial, candidates, question, end, chars):
+        if p not in history:
+            history.append(p)
+            chars -= len(p.text)
     for p in missing_comparison_rows(
         candidates, initial.values(), question, end, chars
     ):

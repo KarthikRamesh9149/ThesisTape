@@ -641,6 +641,28 @@ def revenue_scenario(op, passages, units):
     )
 
 
+def _percent_level(spec, passages, computed):
+    """A percent difference is a point spread only between two known rates."""
+    if spec in computed:
+        return computed[spec]["operator"] in {
+            "ratio_percent",
+            "change_percent",
+        } and computed[spec]["unit"].lower() in {"percent", "%"}
+    pid, _, literal = spec.partition(":")
+    text = numeric_text(passages[pid]["text"])
+    hits = [
+        m
+        for m in NUMBER.finditer(text)
+        if m[0].replace(",", "") == numeric_text(literal).replace(",", "")
+    ]
+    return bool(hits) and all(
+        re.match(
+            r"\s*(?:%|percent\b)(?![ -]*points?\b)", text[m.end() :], re.IGNORECASE
+        )
+        for m in hits
+    )
+
+
 def checked(op, passages, opened, computed, rule):
     """Keep the original operand IDs and show every power-of-ten conversion in the formula."""
     specs = [op.left] + ([op.right] if op.right is not None else [])
@@ -667,6 +689,16 @@ def checked(op, passages, opened, computed, rule):
         if unit(generic) == Unit("$", out.power):
             op = op.model_copy(update={"unit": generic})
             out = unit(generic)
+    # A raw subtraction of two percentage levels and a relative percent
+    # change have different meanings. Canonicalise before the writer and
+    # reviewer see a result. A rate less a point adjustment stays a level.
+    if (
+        op.operator == "subtract"
+        and op.unit.lower().strip() in {"%", "percent"}
+        and units == [Unit("rate", 0), Unit("rate", 0)]
+        and all(_percent_level(s, passages, computed) for s in specs)
+    ):
+        op = op.model_copy(update={"unit": "percentage points"})
     out_power = out.power if out.power is not None else 0
     typ = op.operator
     comparable = typ in {

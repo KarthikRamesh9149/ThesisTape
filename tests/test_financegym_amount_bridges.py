@@ -30,6 +30,56 @@ def pdf(text, page="p. 2"):
     }
 
 
+class RateDifferences(TestCase):
+    def test_subtracting_two_verified_margin_levels_is_a_point_spread(self):
+        from evaluations.financegym_v2 import workflow
+
+        p = {
+            "P1": {"text": "Operating profit $12 million on sales of $600 million."},
+            "P2": {"text": "Adjusted margin reached 27% in the quarter."},
+        }
+        plan = [
+            operation("P1:12", "P1:600", "ratio_percent", "percent"),
+            operation("P2:27%", "C1", "subtract", "percent"),
+            operation("C1", "P2:27%", "subtract", "%"),
+        ]
+        values, errors = run(plan, p)
+        self.assertFalse(errors)
+        self.assertEqual(Decimal(values["C2"]["value"]), 25)
+        self.assertEqual(Decimal(values["C3"]["value"]), -25)
+        self.assertEqual(values["C1"]["unit"], "percent")
+        self.assertEqual(values["C2"]["evidence_ids"], ["P1", "P2"])
+        for key in ("C2", "C3"):
+            self.assertEqual(values[key]["unit"], "percentage points")
+        self.assertEqual(
+            workflow.label_bare_calculations("Gap of {{C2}}.", values),
+            "Gap of {{C2}} percentage points.",
+        )
+        self.assertNotIn("percent", workflow.unit_names(values["C2"]["unit"]))
+
+    def test_relative_change_and_a_level_less_points_keep_percent_units(self):
+        p = {
+            "P1": {
+                "text": "The margin was 8 percent after an increase of 2 percentage points."
+            },
+            "P2": {"text": "The new margin was 10%."},
+        }
+        vals, errors = run(
+            [
+                operation("P1:8", "P1:2", "subtract", "percent"),
+                operation("P2:10", "P1:8", "change_percent", "percent"),
+                operation("P2:10", "P1:8", "subtract", "percent"),
+            ],
+            p,
+        )
+        self.assertFalse(errors)
+        self.assertEqual(
+            [v["unit"] for v in vals.values()],
+            ["percent", "percent", "percentage points"],
+        )
+        self.assertEqual([Decimal(v["value"]) for v in vals.values()], [6, 25, 2])
+
+
 class PercentDenominator(TestCase):
     def test_qualifier_after_the_rate_must_not_change_its_scope(self):
         for qualifier in (

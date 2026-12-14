@@ -53,7 +53,16 @@ def guidance_period(question):
     return int(years.pop()), 2 if half else 3
 
 
-def report_periods(http, cik, wanted, *, fiscal_starts=None, fiscal_quarters=None):
+def report_periods(
+    http,
+    cik,
+    wanted,
+    *,
+    fiscal_starts=None,
+    fiscal_quarters=None,
+    prior_index=None,
+    cutoff=None,
+):
     """Verify each report end and find the preceding as-filed quarter boundary."""
     prefix = f"https://data.sec.gov/submissions/CIK{int(cik):010d}"
     index = json.loads(http(prefix + ".json", max_bytes=12_000_000))
@@ -75,6 +84,15 @@ def report_periods(http, cik, wanted, *, fiscal_starts=None, fiscal_quarters=Non
             strict=True,
         ):
             _, filed, form = key
+            # Record only rows already present in the checked index. Do not
+            # extend the wanted accession set or the index request window.
+            if (
+                prior_index is not None
+                and end
+                and end <= filed <= cutoff
+                and form in {"10-K", "10-K/A", "10-Q", "10-Q/A"}
+            ):
+                prior_index[end].add(key)
             if not end or form not in FORMS or not end <= filed <= last_filed:
                 continue
             boundaries[end] = min(filed, boundaries.get(end, filed))
@@ -171,6 +189,127 @@ def report_periods(http, cik, wanted, *, fiscal_starts=None, fiscal_quarters=Non
     return periods
 
 
+def _seasonal_pair(company, cik, index, period, cutoff, anchor):
+    """Return matching year-to-date and annual flows from their own original filings."""
+    year, quarter = period
+    tag, unit, current_start, current_key = anchor
+    last = (date.fromisoformat(current_start) - timedelta(days=1)).isoformat()
+    prior = max(
+        (
+            end
+            for end, keys in index.items()
+            if end < last and any(k[2] == "10-K" for k in keys)
+        ),
+        default=None,
+    )
+    if not prior:
+        return []
+    ends = sorted(end for end in index if prior <= end <= last)
+    if len(ends) != 5:
+        return []
+    try:
+        dates = list(map(date.fromisoformat, ends))
+    except ValueError:
+        return []
+    for end, expected in zip(
+        ends, ("10-K", "10-Q", "10-Q", "10-Q", "10-K"), strict=True
+    ):
+        if not any(
+            form == expected and ACCESSION.fullmatch(acc) and filed <= current_key[1]
+            for acc, filed, form in index[end]
+        ):
+            return []
+    if (dates[-1] - dates[0]).days not in {364, 365, 366, 371} or not all(
+        80 <= (b - a).days <= 100 for a, b in pairwise(dates)
+    ):
+        return []
+    start = (dates[0] + timedelta(days=1)).isoformat()
+    facts = company["facts"]["us-gaap"][tag]["units"][unit]
+    pair = []
+    for position, form, fp, label in (
+        (
+            quarter,
+            "10-Q",
+            f"Q{quarter}",
+            "first half" if quarter == 2 else "first nine months",
+        ),
+        (4, "10-K", "FY", "full year"),
+    ):
+        end = ends[position]
+        # Do not pick between amended or otherwise conflicting amounts.
+        if len(index[end]) != 1:
+            return []
+        acc, filed, kind = next(iter(index[end]))
+        try:
+            if date.fromisoformat(filed).isoformat() != filed:
+                return []
+        except ValueError:
+            return []
+        if (
+            kind != form
+            or not ACCESSION.fullmatch(acc)
+            or filed > current_key[1]
+            or any(k[0] == acc for d, keys in index.items() if d != end for k in keys)
+        ):
+            return []
+        values = set()
+        for row in facts:
+            if row.get("start") != start or row.get("end") != end:
+                continue
+            key = (row.get("accn"), row.get("filed"), row.get("form"))
+            if key != (acc, filed, form):
+                continue
+            value = row.get("val")
+            if (
+                str(row.get("fy")) != str(year - 1)
+                or row.get("fp") != fp
+                or type(value) not in (int, Decimal)
+                or not Decimal(value).is_finite()
+            ):
+                return []
+            values.add(str(value))
+        if len(values) != 1:
+            return []
+        value = values.pop()
+        # A current 10-Q can restate a prior comparison. Never mix
+        # inconsistent comparative and original reporting bases.
+        if any(
+            (r.get("accn"), r.get("filed"), r.get("form")) == current_key
+            and (r.get("start"), r.get("end")) == (start, end)
+            and str(r.get("val")) != value
+            for r in facts
+        ):
+            return []
+        scope = f"prior fiscal {year - 1} {label} revenue, {start} to {end}"
+        url = f"https://www.sec.gov/Archives/edgar/data/{cik}/{acc.replace('-', '')}/{acc}-index.htm"
+        proof = {
+            "accession": acc,
+            "filed": filed,
+            "cik": cik,
+            "form": form,
+            "reported_end": end,
+            "original_sha256": fingerprint(
+                json_bytes([end, [(tag, unit, start, value)]])
+            ),
+            "locator": f"Form {form}, {scope}",
+        }
+        line = f"{tag} = {value} {unit}; period {start} to {end}. SEC {form} filed {filed}."
+        pair.append(
+            checked_doc(
+                doc(
+                    f"SEC {form}, {scope}, accession {acc}",
+                    url,
+                    filed,
+                    "sec_xbrl",
+                    proof,
+                    [line],
+                ),
+                cutoff,
+            )
+        )
+    return pair
+
+
 def quarterly_docs(
     http,
     cik,
@@ -246,10 +385,18 @@ def quarterly_docs(
     starts = (
         {} if include_ytd and fiscal and not calendar and quarter in {2, 3} else None
     )
+    prior_index = defaultdict(set) if starts is not None else None
     indexed = report_periods(
-        http, cik, set(groups), fiscal_starts=starts, fiscal_quarters=quarter
+        http,
+        cik,
+        set(groups),
+        fiscal_starts=starts,
+        fiscal_quarters=quarter,
+        prior_index=prior_index,
+        cutoff=cutoff,
     )
     documents = []
+    anchors = []
     if latest:
         # Never rank on today's company-facts frames or an amendment from after the cutoff.
         eligible = sorted({end for _, end, _ in indexed.values()}, reverse=True)[:2]
@@ -324,6 +471,7 @@ def quarterly_docs(
             if not any((t, u) == (tag, unit) for t, u, _, _ in rows):
                 continue
             label = "first half" if quarter == 2 else "first nine months"
+            anchors.append((tag, unit, start, key))
             scope = f"fiscal {year} {label} revenue, {start} to {reported_end}"
             stamp = {
                 **proof,
@@ -346,4 +494,8 @@ def quarterly_docs(
                     cutoff,
                 )
             )
+    if len(anchors) == 1:
+        documents.extend(
+            _seasonal_pair(company, cik, prior_index, period, cutoff, anchors[0])
+        )
     return documents

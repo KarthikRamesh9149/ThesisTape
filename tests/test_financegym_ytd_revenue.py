@@ -1,6 +1,7 @@
 """Cumulative revenue is a separately scoped, directly filed flow."""
 
 import json
+from decimal import Decimal
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest import TestCase
@@ -237,3 +238,217 @@ class CumulativeRevenue(TestCase):
         self.assertEqual(ytd.publisher, "Example")
         self.assertEqual(ytd.kind, "sec_xbrl")
         self.assertIn("137000000 USD", ytd.text)
+
+
+class SeasonalRevenue(TestCase):
+    def setUp(self):
+        self.base = CumulativeRevenue()
+        self.base.setUp()
+        self.f = self.base.f
+        self.last = ANNUAL
+        self.prior = [
+            ("0000001234-23-000001", "2023-03-02", "10-K", "2023-01-29"),
+            ("0000001234-23-000002", "2023-05-27", "10-Q", "2023-04-30"),
+            ("0000001234-23-000003", "2023-08-27", "10-Q", "2023-07-30"),
+            ("0000001234-23-000004", "2023-11-27", "10-Q", "2023-10-29"),
+        ]
+        self.history = [*self.prior, *self.base.periods]
+        self.set_index(self.history)
+        self.units = self.base.facts["SalesRevenueNet"]["units"]
+        self.half = self.fact(self.prior[2], "Q2", 121000000)
+        self.annual = self.fact(self.last, "FY", 271000000)
+        self.units["USD"].extend([self.half, self.annual])
+
+    def fact(self, key, fp, value):
+        accn, filed, form, end = key
+        return {
+            "accn": accn,
+            "filed": filed,
+            "form": form,
+            "end": end,
+            "start": "2023-01-30",
+            "fy": 2024,
+            "fp": fp,
+            "val": value,
+        }
+
+    def set_index(self, rows):
+        self.f.submissions["filings"]["recent"] = fixtures.index(rows)
+
+    def test_prior_pair_uses_original_accessions_and_supports_checked_residual(self):
+        from evaluations.financegym_v2 import calculations, filing_narrative
+
+        self.units["USD"].extend(
+            [
+                self.half.copy(),
+                self.annual.copy(),
+                {
+                    **self.base.first,
+                    "start": self.half["start"],
+                    "end": self.half["end"],
+                    "val": self.half["val"],
+                },
+            ]
+        )
+        current, ytd, prior, annual = self.base.docs()
+        self.assertEqual(len(self.f.calls), 2)
+        self.assertEqual(current["url"], ytd["url"])
+        self.assertIn("prior fiscal 2024 first half revenue", prior["title"])
+        self.assertIn("prior fiscal 2024 full year revenue", annual["title"])
+        for p, fact in ((prior, self.half), (annual, self.annual)):
+            self.assertIn(fact["accn"], p["url"])
+            self.assertEqual(p["available"], fact["filed"])
+            self.assertEqual(p["proof"]["accession"], fact["accn"])
+            self.assertIsNone(filing_narrative.locator(p["proof"]))
+            self.assertIn(f"period {fact['start']} to {fact['end']}", p["blocks"][0])
+        rows = evidence.archived_passages(
+            {"request": {"max_date": END}, "sources": [prior, annual]}, END
+        )
+        plan = calculations.Plan.model_validate(
+            {
+                "operations": [
+                    {
+                        "operator": "subtract",
+                        "metric": "Prior remaining sales",
+                        "unit": "USD million",
+                        "left": "P2:271000000",
+                        "right": "P1:121000000",
+                    }
+                ]
+            }
+        )
+        vals, errors = calculations.compile_plan(
+            plan.operations, {"P1": rows[0].public(), "P2": rows[1].public()}, None
+        )
+        self.assertFalse(errors)
+        self.assertEqual(Decimal(vals["C1"]["value"]), 150)
+        self.assertEqual(vals["C1"]["evidence_ids"], ["P1", "P2"])
+        self.assertEqual(
+            filings.quarterly_docs(self.f.http, "1234", (2025, 2), END), [current]
+        )
+
+    def test_crowded_selection_restores_a_complete_same_issuer_pair_or_neither(self):
+        from dataclasses import replace
+
+        rows = evidence.archived_passages(
+            {"request": {"max_date": END}, "sources": self.base.docs()}, END
+        )
+        ytd, prior, annual = rows[-3:]
+        visible = {"P1": ytd}
+        extra = evidence.find_primary(visible, rows + rows, QUESTION, END)
+        self.assertEqual(list(extra.values()), [prior, annual])
+        self.assertEqual(
+            list(evidence.find_primary({"P1": rows[0]}, rows, QUESTION, END).values()),
+            [ytd, prior, annual],
+        )
+        complete = {**visible, "P2": prior, "P3": annual}
+        self.assertFalse(evidence.find_primary(complete, rows, QUESTION, END))
+        for mutant in (
+            replace(prior, url=prior.url.replace("data/1234/", "data/9999/")),
+            replace(prior, text=prior.text.replace(" USD;", " EUR;")),
+            replace(prior, locator=prior.locator.replace("2024", "2022")),
+            replace(prior, available="2025-01-01"),
+        ):
+            self.assertFalse(
+                evidence.seasonal_revenue_evidence(
+                    visible, [annual, mutant], QUESTION, evidence.day(END), 1000
+                )
+            )
+        self.assertFalse(
+            evidence.seasonal_revenue_evidence(
+                visible, rows, QUESTION, evidence.day(END), len(prior.text)
+            )
+        )
+        self.assertFalse(
+            evidence.seasonal_revenue_evidence(
+                {}, rows, QUESTION, evidence.day(END), 1000
+            )
+        )
+        self.assertFalse(
+            evidence.seasonal_revenue_evidence(
+                visible,
+                [
+                    *rows,
+                    replace(prior, text=prior.text.replace("121000000", "121000001")),
+                ],
+                QUESTION,
+                evidence.day(END),
+                1000,
+            )
+        )
+
+    def test_nine_month_comparison_and_no_extra_gateway_requests(self):
+        self.base.nine_month_fixture(False)
+        current = ("0000001234-24-000030", "2024-11-27", "10-Q", "2024-10-27")
+        self.set_index([*self.history, current])
+        rows = self.base.facts["SalesRevenueNet"]["units"]["USD"]
+        rows.extend([self.half, self.fact(self.prior[3], "Q3", 205000000), self.annual])
+        task = Task(
+            "What Q4 FY2025 revenue is needed to reach the FY2025 target?", "2024-11-28"
+        )
+        with TemporaryDirectory() as tmp:
+            gateway = PublicGateway(task, Path(tmp), Path(tmp), http=self.f.http)
+            job = Search(
+                query="Example fiscal 2025 first nine months revenue",
+                titles=["Example"],
+                filing_terms="",
+            )
+            pool = gateway._quarterly_filing(job, task.cutoff)
+            self.assertEqual(pool, gateway._quarterly_filing(job, task.cutoff))
+            self.assertEqual(len(self.f.calls), 3)
+        prior = [p for p in pool if "prior fiscal" in p.locator]
+        self.assertEqual(len(prior), 2)
+        self.assertIn("205000000 USD", prior[0].text)
+        self.assertNotIn("121000000 USD", str(prior))
+        self.assertEqual({p.publisher for p in prior}, {"Example"})
+
+    def test_wrong_period_currency_concept_accession_and_conflicting_amounts(self):
+        base = [self.base.quarter, self.base.first]
+        for change in (
+            {"fy": 2023},
+            {"fp": "Q1"},
+            {"start": "2023-05-01"},
+            {"end": "2023-07-29"},
+            {"filed": "2023-08-26"},
+            {"form": "10-K"},
+            {"accn": "0000004321-23-000003"},
+            {"filed": "2025-01-01"},
+            {"val": True},
+        ):
+            with self.subTest(change=change):
+                self.units["USD"] = [*base, self.annual, {**self.half, **change}]
+                self.assertEqual(len(self.base.docs()), 2)
+        for extra in (
+            {**self.half, "val": 122000000},
+            {**self.annual, "val": 270000000},
+            {
+                **self.base.first,
+                "start": self.half["start"],
+                "end": self.half["end"],
+                "val": 100000000,
+            },
+        ):
+            self.units["USD"] = [*base, self.half, self.annual, extra]
+            self.assertEqual(len(self.base.docs()), 2)
+        self.units["USD"] = [*base, self.half]
+        self.units["EUR"] = [self.annual]
+        self.base.facts["Revenues"] = {"units": {"USD": [self.annual]}}
+        self.assertEqual(len(self.base.docs()), 2)
+        self.units["USD"] = [*base, self.annual]
+        self.assertEqual(len(self.base.docs()), 2)
+
+    def test_do_not_infer_missing_or_ambiguous_fiscal_boundaries(self):
+        amended = ("0000001234-24-000011", "2024-09-04", "10-Q/A", self.prior[2][-1])
+        for rows in (
+            self.history[1:],
+            [r for r in self.history if r != self.prior[1]],
+            [r for r in self.history if r != self.prior[3]],
+            [*self.history, amended],
+            [(*self.prior[0][:3], "2023-01-27"), *self.history[1:]],
+            [*self.history, (*self.prior[2][:3], "2023-08-01")],
+        ):
+            with self.subTest(rows=rows):
+                self.set_index(rows)
+                self.assertEqual(len(self.base.docs()), 2)
+        self.set_index([*self.history, (amended[0], "2024-09-06", *amended[2:])])
+        self.assertEqual(len(self.base.docs()), 4)
