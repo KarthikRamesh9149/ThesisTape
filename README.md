@@ -25,11 +25,9 @@ Both are the original submitted texts. [Sample task IDs and hashes](docs/finance
 
 ## V2 development results
 
-**V2 has no official score.** On [12 fresh paired events](evaluations/financegym_v2/research/paired-confirmation/confirmation.md), V1 delivered 11 reports and called three outcomes correctly. V2 delivered five and called none correctly. A subsequent V2 test on four different events produced no releases. Missing reports count as zero.
+**V2 has no official score.** On 40 planned events across several revisions, V2 delivered 11 reports and called nine outcomes correctly. The V1 comparison delivered 39 and called 23 correctly. The [15 December study](evaluations/financegym_v2/research/paired-confirmation/development.md) includes all 84 assignments, with zeroes for missing reports. Two supplementary events tested the revised workflow on other companies. The high number of missing reports leaves the full benchmark on hold.
 
-Five of six earlier failures later produced a report on known-case retests, including one qualified answer. The [latest offline repairs](evaluations/financegym_v2/research/paired-confirmation/confirmation.md#four-additional-held-out-events) put the missing calculations for all four new cases into the writer’s input. Those changes still need a fresh end-to-end comparison.
-
-[All 24 paired assignments](evaluations/financegym_v2/research/paired-confirmation/prospective.csv) · [Four later attempts](evaluations/financegym_v2/research/paired-confirmation/unreleased.csv) · [Reproduce the measurements](evaluations/financegym_v2/research/paired-confirmation/confirmation.py) · [Earlier delivery studies](evaluations/financegym_v2/research/paired-confirmation/delivery.md) · [FinanceGym leaderboard](https://financegym.github.io/#leaderboard)
+[All new measurements](evaluations/financegym_v2/research/paired-confirmation/development.csv) · [Reproduce the comparison](evaluations/financegym_v2/research/paired-confirmation/development.py) · [Previous 12-event comparison](evaluations/financegym_v2/research/paired-confirmation/confirmation.md) · [Earlier delivery studies](evaluations/financegym_v2/research/paired-confirmation/delivery.md) · [FinanceGym leaderboard](https://financegym.github.io/#leaderboard)
 
 [Original architecture and model costs](ThesisTape-Architecture.pdf) · [Original workflow diagram](ThesisTape-Architecture.png) · [V2 workflow and routing](evaluations/financegym_v2/research/preparation/architecture.md) · [How the FinanceGym candidate was selected](evaluations/financegym/selection.md)
 
