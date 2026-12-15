@@ -27,6 +27,34 @@ PAGE = {
 
 
 class Comparison(unittest.TestCase):
+    def test_rehearsal_exercises_the_extra_reader_without_inserting_answers(self):
+        task, library = contract_demo.case()
+        pool = [
+            replace(library[0], text=f"Source paragraph {i}. " + task.question)
+            for i in range(24)
+        ]
+        result = rehearsal.exercise(task, [task.question], pool)
+        self.assertEqual(result["stages"].count("research.supplement"), 1)
+        self.assertIn("lead.memo", result["stages"])
+        self.assertIn("review.initial", result["stages"])
+        self.assertLess(result["writer_passages"], len(pool))
+
+        pack = w.pack_prompt
+
+        def tamper(prompt):
+            packed = pack(prompt)
+            if packed["text"]["format"]["name"] == "AdditionalEvidence":
+                data = json.loads(packed["input"])
+                next(iter(data["passages"].values()))["text"] += " altered"
+                return {**packed, "input": json.dumps(data)}
+            return packed
+
+        with (
+            patch.object(w, "pack_prompt", tamper),
+            self.assertRaisesRegex(ValueError, "differs from the dated source"),
+        ):
+            rehearsal.exercise(task, [task.question], pool)
+
     def test_the_same_comparison_reaches_research_before_followups_and_the_writer(self):
         _, library = contract_demo.case()
         real = w.pack_prompt

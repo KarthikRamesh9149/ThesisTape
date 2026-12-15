@@ -83,6 +83,10 @@ The offline replay checked 1,942 recorded passage dates. None fell after the rel
 
 Keep the full run on hold until the workflow delivers every answer on repeated fresh comparisons, averages at least 12/16 on history and 9/12 on outlook with failures included, and consistently beats the control on correct forecasts. Require zero post-cutoff evidence, no material factual errors or omissions and a credible path to USD 0.25 per assignment including retries. The comparisons did not meet those conditions.
 
+## Offline check on the benchmark archive
+
+The [rehearsal](../../evaluator/rehearsal.py) replayed archived evidence and used deliberately empty draft responses. All 400 questions reached the writer and review stages. The extra evidence selector ran on 335 questions. The scheduler resumed after ten forced reloads, and the export check rejected missing, duplicate, reordered and partial results. The rehearsal made zero model calls. It tests routing and file integrity only. It cannot establish report quality or an official score.
+
 ## Cost and reproduction
 
 Receipt-based estimated spend was **USD 20.4474843 of USD 20.95**. USD 0.5025157 remains, below the maximum commitment for one more comparison. Historical unresolved requests remain reserved separately inside the original development allowance. The future USD 100 benchmark budget was untouched.

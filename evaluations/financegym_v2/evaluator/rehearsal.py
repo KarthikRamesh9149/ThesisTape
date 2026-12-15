@@ -92,6 +92,30 @@ def exercise(task, queries, pool, *, lookup=None, inspect_writer=None):
             ).model_dump_json()
         if stage == "research.evidence":
             return '{"searches":[],"open_pages":[]}'
+        if stage == "research.supplement":
+            # Exercise the optional reader without choosing evidence for a model.
+            schema = prompt["text"]["format"]["schema"]
+            options = schema["properties"]["selections"]["items"]["enum"]
+            require(
+                options
+                and set(options) == set(data["passages"])
+                and len(options) == len(data["passages"])
+                and all(key.startswith("E") for key in options),
+                "Supplement options differ from the dated packet",
+            )
+            for row in data["passages"].values():
+                source = data["source_documents"][row["doc"]] if "doc" in row else row
+                require(
+                    source["available"] <= task.cutoff
+                    and any(
+                        p.edition == source["edition"]
+                        and p.available == source["available"]
+                        and p.text == row["text"]
+                        for p in pool
+                    ),
+                    "Supplement passage differs from the dated source",
+                )
+            return workflow.AdditionalEvidence(selections=[]).model_dump_json()
         if stage == "research.arithmetic":
             # A deterministic comparison trigger can override the empty planner fixture.
             # No reference operands, answers or computations are injected.
