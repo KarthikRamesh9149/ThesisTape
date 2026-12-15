@@ -280,7 +280,7 @@ def retain_scoped_edits(groups, patch, targets, editable):
     return patch.model_copy(update={"edits": edits}), excluded
 
 
-def apply_correction(original, patch, targets):
+def apply_correction(original, patch, targets, *, append_only=()):
     edits, prior = {}, claim_groups(original)
     dependent = dependent_outlook(original, targets)
 
@@ -295,13 +295,17 @@ def apply_correction(original, patch, targets):
             raise w.ModelContractError(
                 "Recovery edits must belong to distinct affected items"
             )
+        claims = edit.claims
+        if edit.item in append_only:
+            preserved = prior[edit.item]
+            claims = [*preserved, *(c for c in claims if c not in preserved)]
         original_ids = origin_ids.get(edit.item, set())
-        revised_ids = calculation_ids(edit.claims)
+        revised_ids = calculation_ids(claims)
         if original_ids - revised_ids or (revised_ids & used_anywhere) - original_ids:
             raise w.ModelContractError(
                 "A recovery cannot remove or reassign a checked calculation from its original item"
             )
-        edits[edit.item] = edit.claims
+        edits[edit.item] = claims
     if dependent.intersection(edits) and (
         "base_case" not in edits
         or w.clean(edits["base_case"][0].text) == w.clean(prior["base_case"][0].text)
@@ -607,7 +611,8 @@ def _run(job, ask):
                 constrain_mixed_patch(data, editable)
             else:
                 constrain_patch(data, payload["editable_items"])
-        return w.pack_prompt(data)
+        packed = w.pack_prompt(data)
+        return w.compact_links(packed) if arm == "adaptive" else packed
 
     targets = {k for finding in findings.values() for k in finding["owners"]}
     old = claim_groups(job.original["draft"])
@@ -626,6 +631,11 @@ def _run(job, ask):
             k: [c.model_dump() for c in old.get(k, ())] for k in sorted(editable)
         },
     }
+    locked = (
+        parent["history"][-1].get("retained_answers", {}) if arm == "adaptive" else {}
+    )
+    if locked.keys() & targets:
+        writer["append_only"] = sorted(locked.keys() & targets)
     if arm == "adaptive" and job.original["calculations"]:
         writer["calculation_constraints"] = calculation_constraints(
             old, editable, job.original["calculations"]
@@ -640,6 +650,8 @@ def _run(job, ask):
             " prediction. If a ranking is uncertain, give a test that disproves the remaining mechanism"
             " or forecast. Simply resolving the ranking does not disprove an effect. Keep unaffected text."
         )
+    if "append_only" in writer:
+        link_rules += " For append_only items, submit only the missing addition. The system preserves every original claim and calculation."
     if arm == "adaptive":
         writer.update(recovery_context(task, job.original, job.passages))
         if timing := w.decision_leads.closing_decision(task.question):
@@ -694,12 +706,21 @@ def _run(job, ask):
     excluded_edits = []
     if mixed_patch:
         patch, excluded_edits = retain_scoped_edits(old, patch, targets, editable)
-    draft = apply_correction(job.original["draft"], patch, targets)
+    draft = apply_correction(job.original["draft"], patch, targets, append_only=locked)
     memo, blocks, issues = w.assemble(
         task, needs, draft, job.passages, job.original["calculations"]
     )
     w.forecast_budget.check_growth_reversal(base, blocks, issues)
     edited = {e.item for e in patch.edits}
+    for key in sorted(locked.keys() & edited):
+        updated = {
+            w.assurance.record(key, c, base["calculations"], base["passages"])["id"]
+            for c in blocks.get(key, ())
+        }
+        if set(locked[key]) - updated:
+            issues.setdefault(key, []).append(
+                "Recovery changed a reviewed fact, source or calculation"
+            )
     for key in (job.original["rendered"].keys() | blocks.keys()) - edited:
         current_lines = [full_links(c["rendered"], memo) for c in blocks.get(key, ())]
         if current_lines != job.original["rendered"].get(key, []):
@@ -901,8 +922,26 @@ def _replay(job):
 def inspect_job(folder, row, session, primary, parent, started_id):
     """An absent child is eligible only after its primary independently reproduces."""
     cap = Decimal(row["cap_usd"]) - primary.spent
-    if cap <= 0 or not all(
-        parent.get(k) for k in ("memo", "needs", "evidence", "history", "reasons")
+    # This writer can change claims but cannot fetch evidence, run the
+    # calculator or use money already reserved for the independent recheck.
+    blocked = (
+        row["arm"] == "adaptive"
+        and parent.get("history")
+        and any(
+            parent["history"][-1].get(k)
+            for k in (
+                "requires_new_evidence",
+                "requires_new_calculation",
+                "revision_unfunded",
+            )
+        )
+    )
+    if (
+        blocked
+        or cap <= 0
+        or not all(
+            parent.get(k) for k in ("memo", "needs", "evidence", "history", "reasons")
+        )
     ):
         if folder.exists() or started_id:
             raise CaseError("Ineligible recovery checkpoint")

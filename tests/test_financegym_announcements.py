@@ -55,6 +55,125 @@ def registry(row):
 
 
 class Release(unittest.TestCase):
+    def test_directory_initials_match_only_unambiguous_issuer(self):
+        directory = {
+            "0": {"cik_str": 701, "title": "ACORN D R INC /DE/", "ticker": "ZZZ"}
+        }
+        title = "D.R. Acorn"
+        self.assertEqual(ownership.issuers(directory, [title], ""), [("701", [title])])
+        self.assertEqual(ownership.issuers(directory, ["D.A. Acorn"], ""), [])
+        directory["1"] = dict(directory["0"], cik_str=702, title="D R Acorn Inc")
+        self.assertEqual(ownership.issuers(directory, [title], ""), [])
+
+    def test_number_only_link_needs_unique_row_and_matching_exhibit(self):
+        def parent(caption, other=b""):
+            row = (
+                b'<table><tr><td><a href="x.htm">99.1</a></td><td>'
+                + caption
+                + other
+                + b"</td></tr></table>"
+            )
+            return PARENT.replace(
+                b'<a href="x.htm">Quarterly <b>earnings release</b></a>', row
+            )
+
+        raw = parent(b"Press release dated May 9, 2023")
+        self.assertEqual(events.announcements(raw, ROW, version=17), [])
+        self.assertEqual(events.announcements(raw, ROW), ["x.htm"])
+        self.assertTrue(events.excerpts(EXHIBIT, raw, ROW, DAY, "x.htm", QUESTION))
+        with self.assertRaisesRegex(ValueError, "Exhibit number"):
+            events.excerpts(
+                EXHIBIT.replace(b"EX-99.1", b"EX-99.2"),
+                raw,
+                ROW,
+                DAY,
+                "x.htm",
+                QUESTION,
+            )
+        for bad in [
+            parent(b"Press release", b'<a href="y.htm">99.2</a>'),
+            parent(b"Press release", b" 99.2"),
+            parent(b"Slide deck with references to a press release"),
+            parent(b"Presentation</td></tr><tr><td>News release"),
+            raw.replace(b'"x.htm"', b'"../x.htm"'),
+        ]:
+            self.assertEqual(events.announcements(bad, ROW), [])
+        pages = {"q.htm": raw, "x.htm": EXHIBIT}
+        with TemporaryDirectory() as directory:
+            out, status = events.search(
+                "701",
+                QUESTION,
+                DAY,
+                lambda *a, **kw: registry(ROW),
+                lambda url, **kw: pages[url.split("/")[-1]],
+                Path(directory),
+            )
+            self.assertTrue(out)
+            self.assertEqual(status["statement_version"], 18)
+            events.verify(out, [status], DAY, Path(directory), QUESTION)
+
+    def test_operating_tables_keep_heading_scope_period_and_sales_pair(self):
+        def table(head, rows):
+            return (
+                "<div>"
+                + head
+                + "</div><table>"
+                + "".join("<tr><td>" + x + "</td></tr>" for x in rows)
+                + "</table>"
+            )
+
+        items = [
+            "Quarter ended March 31",
+            "2023 2022",
+            "Silver (millions of ounces)",
+            "Production 44 41",
+            "Sales 40 42",
+            "Gold (thousands of ounces)",
+            "Production 50 60",
+            "Sales 42 53",
+        ]
+        q = "In Acorn's first quarter, how did gold production and sales compare?"
+
+        def volumes(head, rows):
+            return list(
+                events.operating_volumes(events.Contents(table(head, rows)), [], q)
+            )
+
+        summary = "SUMMARY OPERATING DATA"
+        self.assertEqual(volumes("Western operations", items), [])
+        self.assertEqual(volumes(summary, items[:-1]), [])
+        self.assertEqual(
+            volumes(summary, items), [" | ".join([summary, *items[:2], *items[-3:]])]
+        )
+        homes = [
+            "HOMES CLOSED",
+            "Three months ended March 31, 2023",
+            "2023 2022",
+            "Homes Value Homes Value",
+            "Western 8 70 9 80",
+            "Total 10 96 11 99",
+        ]
+        doc = EXHIBIT.replace(b"</body>", table("", homes).encode() + b"</body>")
+        q = "How do Acorn's first quarter home closings compare with the order backlog?"
+        self.assertEqual(
+            events.excerpts(
+                doc, PARENT, ROW, DAY, "x.htm", q.replace("Acorn", "Birch")
+            ),
+            [],
+        )
+        self.assertTrue(events.relevant(q))
+        current = events.excerpts(doc, PARENT, ROW, DAY, "x.htm", q)
+        self.assertEqual(
+            [p.text for p in current if " operating volumes " in p.locator],
+            [" | ".join(homes)],
+        )
+        self.assertFalse(
+            any(
+                " operating volumes " in p.locator
+                for p in events.excerpts(doc, PARENT, ROW, DAY, "x.htm", q, version=17)
+            )
+        )
+
     def test_bank_supplement_keeps_both_bases_and_rate_denominators(self):
         report = "Net interest income - reported $ 12,580 $ 11,075"
         adjusted = "Net interest income - managed basis $ 12,710 $ 11,200"

@@ -3,6 +3,8 @@
 import json
 import re
 
+from scripts.focused_archive import anchored
+
 DOCUMENT_FIELDS = ("title", "publisher", "edition", "available", "kind")
 SOURCE_KEY = (
     " Passage doc IDs refer to source_documents for title, publisher, edition, date and kind."
@@ -31,7 +33,42 @@ def _url(context, pid):
     row = context["passages"][pid]
     if "url" in row:
         return row["url"]
-    return context["source_documents"][row["doc"]]["edition"] + row["url_suffix"]
+    edition = context["source_documents"][row["doc"]]["edition"]
+    if row.get("text_link") is True:
+        return anchored({"url": edition, "proof": {}}, row["text"])["url"]
+    return edition + row["url_suffix"]
+
+
+def compact_links(prompt):
+    """Replace only reproducible text fragments and verify exact link round trips."""
+    data = json.loads(prompt["input"])
+    if not data.get("source_documents") or not data.get("passages"):
+        return prompt
+    saved = 0
+    for pid, row in data["passages"].items():
+        if "text_link" in row:
+            return prompt
+        suffix = row.get("url_suffix", "")
+        if not suffix.startswith("#:~:text=") or not row.get("text") or "url" in row:
+            continue
+        original = _url(data, pid)
+        row["text_link"] = True
+        del row["url_suffix"]
+        if _url(data, pid) == original:
+            saved += 1
+        else:
+            del row["text_link"]
+            row["url_suffix"] = suffix
+    if not saved:
+        return prompt
+    note = (
+        " text_link marks an exact passage link on its edition. Its text fragment"
+        " uses the first and last nine words, or all words for a short excerpt."
+    )
+    body = _compact(data)
+    if len((note + body).encode()) >= len(prompt["input"].encode()):
+        return prompt
+    return {**prompt, "instructions": prompt["instructions"] + note, "input": body}
 
 
 def review_text(context):
@@ -115,6 +152,7 @@ def pack_prompt(prompt):
             or not all(isinstance(row.get(k), str) for k in (*DOCUMENT_FIELDS, "url"))
             or "doc" in row
             or "url_suffix" in row
+            or "text_link" in row
         ):
             return plain
         identity = tuple(row[k] for k in DOCUMENT_FIELDS)

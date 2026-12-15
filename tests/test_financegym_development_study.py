@@ -17,6 +17,47 @@ ROOT = (
 
 
 class DevelopmentStudy(TestCase):
+    def test_repair_sensitivity_reconciles_originals_and_rejects_edits(self):
+        with TemporaryDirectory() as temp:
+            folder = Path(temp)
+            for name in (
+                "astra.py",
+                "confirmation.py",
+                "delivery.py",
+                "validation.py",
+                "development.csv",
+                "development.py",
+                "repair.py",
+                "repair-cases.csv",
+                "repair-requests.csv",
+            ):
+                shutil.copyfile(ROOT / name, folder / name)
+            command = [sys.executable, "-B", "repair.py"]
+            result = json.loads(subprocess.check_output(command, cwd=folder))
+            full = result["all"]
+            self.assertEqual(
+                (full["events"], full["unreleased"], full["with_answers"]), (42, 31, 28)
+            )
+            self.assertEqual(full["excluded_releases"], 0)
+            self.assertEqual(full["excluded_attempts"], 12)
+            self.assertLess(full["writer_after"], full["writer_before"])
+            self.assertEqual(
+                result["last_eight_planned"]["historical_per_400"], "107.61"
+            )
+            self.assertGreater(D(full["size_sensitivity_per_400"]), D(100))
+            for name in ("repair-cases.csv", "repair-requests.csv"):
+                path = folder / name
+                original = path.read_bytes()
+                path.write_bytes(
+                    original.split(b"\n", 2)[0] + b"\n" + original.split(b"\n", 2)[2]
+                )
+                run = subprocess.run(
+                    command, cwd=folder, capture_output=True, check=False
+                )
+                self.assertNotEqual(run.returncode, 0)
+                self.assertIn(b"Changed repair measurements", run.stderr)
+                path.write_bytes(original)
+
     def test_public_replay_all_pairs_and_tamper_detection(self):
         with TemporaryDirectory() as temp:
             home = Path(temp)

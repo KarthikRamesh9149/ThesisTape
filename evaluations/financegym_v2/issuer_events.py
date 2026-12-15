@@ -78,15 +78,18 @@ def credit_results(question):
     )
 
 
-def operating_results(question):
+def operating_results(question, *, version=18):
     """An earnings description can name a segment result without the word earnings."""
+    if not re.search(r"\b(?:Q[1-4]|quarter(?:ly)?|results)\b", question, re.IGNORECASE):
+        return False
     return bool(
-        re.search(r"\b(?:Q[1-4]|quarter(?:ly)?|results)\b", question, re.IGNORECASE)
-        and re.search(
+        re.search(
             r"\b(?:results|loss(?:es)?|EBIT(?:DA)?|profits?|revenue[s]?|sales|margins?|bookings|cash flows?|deliveries|unit costs?)\b",
             question,
             re.IGNORECASE,
         )
+        or version >= 18
+        and re.search(r"\b(?:order backlog|home closings)\b", question, re.IGNORECASE)
     )
 
 
@@ -253,6 +256,8 @@ class Contents(HTMLParser):
         super().__init__()
         self.href = None
         self.tags = {}
+        self.numbered = {}
+        self.row_links = []
         self.cik = []
         self.identity_tag = False
         self.forms = []
@@ -306,6 +311,8 @@ class Contents(HTMLParser):
         if tag == "a":
             name = attr.get("href") or ""
             self.href = name if FILENAME.fullmatch(name) else None
+            if self.row is not None:
+                self.row_links.append(self.href)
             if self.href:
                 self.tags.setdefault(self.href, []).append("")
         if tag == "table":
@@ -313,6 +320,7 @@ class Contents(HTMLParser):
             self.current = [] if self.depth == 1 else None
         if self.current is not None and tag == "tr":
             self.row = []
+            self.row_links = []
         if self.row is not None and tag in ("td", "th", "br"):
             self.row.append(" ")
 
@@ -335,6 +343,17 @@ class Contents(HTMLParser):
             self.href = None
         if tag == "tr" and self.row is not None and self.current is not None:
             line = clean("".join(self.row))
+            # Some exhibit indexes link only the number. The description
+            # must belong to that single link in that very same printed row.
+            if len(self.row_links) == 1 and (link := self.row_links[0]):
+                number = clean(self.tags[link][-1])
+                if (
+                    re.fullmatch(r"99\.\d{1,2}", number)
+                    and line.startswith(number + " ")
+                    and CUE.match(line[len(number) + 1 :])
+                    and not re.search(r"\b99\.\d+\b", line[len(number) :])
+                ):
+                    self.numbered[link] = "EX-" + number
             if line:
                 self.current.append(line)
             self.row = None
@@ -533,7 +552,12 @@ def volume_sections(body, question, prose, available, core):
     return out
 
 
-def announcements(raw, row, question="", *, version=16):
+def announcements(raw, row, question="", *, version=18):
+    links, _ = _release_index(raw, row, question, version)
+    return links
+
+
+def _release_index(raw, row, question, version):
     body = raw.decode("utf-8", "replace")
     parser = Contents(body)
     if (
@@ -545,6 +569,14 @@ def announcements(raw, row, question="", *, version=16):
     ):
         raise ValueError("Issuer or form on the 8-K differs from the filing index")
     releases = [name for name in parser.tags if parser.matches(name, CUE, version)]
+    numbered = {}
+    if version >= 18 and not releases:
+        numbered = {
+            name: number
+            for name, number in parser.numbered.items()
+            if len(parser.tags[name]) == 1
+        }
+        releases = list(numbered)
     if version >= 16 and volume_question(question):
         reports = [
             name
@@ -552,7 +584,7 @@ def announcements(raw, row, question="", *, version=16):
             if parser.matches(name, _QUARTERLY_REPORT, version) and name not in releases
         ]
         if len(reports) == 1:
-            return releases[:1] + reports
+            return releases[:1] + reports, numbered
     if version >= 4 and STOCK.search(question):
         decks = [
             name
@@ -560,8 +592,8 @@ def announcements(raw, row, question="", *, version=16):
             if parser.matches(name, PRESENTATION, version) and name not in releases
         ]
         if decks:
-            return releases[:1] + decks[:1]
-    return releases[:2]
+            return releases[:1] + decks[:1], numbered
+    return releases[:2], numbered
 
 
 def tables(body, question, *, version=5):
@@ -601,6 +633,11 @@ def tables(body, question, *, version=5):
 
 
 GUIDANCE_QUERY = re.compile(r"\b(?:guidance|backlog)\b", re.IGNORECASE)
+OPERATING_VOLUME = re.compile(
+    r"\b(?:production and sales|sales and production|sales volumes?|home closings|"
+    r"homes closed|order backlog|net orders|volume guidance)\b",
+    re.IGNORECASE,
+)
 ANNUAL_UPDATE = re.compile(
     r"\b(?:Our |The )(?:(?:full[- ]year|fiscal(?: year)?) )?(20\d\d) guidance (?:has been|is) updated as follows:$",
     re.IGNORECASE,
@@ -619,6 +656,54 @@ def updated_guidance(body):
             re.search(r"\d.*\bto\b.*\d", line) for line in rows[1:]
         ):
             yield block
+
+
+def operating_volumes(content, prose, question):
+    """Keep the consolidated heading and period columns alongside operating units."""
+    if not OPERATING_VOLUME.search(question):
+        return
+    for rows, context in zip(content.tables, content.contexts, strict=True):
+        if not 4 <= len(rows) <= 60 or not re.search(r"\b20\d\d\b", " ".join(rows[:3])):
+            continue
+        if rows[0] in {"HOMES CLOSED", "SALES ORDER BACKLOG", "NET SALES ORDERS"}:
+            # Use the complete short table. Never promote the last regional
+            # figure to a total by discarding its label or adjacent rows.
+            table = clean(" | ".join(rows))
+            if len(table) <= 1050 and re.fullmatch(
+                r"Homes Value(?: Homes Value)+", rows[3]
+            ):
+                yield table
+        elif context.endswith("SUMMARY OPERATING DATA"):
+            for i in range(2, len(rows) - 2):
+                metric = re.fullmatch(
+                    r"([A-Za-z ]+) \((?:thousands|millions) of [a-z ]+\)", rows[i]
+                )
+                if not metric or not re.search(
+                    rf"\b{re.escape(metric[1])}\b", question, re.IGNORECASE
+                ):
+                    continue
+                if rows[i + 1].startswith("Production ") and rows[i + 2].startswith(
+                    "Sales"
+                ):
+                    table = " | ".join(
+                        ["SUMMARY OPERATING DATA", *rows[:2], *rows[i : i + 3]]
+                    )
+                    if len(table) <= 1050:
+                        yield table
+    for i, text in enumerate(prose):
+        if (
+            re.match(r"Consolidated sales volumes for the year 20\d\d\b", text)
+            and len(text) <= 1050
+        ):
+            yield text
+        if re.search(r"\bfiscal 20\d\d guidance as follows:$", text):
+            group = [text]
+            for bullet in prose[i + 1 : i + 7]:
+                if not bullet.startswith(("•", "●")):
+                    break
+                group.append(bullet)
+            if len(group) > 1 and len(" ".join(group)) <= 1050:
+                yield " ".join(group)
 
 
 def revenue_outlook(body, question):
@@ -1416,9 +1501,10 @@ def segment_narrative(prose, question):
     )[:2]
 
 
-def excerpts(raw, parent, row, cutoff, name, question, *, version=17):
+def excerpts(raw, parent, row, cutoff, name, question, *, version=18):
     base, available = identity(row, cutoff)
-    if name not in announcements(parent, row, question, version=version):
+    links, numbered = _release_index(parent, row, question, version)
+    if name not in links:
         raise ValueError("Unlinked release")
     body = raw.decode("utf-8", "replace")
     header = re.match(
@@ -1432,6 +1518,8 @@ def excerpts(raw, parent, row, cutoff, name, question, *, version=17):
         or not re.search(r"(?i)</body>\s*</html>\s*</TEXT>\s*</DOCUMENT>\s*$", body)
     ):
         raise ValueError("Missing or mismatched release header")
+    if name in numbered and header[1] != numbered[name]:
+        raise ValueError("Exhibit number differs from the linked release")
     names = re.findall(
         rb'(?i)name=["\x27]dei:EntityRegistrantName["\x27][^>]*>([^<]+)', parent
     )
@@ -1574,6 +1662,11 @@ def excerpts(raw, parent, row, cutoff, name, question, *, version=17):
         s for block in ranking for s in filtered if s in block and len(s) <= 1150
     )
     material = [(s, "release") for s in list(dict.fromkeys(selected))[:9]]
+    if version >= 18 and OPERATING_VOLUME.search(question):
+        for text in list(
+            dict.fromkeys(operating_volumes(Contents(body), prose, question))
+        )[:5]:
+            material.append((text, "operating volumes"))
     if version >= 12:
         for item in revenue_signals(prose, question):
             if (item, "release") not in material:
@@ -1581,14 +1674,14 @@ def excerpts(raw, parent, row, cutoff, name, question, *, version=17):
         for item, label in additional_context(prose, question):
             if (item, "release") not in material:
                 material.append((item, label))
-    if version >= 13 and operating_results(question):
+    if version >= 13 and operating_results(question, version=version):
         material.extend(
             (text, "segment table")
             for text in segment_sections(
                 body, question, version=version, available=available, prose=prose
             )
         )
-    if version >= 14 and operating_results(question):
+    if version >= 14 and operating_results(question, version=version):
         material.extend(
             (p, "segment discussion")
             for p in segment_narrative(prose, question)
@@ -1757,11 +1850,14 @@ def retain(directory, body):
 
 def search(cik, question, cutoff, http, html, directory):
     raw = http(ownership.SUBMISSIONS + f"CIK{int(cik):010d}.json", max_bytes=12_000_000)
+    version = 16 if volume_question(question) else 15
+    if GUIDANCE_QUERY.search(question):
+        version = 17
+    if OPERATING_VOLUME.search(question):
+        version = 18
     status = {
         "source": SOURCE,
-        "statement_version": 17
-        if GUIDANCE_QUERY.search(question)
-        else (16 if volume_question(question) else 15),
+        "statement_version": version,
         "index_sha256": digest(raw),
         "originals": [],
         "failures": {},
@@ -1771,7 +1867,9 @@ def search(cik, question, cutoff, http, html, directory):
         base, _ = identity(row, cutoff)
         try:
             parent = html(base + row[5], max_bytes=4_000_000)
-            links = announcements(parent, row, question)
+            links, numbered = _release_index(parent, row, question, 18)
+            if numbered:
+                status["statement_version"] = 18
         except (OSError, HTTPException, ValueError) as exc:
             if isinstance(exc, CaseError):
                 raise
@@ -1823,6 +1921,7 @@ def verify(items, health, cutoff, directory, question):
             15,
             16,
             17,
+            18,
         ):
             raise CaseError("Unrecognised announcement statement version")
         for row, sha, name, child_sha in entry["originals"]:

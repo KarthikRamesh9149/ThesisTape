@@ -28,6 +28,7 @@ from . import (
     ownership,
     publisher_search,
     question_horizon,
+    repair_focus,
     reported_changes,
     research_policy,
     review_budget,
@@ -38,7 +39,7 @@ from . import calculations as arithmetic_tools
 from .dependencies import read_filing
 from .evidence import clean, day, digest, find_primary, open_pages, select
 from .model_meter import ASTRA_63, TRUNCATED, stage_model
-from .prompt_packet import pack_prompt
+from .prompt_packet import compact_links, pack_prompt
 from .table_claims import CURRENCY, NUMBER_CELL, SCALE
 
 
@@ -2092,8 +2093,21 @@ def recover_evidence(
     missing_jobs=(),
     *,
     adaptive=False,
+    missing_items=(),
 ):
     """Use a reviewer's factual leads only as searches; material still needs dated citations."""
+    if adaptive:
+        return repair_focus.acquire(
+            review,
+            needs,
+            FIELDS,
+            task,
+            evidence,
+            candidates,
+            previous_queries,
+            discover,
+            missing_items,
+        )
     jobs = {}
     for finding in [
         *review.unsupported_claims,
@@ -2122,12 +2136,6 @@ def recover_evidence(
             break
     for job in missing_jobs:
         jobs.setdefault(clean(job.query).casefold(), job)
-    if adaptive:
-        jobs = {
-            clean(s.query).casefold(): s
-            for job in jobs.values()
-            if (s := research_policy.safe_search(job, task))
-        }
     if not jobs:
         return
     used = {clean(q).casefold() for q in previous_queries}
@@ -2274,7 +2282,11 @@ def request(
         if schema is FocusedOutlookNotes:
             constrain_forecast_ids(message, payload["passages"])
         if schema in (Draft, RepairDraft) and "needs" in payload:
-            ids = list(payload["needs"])
+            ids = list(payload.get("editable_answers", payload["needs"]))
+            if schema is RepairDraft and "editable_answers" in payload:
+                message["text"]["format"]["schema"]["properties"]["answers"][
+                    "maxItems"
+                ] = len(ids)
             if ids and all(re.fullmatch(r"R[1-9]\d*", key) for key in ids):
                 message["text"]["format"]["schema"]["$defs"]["Answer"]["properties"][
                     "need"
@@ -2283,7 +2295,14 @@ def request(
                     "enum": ids,
                 }
         kwargs = {} if protect is None else {"keep_usd": protect}
-        return ask(name, pack_prompt(message), limit, **kwargs)
+        packed = pack_prompt(message)
+        if (
+            model == ASTRA_63
+            or "editable_answers" in payload
+            or (schema is Draft and protect is not None)
+        ):
+            packed = compact_links(packed)
+        return ask(name, packed, limit, **kwargs)
 
     prompt = typed_prompt(model, instructions, payload, schema, effort=effort)
     output = dispatch(stage, prompt)
@@ -3200,7 +3219,7 @@ For a forecast, make a specific conditional lean against the original comparator
     prior_defects = {}
     linked = set()
     patch_errors = []
-    prior_safe = None
+    prior_review = None
     protected_claims = None
     omission_repairs = {}
     excluded = {}
@@ -3292,6 +3311,12 @@ For a forecast, make a specific conditional lean against the original comparator
             failures.setdefault("preservation", []).append(
                 "A claim changed without a localized reason"
             )
+        if adaptive and history:
+            for key, ids in history[-1]["retained_answers"].items():
+                if set(ids) - claims.keys():
+                    failures.setdefault("preservation", []).append(
+                        f"A reviewed fact, source or calculation changed in {key}"
+                    )
         state = disposition(failures, issues, review, needs, blocks, memo)
         history.append(
             {
@@ -3310,6 +3335,7 @@ For a forecast, make a specific conditional lean against the original comparator
             }
         )
         if adaptive:
+            history[-1]["retained_answers"] = repair_focus.retained_answers(history[-1])
             history[-1]["coverage"] = research_policy.trace(
                 {**needs, **dict.fromkeys(FIELDS)},
                 evidence,
@@ -3327,9 +3353,16 @@ For a forecast, make a specific conditional lean against the original comparator
         previous_blocks = blocks
         prior_chart = claims
         if not failures or attempt or not allow_repair:
+            if adaptive and state == "withheld":
+                if repair_focus.needs_external_evidence(
+                    review, set(needs) | set(FIELDS)
+                ):
+                    history[-1]["requires_new_evidence"] = True
+                if repair_focus.needs_calculation(review, needs, calculations):
+                    history[-1]["requires_new_calculation"] = True
             break
-        if state == "qualified":
-            prior_safe = {
+        if adaptive or state == "qualified":
+            prior_review = {
                 **task.public(),
                 "state": state,
                 "memo": memo,
@@ -3357,6 +3390,7 @@ For a forecast, make a specific conditional lean against the original comparator
         # The reviewer may identify a question clause that the planner entirely missed.
         missing = review.missed_question_parts
         omission_math = False
+        additions_by_gap = {}
         if missing:
             # A missing clause can already have a failed named answer. Repair
             # that answer in place. Plan additions only for genuinely unmapped
@@ -3444,7 +3478,7 @@ For a forecast, make a specific conditional lean against the original comparator
                 omission_repairs[clause][key] = [c["text"] for c in blocks.get(key, [])]
             # Preserve IDs and previously approved passages, append targeted evidence separately.
             new_queries = [n.search for k, n in needs.items() if k in failures]
-            recover_evidence(
+            additions_by_gap = recover_evidence(
                 review,
                 needs,
                 task,
@@ -3454,6 +3488,9 @@ For a forecast, make a specific conditional lean against the original comparator
                 dated,
                 new_queries,
                 adaptive=adaptive,
+                missing_items={
+                    k for owners in omission_repairs.values() for k in owners
+                },
             )
             base.update(plan_context())
             omission_math = bool(
@@ -3468,7 +3505,7 @@ For a forecast, make a specific conditional lean against the original comparator
         elif review.unsupported_claims or any(
             c.grade != "direct" for c in review.checks
         ):
-            recover_evidence(
+            additions_by_gap = recover_evidence(
                 review,
                 needs,
                 task,
@@ -3482,7 +3519,7 @@ For a forecast, make a specific conditional lean against the original comparator
         gaps = {
             vote.item: vote.witness
             for vote in review.checks
-            if new_passages
+            if (additions_by_gap.get(vote.item) if adaptive else new_passages)
             and vote.grade == "partial"
             and vote.item in frozen
             and assurance.GAP.fullmatch(vote.witness)
@@ -3545,44 +3582,51 @@ For a forecast, make a specific conditional lean against the original comparator
                 "calculation_errors": math_errors,
             }
         editable.update(failures.keys() - before_edit)
+        if adaptive:
+            # A missed subclause can reopen a previously direct answer only
+            # for additions. Its reviewed sentences and sources remain intact.
+            for key in (editable - before_edit) & needs.keys():
+                if blocks.get(key):
+                    frozen[key] = blocks[key]
+            history[-1]["repair_scope"] = {
+                "editable": sorted(editable & (needs.keys() | set(FIELDS))),
+                "dependent": sorted(linked),
+                "new_passages": additions_by_gap,
+            }
         prior_defects = {k: list(v) for k, v in failures.items()}
+        revision = {
+            **ctx,
+            **base,
+            "passages": packet(evidence),
+            **(
+                {
+                    "keep_verbatim_with_source": {
+                        k: [text for text, _ in refs]
+                        for k, refs in protected_claims["anchors"].items()
+                        if refs
+                    }
+                }
+                if adaptive
+                else {}
+            ),
+            "current_memo": memo,
+            "repair": failures,
+            "locked_claims": {
+                k: [c["text"] for c in rows] for k, rows in frozen.items()
+            },
+            "dependent_outlook_if_changed": sorted(linked),
+        }
+        if adaptive:
+            revision = repair_focus.revision(
+                revision, editable, blocks, additions_by_gap
+            )
+            writing = RULES + repair_focus.PATCH_GUIDE
         patch = request(
             "lead.revise",
             MODEL,
             writing
             + " Locked claims are kept by code. For those answers supply only NEW claims to append. Do not paraphrase or contradict a locked claim. If the central outlook changes, refresh dependent outlook fields so the alternative and invalidation match the new direction. Do not change unrelated facts. Preserve checked calculations and every supported part of the answer. Return only the numbered obligations listed in repair; provide one compact, supported replacement per affected answer wherever possible. Omit unaffected answers. Use null for outlook if all five outlook components passed. For a damaged outlook, set unaffected fields to null and replace only the failed components. If the whole outlook is missing, supply all five. Use one concise sentence and the shortest sufficient exact witnesses per component.",
-            {
-                **ctx,
-                **base,
-                **(
-                    {
-                        "evidence_leads_to_verify": {
-                            k: research_policy.matches(n, evidence)[:3]
-                            for k, n in needs.items()
-                        }
-                    }
-                    if adaptive
-                    else {}
-                ),
-                "passages": packet(evidence),
-                **(
-                    {
-                        "keep_verbatim_with_source": {
-                            k: [text for text, _ in refs]
-                            for k, refs in protected_claims["anchors"].items()
-                            if refs
-                        }
-                    }
-                    if adaptive
-                    else {}
-                ),
-                "current_memo": memo,
-                "repair": failures,
-                "locked_claims": {
-                    k: [c["text"] for c in rows] for k, rows in frozen.items()
-                },
-                "dependent_outlook_if_changed": sorted(linked),
-            },
+            revision,
             RepairDraft,
             4096 if adaptive and len(set(failures) | linked) >= 4 else 3000,
             ask,
@@ -3592,14 +3636,29 @@ For a forecast, make a specific conditional lean against the original comparator
             # No fresh adverse findings or new evidence. Never resurrect after
             # a failed recheck, ambiguous transport, or new source acquisition.
             if (
-                prior_safe
-                and prior_safe["evidence"] == packet(evidence)
+                prior_review
+                and prior_review["state"] == "qualified"
+                and prior_review["evidence"] == packet(evidence)
+                and prior_review["needs"] == base["needs"]
                 and not extra_math_requested
             ):
                 history[-1].update(
                     release_state="qualified", recovery="optional edit unaffordable"
                 )
-                return {**prior_safe, "history": history}
+                return {**prior_review, "history": history}
+            if adaptive:
+                # Keep the original reviewed sections and their exact evidence for
+                # diagnosis. A skipped writer cannot certify any newer material.
+                history[-1].update(release_state="withheld", revision_unfunded=True)
+                return {
+                    **prior_review,
+                    "state": "withheld",
+                    "history": history,
+                    "reasons": {
+                        **prior_review["reasons"],
+                        "budget": ["Revision would consume protected recheck funds"],
+                    },
+                }
             raise BudgetExhausted("Revision would consume protected recheck funds")
         affected = editable | linked
         # An omitted repair cannot erase a previous answer. An unlocalized issue never authorizes
@@ -3626,7 +3685,9 @@ For a forecast, make a specific conditional lean against the original comparator
                         answer,
                         frozen[answer.need],
                         compile_one,
-                        new_passages=new_passages,
+                        new_passages=set(additions_by_gap.get(answer.need, ()))
+                        if adaptive
+                        else new_passages,
                         gap_witness=gaps.get(answer.need, ""),
                         protected_suffix=next(
                             (
@@ -3642,6 +3703,21 @@ For a forecast, make a specific conditional lean against the original comparator
                         patch_errors.append(problem)
                 revised_answers[answer.need] = answer
         outlook = draft.outlook
+        if adaptive and linked:
+            old_answers = {a.need: a for a in draft.answers}
+            changed_answer = any(
+                old_answers.get(k) != revised_answers.get(k)
+                for k in base["forward_obligations"]
+            )
+            changed_base = (
+                "base_case" in editable
+                and patch.outlook
+                and patch.outlook.base_case
+                and (not outlook or outlook.base_case != patch.outlook.base_case)
+            )
+            if not changed_answer and not changed_base:
+                affected -= linked
+                linked = set()
         if patch.outlook and affected & (set(FIELDS) | {"outlook"}):
             repairs = {
                 k: getattr(patch.outlook, k)

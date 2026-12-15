@@ -43,6 +43,7 @@ def registration():
             "change_binding.py",
             "question_horizon.py",
             "research_policy.py",
+            "repair_focus.py",
             "financial_drivers.py",
             "preparation_spend.py",
             "provider_settlement.py",

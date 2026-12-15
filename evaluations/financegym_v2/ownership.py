@@ -174,7 +174,9 @@ def _directory_name(value):
     # rewrite an initialism such as AT&T or expand an abbreviated legal name.
     value = re.sub(r"(?<=\w)\s+and\s+(?=\w)", " & ", value, flags=re.IGNORECASE)
     if value.isascii():
-        return company_name(value)
+        # Some directory entries put a pair of personal initials after
+        # the surname. Keep all three words and reject duplicate CIKs as usual.
+        return re.sub(r"^([a-z] [a-z]) ([a-z]{3,})$", r"\2 \1", company_name(value))
     text = "".join(
         c
         for c in unicodedata.normalize("NFD", value)

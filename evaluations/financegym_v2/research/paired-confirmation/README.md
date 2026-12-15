@@ -2,6 +2,8 @@
 
 **15 December 2026.** The [latest development study](development.md) covers 42 fresh events. On 40 planned events across several revisions, V2 delivered 11 reports and called nine outcomes correctly. The V1 comparison delivered 39 and called 23 correctly. Each missing report scores zero. The study separates revisions, checks for late sources and measures how often another paid attempt produced a report. The two supplementary events are shown separately. [Assignments](development.csv) · [Replay](development.py)
 
+[Reusing reviewed answers](repair.md) shows what survived in 28 of the 31 unsuccessful cases, which retries could be skipped and how the revised costs compare with the USD 100 limit.
+
 **Earlier evidence, 14 December 2026.** The [fresh paired comparison](confirmation.md) found a delivery and forecasting deficit. V2 returned 5/12 reports against V1’s 11/12. The later four-case check returned no reports. Five of six older failures have since produced a reviewed report. The new evidence includes the [original assignments](prospective.csv), [regression attempts](regressions.csv), [four later failures](unreleased.csv) and [offline verification](confirmation.py).
 
 **Previous comparison, 14 December 2026.** The [delivery study](delivery.md) covers two distinct groups of 12 events. It records all 48 assignments, including nine unreleased V2 reports. The [three original failures from panel 7](delivery.md#known-case-regression-checks) have since produced reviewed reports. The study keeps those retests separate. [Measurements](delivery.csv) · [Reproduce](delivery.py)

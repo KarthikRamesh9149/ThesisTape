@@ -67,6 +67,41 @@ class PromptPacketTests(unittest.TestCase):
 
 
 class ReviewPacketTests(unittest.TestCase):
+    def test_fragment_compression_preserves_custom_anchors_and_exact_review(self):
+        from evaluations.financegym_v2.prompt_packet import compact_links, review_text
+        from scripts.focused_archive import anchored
+
+        ctx = self.create()
+        for pid, row in ctx["passages"].items():
+            if pid == "P3":
+                continue
+            text = f"Quarterly shipments {pid} increased by €84 million following early orders in May. Prices also rose in June, while domestic traffic softened."
+            url = anchored({"url": row["edition"], "proof": {}}, text)["url"]
+            if pid == "P4":
+                url += "-custom"
+            ctx["exact_memo"] = ctx["exact_memo"].replace(
+                "<" + row["url"] + ">", "<" + url + ">"
+            )
+            row.update(text=text, url=url)
+        packed = pack_prompt(
+            {
+                "model": "fixed",
+                "input": json_bytes(ctx).decode(),
+                "instructions": "Review.",
+            }
+        )
+        before = deepcopy(packed)
+        smaller = compact_links(packed)
+        self.assertEqual(packed, before)
+        self.assertLess(len(json_bytes(smaller)), len(json_bytes(before)))
+        self.assertEqual(compact_links(smaller), smaller)
+        after = json.loads(smaller["input"])
+        self.assertEqual(review_text(after), ctx["exact_memo"])
+        self.assertTrue(after["passages"]["P1"]["text_link"])
+        self.assertTrue(after["passages"]["P4"]["url_suffix"].endswith("-custom"))
+        self.assertEqual(after["passages"]["P3"]["url"], ctx["passages"]["P3"]["url"])
+        self.assertEqual(after["item_text"], ctx["item_text"])
+
     def create(self):
         rows = {f"P{i}": PromptPacketTests().row(i) for i in range(1, 8)}
         rows["P3"]["url"] = "https://archive.example.org/quarter?edition=v1#location"
